@@ -1,6 +1,6 @@
 # Experimental sparse basis solves
 
-This is tickets 01–02's numerical experiment, not a production LP solver. It
+This is tickets 01–03's numerical experiment, not a production LP solver. It
 checks initial sparse LU solves and accumulated eta updates against independently
 assembled current bases and fresh sparse LU factorizations. Run it from the
 repository root:
@@ -11,6 +11,12 @@ cargo run --locked --release -- --basis-probe
 
 Run the basis regressions with `cargo test --locked test_basis_`. Plain
 `cargo run --locked` still runs the original tableau demonstration.
+
+Demonstrate refactorization and numerical recovery, including expected failures:
+
+```sh
+cargo run --locked --release -- --basis-recovery-probe
+```
 
 ## Reproduction and workloads
 
@@ -126,8 +132,8 @@ production sparse model storage is deferred. `replace_column(position, column)`
 retains the starting sparse LU, computes the transformed entering column using
 the current normal solve, and accumulates an eta update. It also copies the
 actual supplied column into the owned reference matrix. `update_count()` reports
-accepted replacements. Ticket 03 will add automatic refactorization triggers and
-numerical recovery; neither is implemented here.
+accepted replacements. `RecoveringBasis` adds policy-controlled refactorization
+and numerical recovery around this boundary; see ticket 03's experiment below.
 
 ## Eta update experiment — ticket 02
 
@@ -183,7 +189,7 @@ replacement; it is not a singularity proof. Nonfinite transformed columns,
 invalid inputs, and inaccurate transformed-column solves are also errors.
 Rejected replacements leave the prior basis and update count intact. Nonfinite
 solutions, eta transpose intermediates, and failed residual checks never count
-as successful solves. Selecting a recovery policy remains ticket 03's work.
+as successful solves. Ticket 03's provisional recovery policy is described below.
 
 ### Initial eta observation — 2026-11-07
 
@@ -221,6 +227,124 @@ replacement regression fail, with backward errors about `0.157` and `0.217`
 respectively; the correct implementation was restored before final checks.
 Separate Standards and Spec reviews have no outstanding findings. The one
 Standards suggestion, sharing the cyclic starting-matrix initializer, was fixed.
+
+## Refactorization and numerical recovery — ticket 03
+
+The separate `--basis-recovery-probe` command runs eight deterministic scenarios
+with the same pinned backend, locked dependencies, `f64`, and sequential
+execution as the earlier probe. It demonstrates normal updates, both trigger
+types, successful recovery, continued updates, and explicit unrecoverable
+outcomes. The original `--basis-probe` keeps its raw eta-versus-fresh comparison.
+
+`RecoveringBasis::factor(matrix, policy)` validates its starting factorization.
+`replace_column` and mutable `solve` return explicit errors when reliability
+cannot be established. The configurable Rust-boundary `RecoveryPolicy` has:
+
+| Setting | Prototype default | Allowed values | Meaning |
+| --- | ---: | --- | --- |
+| `max_updates` | 8 | positive integer | Factor the requested candidate when the next replacement would reach this count. A value of 1 factors every replacement. |
+| `backward_error_limit` | `1e-12` | finite `[0, 1)` | Maximum accepted normal or transpose backward error. Zero is useful only for the deliberate strict-check experiment. |
+| `pivot_ratio_limit` | `1e-12` | finite `(0, 1)` | Reject an eta pivot when `abs(d[p]) / norm_inf(d)` is at or below this value; try fresh candidate factorization instead. |
+
+For example, the update-limit demonstration constructs
+`RecoveryPolicy { max_updates: 2, ..RecoveryPolicy::default() }`. The configuration
+is passed at the Rust experimental boundary; the command uses the fixed policies
+printed for each workload rather than accepting command-line overrides. These
+are provisional prototype settings, not measured production recommendations.
+No operation automatically changes a tolerance.
+
+Three triggers are reported distinctly:
+
+- `UpdateLimit`: factor the **actual requested candidate columns**, before
+  committing that replacement, when the next replacement reaches the limit.
+- `ReplacementCheck`: if the current transformed-column solve or pivot check
+  fails, factor the **actual requested candidate columns**. An unusable eta
+  pivot need not mean that the candidate matrix is unreliable.
+- `SolveCheck`: if a normal or transpose solve fails any existing numerical
+  check, factor the **actual accepted current columns** and retry the exact
+  same right-hand side and direction once.
+
+The checks include finite answers and residuals, finite diagnostic scaling,
+the configured backward-error criterion, and the pivot criterion and reciprocal
+check from ticket 02. Each initial or fresh factorization must solve **every
+unit right-hand side in both directions**, checking residuals against its
+actual columns. This prevents a singular candidate from passing only because
+a selected known-solution right-hand side lies in its range. It is deliberately
+expensive prototype validation, not a production validation algorithm or an
+exact nonsingularity/conditioning certificate. Small backward error does not
+guarantee small forward error on an ill-conditioned basis.
+
+Each public operation allows at most **one** fresh-factorization attempt.
+Fresh validation and the requested retry call the raw checked solve, so failures
+cannot recursively trigger more recovery. A fresh candidate replaces the old
+state only after its validation succeeds; solve recovery also requires the
+requested right-hand side to pass. Success clears the eta chain and subsequent
+replacements can again accumulate updates. A failed replacement returns an
+error and preserves the previous accepted basis, rather than claiming success
+for a different basis. A failed solve retains its requested current basis and
+returns an error. Each later operation is independently checked and has its own
+bounded attempt budget. Invalid inputs fail without attempting recovery.
+
+`diagnostics()` reports cumulative `attempts` (all triggered fresh-factorization
+attempts, including update limits) and `refactorizations` (backend factorizations
+that completed, even if later validation failed). `last_trigger`,
+`last_check_error`, and `last_refactor_time` describe only the latest operation
+and reset on the next operation. The time includes sparse conversion,
+factorization, and unit-right-hand-side validation, but excludes copying the
+candidate before the attempt and the final requested solve retry. Solve timings
+retain the earlier `solve_ns` boundary; these are single-shot observations.
+
+The harness independently assembles the accepted matrix from actual columns.
+After **every** replacement, including rejection, it checks normal and transpose
+equations with known solution `[1, -2]` (or `[1]` for one dimension). Requested
+stress solves use the literal right-hand sides and known answers below. It
+recomputes finite residuals, backward errors, and known-solution errors outside
+the boundary under test. It uses the case's printed backward-error threshold
+and the unchanged `1e-10` known-solution-error threshold. Following a rejected
+replacement, those solves are explicitly checks of the previous accepted basis,
+not successful solves of the rejected candidate.
+
+### Deterministic scenarios and initial observation — 2026-11-07
+
+Reference environment: Apple M4/macOS, `aarch64-apple-darwin`, Rust
+`1.99.1 (58cf8f9c3 2026-10-13)`, LLVM 23.1.1, default release profile,
+`faer` 0.24.4, locked dependencies, one numerical thread, no extra build flags.
+
+| Scenario | Construction and requested operation | Trigger | Attempts / completed refactorizations | Observed outcome |
+| --- | --- | --- | --- | --- |
+| `recovery-normal` | Start `[[2,1],[0,3]]`; replace columns `(0,[4,2])`, `(1,[1,4])`. | None | 0 / 0 | Accurate solves through two updates. |
+| `recovery-update-limit` | Same start and first two replacements, limit 2; then `(0,[3,-1])`. | UpdateLimit | 1 / 1 | Candidate refactorization succeeds; a later eta update and both solve directions pass. |
+| `recovery-singular` | Start `[[2,1],[0,3]]`; request `(0,[1,3])`, duplicating column 1. | ReplacementCheck | 1 / 1 | **NUMERICAL_FAILURE**: fresh LU completed, but a unit solve returned nonfinite values. Rejected candidate remains unsolved; old-basis checks pass. |
+| `recovery-pivot` | Start `diag(1e14,1)`; request `(0,[1,1])`, then `(1,[1,2])`. | ReplacementCheck | 1 / 1 | Relative pivot `1e-14` is unusable for the configured eta check. Actual well-conditioned candidate `[[1,0],[1,1]]` factors successfully; later updates pass. |
+| `recovery-normal-overflow` | Start `diag(1e-150,1e-150)`; replace `(0,[1e150,0])`; normal RHS `[1e200,1e-150]`, known answer `[1e50,1]`; then replace `(1,[0,2e-150])`. | SolveCheck | 1 / 1 | Starting-LU intermediate overflows. Fresh current-basis solve passes, backward error about `8.50e-17`; continued updates pass. |
+| `recovery-transpose-overflow` | Start `diag(1e150,1e150)`; replace `(0,[1e-150,0])` and `(1,[0,1e-150])`; transpose RHS `[1e150,1e-150]`, known answer `[1e300,1]`; then `(1,[0,2e-150])`. | SolveCheck | 1 / 1 | Transpose eta intermediate overflows. Fresh current-basis solve passes, zero observed residual and known-solution error about `1.49e-16`; continued updates pass. |
+| `recovery-accuracy-failure` | Start `[1]`, replace with `[49]`; require backward error **zero**, then normal RHS `[1]`. | SolveCheck | 1 / 1 | **NUMERICAL_FAILURE**: raw and fresh unit solves have backward error `5.55e-17`. The deliberately strict configured threshold remains unchanged. |
+| `recovery-nonfinite-failure` | Start `[1e-100]`; normal RHS `[1e300]` requests an unrepresentable answer. | SolveCheck | 1 / 1 | **NUMERICAL_FAILURE**: fresh unit validation passes but the requested retry still returns nonfinite values. |
+
+All **8/8 scenario expectations** passed: four scenarios successfully refactor,
+three requested operations remain explicit numerical failures, and the normal
+scenario needs no recovery. This is not a claim that all eight requested
+problems were solved. Expected failures remain in the output with
+`outcome=NUMERICAL_FAILURE verification=PASS`; unexpected success, missing
+recovery, failed independent accuracy, or any other mismatch makes the command
+exit unsuccessfully. Recovery attempt counts are printed even on failure.
+
+The normally scaled equations and stress answers are checked at the same
+acceptance tolerances throughout. The absolute stress residual can be enormous
+(`1.70e184` in the normal overflow case) because the RHS is `1e200`; its
+normalized backward error and known-solution error still pass. The strict-zero
+case is intentionally artificial: it proves that failed accuracy checks remain
+failures after a fresh factorization and that recovery never loosens tolerance.
+No universal conditioning threshold, production recovery policy, or backend
+adoption verdict follows from these small synthetic examples. Ticket 04 retains
+the repeated measurements and numerical-foundation assessment.
+
+Validation for ticket 03: `cargo check --locked`, focused basis regressions,
+`cargo test --locked` (20 tests), `cargo fmt --check`,
+`cargo clippy --locked --all-targets`, both release probe commands, and the
+original sample all passed. The existing unused `Infeasible` warning remains.
+Separate Standards and Spec reviews have no outstanding findings; duplicated
+test assertions were consolidated into the independent test accuracy helper.
 
 Backend API references: the pinned crate's source and
 [faer sparse solvers](https://docs.rs/faer/0.24.4/faer/sparse/linalg/solvers/index.html),

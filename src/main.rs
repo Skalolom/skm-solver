@@ -1,6 +1,8 @@
 mod simplex;
 
-use crate::simplex::basis_probe::{BACKWARD_ERROR_LIMIT, Basis, Direction};
+use crate::simplex::basis_probe::{
+    BACKWARD_ERROR_LIMIT, Basis, Direction, RecoveringBasis, RecoveryPolicy, RefactorTrigger,
+};
 use crate::simplex::{SimplexResult, SimplexSolver};
 use ndarray::{Array1, Array2, array};
 use std::time::Instant;
@@ -8,6 +10,12 @@ use std::time::Instant;
 const KNOWN_SOLUTION_ERROR_LIMIT: f64 = 1e-10;
 
 fn main() {
+    if std::env::args().nth(1).as_deref() == Some("--basis-recovery-probe") {
+        if !run_recovery_probe() {
+            std::process::exit(1);
+        }
+        return;
+    }
     if std::env::args().nth(1).as_deref() == Some("--basis-probe") {
         if !run_basis_probe() {
             std::process::exit(1);
@@ -37,6 +45,288 @@ fn main() {
         }
         SimplexResult::Unbounded => println!("Problem is unbounded"),
         SimplexResult::Infeasible => println!("Problem is infeasible"),
+    }
+}
+
+enum RecoveryAction {
+    Replace(usize, Array1<f64>),
+    Solve(Direction, Array1<f64>, Array1<f64>),
+}
+
+enum RecoveryExpectation {
+    Normal,
+    Refactor(RefactorTrigger),
+    Failure(RefactorTrigger),
+}
+
+fn run_recovery_probe() -> bool {
+    use RecoveryAction::{Replace, Solve};
+    use RecoveryExpectation::{Failure, Normal, Refactor};
+    use RefactorTrigger::{ReplacementCheck, SolveCheck, UpdateLimit};
+
+    faer::set_global_parallelism(faer::Par::Seq);
+    println!("EXPERIMENTAL basis recovery probe; faer=0.24.4; f64; threads=1");
+    println!(
+        "one fresh-factorization attempt per operation; expected numerical failures remain in output"
+    );
+    let policy = RecoveryPolicy::default();
+    let mut passed = 0;
+    for (name, config, steps) in [
+        (
+            "recovery-normal",
+            policy,
+            vec![
+                (Replace(0, array![4., 2.]), Normal),
+                (Replace(1, array![1., 4.]), Normal),
+            ],
+        ),
+        (
+            "recovery-update-limit",
+            RecoveryPolicy {
+                max_updates: 2,
+                ..policy
+            },
+            vec![
+                (Replace(0, array![4., 2.]), Normal),
+                (Replace(1, array![1., 4.]), Refactor(UpdateLimit)),
+                (Replace(0, array![3., -1.]), Normal),
+            ],
+        ),
+        (
+            "recovery-singular",
+            policy,
+            vec![(Replace(0, array![1., 3.]), Failure(ReplacementCheck))],
+        ),
+    ] {
+        passed += usize::from(run_recovery_case(
+            name,
+            array![[2., 1.], [0., 3.]],
+            config,
+            steps,
+        ));
+    }
+    passed += usize::from(run_recovery_case(
+        "recovery-pivot",
+        array![[1e14, 0.], [0., 1.]],
+        policy,
+        vec![
+            (Replace(0, array![1., 1.]), Refactor(ReplacementCheck)),
+            (Replace(1, array![1., 2.]), Normal),
+        ],
+    ));
+    passed += usize::from(run_recovery_case(
+        "recovery-normal-overflow",
+        array![[1e-150, 0.], [0., 1e-150]],
+        policy,
+        vec![
+            (Replace(0, array![1e150, 0.]), Normal),
+            (
+                Solve(Direction::Normal, array![1e200, 1e-150], array![1e50, 1.]),
+                Refactor(SolveCheck),
+            ),
+            (Replace(1, array![0., 2e-150]), Normal),
+        ],
+    ));
+    passed += usize::from(run_recovery_case(
+        "recovery-transpose-overflow",
+        array![[1e150, 0.], [0., 1e150]],
+        policy,
+        vec![
+            (Replace(0, array![1e-150, 0.]), Normal),
+            (Replace(1, array![0., 1e-150]), Normal),
+            (
+                Solve(
+                    Direction::Transpose,
+                    array![1e150, 1e-150],
+                    array![1e300, 1.],
+                ),
+                Refactor(SolveCheck),
+            ),
+            (Replace(1, array![0., 2e-150]), Normal),
+        ],
+    ));
+    passed += usize::from(run_recovery_case(
+        "recovery-accuracy-failure",
+        array![[1.]],
+        RecoveryPolicy {
+            backward_error_limit: 0.,
+            ..policy
+        },
+        vec![
+            (Replace(0, array![49.]), Normal),
+            (
+                Solve(Direction::Normal, array![1.], array![1. / 49.]),
+                Failure(SolveCheck),
+            ),
+        ],
+    ));
+    passed += usize::from(run_recovery_case(
+        "recovery-nonfinite-failure",
+        array![[1e-100]],
+        policy,
+        vec![(
+            Solve(Direction::Normal, array![1e300], array![0.]),
+            Failure(SolveCheck),
+        )],
+    ));
+    println!(
+        "recovery summary: {passed}/8 case expectations passed; three requested operations must report NUMERICAL_FAILURE, never solved"
+    );
+    passed == 8
+}
+
+/// Executes requested operations while assembling the accepted basis from actual
+/// columns. Expected failures are verified outcomes, never counted as solves.
+fn run_recovery_case(
+    name: &str,
+    mut current: Array2<f64>,
+    policy: RecoveryPolicy,
+    steps: Vec<(RecoveryAction, RecoveryExpectation)>,
+) -> bool {
+    println!("case={name} policy={policy:?}");
+    let mut basis = match RecoveringBasis::factor(current.clone(), policy) {
+        Ok(basis) => basis,
+        Err(error) => {
+            println!(
+                "case={name} outcome=NUMERICAL_FAILURE verification=FAIL initial_error={error}"
+            );
+            return false;
+        }
+    };
+    let mut passed = true;
+    for (step, (action, expected)) in steps.into_iter().enumerate() {
+        let result = match &action {
+            RecoveryAction::Replace(position, column) => {
+                println!(
+                    "case={name} step={step} requested_position={position} requested_column={column:?}"
+                );
+                let result = basis.replace_column(*position, column);
+                if result.is_ok() {
+                    current.column_mut(*position).assign(column);
+                }
+                result
+            }
+            RecoveryAction::Solve(direction, rhs, known) => check_recovery_solve(
+                name,
+                &mut basis,
+                &current,
+                rhs,
+                known,
+                *direction,
+                policy.backward_error_limit,
+            ),
+        };
+        let diagnostics = basis.diagnostics();
+        let expected_matches = match expected {
+            RecoveryExpectation::Normal => result.is_ok() && diagnostics.last_trigger.is_none(),
+            RecoveryExpectation::Refactor(trigger) => {
+                result.is_ok() && diagnostics.last_trigger == Some(trigger)
+            }
+            RecoveryExpectation::Failure(trigger) => {
+                result
+                    .as_ref()
+                    .is_err_and(|e| e.contains("numerical failure"))
+                    && diagnostics.last_trigger == Some(trigger)
+            }
+        };
+        passed &= expected_matches;
+        println!(
+            "case={name} step={step} outcome={} verification={} updates={} diagnostics={diagnostics:?} error={:?}",
+            if result.is_ok() {
+                "SUCCESS"
+            } else {
+                "NUMERICAL_FAILURE"
+            },
+            if expected_matches { "PASS" } else { "FAIL" },
+            basis.update_count(),
+            result.err()
+        );
+        // Verify both directions after every replacement, including a rejected
+        // candidate. On failure current still denotes the prior accepted basis.
+        if matches!(action, RecoveryAction::Replace(..)) {
+            let known =
+                Array1::from_iter((0..current.nrows()).map(|i| if i % 2 == 0 { 1. } else { -2. }));
+            for direction in [Direction::Normal, Direction::Transpose] {
+                let rhs = match direction {
+                    Direction::Normal => current.dot(&known),
+                    Direction::Transpose => current.t().dot(&known),
+                };
+                if let Err(error) = check_recovery_solve(
+                    name,
+                    &mut basis,
+                    &current,
+                    &rhs,
+                    &known,
+                    direction,
+                    policy.backward_error_limit,
+                ) {
+                    passed = false;
+                    println!(
+                        "case={name} direction={direction:?} verification=FAIL post_replacement_error={error}"
+                    );
+                }
+            }
+        }
+    }
+    println!(
+        "case={name} final_verification={} attempts={} refactorizations={}",
+        if passed { "PASS" } else { "FAIL" },
+        basis.diagnostics().attempts,
+        basis.diagnostics().refactorizations
+    );
+    passed
+}
+
+fn check_recovery_solve(
+    name: &str,
+    basis: &mut RecoveringBasis,
+    current: &Array2<f64>,
+    rhs: &Array1<f64>,
+    known: &Array1<f64>,
+    direction: Direction,
+    limit: f64,
+) -> Result<(), String> {
+    let report = basis.solve(rhs, direction)?;
+    let matrix = match direction {
+        Direction::Normal => current.view(),
+        Direction::Transpose => current.t(),
+    };
+    let residual = &matrix.dot(&report.values) - rhs;
+    let residual_inf = residual.iter().fold(0_f64, |m, v| m.max(v.abs()));
+    let matrix_norm = matrix
+        .rows()
+        .into_iter()
+        .map(|row| row.iter().map(|v| v.abs()).sum::<f64>())
+        .fold(0_f64, f64::max);
+    let x_norm = report.values.iter().fold(0_f64, |m, v| m.max(v.abs()));
+    let rhs_norm = rhs.iter().fold(0_f64, |m, v| m.max(v.abs()));
+    let scale = matrix_norm * x_norm + rhs_norm;
+    let backward_error = if scale == 0. {
+        residual_inf
+    } else {
+        residual_inf / scale
+    };
+    let known_norm = known.iter().fold(1_f64, |m, v| m.max(v.abs()));
+    let known_error = (&report.values - known)
+        .iter()
+        .fold(0_f64, |m, v| m.max(v.abs()))
+        / known_norm;
+    let accurate = report.values.iter().all(|v| v.is_finite())
+        && residual.iter().all(|v| v.is_finite())
+        && [scale, backward_error, known_error]
+            .iter()
+            .all(|v| v.is_finite())
+        && backward_error <= limit
+        && known_error <= KNOWN_SOLUTION_ERROR_LIMIT;
+    println!(
+        "case={name} direction={direction:?} independent_accuracy={} solve_ns={} residual_inf={residual_inf:e} backward_error={backward_error:e} known_solution_error={known_error:e}",
+        if accurate { "PASS" } else { "FAIL" },
+        report.solve_time.as_nanos()
+    );
+    if accurate {
+        Ok(())
+    } else {
+        Err("independent current-basis accuracy check failed".into())
     }
 }
 

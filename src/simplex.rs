@@ -146,6 +146,307 @@ mod tests {
     use ndarray::array;
 
     #[test]
+    fn test_basis_update_limit_refactorizes_and_continues_solving() {
+        use basis_probe::{Direction, RecoveringBasis, RecoveryPolicy, RefactorTrigger};
+
+        let mut current = array![[2., 1.], [0., 3.]];
+        let mut basis = RecoveringBasis::factor(
+            current.clone(),
+            RecoveryPolicy {
+                max_updates: 2,
+                ..RecoveryPolicy::default()
+            },
+        )
+        .unwrap();
+        for (step, (position, column)) in [
+            (0, array![4., 2.]),
+            (1, array![1., 4.]),
+            (0, array![3., -1.]),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            basis.replace_column(position, &column).unwrap();
+            current.column_mut(position).assign(&column);
+            assert_eq!(basis.update_count(), (step + 1) % 2);
+            if step == 1 {
+                assert_eq!(
+                    basis.diagnostics().last_trigger,
+                    Some(RefactorTrigger::UpdateLimit)
+                );
+                assert_eq!(basis.diagnostics().attempts, 1);
+                assert_eq!(basis.diagnostics().refactorizations, 1);
+            }
+            for direction in [Direction::Normal, Direction::Transpose] {
+                let matrix = match direction {
+                    Direction::Normal => current.view(),
+                    Direction::Transpose => current.t(),
+                };
+                let known = array![1., -2.];
+                let rhs = matrix.dot(&known);
+                let report = basis.solve(&rhs, direction).unwrap();
+                assert_basis_accuracy(&current, &rhs, &known, direction, &report);
+            }
+        }
+    }
+
+    #[test]
+    fn test_basis_recovers_unusable_pivot_by_factoring_actual_candidate() {
+        use basis_probe::{Direction, RecoveringBasis, RecoveryPolicy, RefactorTrigger};
+
+        let mut basis =
+            RecoveringBasis::factor(array![[1e14, 0.], [0., 1.]], RecoveryPolicy::default())
+                .unwrap();
+        // d = [1e-14, 1] has an unusable relative pivot, but the actual
+        // requested basis [[1, 0], [1, 1]] is well conditioned.
+        basis.replace_column(0, &array![1., 1.]).unwrap();
+        assert_eq!(
+            basis.diagnostics().last_trigger,
+            Some(RefactorTrigger::ReplacementCheck)
+        );
+        assert_eq!(basis.diagnostics().attempts, 1);
+        assert_eq!(basis.diagnostics().refactorizations, 1);
+        assert_eq!(basis.update_count(), 0);
+        basis.replace_column(1, &array![1., 2.]).unwrap();
+        let current = array![[1., 1.], [1., 2.]];
+        for direction in [Direction::Normal, Direction::Transpose] {
+            let matrix = match direction {
+                Direction::Normal => current.view(),
+                Direction::Transpose => current.t(),
+            };
+            let known = array![1., -2.];
+            let rhs = matrix.dot(&known);
+            let report = basis.solve(&rhs, direction).unwrap();
+            assert_basis_accuracy(&current, &rhs, &known, direction, &report);
+        }
+    }
+
+    fn assert_basis_accuracy(
+        matrix: &Array2<f64>,
+        rhs: &Array1<f64>,
+        known: &Array1<f64>,
+        direction: basis_probe::Direction,
+        report: &basis_probe::SolveReport,
+    ) {
+        let matrix = match direction {
+            basis_probe::Direction::Normal => matrix.view(),
+            basis_probe::Direction::Transpose => matrix.t(),
+        };
+        let known_norm = known.iter().fold(1_f64, |m, v| m.max(v.abs()));
+        assert!(report.values.iter().all(|v| v.is_finite()));
+        assert!(
+            (&report.values - known)
+                .iter()
+                .all(|v| v.abs() / known_norm <= 1e-10)
+        );
+        let residual = &matrix.dot(&report.values) - rhs;
+        assert!(residual.iter().all(|v| v.is_finite()));
+        let residual_inf = residual.iter().fold(0_f64, |m, v| m.max(v.abs()));
+        let matrix_norm = matrix
+            .rows()
+            .into_iter()
+            .map(|row| row.iter().map(|v| v.abs()).sum::<f64>())
+            .fold(0_f64, f64::max);
+        let x_norm = report.values.iter().fold(0_f64, |m, v| m.max(v.abs()));
+        let rhs_norm = rhs.iter().fold(0_f64, |m, v| m.max(v.abs()));
+        let scale = matrix_norm * x_norm + rhs_norm;
+        assert!(scale.is_finite());
+        assert!(residual_inf / scale <= basis_probe::BACKWARD_ERROR_LIMIT);
+    }
+
+    #[test]
+    fn test_basis_recovers_stressed_normal_and_transpose_solves() {
+        use basis_probe::{Direction, RecoveringBasis, RecoveryPolicy, RefactorTrigger};
+
+        for (initial, column, rhs, known, direction) in [
+            (
+                array![[1e-150, 0.], [0., 1e-150]],
+                array![1e150, 0.],
+                array![1e200, 1e-150],
+                array![1e50, 1.],
+                Direction::Normal,
+            ),
+            (
+                array![[1e150, 0.], [0., 1e150]],
+                array![1e-150, 0.],
+                array![1e150, 1e-150],
+                array![1e300, 1.],
+                Direction::Transpose,
+            ),
+        ] {
+            let mut current = initial.clone();
+            let mut basis = RecoveringBasis::factor(initial, RecoveryPolicy::default()).unwrap();
+            basis.replace_column(0, &column).unwrap();
+            current.column_mut(0).assign(&column);
+            if matches!(direction, Direction::Transpose) {
+                let second = array![0., column[0]];
+                basis.replace_column(1, &second).unwrap();
+                current.column_mut(1).assign(&second);
+            }
+            assert_eq!(basis.diagnostics().attempts, 0);
+            let report = basis.solve(&rhs, direction).unwrap();
+            assert_basis_accuracy(&current, &rhs, &known, direction, &report);
+            assert_eq!(
+                basis.diagnostics().last_trigger,
+                Some(RefactorTrigger::SolveCheck)
+            );
+            assert_eq!(basis.diagnostics().attempts, 1);
+            assert_eq!(basis.diagnostics().refactorizations, 1);
+            assert_eq!(basis.update_count(), 0);
+            // Continue updating the recovered basis and check both directions.
+            let next = &current.column(1).to_owned() * 2.;
+            basis.replace_column(1, &next).unwrap();
+            current.column_mut(1).assign(&next);
+            for direction in [Direction::Normal, Direction::Transpose] {
+                let known = array![1., -2.];
+                let rhs = match direction {
+                    Direction::Normal => current.dot(&known),
+                    Direction::Transpose => current.t().dot(&known),
+                };
+                let report = basis.solve(&rhs, direction).unwrap();
+                assert_basis_accuracy(&current, &rhs, &known, direction, &report);
+            }
+        }
+    }
+
+    #[test]
+    fn test_basis_configurable_checks_bound_unrecoverable_accuracy_failure() {
+        use basis_probe::{Direction, RecoveringBasis, RecoveryPolicy, RefactorTrigger};
+
+        // 49 * (1 / 49) does not round back to exactly one. Requiring zero
+        // backward error deliberately rejects this otherwise useful solve.
+        let policy = RecoveryPolicy {
+            backward_error_limit: 0.,
+            ..RecoveryPolicy::default()
+        };
+        let mut basis = RecoveringBasis::factor(array![[1.]], policy).unwrap();
+        basis.replace_column(0, &array![49.]).unwrap();
+        let error = basis
+            .solve(&array![1.], Direction::Normal)
+            .err()
+            .expect("strict accuracy failure");
+        assert!(error.contains("numerical failure") && error.contains("inaccurate solve"));
+        assert_eq!(
+            basis.diagnostics().last_trigger,
+            Some(RefactorTrigger::SolveCheck)
+        );
+        assert_eq!(basis.diagnostics().attempts, 1);
+        assert_eq!(basis.diagnostics().refactorizations, 1);
+        // The rejected retry does not change the requested matrix or tolerance.
+        assert!(basis.solve(&array![1.], Direction::Transpose).is_err());
+        assert_eq!(basis.diagnostics().attempts, 2);
+    }
+
+    #[test]
+    fn test_basis_configurable_pivot_check_triggers_candidate_refactorization() {
+        use basis_probe::{Direction, RecoveringBasis, RecoveryPolicy, RefactorTrigger};
+
+        let policy = RecoveryPolicy {
+            pivot_ratio_limit: 0.5,
+            ..RecoveryPolicy::default()
+        };
+        let mut basis = RecoveringBasis::factor(Array2::eye(2), policy).unwrap();
+        basis.replace_column(0, &array![1., 4.]).unwrap();
+        assert_eq!(
+            basis.diagnostics().last_trigger,
+            Some(RefactorTrigger::ReplacementCheck)
+        );
+        assert_eq!(basis.diagnostics().attempts, 1);
+        let current = array![[1., 0.], [4., 1.]];
+        for (direction, rhs) in [
+            (Direction::Normal, array![1., 2.]),
+            (Direction::Transpose, array![-7., -2.]),
+        ] {
+            let report = basis.solve(&rhs, direction).unwrap();
+            assert_basis_accuracy(&current, &rhs, &array![1., -2.], direction, &report);
+        }
+    }
+
+    #[test]
+    fn test_basis_unrecoverable_replacement_preserves_previous_basis() {
+        use basis_probe::{Direction, RecoveringBasis, RecoveryPolicy, RefactorTrigger};
+
+        for (limit, trigger) in [
+            (1, RefactorTrigger::UpdateLimit),
+            (8, RefactorTrigger::ReplacementCheck),
+        ] {
+            let mut basis = RecoveringBasis::factor(
+                array![[2., 1.], [0., 3.]],
+                RecoveryPolicy {
+                    max_updates: limit,
+                    ..RecoveryPolicy::default()
+                },
+            )
+            .unwrap();
+            // Replacing column 0 by column 1 makes the requested basis singular.
+            let error = basis.replace_column(0, &array![1., 3.]).unwrap_err();
+            assert!(error.contains("numerical failure"));
+            assert_eq!(basis.diagnostics().last_trigger, Some(trigger));
+            assert_eq!(basis.diagnostics().attempts, 1);
+            assert_eq!(basis.update_count(), 0);
+            for (direction, rhs) in [
+                (Direction::Normal, array![0., -6.]),
+                (Direction::Transpose, array![2., -5.]),
+            ] {
+                let report = basis.solve(&rhs, direction).unwrap();
+                assert_basis_accuracy(
+                    &array![[2., 1.], [0., 3.]],
+                    &rhs,
+                    &array![1., -2.],
+                    direction,
+                    &report,
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn test_basis_reports_nonfinite_fresh_solve_and_invalid_recovery_inputs() {
+        use basis_probe::{Direction, RecoveringBasis, RecoveryPolicy};
+
+        let mut basis =
+            RecoveringBasis::factor(array![[1e-100]], RecoveryPolicy::default()).unwrap();
+        let error = basis
+            .solve(&array![1e300], Direction::Normal)
+            .err()
+            .expect("unrepresentable solution");
+        assert!(error.contains("numerical failure") && error.contains("nonfinite"));
+        assert_eq!(basis.diagnostics().attempts, 1);
+        assert_eq!(basis.diagnostics().refactorizations, 1);
+        assert!(basis.solve(&array![f64::NAN], Direction::Normal).is_err());
+        assert!(basis.replace_column(1, &array![1.]).is_err());
+        assert!(basis.replace_column(0, &array![f64::INFINITY]).is_err());
+        assert_eq!(basis.diagnostics().attempts, 1); // invalid input never retries
+        assert!(
+            RecoveringBasis::factor(array![[1., 2.], [2., 4.]], RecoveryPolicy::default()).is_err()
+        );
+        for policy in [
+            RecoveryPolicy {
+                max_updates: 0,
+                ..RecoveryPolicy::default()
+            },
+            RecoveryPolicy {
+                backward_error_limit: f64::NAN,
+                ..RecoveryPolicy::default()
+            },
+            RecoveryPolicy {
+                backward_error_limit: -1.,
+                ..RecoveryPolicy::default()
+            },
+            RecoveryPolicy {
+                pivot_ratio_limit: 0.,
+                ..RecoveryPolicy::default()
+            },
+            RecoveryPolicy {
+                pivot_ratio_limit: f64::INFINITY,
+                ..RecoveryPolicy::default()
+            },
+        ] {
+            assert!(RecoveringBasis::factor(array![[1.]], policy).is_err());
+        }
+    }
+
+    #[test]
     fn test_basis_single_column_replacement_normal_solve() {
         use super::basis_probe::{Basis, Direction};
 
