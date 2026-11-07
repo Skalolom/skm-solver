@@ -1,9 +1,16 @@
 # Experimental sparse basis solves
 
-This is tickets 01–03's numerical experiment, not a production LP solver. It
+This is tickets 01–04's numerical experiment, not a production LP solver. It
 checks initial sparse LU solves and accumulated eta updates against independently
 assembled current bases and fresh sparse LU factorizations. Run it from the
-repository root:
+repository root.
+
+The completed [basis-v1 measurement study](numerical-foundation-report.md)
+records repeated timings, update-limit comparisons, retained failures, and the
+provisional backend verdict. Run it with
+`cargo run --locked --release -- --basis-benchmark`. Its retained strong-scaling
+failure intentionally gives exit code 1; the report explains the unresolved
+accuracy gate. The commands below are the earlier correctness demonstrations:
 
 ```sh
 cargo run --locked --release -- --basis-probe
@@ -92,8 +99,8 @@ or conversion work. Successful factorization time is repeated on both direction
 rows for context and must not be summed twice.
 
 These are initial single-shot observations without warm-up, repetition, or a
-performance gate. Ticket 04 supplies a repeatable measurement study and backend
-verdict after eta updates and recovery exist.
+performance gate. Ticket 04's [retained measurement study](numerical-foundation-report.md)
+now supplies repeated observations and a conditional backend verdict.
 
 ## Initial observation — 2026-11-06
 
@@ -216,7 +223,8 @@ Single-shot observations at the **last replacement** of each sequence, in ns:
 These synthetic sequences demonstrate accurate updates over short chains. They
 do not establish production robustness, a refactorization threshold, a speedup,
 or backend adoption. Timings include cold-start and measurement noise; repeated
-measurements and the numerical-foundation assessment remain ticket 04.
+measurements and the numerical-foundation assessment are retained in
+[ticket 04's report](numerical-foundation-report.md).
 
 Validation for ticket 02: `cargo check --locked`, focused basis regressions,
 `cargo test --locked` (13 tests), `cargo fmt --check`,
@@ -336,8 +344,9 @@ normalized backward error and known-solution error still pass. The strict-zero
 case is intentionally artificial: it proves that failed accuracy checks remain
 failures after a fresh factorization and that recovery never loosens tolerance.
 No universal conditioning threshold, production recovery policy, or backend
-adoption verdict follows from these small synthetic examples. Ticket 04 retains
-the repeated measurements and numerical-foundation assessment.
+adoption verdict follows from these small synthetic examples. Ticket 04's
+[report](numerical-foundation-report.md) retains the repeated measurements and
+numerical-foundation assessment, including the unresolved scaling failure.
 
 Validation for ticket 03: `cargo check --locked`, focused basis regressions,
 `cargo test --locked` (20 tests), `cargo fmt --check`,

@@ -19,11 +19,33 @@ pub enum Direction {
     Transpose,
 }
 
+/// Successful numerical work and validation, excluding import and glue costs.
+/// Full unit-RHS validation is counted wholly as validation, including its solves.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct PhaseTimes {
+    pub factorization: Duration,
+    pub lu_solve: Duration,
+    pub eta_apply: Duration,
+    pub update_build: Duration,
+    pub validation: Duration,
+}
+
+impl std::ops::AddAssign for PhaseTimes {
+    fn add_assign(&mut self, rhs: Self) {
+        self.factorization += rhs.factorization;
+        self.lu_solve += rhs.lu_solve;
+        self.eta_apply += rhs.eta_apply;
+        self.update_build += rhs.update_build;
+        self.validation += rhs.validation;
+    }
+}
+
 pub struct SolveReport {
     pub values: Array1<f64>,
     pub residual_inf: f64,
     pub backward_error: f64,
     pub solve_time: Duration,
+    pub phases: PhaseTimes,
 }
 
 struct Eta {
@@ -103,10 +125,21 @@ impl Basis {
     /// Replace an actual basis column, retaining the starting LU. Failed
     /// replacements leave both the current columns and the update chain intact.
     pub fn replace_column(&mut self, position: usize, column: &Array1<f64>) -> Result<(), String> {
+        self.replace_column_timed(position, column).map(|_| ())
+    }
+
+    fn replace_column_timed(
+        &mut self,
+        position: usize,
+        column: &Array1<f64>,
+    ) -> Result<PhaseTimes, String> {
         if position >= self.matrix.ncols() {
             return Err("replacement position is outside the basis".into());
         }
-        let transformed = self.solve(column, Direction::Normal)?.values;
+        let report = self.solve(column, Direction::Normal)?;
+        let mut phases = report.phases;
+        let transformed = report.values;
+        let start = Instant::now();
         let norm = transformed.iter().fold(0_f64, |m, v| m.max(v.abs()));
         let pivot = transformed[position];
         // A relative cutoff is an experimental rejection criterion, not an LP
@@ -121,7 +154,8 @@ impl Basis {
             column: transformed,
         });
         self.matrix.column_mut(position).assign(column);
-        Ok(())
+        phases.update_build = start.elapsed();
+        Ok(phases)
     }
 
     pub fn solve(&self, rhs: &Array1<f64>, direction: Direction) -> Result<SolveReport, String> {
@@ -130,7 +164,9 @@ impl Basis {
         }
         let mut rhs_mat = Mat::from_fn(rhs.len(), 1, |i, _| rhs[i]);
         let start = Instant::now();
-        if matches!(direction, Direction::Transpose) {
+        let mut phases = PhaseTimes::default();
+        if matches!(direction, Direction::Transpose) && !self.updates.is_empty() {
+            let eta_start = Instant::now();
             // B_k^-T = B_0^-T E_1^-T ... E_k^-T: newest eta acts first,
             // before the starting transpose solve (not after it).
             for eta in self.updates.iter().rev() {
@@ -145,13 +181,17 @@ impl Basis {
                     return Err("transpose eta application returned nonfinite values".into());
                 }
             }
+            phases.eta_apply += eta_start.elapsed();
         }
+        let lu_start = Instant::now();
         let solution = match direction {
             Direction::Normal => self.lu.solve(&rhs_mat),
             Direction::Transpose => self.lu.solve_transpose(&rhs_mat),
         };
+        phases.lu_solve = lu_start.elapsed();
         let mut values = Array1::from_iter((0..rhs.len()).map(|i| solution[(i, 0)]));
-        if matches!(direction, Direction::Normal) {
+        if matches!(direction, Direction::Normal) && !self.updates.is_empty() {
+            let eta_start = Instant::now();
             // B_k = B_0 E_1 ... E_k, hence apply inverse etas oldest first.
             for eta in &self.updates {
                 let value = values[eta.position] / eta.column[eta.position];
@@ -162,8 +202,10 @@ impl Basis {
                 }
                 values[eta.position] = value;
             }
+            phases.eta_apply += eta_start.elapsed();
         }
         let solve_time = start.elapsed();
+        let validation_start = Instant::now();
         if values.iter().any(|v| !v.is_finite()) {
             return Err("sparse solve returned nonfinite values".into());
         }
@@ -197,11 +239,13 @@ impl Basis {
                 "inaccurate solve: residual_inf={residual_inf:e}, backward_error={backward_error:e}"
             ));
         }
+        phases.validation = validation_start.elapsed();
         Ok(SolveReport {
             values,
             residual_inf,
             backward_error,
             solve_time,
+            phases,
         })
     }
 }
@@ -238,6 +282,7 @@ pub struct RecoveryDiagnostics {
     pub attempts: usize,
     pub refactorizations: usize,
     pub last_refactor_time: Duration,
+    pub phases: PhaseTimes,
 }
 
 /// Policy-controlled basis operations. Raw Basis remains the comparison path.
@@ -245,6 +290,7 @@ pub struct RecoveringBasis {
     basis: Basis,
     policy: RecoveryPolicy,
     diagnostics: RecoveryDiagnostics,
+    pub initial_phases: PhaseTimes,
 }
 
 impl RecoveringBasis {
@@ -252,6 +298,7 @@ impl RecoveringBasis {
         self.diagnostics.last_trigger = None;
         self.diagnostics.last_check_error = None;
         self.diagnostics.last_refactor_time = Duration::ZERO;
+        self.diagnostics.phases = PhaseTimes::default();
     }
 
     pub fn factor(matrix: Array2<f64>, policy: RecoveryPolicy) -> Result<Self, String> {
@@ -263,11 +310,18 @@ impl RecoveringBasis {
             policy.backward_error_limit,
             policy.pivot_ratio_limit,
         )?;
+        let start = Instant::now();
         Self::validate(&basis).map_err(|error| format!("initial numerical failure: {error}"))?;
+        let initial_phases = PhaseTimes {
+            factorization: basis.factorization_time,
+            validation: start.elapsed(),
+            ..PhaseTimes::default()
+        };
         Ok(Self {
             basis,
             policy,
             diagnostics: RecoveryDiagnostics::default(),
+            initial_phases,
         })
     }
 
@@ -304,7 +358,11 @@ impl RecoveringBasis {
                 self.policy.pivot_ratio_limit,
             )?;
             self.diagnostics.refactorizations += 1;
-            Self::validate(&fresh)?;
+            self.diagnostics.phases.factorization += fresh.factorization_time;
+            let start = Instant::now();
+            let validation = Self::validate(&fresh);
+            self.diagnostics.phases.validation += start.elapsed();
+            validation?;
             Ok(fresh)
         })();
         self.diagnostics.last_refactor_time = start.elapsed();
@@ -328,8 +386,11 @@ impl RecoveringBasis {
             self.basis = fresh;
             return Ok(());
         }
-        match self.basis.replace_column(position, column) {
-            Ok(()) => Ok(()),
+        match self.basis.replace_column_timed(position, column) {
+            Ok(phases) => {
+                self.diagnostics.phases += phases;
+                Ok(())
+            }
             Err(error) => {
                 self.diagnostics.last_check_error = Some(error.clone());
                 let mut candidate = self.basis.matrix.clone();
@@ -353,7 +414,10 @@ impl RecoveringBasis {
             return Err("right-hand side must have the basis dimension and finite values".into());
         }
         match self.basis.solve(rhs, direction) {
-            Ok(report) => Ok(report),
+            Ok(report) => {
+                self.diagnostics.phases += report.phases;
+                Ok(report)
+            }
             Err(error) => {
                 self.diagnostics.last_check_error = Some(error.clone());
                 let fresh = self
@@ -361,6 +425,7 @@ impl RecoveringBasis {
                     .map_err(|recovery| format!("{recovery}; original check: {error}"))?;
                 let report = fresh.solve(rhs, direction)
                     .map_err(|recovery| format!("numerical failure: fresh solve after one refactorization attempt failed: {recovery}; original check: {error}"))?;
+                self.diagnostics.phases += report.phases;
                 self.basis = fresh;
                 Ok(report)
             }

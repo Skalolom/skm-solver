@@ -5,11 +5,600 @@ use crate::simplex::basis_probe::{
 };
 use crate::simplex::{SimplexResult, SimplexSolver};
 use ndarray::{Array1, Array2, array};
-use std::time::Instant;
+use std::collections::BTreeMap;
+use std::time::{Duration, Instant};
 
 const KNOWN_SOLUTION_ERROR_LIMIT: f64 = 1e-10;
 
+const BENCHMARK_VERSION: &str = "basis-v1";
+const BENCHMARK_WARMUPS: usize = 2;
+const BENCHMARK_REPEATS: usize = 7;
+const BENCHMARK_PHASES: [&str; 15] = [
+    "initial_wall",
+    "initial_lu",
+    "normal_lu",
+    "normal_eta",
+    "transpose_lu",
+    "transpose_eta",
+    "update_transform",
+    "update_build",
+    "refactor_lu",
+    "refactor_wall",
+    "recovery_wall",
+    "internal_validation",
+    "independent_validation",
+    "operations_wall",
+    "total",
+];
+
+struct BasisWorkload {
+    name: String,
+    initial: Array2<f64>,
+    replacements: Vec<(usize, Array1<f64>)>,
+    known: Array1<f64>,
+}
+
+fn benchmark_workloads() -> Vec<BasisWorkload> {
+    let mut cases = vec![BasisWorkload {
+        name: "permuted-3".into(),
+        initial: array![[0., 2., 0.], [0., 0., 3.], [4., 5., 6.]],
+        replacements: vec![
+            (0, array![1., 1., 4.]),
+            (2, array![1., -2., 3.]),
+            (0, array![2., 0., 1.]),
+            (1, array![-1., 3., 2.]),
+        ],
+        known: array![1., -2., 3.],
+    }];
+    for (n, width, length, scale_power) in [
+        (16, 3, 8, 0),
+        (64, 3, 32, 0),
+        (128, 3, 64, 0),
+        (64, 9, 32, 0),
+        (64, 3, 32, 1),
+        (64, 3, 32, 2),
+    ] {
+        let row_scale = |i: usize| {
+            if scale_power != 0 {
+                10_f64.powi(scale_power * ((i % 7) as i32 - 3))
+            } else {
+                1.
+            }
+        };
+        let diagonal = |i: usize| 2. * width as f64 + 1. + (i % 5) as f64 / 10.;
+        let mut initial = Array2::zeros((n, n));
+        for i in 0..n {
+            initial[[i, i]] = row_scale(i) * diagonal(i);
+            for k in 1..width {
+                initial[[i, (i + k) % n]] =
+                    row_scale(i) * if k % 2 == 0 { 1. } else { -1. } / (k + 1) as f64;
+            }
+        }
+        let replacements = (0..length)
+            .map(|step| {
+                let p = (7 * step + step / 3) % n;
+                let mut column = Array1::zeros(n);
+                column[p] = row_scale(p) * (diagonal(p) + (step % 7 + 1) as f64 / 20.);
+                for k in 1..width {
+                    let row = (p + k) % n;
+                    column[row] = row_scale(row) * if k % 2 == 0 { 0.25 } else { -0.25 } / k as f64;
+                }
+                (p, column)
+            })
+            .collect();
+        cases.push(BasisWorkload {
+            name: format!("cyclic-{n}-width{width}-steps{length}-scale-power{scale_power}"),
+            initial,
+            replacements,
+            known: Array1::from_iter((0..n).map(|i| ((3 * i + 1) % 11) as f64 / 2. - 2.5)),
+        });
+    }
+    cases
+}
+
+#[derive(Default)]
+struct AccuracyMaxima {
+    residual: f64,
+    backward: f64,
+    known: f64,
+    disagreement: f64,
+}
+
+/// Independent equations use actual supplied columns, never factors or etas.
+fn independent_accuracy(
+    current: &Array2<f64>,
+    direction: Direction,
+    rhs: &Array1<f64>,
+    known: &Array1<f64>,
+    values: &Array1<f64>,
+    limit: f64,
+) -> Result<AccuracyMaxima, String> {
+    let matrix = match direction {
+        Direction::Normal => current.view(),
+        Direction::Transpose => current.t(),
+    };
+    let residual = &matrix.dot(values) - rhs;
+    if values.iter().chain(residual.iter()).any(|v| !v.is_finite()) {
+        return Err("independent equations contain nonfinite values".into());
+    }
+    let residual_inf = residual.iter().fold(0_f64, |m, v| m.max(v.abs()));
+    let matrix_norm = matrix
+        .rows()
+        .into_iter()
+        .map(|row| row.iter().map(|v| v.abs()).sum::<f64>())
+        .fold(0_f64, f64::max);
+    let x_norm = values.iter().fold(0_f64, |m, v| m.max(v.abs()));
+    let rhs_norm = rhs.iter().fold(0_f64, |m, v| m.max(v.abs()));
+    let scale = matrix_norm * x_norm + rhs_norm;
+    let backward = if scale == 0. {
+        residual_inf
+    } else {
+        residual_inf / scale
+    };
+    let known_norm = known.iter().fold(1_f64, |m, v| m.max(v.abs()));
+    let known_error = (values - known).iter().fold(0_f64, |m, v| m.max(v.abs())) / known_norm;
+    if !scale.is_finite()
+        || !backward.is_finite()
+        || !known_error.is_finite()
+        || backward > limit
+        || known_error > KNOWN_SOLUTION_ERROR_LIMIT
+    {
+        return Err(format!(
+            "independent accuracy failed: residual={residual_inf:e} backward={backward:e} known={known_error:e} limit={limit:e}"
+        ));
+    }
+    Ok(AccuracyMaxima {
+        residual: residual_inf,
+        backward,
+        known: known_error,
+        disagreement: 0.,
+    })
+}
+
+struct BenchmarkSample {
+    times: BTreeMap<&'static str, Duration>,
+    accuracy: AccuracyMaxima,
+    solves: usize,
+    expected_failures: usize,
+    attempts: usize,
+    refactors: usize,
+    errors: Vec<String>,
+    events: Vec<String>,
+    answers: Vec<Array1<f64>>,
+}
+
+impl BenchmarkSample {
+    fn new() -> Self {
+        Self {
+            times: BENCHMARK_PHASES
+                .into_iter()
+                .map(|phase| (phase, Duration::ZERO))
+                .collect(),
+            accuracy: AccuracyMaxima::default(),
+            solves: 0,
+            expected_failures: 0,
+            attempts: 0,
+            refactors: 0,
+            errors: Vec::new(),
+            events: Vec::new(),
+            answers: Vec::new(),
+        }
+    }
+
+    fn initialize(
+        &mut self,
+        matrix: &Array2<f64>,
+        policy: RecoveryPolicy,
+    ) -> Result<RecoveringBasis, String> {
+        let start = Instant::now();
+        let result = RecoveringBasis::factor(matrix.clone(), policy);
+        self.times.insert("initial_wall", start.elapsed());
+        if let Ok(basis) = &result {
+            self.times
+                .insert("initial_lu", basis.initial_phases.factorization);
+            *self.times.get_mut("internal_validation").unwrap() += basis.initial_phases.validation;
+        }
+        result
+    }
+
+    fn record_operation(
+        &mut self,
+        basis: &RecoveringBasis,
+        elapsed: Duration,
+        direction: Option<Direction>,
+    ) {
+        let d = basis.diagnostics();
+        let p = d.phases;
+        *self.times.get_mut("operations_wall").unwrap() += elapsed;
+        *self.times.get_mut("refactor_lu").unwrap() += p.factorization;
+        *self.times.get_mut("internal_validation").unwrap() += p.validation;
+        let (lu, eta) = match direction {
+            Some(Direction::Normal) => ("normal_lu", "normal_eta"),
+            Some(Direction::Transpose) => ("transpose_lu", "transpose_eta"),
+            None => ("update_transform", "update_transform"),
+        };
+        *self.times.get_mut(lu).unwrap() += p.lu_solve;
+        *self.times.get_mut(eta).unwrap() += p.eta_apply;
+        *self.times.get_mut("update_build").unwrap() += p.update_build;
+        match d.last_trigger {
+            Some(RefactorTrigger::UpdateLimit) => {
+                *self.times.get_mut("refactor_wall").unwrap() += d.last_refactor_time
+            }
+            Some(trigger) => {
+                *self.times.get_mut("recovery_wall").unwrap() += elapsed;
+                self.events.push(format!(
+                    "trigger={trigger:?} original_check={:?}",
+                    d.last_check_error
+                ));
+            }
+            None => {}
+        }
+        self.attempts = d.attempts;
+        self.refactors = d.refactorizations;
+    }
+
+    fn solve(
+        &mut self,
+        basis: &mut RecoveringBasis,
+        current: &Array2<f64>,
+        direction: Direction,
+        rhs: &Array1<f64>,
+        known: &Array1<f64>,
+        limit: f64,
+    ) -> Result<(), String> {
+        let start = Instant::now();
+        let report = basis.solve(rhs, direction);
+        self.record_operation(basis, start.elapsed(), Some(direction));
+        let report = report?;
+        let start = Instant::now();
+        let accuracy = independent_accuracy(current, direction, rhs, known, &report.values, limit);
+        *self.times.get_mut("independent_validation").unwrap() += start.elapsed();
+        let accuracy = accuracy?;
+        self.accuracy.residual = self.accuracy.residual.max(accuracy.residual);
+        self.accuracy.backward = self.accuracy.backward.max(accuracy.backward);
+        self.accuracy.known = self.accuracy.known.max(accuracy.known);
+        self.solves += 1;
+        self.answers.push(report.values);
+        Ok(())
+    }
+}
+
+fn benchmark_sequence(
+    case: &BasisWorkload,
+    limit: usize,
+    reference: Option<&[Array1<f64>]>,
+) -> BenchmarkSample {
+    let start = Instant::now();
+    let mut sample = BenchmarkSample::new();
+    let result = (|| {
+        let mut current = case.initial.clone();
+        let mut basis = sample.initialize(
+            &current,
+            RecoveryPolicy {
+                max_updates: limit,
+                ..RecoveryPolicy::default()
+            },
+        )?;
+        for step in 0..=case.replacements.len() {
+            if step > 0 {
+                let (p, column) = &case.replacements[step - 1];
+                let start = Instant::now();
+                let replacement = basis.replace_column(*p, column);
+                sample.record_operation(&basis, start.elapsed(), None);
+                replacement?;
+                current.column_mut(*p).assign(column);
+            }
+            for direction in [Direction::Normal, Direction::Transpose] {
+                let rhs = match direction {
+                    Direction::Normal => current.dot(&case.known),
+                    Direction::Transpose => current.t().dot(&case.known),
+                };
+                sample.solve(
+                    &mut basis,
+                    &current,
+                    direction,
+                    &rhs,
+                    &case.known,
+                    BACKWARD_ERROR_LIMIT,
+                )?;
+                if let Some(reference) = reference {
+                    let validation_start = Instant::now();
+                    let index = sample.answers.len() - 1;
+                    let expected = reference
+                        .get(index)
+                        .ok_or("missing full-refactorization comparison")?;
+                    let scale = case.known.iter().fold(1_f64, |m, v| m.max(v.abs()));
+                    let difference = (&sample.answers[index] - expected)
+                        .iter()
+                        .fold(0_f64, |m, v| m.max(v.abs()))
+                        / scale;
+                    sample.accuracy.disagreement = sample.accuracy.disagreement.max(difference);
+                    *sample.times.get_mut("independent_validation").unwrap() +=
+                        validation_start.elapsed();
+                    if !difference.is_finite() || difference > KNOWN_SOLUTION_ERROR_LIMIT {
+                        return Err(format!("full-refactorization disagreement={difference:e}"));
+                    }
+                }
+            }
+        }
+        Ok(())
+    })();
+    if let Err(error) = result {
+        sample.errors.push(error);
+    }
+    sample.times.insert("total", start.elapsed());
+    sample
+}
+
+fn benchmark_recovery(case: &RecoveryCase) -> BenchmarkSample {
+    let start = Instant::now();
+    let mut sample = BenchmarkSample::new();
+    let result = (|| {
+        let mut current = case.initial.clone();
+        let mut basis = sample.initialize(&current, case.policy)?;
+        for (action, expectation) in &case.steps {
+            let result = match action {
+                RecoveryAction::Replace(p, column) => {
+                    let start = Instant::now();
+                    let result = basis.replace_column(*p, column);
+                    sample.record_operation(&basis, start.elapsed(), None);
+                    if result.is_ok() {
+                        current.column_mut(*p).assign(column);
+                    }
+                    result
+                }
+                RecoveryAction::Solve(direction, rhs, known) => sample.solve(
+                    &mut basis,
+                    &current,
+                    *direction,
+                    rhs,
+                    known,
+                    case.policy.backward_error_limit,
+                ),
+            };
+            if !expectation.matches(&result, basis.diagnostics().last_trigger) {
+                sample.errors.push(format!(
+                    "unexpected outcome: trigger={:?} result={result:?}",
+                    basis.diagnostics().last_trigger
+                ));
+            }
+            if let Err(error) = result {
+                if matches!(expectation, RecoveryExpectation::Failure(_)) {
+                    sample.expected_failures += 1;
+                }
+                sample
+                    .events
+                    .push(format!("outcome=NUMERICAL_FAILURE error={error}"));
+            }
+            if matches!(action, RecoveryAction::Replace(..)) {
+                let known = Array1::from_iter(
+                    (0..current.nrows()).map(|i| if i % 2 == 0 { 1. } else { -2. }),
+                );
+                for direction in [Direction::Normal, Direction::Transpose] {
+                    let rhs = match direction {
+                        Direction::Normal => current.dot(&known),
+                        Direction::Transpose => current.t().dot(&known),
+                    };
+                    if let Err(error) = sample.solve(
+                        &mut basis,
+                        &current,
+                        direction,
+                        &rhs,
+                        &known,
+                        case.policy.backward_error_limit,
+                    ) {
+                        sample.errors.push(error);
+                    }
+                }
+            }
+        }
+        Ok(())
+    })();
+    if let Err(error) = result {
+        sample.errors.push(error);
+    }
+    sample.times.insert("total", start.elapsed());
+    sample
+}
+
+fn print_benchmark_sample(case: &str, path: &str, repeat: usize, sample: &BenchmarkSample) {
+    let times = sample
+        .times
+        .iter()
+        .map(|(phase, time)| format!("{phase}:{}", time.as_nanos()))
+        .collect::<Vec<_>>()
+        .join(",");
+    println!(
+        "sample case={case} path={path} repeat={repeat} status={} solves={} expected_numerical_failures={} attempts={} refactors={} max_residual={:e} max_backward={:e} max_known={:e} max_disagreement={:e} times_ns={times} errors={:?} events={:?}",
+        if sample.errors.is_empty() {
+            "PASS"
+        } else {
+            "FAIL"
+        },
+        sample.solves,
+        sample.expected_failures,
+        sample.attempts,
+        sample.refactors,
+        sample.accuracy.residual,
+        sample.accuracy.backward,
+        sample.accuracy.known,
+        sample.accuracy.disagreement,
+        sample.errors,
+        sample.events
+    );
+}
+
+fn print_benchmark_summary(case: &str, path: &str, samples: &[BenchmarkSample]) {
+    let failed = samples.iter().filter(|s| !s.errors.is_empty()).count();
+    println!(
+        "summary case={case} path={path} trials={} failed_trials={failed} expected_numerical_failures={}",
+        samples.len(),
+        samples.iter().map(|s| s.expected_failures).sum::<usize>()
+    );
+    for phase in BENCHMARK_PHASES {
+        let mut times: Vec<_> = samples.iter().map(|s| s.times[phase].as_nanos()).collect();
+        times.sort_unstable();
+        println!(
+            "timing case={case} path={path} phase={phase} min_ns={} median_ns={} max_ns={}",
+            times[0],
+            times[times.len() / 2],
+            times[times.len() - 1]
+        );
+    }
+}
+
+fn run_basis_benchmark() -> bool {
+    if cfg!(debug_assertions) {
+        eprintln!("basis benchmark requires cargo run --locked --release -- --basis-benchmark");
+        return false;
+    }
+    let experiment_start = Instant::now();
+    faer::set_global_parallelism(faer::Par::Seq);
+    println!(
+        "benchmark version={BENCHMARK_VERSION} faer=0.24.4 f64 threads=1 warmups={BENCHMARK_WARMUPS} measured_repeats={BENCHMARK_REPEATS} target={}-{} debug_assertions={}",
+        std::env::consts::ARCH,
+        std::env::consts::OS,
+        cfg!(debug_assertions)
+    );
+    println!(
+        "settings backward_error_limit={BACKWARD_ERROR_LIMIT:e} known_solution_error_limit={KNOWN_SOLUTION_ERROR_LIMIT:e} policy={:?}; build: default Cargo release profile; runtime metadata cannot identify a prebuilt binary's compiler or flags",
+        RecoveryPolicy::default()
+    );
+    for (command, args) in [
+        ("rustc", vec!["-Vv"]),
+        ("cargo", vec!["-V"]),
+        ("sw_vers", vec![]),
+        (
+            "sysctl",
+            vec!["-n", "machdep.cpu.brand_string", "hw.memsize", "hw.ncpu"],
+        ),
+    ] {
+        match std::process::Command::new(command).args(args).output() {
+            Ok(output) if output.status.success() => println!(
+                "metadata {command}:\n{}",
+                String::from_utf8_lossy(&output.stdout)
+            ),
+            _ => println!("metadata {command}: unavailable; record separately"),
+        }
+    }
+    for key in [
+        "RUSTFLAGS",
+        "CARGO_ENCODED_RUSTFLAGS",
+        "CARGO_PROFILE_RELEASE_OPT_LEVEL",
+        "CARGO_PROFILE_RELEASE_LTO",
+    ] {
+        println!(
+            "runtime_build_environment {key}={:?}",
+            std::env::var(key).ok()
+        );
+    }
+    let limits = [1, 4, 16, usize::MAX];
+    let labels = ["full", "limit4", "limit16", "unlimited"];
+    let mut passed = true;
+    for case in benchmark_workloads() {
+        println!(
+            "workload case={} n={} initial_nnz={} replacements={} known={:?}",
+            case.name,
+            case.initial.nrows(),
+            case.initial.iter().filter(|&&v| v != 0.).count(),
+            case.replacements.len(),
+            case.known.to_vec()
+        );
+        let reference = benchmark_sequence(&case, 1, None);
+        print_benchmark_sample(&case.name, "reference-preflight", 0, &reference);
+        passed &= reference.errors.is_empty();
+        let reference_answers = if reference.errors.is_empty() {
+            Some(reference.answers.as_slice())
+        } else {
+            println!(
+                "case={} comparisons=FAIL missing_reliable_full_reference; all paths still measured",
+                case.name
+            );
+            None
+        };
+        let mut samples: Vec<Vec<BenchmarkSample>> =
+            (0..limits.len()).map(|_| Vec::new()).collect();
+        for repeat in 0..BENCHMARK_WARMUPS + BENCHMARK_REPEATS {
+            // Rotate path order across trials to reduce consistent order bias.
+            for order in 0..limits.len() {
+                let index = (order + repeat) % limits.len();
+                let mut sample = benchmark_sequence(&case, limits[index], reference_answers);
+                if reference_answers.is_none() {
+                    sample
+                        .errors
+                        .push("missing reliable full-refactorization comparison".into());
+                }
+                passed &= sample.errors.is_empty();
+                if repeat < BENCHMARK_WARMUPS {
+                    println!(
+                        "warmup case={} path={} iteration={repeat} status={} errors={:?}",
+                        case.name,
+                        labels[index],
+                        if sample.errors.is_empty() {
+                            "PASS"
+                        } else {
+                            "FAIL"
+                        },
+                        sample.errors
+                    );
+                } else {
+                    print_benchmark_sample(
+                        &case.name,
+                        labels[index],
+                        repeat - BENCHMARK_WARMUPS,
+                        &sample,
+                    );
+                    samples[index].push(sample);
+                }
+            }
+        }
+        for (index, samples) in samples.iter().enumerate() {
+            print_benchmark_summary(&case.name, labels[index], samples);
+        }
+    }
+    for case in recovery_cases() {
+        println!(
+            "recovery_workload case={} policy={:?}",
+            case.name, case.policy
+        );
+        let mut samples = Vec::new();
+        for repeat in 0..BENCHMARK_WARMUPS + BENCHMARK_REPEATS {
+            let sample = benchmark_recovery(&case);
+            passed &= sample.errors.is_empty();
+            if repeat < BENCHMARK_WARMUPS {
+                println!(
+                    "warmup case={} path=recovery iteration={repeat} status={} expected_numerical_failures={} errors={:?}",
+                    case.name,
+                    if sample.errors.is_empty() {
+                        "PASS"
+                    } else {
+                        "FAIL"
+                    },
+                    sample.expected_failures,
+                    sample.errors
+                );
+            } else {
+                print_benchmark_sample(case.name, "recovery", repeat - BENCHMARK_WARMUPS, &sample);
+                samples.push(sample);
+            }
+        }
+        print_benchmark_summary(case.name, "recovery", &samples);
+    }
+    println!(
+        "experiment version={BENCHMARK_VERSION} status={} total_ns={} (includes metadata, workload generation, preflight, warmups, measurement, validation, and reporting)",
+        if passed { "PASS" } else { "FAIL" },
+        experiment_start.elapsed().as_nanos()
+    );
+    passed
+}
+
 fn main() {
+    if std::env::args().nth(1).as_deref() == Some("--basis-benchmark") {
+        if !run_basis_benchmark() {
+            std::process::exit(1);
+        }
+        return;
+    }
     if std::env::args().nth(1).as_deref() == Some("--basis-recovery-probe") {
         if !run_recovery_probe() {
             std::process::exit(1);
@@ -48,29 +637,48 @@ fn main() {
     }
 }
 
+#[derive(Clone)]
 enum RecoveryAction {
     Replace(usize, Array1<f64>),
     Solve(Direction, Array1<f64>, Array1<f64>),
 }
 
+#[derive(Clone, Copy)]
 enum RecoveryExpectation {
     Normal,
     Refactor(RefactorTrigger),
     Failure(RefactorTrigger),
 }
 
-fn run_recovery_probe() -> bool {
+impl RecoveryExpectation {
+    fn matches(self, result: &Result<(), String>, trigger: Option<RefactorTrigger>) -> bool {
+        match self {
+            Self::Normal => result.is_ok() && trigger.is_none(),
+            Self::Refactor(expected) => result.is_ok() && trigger == Some(expected),
+            Self::Failure(expected) => {
+                result
+                    .as_ref()
+                    .is_err_and(|e| e.contains("numerical failure"))
+                    && trigger == Some(expected)
+            }
+        }
+    }
+}
+
+struct RecoveryCase {
+    name: &'static str,
+    initial: Array2<f64>,
+    policy: RecoveryPolicy,
+    steps: Vec<(RecoveryAction, RecoveryExpectation)>,
+}
+
+fn recovery_cases() -> Vec<RecoveryCase> {
     use RecoveryAction::{Replace, Solve};
     use RecoveryExpectation::{Failure, Normal, Refactor};
     use RefactorTrigger::{ReplacementCheck, SolveCheck, UpdateLimit};
 
-    faer::set_global_parallelism(faer::Par::Seq);
-    println!("EXPERIMENTAL basis recovery probe; faer=0.24.4; f64; threads=1");
-    println!(
-        "one fresh-factorization attempt per operation; expected numerical failures remain in output"
-    );
     let policy = RecoveryPolicy::default();
-    let mut passed = 0;
+    let mut cases = Vec::new();
     for (name, config, steps) in [
         (
             "recovery-normal",
@@ -98,27 +706,27 @@ fn run_recovery_probe() -> bool {
             vec![(Replace(0, array![1., 3.]), Failure(ReplacementCheck))],
         ),
     ] {
-        passed += usize::from(run_recovery_case(
+        cases.push(RecoveryCase {
             name,
-            array![[2., 1.], [0., 3.]],
-            config,
+            initial: array![[2., 1.], [0., 3.]],
+            policy: config,
             steps,
-        ));
+        });
     }
-    passed += usize::from(run_recovery_case(
-        "recovery-pivot",
-        array![[1e14, 0.], [0., 1.]],
+    cases.push(RecoveryCase {
+        name: "recovery-pivot",
+        initial: array![[1e14, 0.], [0., 1.]],
         policy,
-        vec![
+        steps: vec![
             (Replace(0, array![1., 1.]), Refactor(ReplacementCheck)),
             (Replace(1, array![1., 2.]), Normal),
         ],
-    ));
-    passed += usize::from(run_recovery_case(
-        "recovery-normal-overflow",
-        array![[1e-150, 0.], [0., 1e-150]],
+    });
+    cases.push(RecoveryCase {
+        name: "recovery-normal-overflow",
+        initial: array![[1e-150, 0.], [0., 1e-150]],
         policy,
-        vec![
+        steps: vec![
             (Replace(0, array![1e150, 0.]), Normal),
             (
                 Solve(Direction::Normal, array![1e200, 1e-150], array![1e50, 1.]),
@@ -126,12 +734,12 @@ fn run_recovery_probe() -> bool {
             ),
             (Replace(1, array![0., 2e-150]), Normal),
         ],
-    ));
-    passed += usize::from(run_recovery_case(
-        "recovery-transpose-overflow",
-        array![[1e150, 0.], [0., 1e150]],
+    });
+    cases.push(RecoveryCase {
+        name: "recovery-transpose-overflow",
+        initial: array![[1e150, 0.], [0., 1e150]],
         policy,
-        vec![
+        steps: vec![
             (Replace(0, array![1e-150, 0.]), Normal),
             (Replace(1, array![0., 1e-150]), Normal),
             (
@@ -144,35 +752,55 @@ fn run_recovery_probe() -> bool {
             ),
             (Replace(1, array![0., 2e-150]), Normal),
         ],
-    ));
-    passed += usize::from(run_recovery_case(
-        "recovery-accuracy-failure",
-        array![[1.]],
-        RecoveryPolicy {
+    });
+    cases.push(RecoveryCase {
+        name: "recovery-accuracy-failure",
+        initial: array![[1.]],
+        policy: RecoveryPolicy {
             backward_error_limit: 0.,
             ..policy
         },
-        vec![
+        steps: vec![
             (Replace(0, array![49.]), Normal),
             (
                 Solve(Direction::Normal, array![1.], array![1. / 49.]),
                 Failure(SolveCheck),
             ),
         ],
-    ));
-    passed += usize::from(run_recovery_case(
-        "recovery-nonfinite-failure",
-        array![[1e-100]],
+    });
+    cases.push(RecoveryCase {
+        name: "recovery-nonfinite-failure",
+        initial: array![[1e-100]],
         policy,
-        vec![(
+        steps: vec![(
             Solve(Direction::Normal, array![1e300], array![0.]),
             Failure(SolveCheck),
         )],
-    ));
+    });
+    cases
+}
+
+fn run_recovery_probe() -> bool {
+    faer::set_global_parallelism(faer::Par::Seq);
+    println!("EXPERIMENTAL basis recovery probe; faer=0.24.4; f64; threads=1");
     println!(
-        "recovery summary: {passed}/8 case expectations passed; three requested operations must report NUMERICAL_FAILURE, never solved"
+        "one fresh-factorization attempt per operation; expected numerical failures remain in output"
     );
-    passed == 8
+    let cases = recovery_cases();
+    let total = cases.len();
+    let mut passed = 0;
+    for case in cases {
+        passed += usize::from(run_recovery_case(
+            case.name,
+            case.initial,
+            case.policy,
+            case.steps,
+        ));
+    }
+    println!(
+        "recovery summary: {passed}/{total} case expectations passed; three requested operations must report NUMERICAL_FAILURE, never solved"
+    );
+    passed == total
 }
 
 /// Executes requested operations while assembling the accepted basis from actual
@@ -217,18 +845,7 @@ fn run_recovery_case(
             ),
         };
         let diagnostics = basis.diagnostics();
-        let expected_matches = match expected {
-            RecoveryExpectation::Normal => result.is_ok() && diagnostics.last_trigger.is_none(),
-            RecoveryExpectation::Refactor(trigger) => {
-                result.is_ok() && diagnostics.last_trigger == Some(trigger)
-            }
-            RecoveryExpectation::Failure(trigger) => {
-                result
-                    .as_ref()
-                    .is_err_and(|e| e.contains("numerical failure"))
-                    && diagnostics.last_trigger == Some(trigger)
-            }
-        };
+        let expected_matches = expected.matches(&result, diagnostics.last_trigger);
         passed &= expected_matches;
         println!(
             "case={name} step={step} outcome={} verification={} updates={} diagnostics={diagnostics:?} error={:?}",
@@ -287,47 +904,15 @@ fn check_recovery_solve(
     limit: f64,
 ) -> Result<(), String> {
     let report = basis.solve(rhs, direction)?;
-    let matrix = match direction {
-        Direction::Normal => current.view(),
-        Direction::Transpose => current.t(),
-    };
-    let residual = &matrix.dot(&report.values) - rhs;
-    let residual_inf = residual.iter().fold(0_f64, |m, v| m.max(v.abs()));
-    let matrix_norm = matrix
-        .rows()
-        .into_iter()
-        .map(|row| row.iter().map(|v| v.abs()).sum::<f64>())
-        .fold(0_f64, f64::max);
-    let x_norm = report.values.iter().fold(0_f64, |m, v| m.max(v.abs()));
-    let rhs_norm = rhs.iter().fold(0_f64, |m, v| m.max(v.abs()));
-    let scale = matrix_norm * x_norm + rhs_norm;
-    let backward_error = if scale == 0. {
-        residual_inf
-    } else {
-        residual_inf / scale
-    };
-    let known_norm = known.iter().fold(1_f64, |m, v| m.max(v.abs()));
-    let known_error = (&report.values - known)
-        .iter()
-        .fold(0_f64, |m, v| m.max(v.abs()))
-        / known_norm;
-    let accurate = report.values.iter().all(|v| v.is_finite())
-        && residual.iter().all(|v| v.is_finite())
-        && [scale, backward_error, known_error]
-            .iter()
-            .all(|v| v.is_finite())
-        && backward_error <= limit
-        && known_error <= KNOWN_SOLUTION_ERROR_LIMIT;
+    let accuracy = independent_accuracy(current, direction, rhs, known, &report.values, limit)?;
     println!(
-        "case={name} direction={direction:?} independent_accuracy={} solve_ns={} residual_inf={residual_inf:e} backward_error={backward_error:e} known_solution_error={known_error:e}",
-        if accurate { "PASS" } else { "FAIL" },
-        report.solve_time.as_nanos()
+        "case={name} direction={direction:?} independent_accuracy=PASS solve_ns={} residual_inf={:e} backward_error={:e} known_solution_error={:e}",
+        report.solve_time.as_nanos(),
+        accuracy.residual,
+        accuracy.backward,
+        accuracy.known
     );
-    if accurate {
-        Ok(())
-    } else {
-        Err("independent current-basis accuracy check failed".into())
-    }
+    Ok(())
 }
 
 /// Runs deterministic correctness workloads and initial single-shot timings.
