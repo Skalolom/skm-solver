@@ -95,12 +95,7 @@ fn run_basis_probe() -> bool {
     for n in [16, 64, 128] {
         // Strict row diagonal dominance ensures nonsingularity. The cyclic
         // off-diagonals are nonsymmetric and require no random-number generator.
-        let mut matrix = Array2::zeros((n, n));
-        for i in 0..n {
-            matrix[[i, i]] = 4. + (i % 5) as f64 / 10.;
-            matrix[[i, (i + 1) % n]] = -1.;
-            matrix[[i, (i + 3) % n]] = 0.5;
-        }
+        let matrix = cyclic_basis(n);
         let known = Array1::from_iter((0..n).map(|i| (i % 7) as f64 - 3.));
         // These products use the original ndarray matrix, never faer factors.
         let normal_rhs = matrix.dot(&known);
@@ -114,8 +109,184 @@ fn run_basis_probe() -> bool {
             known,
         ));
     }
+    total += 1;
+    passed += usize::from(run_eta_sequence(
+        "eta-permuted-3",
+        array![[0., 2., 0.], [0., 0., 3.], [4., 5., 6.]],
+        vec![
+            (0, array![1., 1., 4.]),
+            (2, array![1., -2., 3.]),
+            (0, array![2., 0., 1.]),
+            (1, array![-1., 3., 2.]),
+        ],
+    ));
+    for n in [16, 64, 128] {
+        let initial = cyclic_basis(n);
+        let replacements = [0, n - 1, 0, n / 2, n - 1, 1]
+            .into_iter()
+            .enumerate()
+            .map(|(step, position)| {
+                let mut column = Array1::zeros(n);
+                column[position] = 4.5 + step as f64 / 10.;
+                column[(position + 2) % n] = 0.25;
+                column[(position + 5) % n] = -0.5;
+                (position, column)
+            })
+            .collect();
+        total += 1;
+        passed += usize::from(run_eta_sequence(
+            &format!("eta-cyclic-{n}"),
+            initial,
+            replacements,
+        ));
+    }
     println!("summary: {passed}/{total} cases passed (both solve directions required)");
     passed == total
+}
+
+fn cyclic_basis(n: usize) -> Array2<f64> {
+    let mut matrix = Array2::zeros((n, n));
+    for i in 0..n {
+        matrix[[i, i]] = 4. + (i % 5) as f64 / 10.;
+        matrix[[i, (i + 1) % n]] = -1.;
+        matrix[[i, (i + 3) % n]] = 0.5;
+    }
+    matrix
+}
+
+/// The reference matrix is assembled directly from supplied columns, separately
+/// from Basis's current matrix and its eta representation.
+fn run_eta_sequence(
+    name: &str,
+    mut current: Array2<f64>,
+    replacements: Vec<(usize, Array1<f64>)>,
+) -> bool {
+    let mut updated = match Basis::factor(current.clone()) {
+        Ok(basis) => basis,
+        Err(error) => {
+            println!("case={name} status=FAIL initial_factor_error={error}");
+            return false;
+        }
+    };
+    let n = current.nrows();
+    let known = Array1::from_iter((0..n).map(|i| (i % 7) as f64 - 3.));
+    let mut passed = true;
+    for (position, column) in replacements {
+        let sparse_column: Vec<_> = column
+            .indexed_iter()
+            .filter(|(_, value)| **value != 0.)
+            .map(|(row, &value)| (row, value))
+            .collect();
+        let start = Instant::now();
+        if let Err(error) = updated.replace_column(position, &column) {
+            println!(
+                "case={name} updates={} position={position} column={sparse_column:?} status=FAIL replacement_attempt_ns={} error={error}; remaining sequence aborted",
+                updated.update_count(),
+                start.elapsed().as_nanos()
+            );
+            return false;
+        }
+        let replacement_ns = start.elapsed().as_nanos();
+        current.column_mut(position).assign(&column);
+        let nnz = current.iter().filter(|&&value| value != 0.).count();
+        println!(
+            "case={name} rows={n} cols={n} nnz={nnz} updates={} position={position} column={sparse_column:?} initial_factor_ns={} replacement_ns={replacement_ns}",
+            updated.update_count(),
+            updated.factorization_time.as_nanos()
+        );
+        let start = Instant::now();
+        let fresh = Basis::factor(current.clone());
+        if let Err(error) = &fresh {
+            passed = false;
+            println!(
+                "case={name} updates={} path=fresh-lu status=FAIL factor_attempt_ns={} error={error}",
+                updated.update_count(),
+                start.elapsed().as_nanos()
+            );
+        }
+        for direction in [Direction::Normal, Direction::Transpose] {
+            let matrix = match direction {
+                Direction::Normal => current.view(),
+                Direction::Transpose => current.t(),
+            };
+            let rhs = matrix.dot(&known);
+            let mut solutions = Vec::new();
+            for (path, basis) in [("eta", Some(&updated)), ("fresh-lu", fresh.as_ref().ok())] {
+                let Some(basis) = basis else { continue };
+                let start = Instant::now();
+                match basis.solve(&rhs, direction) {
+                    Ok(report) => {
+                        // Recompute all diagnostics outside the boundary under
+                        // test. A fresh LU agreement alone is not the oracle.
+                        let residual_inf = (&matrix.dot(&report.values) - &rhs)
+                            .iter()
+                            .fold(0_f64, |m, v| m.max(v.abs()));
+                        let matrix_norm = matrix
+                            .rows()
+                            .into_iter()
+                            .map(|row| row.iter().map(|v| v.abs()).sum::<f64>())
+                            .fold(0_f64, f64::max);
+                        let x_norm = report.values.iter().fold(0_f64, |m, v| m.max(v.abs()));
+                        let rhs_norm = rhs.iter().fold(0_f64, |m, v| m.max(v.abs()));
+                        let scale = matrix_norm * x_norm + rhs_norm;
+                        let backward_error = if scale == 0. {
+                            residual_inf
+                        } else {
+                            residual_inf / scale
+                        };
+                        let known_norm = known.iter().fold(1_f64, |m, v| m.max(v.abs()));
+                        let known_error = (&report.values - &known)
+                            .iter()
+                            .fold(0_f64, |m, v| m.max(v.abs()))
+                            / known_norm;
+                        let accurate = [residual_inf, scale, backward_error, known_error]
+                            .iter()
+                            .all(|v| v.is_finite())
+                            && backward_error <= BACKWARD_ERROR_LIMIT
+                            && known_error <= KNOWN_SOLUTION_ERROR_LIMIT;
+                        passed &= accurate;
+                        println!(
+                            "case={name} updates={} direction={direction:?} path={path} status={} factor_ns={} solve_ns={} residual_inf={residual_inf:.6e} backward_error={backward_error:.6e} known_solution_error={known_error:.6e}",
+                            updated.update_count(),
+                            if accurate { "PASS" } else { "FAIL" },
+                            basis.factorization_time.as_nanos(),
+                            report.solve_time.as_nanos()
+                        );
+                        solutions.push(report.values);
+                    }
+                    Err(error) => {
+                        passed = false;
+                        println!(
+                            "case={name} updates={} direction={direction:?} path={path} status=FAIL solve_attempt_ns={} error={error}",
+                            updated.update_count(),
+                            start.elapsed().as_nanos()
+                        );
+                    }
+                }
+            }
+            if solutions.len() == 2 {
+                let known_norm = known.iter().fold(1_f64, |m, v| m.max(v.abs()));
+                let disagreement = (&solutions[0] - &solutions[1])
+                    .iter()
+                    .fold(0_f64, |m, v| m.max(v.abs()))
+                    / known_norm;
+                let agree = disagreement.is_finite() && disagreement <= KNOWN_SOLUTION_ERROR_LIMIT;
+                passed &= agree;
+                println!(
+                    "case={name} updates={} direction={direction:?} comparison={} disagreement={disagreement:.6e}",
+                    updated.update_count(),
+                    if agree { "PASS" } else { "FAIL" }
+                );
+            } else {
+                passed = false;
+                println!(
+                    "case={name} updates={} direction={direction:?} comparison=FAIL error=both_successful_paths_required",
+                    updated.update_count()
+                );
+            }
+        }
+    }
+    passed
 }
 
 fn run_basis_case(

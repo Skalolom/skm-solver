@@ -146,6 +146,158 @@ mod tests {
     use ndarray::array;
 
     #[test]
+    fn test_basis_single_column_replacement_normal_solve() {
+        use super::basis_probe::{Basis, Direction};
+
+        let mut basis = Basis::factor(array![[2., 1.], [0., 3.]]).unwrap();
+        basis.replace_column(0, &array![4., 2.]).unwrap();
+        // The actual current basis is [[4, 1], [2, 3]].
+        let report = basis.solve(&array![2., -4.], Direction::Normal).unwrap();
+        assert!(
+            (&report.values - &array![1., -2.])
+                .iter()
+                .all(|v| v.abs() < 1e-10)
+        );
+        assert!(report.backward_error <= basis_probe::BACKWARD_ERROR_LIMIT);
+    }
+
+    #[test]
+    fn test_basis_column_replacement_transpose_solve() {
+        use super::basis_probe::{Basis, Direction};
+
+        let mut basis = Basis::factor(array![[2., 1.], [0., 3.]]).unwrap();
+        basis.replace_column(0, &array![4., 2.]).unwrap();
+        let report = basis.solve(&array![0., -5.], Direction::Transpose).unwrap();
+        assert!(
+            (&report.values - &array![1., -2.])
+                .iter()
+                .all(|v| v.abs() < 1e-10)
+        );
+        assert!(report.backward_error <= basis_probe::BACKWARD_ERROR_LIMIT);
+    }
+
+    #[test]
+    fn test_basis_multiple_replacements_match_actual_columns_and_fresh_lu() {
+        use super::basis_probe::{Basis, Direction};
+
+        let mut current = array![[0., 2., 0.], [0., 0., 3.], [4., 5., 6.]];
+        let mut updated = Basis::factor(current.clone()).unwrap();
+        // Determinants after each replacement: -3, -7, 16, 25.
+        // The first two etas do not commute; position 0 is changed twice.
+        for (step, (position, column)) in [
+            (0, array![1., 1., 4.]),
+            (2, array![1., -2., 3.]),
+            (0, array![2., 0., 1.]),
+            (1, array![-1., 3., 2.]),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            updated.replace_column(position, &column).unwrap();
+            current.column_mut(position).assign(&column);
+            assert_eq!(updated.update_count(), step + 1);
+            let fresh = Basis::factor(current.clone()).unwrap();
+            for direction in [Direction::Normal, Direction::Transpose] {
+                let matrix = match direction {
+                    Direction::Normal => current.view(),
+                    Direction::Transpose => current.t(),
+                };
+                for known in [array![1., -2., 3.], array![-3., 1., 2.], array![0., 0., 0.]] {
+                    // Independent equations from actual replacement columns,
+                    // never reconstructed from the eta representation.
+                    let rhs = matrix.dot(&known);
+                    let report = updated.solve(&rhs, direction).unwrap();
+                    let reference = fresh.solve(&rhs, direction).unwrap();
+                    for result in [&report, &reference] {
+                        assert!((&result.values - &known).iter().all(|v| v.abs() < 1e-10));
+                        let residual = &matrix.dot(&result.values) - &rhs;
+                        assert!(residual.iter().all(|v| v.is_finite() && v.abs() < 1e-10));
+                        assert!(result.backward_error <= basis_probe::BACKWARD_ERROR_LIMIT);
+                    }
+                    assert!(
+                        (&report.values - &reference.values)
+                            .iter()
+                            .all(|v| v.abs() < 1e-10)
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn test_basis_rejects_unusable_replacements_without_changing_current_basis() {
+        use super::basis_probe::{Basis, Direction};
+
+        let mut basis = Basis::factor(array![[2., 1.], [0., 3.]]).unwrap();
+        basis.replace_column(0, &array![4., 2.]).unwrap();
+        for column in [array![0., 0.], array![1e-14, 1.]] {
+            // Isolate zero and deliberately tiny relative pivots.
+            let mut identity = Basis::factor(Array2::eye(2)).unwrap();
+            assert!(
+                identity
+                    .replace_column(0, &column)
+                    .unwrap_err()
+                    .contains("unusable replacement pivot")
+            );
+        }
+        assert!(
+            basis
+                .replace_column(0, &array![1., 3.])
+                .unwrap_err()
+                .contains("unusable replacement pivot")
+        );
+        for (position, column) in [
+            (2, array![1., 2.]),
+            (0, array![1.]),
+            (0, array![f64::NAN, 2.]),
+            (1, array![1., f64::INFINITY]),
+            (0, array![1e308, -1e308]),
+        ] {
+            assert!(basis.replace_column(position, &column).is_err());
+        }
+        assert_eq!(basis.update_count(), 1);
+        for (direction, rhs) in [
+            (Direction::Normal, array![2., -4.]),
+            (Direction::Transpose, array![0., -5.]),
+        ] {
+            let report = basis.solve(&rhs, direction).unwrap();
+            assert!(
+                (&report.values - &array![1., -2.])
+                    .iter()
+                    .all(|v| v.abs() < 1e-10)
+            );
+        }
+    }
+
+    #[test]
+    fn test_basis_replacement_handles_negative_pivots_and_reports_overflow() {
+        use super::basis_probe::{Basis, Direction};
+
+        let mut basis = Basis::factor(array![[2.]]).unwrap();
+        basis.replace_column(0, &array![-4.]).unwrap();
+        for direction in [Direction::Normal, Direction::Transpose] {
+            let report = basis.solve(&array![8.], direction).unwrap();
+            assert!((report.values[0] + 2.).abs() < 1e-10);
+        }
+
+        let mut tiny = Basis::factor(array![[1.]]).unwrap();
+        assert!(
+            tiny.replace_column(0, &array![1e-320])
+                .unwrap_err()
+                .contains("unusable replacement pivot")
+        );
+        tiny.replace_column(0, &array![1e-308]).unwrap();
+        for direction in [Direction::Normal, Direction::Transpose] {
+            assert!(
+                tiny.solve(&array![1e308], direction)
+                    .err()
+                    .expect("overflow must fail")
+                    .contains("nonfinite")
+            );
+        }
+    }
+
+    #[test]
     fn test_basis_normal_solve_with_required_permutation() {
         use super::basis_probe::{Basis, Direction};
 
