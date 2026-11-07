@@ -1,5 +1,6 @@
 mod simplex;
 
+use crate::simplex::basis_probe::scaling::{ScaledBasis, Scaling, ScalingMode};
 use crate::simplex::basis_probe::{
     BACKWARD_ERROR_LIMIT, Basis, Direction, RecoveringBasis, RecoveryPolicy, RefactorTrigger,
 };
@@ -593,6 +594,12 @@ fn run_basis_benchmark() -> bool {
 }
 
 fn main() {
+    if std::env::args().nth(1).as_deref() == Some("--basis-scaling-probe") {
+        if !run_scaling_probe() {
+            std::process::exit(1);
+        }
+        return;
+    }
     if std::env::args().nth(1).as_deref() == Some("--basis-benchmark") {
         if !run_basis_benchmark() {
             std::process::exit(1);
@@ -635,6 +642,326 @@ fn main() {
         SimplexResult::Unbounded => println!("Problem is unbounded"),
         SimplexResult::Infeasible => println!("Problem is infeasible"),
     }
+}
+
+/// Independent validation uses original columns and the supplied rounded RHS.
+/// A failed known-vector check is retained even when backward error is small.
+fn check_scaled_request(
+    context: &str,
+    basis: &mut ScaledBasis,
+    current: &Array2<f64>,
+    rhs: &Array1<f64>,
+    known: &Array1<f64>,
+    direction: Direction,
+) -> Result<Array1<f64>, String> {
+    let start = Instant::now();
+    let result = basis.solve(rhs, direction);
+    let wall = start.elapsed();
+    let report = match result {
+        Ok(report) => report,
+        Err(error) => {
+            println!(
+                "{context} direction={direction:?} status=FAIL operation_wall_ns={} error={error}",
+                wall.as_nanos()
+            );
+            return Err(error);
+        }
+    };
+    let accuracy = independent_accuracy(
+        current,
+        direction,
+        rhs,
+        known,
+        &report.solve.values,
+        BACKWARD_ERROR_LIMIT,
+    );
+    println!(
+        "{context} direction={direction:?} status={} operation_wall_ns={} rhs_scaling_ns={} numerical_solve_ns={} unscaling_ns={} original_validation_ns={} scaled_backward_error={:e} original_backward_error={:e} original_residual_inf={:e} accuracy={}",
+        if accuracy.is_ok() { "PASS" } else { "FAIL" },
+        wall.as_nanos(),
+        report.rhs_scaling_time.as_nanos(),
+        report.solve.solve_time.as_nanos(),
+        report.unscaling_time.as_nanos(),
+        report.original_validation_time.as_nanos(),
+        report.scaled_backward_error,
+        report.solve.backward_error,
+        report.solve.residual_inf,
+        match &accuracy {
+            Ok(a) => format!("known_solution_error={:e}", a.known),
+            Err(e) => e.clone(),
+        }
+    );
+    accuracy.map(|_| report.solve.values)
+}
+
+fn run_scaling_probe() -> bool {
+    faer::set_global_parallelism(faer::Par::Seq);
+    println!(
+        "EXPERIMENTAL basis-scaling-v1; faer=0.24.4; f64; threads=1; target={}-{}; debug_assertions={}",
+        std::env::consts::ARCH,
+        std::env::consts::OS,
+        cfg!(debug_assertions)
+    );
+    println!(
+        "factors=fixed max_norm_pass=rows_then_columns max_updates=4 backward_error_limit={BACKWARD_ERROR_LIMIT:e} known_solution_error_limit={KNOWN_SOLUTION_ERROR_LIMIT:e}"
+    );
+    println!(
+        "RHS=original_f64_matrix_dot_generating_vector; known_error_measures_generating_vector_recovery_not_certified_error_for_rounded_system; timings=single_shot_not_benchmark"
+    );
+    let mut passed = true;
+    for case in benchmark_workloads() {
+        for mode in [
+            ScalingMode::None,
+            ScalingMode::Rows,
+            ScalingMode::Columns,
+            ScalingMode::RowsAndColumns,
+        ] {
+            // Keep running subsequent cases/modes after any accuracy failure.
+            passed &= run_scaling_sequence(&case, mode);
+        }
+    }
+    for case in recovery_cases() {
+        passed &= run_scaled_recovery_case(case);
+    }
+    passed &= run_scaling_rounding_control();
+    println!(
+        "study=basis-scaling-v1 status={} (failed_accuracy_requests_remain_unresolved)",
+        if passed { "PASS" } else { "FAIL" }
+    );
+    passed
+}
+
+fn run_scaling_rounding_control() -> bool {
+    let current = array![[1., 0.], [1e16, 1.]];
+    let mut basis = match Scaling::equilibrate(&current, ScalingMode::RowsAndColumns)
+        .and_then(|s| ScaledBasis::factor(current.clone(), s, RecoveryPolicy::default()))
+    {
+        Ok(basis) => basis,
+        Err(error) => {
+            println!("case=rhs-rounding-control status=FAIL error={error}");
+            return false;
+        }
+    };
+    let mut passed = true;
+    for (direction, rhs, rounded_answer) in [
+        (Direction::Normal, array![1., 1e16], array![1., 0.]),
+        (Direction::Transpose, array![1e16, 1.], array![0., 1.]),
+    ] {
+        passed &= check_scaled_request(
+            "case=rhs-rounding-control reference=exact_supplied_system",
+            &mut basis,
+            &current,
+            &rhs,
+            &rounded_answer,
+            direction,
+        )
+        .is_ok();
+        passed &= check_scaled_request(
+            "case=rhs-rounding-control reference=generating_vector",
+            &mut basis,
+            &current,
+            &rhs,
+            &array![1., 1.],
+            direction,
+        )
+        .is_err();
+    }
+    println!(
+        "case=rhs-rounding-control scenario_expectations={}",
+        if passed { "PASS" } else { "FAIL" }
+    );
+    passed
+}
+
+fn run_scaling_sequence(case: &BasisWorkload, mode: ScalingMode) -> bool {
+    let context = format!("case={} mode={mode:?}", case.name);
+    let mut current = case.initial.clone();
+    let start = Instant::now();
+    let scaling = match Scaling::equilibrate(&current, mode) {
+        Ok(scaling) => scaling,
+        Err(error) => {
+            println!("{context} status=FAIL stage=factors error={error}");
+            return false;
+        }
+    };
+    let factor_selection = start.elapsed();
+    let start = Instant::now();
+    let mut updated = match ScaledBasis::factor(
+        current.clone(),
+        scaling.clone(),
+        RecoveryPolicy {
+            max_updates: 4,
+            ..RecoveryPolicy::default()
+        },
+    ) {
+        Ok(basis) => basis,
+        Err(error) => {
+            println!(
+                "{context} status=FAIL stage=initial operation_wall_ns={} error={error}",
+                start.elapsed().as_nanos()
+            );
+            return false;
+        }
+    };
+    println!(
+        "{context} stage=initial status=PASS factor_selection_ns={} matrix_scaling_ns={} factor_wall_ns={}",
+        factor_selection.as_nanos(),
+        updated.initial_scaling_time.as_nanos(),
+        start.elapsed().as_nanos()
+    );
+    let mut passed = true;
+    for step in 0..=case.replacements.len() {
+        if step > 0 {
+            let (position, column) = &case.replacements[step - 1];
+            let start = Instant::now();
+            let result = updated.replace_column(*position, column);
+            let d = updated.diagnostics();
+            println!(
+                "{context} step={step} stage=replacement status={} operation_wall_ns={} trigger={:?} attempts={} refactorizations={} column_scaling_ns={} error={:?}",
+                if result.is_ok() { "PASS" } else { "FAIL" },
+                start.elapsed().as_nanos(),
+                d.last_trigger,
+                d.attempts,
+                d.refactorizations,
+                result.as_ref().map_or(0, |t| t.as_nanos()),
+                result.as_ref().err()
+            );
+            if result.is_ok() {
+                current.column_mut(*position).assign(column);
+            } else {
+                passed = false;
+            }
+        }
+        let start = Instant::now();
+        let mut fresh =
+            ScaledBasis::factor(current.clone(), scaling.clone(), RecoveryPolicy::default());
+        println!(
+            "{context} step={step} stage=fresh status={} factor_wall_ns={} matrix_scaling_ns={} error={:?}",
+            if fresh.is_ok() { "PASS" } else { "FAIL" },
+            start.elapsed().as_nanos(),
+            fresh
+                .as_ref()
+                .map_or(0, |b| b.initial_scaling_time.as_nanos()),
+            fresh.as_ref().err()
+        );
+        for direction in [Direction::Normal, Direction::Transpose] {
+            let rhs = match direction {
+                Direction::Normal => current.dot(&case.known),
+                Direction::Transpose => current.t().dot(&case.known),
+            };
+            let updated_answer = check_scaled_request(
+                &format!("{context} step={step} path=eta"),
+                &mut updated,
+                &current,
+                &rhs,
+                &case.known,
+                direction,
+            );
+            let fresh_answer = match &mut fresh {
+                Ok(basis) => check_scaled_request(
+                    &format!("{context} step={step} path=fresh"),
+                    basis,
+                    &current,
+                    &rhs,
+                    &case.known,
+                    direction,
+                ),
+                Err(error) => Err(error.clone()),
+            };
+            match (updated_answer, fresh_answer) {
+                (Ok(a), Ok(b)) => {
+                    let norm = case.known.iter().fold(1_f64, |m, v| m.max(v.abs()));
+                    let disagreement = (&a - &b).iter().fold(0_f64, |m, v| m.max(v.abs())) / norm;
+                    let agree =
+                        disagreement.is_finite() && disagreement <= KNOWN_SOLUTION_ERROR_LIMIT;
+                    println!(
+                        "{context} step={step} direction={direction:?} comparison={} disagreement={disagreement:e}",
+                        if agree { "PASS" } else { "FAIL" }
+                    );
+                    passed &= agree;
+                }
+                _ => {
+                    passed = false;
+                    println!(
+                        "{context} step={step} direction={direction:?} comparison=FAIL reason=two_independently_validated_answers_required"
+                    );
+                }
+            }
+        }
+    }
+    println!(
+        "{context} sequence_status={}",
+        if passed { "PASS" } else { "FAIL" }
+    );
+    passed
+}
+
+fn run_scaled_recovery_case(case: RecoveryCase) -> bool {
+    let context = format!("case=scaled-{} mode=FixedNonidentity", case.name);
+    let n = case.initial.nrows();
+    let scaling = if n == 1 {
+        Scaling::new(array![0.5], array![2.])
+    } else {
+        Scaling::new(array![0.5, 2.], array![2., 0.25])
+    }
+    .unwrap();
+    let mut current = case.initial;
+    let mut basis = match ScaledBasis::factor(current.clone(), scaling, case.policy) {
+        Ok(basis) => basis,
+        Err(error) => {
+            println!("{context} status=FAIL stage=initial error={error}");
+            return false;
+        }
+    };
+    let mut passed = true;
+    for (step, (action, expected)) in case.steps.into_iter().enumerate() {
+        let result = match action {
+            RecoveryAction::Replace(position, column) => {
+                let result = basis.replace_column(position, &column).map(|_| ());
+                if result.is_ok() {
+                    current.column_mut(position).assign(&column);
+                }
+                result
+            }
+            RecoveryAction::Solve(direction, rhs, known) => {
+                check_scaled_request(&context, &mut basis, &current, &rhs, &known, direction)
+                    .map(|_| ())
+            }
+        };
+        let d = basis.diagnostics();
+        let matches = expected.matches(&result, d.last_trigger);
+        println!(
+            "{context} step={step} request_status={} expectation={} trigger={:?} attempts={} refactorizations={} error={:?}",
+            if result.is_ok() { "PASS" } else { "FAIL" },
+            if matches { "PASS" } else { "FAIL" },
+            d.last_trigger,
+            d.attempts,
+            d.refactorizations,
+            result.as_ref().err()
+        );
+        passed &= matches;
+        for direction in [Direction::Normal, Direction::Transpose] {
+            let known = if n == 1 { array![1.] } else { array![1., -2.] };
+            let rhs = match direction {
+                Direction::Normal => current.dot(&known),
+                Direction::Transpose => current.t().dot(&known),
+            };
+            passed &= check_scaled_request(
+                &format!("{context} step={step} check=accepted_basis"),
+                &mut basis,
+                &current,
+                &rhs,
+                &known,
+                direction,
+            )
+            .is_ok();
+        }
+    }
+    println!(
+        "{context} scenario_expectations={}",
+        if passed { "PASS" } else { "FAIL" }
+    );
+    passed
 }
 
 #[derive(Clone)]

@@ -146,6 +146,309 @@ mod tests {
     use ndarray::array;
 
     #[test]
+    fn test_scaled_basis_returns_original_normal_and_transpose_answers() {
+        use basis_probe::scaling::{ScaledBasis, Scaling};
+        use basis_probe::{Direction, RecoveryPolicy};
+
+        let matrix = array![[0., 2., 0.], [0., 0., 3.], [4., 5., 6.]];
+        for (rows, columns) in [
+            (array![1., 1., 1.], array![1., 1., 1.]),
+            (array![0.5, 2., 0.25], array![1., 1., 1.]),
+            (array![1., 1., 1.], array![4., 0.5, 2.]),
+            (array![0.5, 2., 0.25], array![4., 0.5, 2.]),
+        ] {
+            let mut basis = ScaledBasis::factor(
+                matrix.clone(),
+                Scaling::new(rows, columns).unwrap(),
+                RecoveryPolicy::default(),
+            )
+            .unwrap();
+            for (direction, rhs) in [
+                (Direction::Normal, array![-4., 9., 12.]),
+                (Direction::Transpose, array![12., 17., 12.]),
+            ] {
+                let report = basis.solve(&rhs, direction).unwrap();
+                assert_basis_accuracy(
+                    &matrix,
+                    &rhs,
+                    &array![1., -2., 3.],
+                    direction,
+                    &report.solve,
+                );
+                assert!(report.solve.backward_error <= basis_probe::BACKWARD_ERROR_LIMIT);
+            }
+        }
+    }
+
+    #[test]
+    fn test_scaled_basis_replacements_refactorization_and_rejection_preserve_coordinates() {
+        use basis_probe::scaling::{ScaledBasis, Scaling};
+        use basis_probe::{Direction, RecoveryPolicy, RefactorTrigger};
+
+        let mut current = array![[0., 2., 0.], [0., 0., 3.], [4., 5., 6.]];
+        let scaling = || Scaling::new(array![0.5, 2., 0.25], array![4., 0.5, 2.]).unwrap();
+        let mut basis = ScaledBasis::factor(
+            current.clone(),
+            scaling(),
+            RecoveryPolicy {
+                max_updates: 2,
+                ..RecoveryPolicy::default()
+            },
+        )
+        .unwrap();
+        for (step, (position, column)) in [
+            (0, array![1., 1., 4.]),
+            (2, array![1., -2., 3.]),
+            (0, array![2., 0., 1.]),
+            (1, array![-1., 3., 2.]),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            basis.replace_column(position, &column).unwrap();
+            current.column_mut(position).assign(&column);
+            if step % 2 == 1 {
+                assert_eq!(
+                    basis.diagnostics().last_trigger,
+                    Some(RefactorTrigger::UpdateLimit)
+                );
+            }
+            assert!(
+                basis
+                    .replace_column(0, &current.column(1).to_owned())
+                    .is_err()
+            );
+            let mut fresh =
+                ScaledBasis::factor(current.clone(), scaling(), RecoveryPolicy::default()).unwrap();
+            for direction in [Direction::Normal, Direction::Transpose] {
+                let matrix = match direction {
+                    Direction::Normal => current.view(),
+                    Direction::Transpose => current.t(),
+                };
+                let rhs = matrix.dot(&array![1., -2., 3.]);
+                let report = basis.solve(&rhs, direction).unwrap();
+                assert_basis_accuracy(
+                    &current,
+                    &rhs,
+                    &array![1., -2., 3.],
+                    direction,
+                    &report.solve,
+                );
+                let reference = fresh.solve(&rhs, direction).unwrap();
+                assert!(
+                    (&report.solve.values - &reference.solve.values)
+                        .iter()
+                        .all(|v| v.abs() <= 1e-10)
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn test_scaled_basis_automatic_equilibration_modes() {
+        use basis_probe::scaling::{ScaledBasis, Scaling, ScalingMode};
+        use basis_probe::{Direction, RecoveryPolicy};
+
+        let matrix = array![[0., 2., 0.], [0., 0., 3.], [4., 5., 6.]];
+        for mode in [
+            ScalingMode::None,
+            ScalingMode::Rows,
+            ScalingMode::Columns,
+            ScalingMode::RowsAndColumns,
+        ] {
+            let mut basis = ScaledBasis::factor(
+                matrix.clone(),
+                Scaling::equilibrate(&matrix, mode).unwrap(),
+                RecoveryPolicy::default(),
+            )
+            .unwrap();
+            for (direction, rhs) in [
+                (Direction::Normal, array![-4., 9., 12.]),
+                (Direction::Transpose, array![12., 17., 12.]),
+            ] {
+                let report = basis.solve(&rhs, direction).unwrap();
+                assert_basis_accuracy(
+                    &matrix,
+                    &rhs,
+                    &array![1., -2., 3.],
+                    direction,
+                    &report.solve,
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn test_scaled_basis_rejects_lossy_underflow_and_keeps_previous_basis() {
+        use basis_probe::scaling::{ScaledBasis, Scaling};
+        use basis_probe::{Direction, RecoveryPolicy};
+
+        let mut basis = ScaledBasis::factor(
+            array![[1.]],
+            Scaling::new(array![1e-20], array![1.]).unwrap(),
+            RecoveryPolicy::default(),
+        )
+        .unwrap();
+        // This product is nonzero but has lost significant bits in subnormal rounding.
+        assert!(basis.replace_column(0, &array![1e-300]).is_err());
+        for direction in [Direction::Normal, Direction::Transpose] {
+            let report = basis.solve(&array![2.], direction).unwrap();
+            assert_basis_accuracy(
+                &array![[1.]],
+                &array![2.],
+                &array![2.],
+                direction,
+                &report.solve,
+            );
+        }
+    }
+
+    #[test]
+    fn test_scaled_basis_rejects_invalid_and_unrepresentable_transformations() {
+        use basis_probe::scaling::{ScaledBasis, Scaling, ScalingMode};
+        use basis_probe::{Direction, RecoveryPolicy};
+
+        for (rows, columns) in [
+            (array![], array![]),
+            (array![1.], array![1., 1.]),
+            (array![0.], array![1.]),
+            (array![-1.], array![1.]),
+            (array![f64::NAN], array![1.]),
+            (array![1.], array![f64::INFINITY]),
+            (array![f64::from_bits(1)], array![1.]),
+        ] {
+            assert!(Scaling::new(rows, columns).is_err());
+        }
+        for matrix in [
+            Array2::zeros((0, 0)),
+            Array2::ones((2, 3)),
+            array![[f64::NAN]],
+            array![[1., 2.], [0., 0.]],
+            array![[1., 0.], [2., 0.]],
+        ] {
+            assert!(Scaling::equilibrate(&matrix, ScalingMode::RowsAndColumns).is_err());
+        }
+        for (matrix, rows, columns) in [
+            (array![[1., 2.]], array![1.], array![1.]),
+            (array![[1., 2.], [2., 4.]], array![0.5, 2.], array![2., 0.5]),
+            (array![[0.]], array![1.], array![1.]),
+            (array![[f64::INFINITY]], array![1.], array![1.]),
+            (array![[1e308]], array![10.], array![1.]),
+            (array![[f64::from_bits(1)]], array![0.5], array![1.]),
+        ] {
+            assert!(
+                ScaledBasis::factor(
+                    matrix,
+                    Scaling::new(rows, columns).unwrap(),
+                    RecoveryPolicy::default()
+                )
+                .is_err()
+            );
+        }
+        let mut basis = ScaledBasis::factor(
+            array![[1.]],
+            Scaling::new(array![1e100], array![1e-100]).unwrap(),
+            RecoveryPolicy::default(),
+        )
+        .unwrap();
+        for (rhs, direction) in [
+            (array![1e250], Direction::Normal),
+            (array![1e-250], Direction::Transpose),
+            (array![f64::NAN], Direction::Normal),
+            (array![1., 2.], Direction::Transpose),
+        ] {
+            assert!(basis.solve(&rhs, direction).is_err());
+        }
+        for (position, column) in [
+            (1, array![1.]),
+            (0, array![1., 2.]),
+            (0, array![f64::INFINITY]),
+        ] {
+            assert!(basis.replace_column(position, &column).is_err());
+        }
+        assert_eq!(basis.diagnostics().attempts, 0);
+        for direction in [Direction::Normal, Direction::Transpose] {
+            let report = basis.solve(&array![0.], direction).unwrap();
+            assert_eq!(report.solve.values, array![0.]);
+            assert_eq!(report.solve.backward_error, 0.);
+        }
+        // Transforming back can overflow or underflow even after a finite inner solve.
+        for (matrix, columns) in [
+            (array![[1e-200]], array![1e200]),
+            (array![[1e200]], array![1e-200]),
+        ] {
+            let rhs = if columns[0] > 1. {
+                array![1e200]
+            } else {
+                array![1e-200]
+            };
+            let mut basis = ScaledBasis::factor(
+                matrix,
+                Scaling::new(array![1.], columns).unwrap(),
+                RecoveryPolicy::default(),
+            )
+            .unwrap();
+            assert!(basis.solve(&rhs, Direction::Normal).is_err());
+        }
+    }
+
+    #[test]
+    fn test_scaled_basis_numerical_recovery_and_continuation() {
+        use basis_probe::scaling::{ScaledBasis, Scaling};
+        use basis_probe::{Direction, RecoveryPolicy, RefactorTrigger};
+
+        let mut basis = ScaledBasis::factor(
+            array![[1e14, 0.], [0., 1.]],
+            Scaling::new(array![0.5, 2.], array![2., 0.25]).unwrap(),
+            RecoveryPolicy::default(),
+        )
+        .unwrap();
+        basis.replace_column(0, &array![1., 1.]).unwrap();
+        assert_eq!(
+            basis.diagnostics().last_trigger,
+            Some(RefactorTrigger::ReplacementCheck)
+        );
+        assert_eq!(basis.diagnostics().attempts, 1);
+        basis.replace_column(1, &array![1., 2.]).unwrap();
+        let matrix = array![[1., 1.], [1., 2.]];
+        for (direction, rhs) in [
+            (Direction::Normal, array![-1., -3.]),
+            (Direction::Transpose, array![-1., -3.]),
+        ] {
+            let report = basis.solve(&rhs, direction).unwrap();
+            assert_basis_accuracy(&matrix, &rhs, &array![1., -2.], direction, &report.solve);
+        }
+    }
+
+    #[test]
+    fn test_scaled_basis_solves_rounded_rhs_without_claiming_generating_vector_accuracy() {
+        use basis_probe::scaling::{ScaledBasis, Scaling, ScalingMode};
+        use basis_probe::{Direction, RecoveryPolicy};
+
+        // In f64, 1e16 + 1 rounds to 1e16. The exact supplied system has
+        // a different answer from the vector [1, 1] that generated its RHS.
+        let matrix = array![[1., 0.], [1e16, 1.]];
+        let mut basis = ScaledBasis::factor(
+            matrix.clone(),
+            Scaling::equilibrate(&matrix, ScalingMode::RowsAndColumns).unwrap(),
+            RecoveryPolicy::default(),
+        )
+        .unwrap();
+        for (direction, rhs, rounded_answer) in [
+            (Direction::Normal, array![1., 1e16], array![1., 0.]),
+            (Direction::Transpose, array![1e16, 1.], array![0., 1.]),
+        ] {
+            let report = basis.solve(&rhs, direction).unwrap();
+            assert_basis_accuracy(&matrix, &rhs, &rounded_answer, direction, &report.solve);
+            assert!(
+                (&report.solve.values - &array![1., 1.])
+                    .iter()
+                    .any(|v| v.abs() > 0.5)
+            );
+        }
+    }
+
+    #[test]
     fn test_basis_update_limit_refactorizes_and_continues_solving() {
         use basis_probe::{Direction, RecoveringBasis, RecoveryPolicy, RefactorTrigger};
 

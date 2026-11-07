@@ -1,5 +1,7 @@
 //! Experimental sparse basis solves, independent of the tableau solver.
 
+pub mod scaling;
+
 use faer::{
     Mat,
     linalg::solvers::Solve,
@@ -209,36 +211,13 @@ impl Basis {
         if values.iter().any(|v| !v.is_finite()) {
             return Err("sparse solve returned nonfinite values".into());
         }
-        let matrix = match direction {
-            Direction::Normal => self.matrix.view(),
-            Direction::Transpose => self.matrix.t(),
-        };
-        let residual = &matrix.dot(&values) - rhs;
-        if residual.iter().any(|v| !v.is_finite()) {
-            return Err("residual calculation returned nonfinite values".into());
-        }
-        let residual_inf = residual.iter().fold(0_f64, |m, value| m.max(value.abs()));
-        let matrix_norm = matrix
-            .rows()
-            .into_iter()
-            .map(|row| row.iter().map(|v| v.abs()).sum::<f64>())
-            .fold(0_f64, f64::max);
-        let x_norm = values.iter().fold(0_f64, |m, v| m.max(v.abs()));
-        let rhs_norm = rhs.iter().fold(0_f64, |m, v| m.max(v.abs()));
-        let scale = matrix_norm * x_norm + rhs_norm;
-        if !scale.is_finite() {
-            return Err("backward-error scale overflowed".into());
-        }
-        let backward_error = if scale == 0. {
-            residual_inf
-        } else {
-            residual_inf / scale
-        };
-        if backward_error > self.backward_error_limit {
-            return Err(format!(
-                "inaccurate solve: residual_inf={residual_inf:e}, backward_error={backward_error:e}"
-            ));
-        }
+        let (residual_inf, backward_error) = check_accuracy(
+            &self.matrix,
+            rhs,
+            &values,
+            direction,
+            self.backward_error_limit,
+        )?;
         phases.validation = validation_start.elapsed();
         Ok(SolveReport {
             values,
@@ -248,6 +227,47 @@ impl Basis {
             phases,
         })
     }
+}
+
+/// Check actual equations, independently of factorization and eta storage.
+fn check_accuracy(
+    matrix: &Array2<f64>,
+    rhs: &Array1<f64>,
+    values: &Array1<f64>,
+    direction: Direction,
+    backward_error_limit: f64,
+) -> Result<(f64, f64), String> {
+    let matrix = match direction {
+        Direction::Normal => matrix.view(),
+        Direction::Transpose => matrix.t(),
+    };
+    let residual = &matrix.dot(values) - rhs;
+    if residual.iter().any(|v| !v.is_finite()) {
+        return Err("residual calculation returned nonfinite values".into());
+    }
+    let residual_inf = residual.iter().fold(0_f64, |m, value| m.max(value.abs()));
+    let matrix_norm = matrix
+        .rows()
+        .into_iter()
+        .map(|row| row.iter().map(|v| v.abs()).sum::<f64>())
+        .fold(0_f64, f64::max);
+    let x_norm = values.iter().fold(0_f64, |m, v| m.max(v.abs()));
+    let rhs_norm = rhs.iter().fold(0_f64, |m, v| m.max(v.abs()));
+    let scale = matrix_norm * x_norm + rhs_norm;
+    if !scale.is_finite() {
+        return Err("backward-error scale overflowed".into());
+    }
+    let backward_error = if scale == 0. {
+        residual_inf
+    } else {
+        residual_inf / scale
+    };
+    if backward_error > backward_error_limit {
+        return Err(format!(
+            "inaccurate solve: residual_inf={residual_inf:e}, backward_error={backward_error:e}"
+        ));
+    }
+    Ok((residual_inf, backward_error))
 }
 
 /// Experimental policy, not a production recommendation.
