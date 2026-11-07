@@ -122,6 +122,23 @@ pub struct ScaledSolveReport {
     pub original_validation_time: Duration,
 }
 
+pub struct ScaledReplacementReport {
+    pub column_scaling_time: Duration,
+    pub original_preflight_time: Duration,
+}
+
+/// Retain the unscaled prototype's factorization and unit-RHS checks before
+/// rounding the basis can introduce spurious rank. This additional guard uses
+/// the standard prototype limit; configured solve gates remain unchanged.
+/// It is a conservative preflight, not an exact nonsingularity certificate.
+fn original_preflight(matrix: Array2<f64>) -> Result<Duration, String> {
+    let start = Instant::now();
+    RecoveringBasis::factor(matrix, RecoveryPolicy::default())
+        .map(|_| ())
+        .map_err(|e| format!("original-basis preflight numerical failure: {e}"))?;
+    Ok(start.elapsed())
+}
+
 /// Dense original equations remain a prototype oracle; no LP classifications
 /// or forward-accuracy guarantees follow from a successful backward check.
 pub struct ScaledBasis {
@@ -130,6 +147,7 @@ pub struct ScaledBasis {
     inner: RecoveringBasis,
     backward_error_limit: f64,
     pub initial_scaling_time: Duration,
+    pub initial_original_preflight_time: Duration,
 }
 
 impl ScaledBasis {
@@ -137,12 +155,13 @@ impl ScaledBasis {
         self.inner.diagnostics()
     }
 
-    /// Return column transformation time separately from inner numerical work.
+    /// Return transformation and original preflight costs separately from
+    /// scaled numerical work. A preflight rejection never mutates inner state.
     pub fn replace_column(
         &mut self,
         position: usize,
         column: &Array1<f64>,
-    ) -> Result<Duration, String> {
+    ) -> Result<ScaledReplacementReport, String> {
         self.inner.begin_operation();
         if position >= self.original.ncols() {
             return Err("replacement position is outside the basis".into());
@@ -153,9 +172,15 @@ impl ScaledBasis {
             *v = product(*v, self.scaling.columns[position])?;
         }
         let column_scaling_time = start.elapsed();
+        let mut candidate = self.original.clone();
+        candidate.column_mut(position).assign(column);
+        let original_preflight_time = original_preflight(candidate)?;
         self.inner.replace_column(position, &scaled)?;
         self.original.column_mut(position).assign(column);
-        Ok(column_scaling_time)
+        Ok(ScaledReplacementReport {
+            column_scaling_time,
+            original_preflight_time,
+        })
     }
 
     pub fn factor(
@@ -166,6 +191,7 @@ impl ScaledBasis {
         let start = Instant::now();
         let scaled = scaling.matrix(&original)?;
         let initial_scaling_time = start.elapsed();
+        let initial_original_preflight_time = original_preflight(original.clone())?;
         let inner = RecoveringBasis::factor(scaled, policy)?;
         Ok(Self {
             original,
@@ -173,6 +199,7 @@ impl ScaledBasis {
             inner,
             backward_error_limit: policy.backward_error_limit,
             initial_scaling_time,
+            initial_original_preflight_time,
         })
     }
 

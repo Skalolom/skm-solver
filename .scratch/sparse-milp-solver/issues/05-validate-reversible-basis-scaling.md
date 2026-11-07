@@ -35,6 +35,10 @@ scheduled refactorization, and numerical recovery. Factors remain fixed across
 all operations. Original equations and scaled equations are both checked;
 invalid factors, dimensions, nonfinite values, overflow, and lossy underflow
 fail explicitly. Rejected replacements preserve the accepted original basis.
+An unscaled factorization/unit-RHS preflight also preserves original-basis
+rejections when coefficient rounding makes a singular matrix appear
+nonsingular after scaling. Initial and replacement regressions cover that case;
+the conservative preflight's extra cost and limitations are documented.
 
 Evidence and reproduction:
 [basis scaling report](../../../docs/basis-scaling.md),
@@ -50,10 +54,14 @@ three failed requests preserved. A separate hand-checked rounded-RHS control
 demonstrates exact supplied-system solutions that differ from their generating
 vector, without relaxing acceptance tolerances.
 
-Validation: `cargo check --locked`, seven focused scaling regressions,
-`cargo test --locked` (27 tests), `cargo fmt --check`, and
+Validation: `cargo check --locked`, eight focused scaling regressions,
+`cargo test --locked` (28 tests), `cargo fmt --check`, and
 `cargo clippy --locked --all-targets` pass. Both prior correctness probes and
 the original sample pass. The existing benchmark retains its documented
 strong-scale failure and exit code 1. The pre-existing unused `Infeasible`
 variant warning remains. No architectural decision or parent spec was changed;
 the unresolved reliability gate is carried into ticket 06.
+
+Separate Standards and Spec reviews have no outstanding findings. The Spec
+review's concrete singular-original-basis finding was fixed with the unscaled
+preflight and a red-before-green regression; both axes re-reviewed the fix.

@@ -64,6 +64,26 @@ explicitly use 4. The original matrix is updated only after a replacement is
 accepted. Invalid or rejected replacements preserve the previous accepted
 basis, and following solves check that basis.
 
+Before initial acceptance or any replacement, an additional **unscaled
+preflight** retains the original prototype's fresh factorization and exhaustive
+unit-RHS checks. This prevents independent coefficient rounding from bypassing
+an original-basis rejection: for example, the all-ones two-dimensional basis
+with row factors `[0.1, 0.3]` and column factors `[0.7, 0.9]` can appear
+nonsingular after rounding. Both initial acceptance and a replacement creating
+that original matrix are now rejected, with the previous basis preserved.
+The guard uses the standard prototype backward-error limit `1e-12`; configured
+scaled and requested original-system checks still use their supplied limit,
+including the deliberate zero-tolerance recovery fixture. The guard never
+loosens that requested limit.
+
+This intentionally conservative preflight adds a fresh unscaled LU and unit
+checks per candidate, and can reject a basis that a scaled-only path might
+handle. It preserves the original rejection boundary rather than certifying
+rank or conditioning. Its cost is reported separately and must be revisited
+with the integrated safeguards in ticket 08. Preflight rejection occurs before
+scaled recovery starts, so scaled recovery counters and trigger remain clear;
+the error explicitly identifies the original-basis preflight.
+
 Factors must match a nonempty square basis and be finite, strictly positive,
 with finite reciprocals. Nonfinite matrix/RHS/column inputs, dimension errors,
 zero rows/columns, and singular cases fail explicitly. Each transformation
@@ -142,15 +162,19 @@ the exact solution of the much larger strong-scale rounded system.
 
 ## Timing boundaries and next gate
 
-The probe separates factor selection, matrix scaling, RHS scaling, numerical
-solve, answer unscaling, original validation, and replacement-column scaling.
-`factor_wall_ns` includes matrix transformation, inner factorization, and
-exhaustive scaled validation. Successful `numerical_solve_ns` includes LU and
+The probe separates factor selection, matrix scaling, unscaled preflight, RHS
+scaling, numerical solve, answer unscaling, original validation, and
+replacement-column scaling. `original_preflight_ns` includes the unscaled
+factorization and unit checks, excluding the caller's original-matrix copy or
+candidate assembly. `factor_wall_ns` includes those copies, matrix
+transformation, unscaled preflight, inner factorization, and exhaustive scaled
+validation. Successful `numerical_solve_ns` includes LU and
 eta application, excluding transformation, inner validation, recovery, and
 original validation. Solve `operation_wall_ns` includes these wrapper and inner
 costs, including recovery, but excludes the harness's independent check and
-printing. Replacement wall time includes column scaling, inner checks/recovery,
-and acceptance. Fields overlap and are not additive; failed transformations
+printing. Replacement wall time includes column scaling, candidate assembly,
+unscaled preflight, inner checks/recovery, and acceptance. Fields overlap and
+are not additive; failed transformations
 retain only whole-operation timing where no successful phase report exists.
 Zero timings reflect timer resolution. These are observations, not a basis for
 choosing production caps or claiming speedups.
@@ -162,8 +186,8 @@ and cheaper operational checks remain tickets 07–08, with a measured verdict
 in ticket 09. No ADR or parent-spec change is needed, and LP-engine approval
 remains unresolved.
 
-Validation: `cargo check --locked`, all seven focused scaling regressions,
-`cargo test --locked` (27 tests), `cargo fmt --check`, and
+Validation: `cargo check --locked`, all eight focused scaling regressions,
+`cargo test --locked` (28 tests), `cargo fmt --check`, and
 `cargo clippy --locked --all-targets` pass. Both older correctness probes and
 the original sample pass. The old benchmark and new scaling probe return
 their documented exit code 1 for retained numerical-accuracy failures. The

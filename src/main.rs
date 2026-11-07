@@ -703,7 +703,7 @@ fn run_scaling_probe() -> bool {
         cfg!(debug_assertions)
     );
     println!(
-        "factors=fixed max_norm_pass=rows_then_columns max_updates=4 backward_error_limit={BACKWARD_ERROR_LIMIT:e} known_solution_error_limit={KNOWN_SOLUTION_ERROR_LIMIT:e}"
+        "factors=fixed max_norm_pass=rows_then_columns max_updates=4 backward_error_limit={BACKWARD_ERROR_LIMIT:e} original_preflight_backward_error_limit={BACKWARD_ERROR_LIMIT:e} known_solution_error_limit={KNOWN_SOLUTION_ERROR_LIMIT:e}"
     );
     println!(
         "RHS=original_f64_matrix_dot_generating_vector; known_error_measures_generating_vector_recovery_not_certified_error_for_rounded_system; timings=single_shot_not_benchmark"
@@ -804,9 +804,10 @@ fn run_scaling_sequence(case: &BasisWorkload, mode: ScalingMode) -> bool {
         }
     };
     println!(
-        "{context} stage=initial status=PASS factor_selection_ns={} matrix_scaling_ns={} factor_wall_ns={}",
+        "{context} stage=initial status=PASS factor_selection_ns={} matrix_scaling_ns={} original_preflight_ns={} factor_wall_ns={}",
         factor_selection.as_nanos(),
         updated.initial_scaling_time.as_nanos(),
+        updated.initial_original_preflight_time.as_nanos(),
         start.elapsed().as_nanos()
     );
     let mut passed = true;
@@ -817,13 +818,18 @@ fn run_scaling_sequence(case: &BasisWorkload, mode: ScalingMode) -> bool {
             let result = updated.replace_column(*position, column);
             let d = updated.diagnostics();
             println!(
-                "{context} step={step} stage=replacement status={} operation_wall_ns={} trigger={:?} attempts={} refactorizations={} column_scaling_ns={} error={:?}",
+                "{context} step={step} stage=replacement status={} operation_wall_ns={} trigger={:?} attempts={} refactorizations={} column_scaling_ns={} original_preflight_ns={} error={:?}",
                 if result.is_ok() { "PASS" } else { "FAIL" },
                 start.elapsed().as_nanos(),
                 d.last_trigger,
                 d.attempts,
                 d.refactorizations,
-                result.as_ref().map_or(0, |t| t.as_nanos()),
+                result
+                    .as_ref()
+                    .map_or(0, |r| r.column_scaling_time.as_nanos()),
+                result
+                    .as_ref()
+                    .map_or(0, |r| r.original_preflight_time.as_nanos()),
                 result.as_ref().err()
             );
             if result.is_ok() {
@@ -836,12 +842,15 @@ fn run_scaling_sequence(case: &BasisWorkload, mode: ScalingMode) -> bool {
         let mut fresh =
             ScaledBasis::factor(current.clone(), scaling.clone(), RecoveryPolicy::default());
         println!(
-            "{context} step={step} stage=fresh status={} factor_wall_ns={} matrix_scaling_ns={} error={:?}",
+            "{context} step={step} stage=fresh status={} factor_wall_ns={} matrix_scaling_ns={} original_preflight_ns={} error={:?}",
             if fresh.is_ok() { "PASS" } else { "FAIL" },
             start.elapsed().as_nanos(),
             fresh
                 .as_ref()
                 .map_or(0, |b| b.initial_scaling_time.as_nanos()),
+            fresh
+                .as_ref()
+                .map_or(0, |b| b.initial_original_preflight_time.as_nanos()),
             fresh.as_ref().err()
         );
         for direction in [Direction::Normal, Direction::Transpose] {
@@ -929,7 +938,14 @@ fn run_scaled_recovery_case(case: RecoveryCase) -> bool {
             }
         };
         let d = basis.diagnostics();
-        let matches = expected.matches(&result, d.last_trigger);
+        // Singular original candidates can fail before scaled recovery starts.
+        let matches = expected.matches(&result, d.last_trigger)
+            || (matches!(
+                expected,
+                RecoveryExpectation::Failure(RefactorTrigger::ReplacementCheck)
+            ) && result
+                .as_ref()
+                .is_err_and(|e| e.contains("original-basis preflight numerical failure")));
         println!(
             "{context} step={step} request_status={} expectation={} trigger={:?} attempts={} refactorizations={} error={:?}",
             if result.is_ok() { "PASS" } else { "FAIL" },

@@ -449,6 +449,35 @@ mod tests {
     }
 
     #[test]
+    fn test_scaled_basis_rejects_singular_original_despite_transformation_rounding() {
+        use basis_probe::scaling::{ScaledBasis, Scaling};
+        use basis_probe::{Direction, RecoveryPolicy};
+
+        let scaling = || Scaling::new(array![0.1, 0.3], array![0.7, 0.9]).unwrap();
+        // Independent products perturb the rank-one matrix enough for scaled
+        // LU to return huge finite values with deceptively small backward error.
+        assert!(
+            ScaledBasis::factor(
+                array![[1., 1.], [1., 1.]],
+                scaling(),
+                RecoveryPolicy::default()
+            )
+            .is_err()
+        );
+        let matrix = array![[1., 0.], [1., 1.]];
+        let mut basis =
+            ScaledBasis::factor(matrix.clone(), scaling(), RecoveryPolicy::default()).unwrap();
+        assert!(basis.replace_column(1, &array![1., 1.]).is_err());
+        for (direction, rhs) in [
+            (Direction::Normal, array![1., -1.]),
+            (Direction::Transpose, array![-1., -2.]),
+        ] {
+            let report = basis.solve(&rhs, direction).unwrap();
+            assert_basis_accuracy(&matrix, &rhs, &array![1., -2.], direction, &report.solve);
+        }
+    }
+
+    #[test]
     fn test_basis_update_limit_refactorizes_and_continues_solving() {
         use basis_probe::{Direction, RecoveringBasis, RecoveryPolicy, RefactorTrigger};
 
