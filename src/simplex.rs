@@ -145,6 +145,23 @@ mod tests {
     use super::*;
     use ndarray::array;
 
+    fn sparse_test_basis(matrix: &Array2<f64>) -> basis_probe::storage::SparseColumns {
+        let mut offsets = vec![0];
+        let mut rows = Vec::new();
+        let mut values = Vec::new();
+        for column in matrix.columns() {
+            for (i, &value) in column.iter().enumerate() {
+                if value != 0. {
+                    rows.push(i);
+                    values.push(value);
+                }
+            }
+            offsets.push(rows.len());
+        }
+        basis_probe::storage::SparseColumns::from_csc(matrix.nrows(), &offsets, &rows, &values)
+            .unwrap()
+    }
+
     #[test]
     fn test_foundation_storage_observations_follow_accepted_sparse_basis() {
         use basis_probe::scaling::Scaling;
@@ -682,7 +699,6 @@ mod tests {
     fn test_safeguarded_sparse_rejects_retained_condition_counterexample() {
         use basis_probe::scaling::Scaling;
         use basis_probe::scaling::safeguards::{CheckMode, SafeguardPolicy, SafeguardedBasis};
-        use basis_probe::storage::SparseColumns;
         // Leading block is the rounded inverse of the integer matrix with rows
         // [3,-3,-2,2], [-1,2,-3,-4], [-4,-4,-4,2], [4,4,-4,3].
         // Its true inverse infinity norm is about 15, but the bounded iteration
@@ -718,19 +734,7 @@ mod tests {
             ],
             [0., 0., 0., 0., 33333.333333333336],
         ];
-        let mut offsets = vec![0];
-        let mut rows = Vec::new();
-        let mut values = Vec::new();
-        for column in matrix.columns() {
-            for (i, &v) in column.iter().enumerate() {
-                if v != 0. {
-                    rows.push(i);
-                    values.push(v);
-                }
-            }
-            offsets.push(rows.len());
-        }
-        let original = SparseColumns::from_csc(5, &offsets, &rows, &values).unwrap();
+        let original = sparse_test_basis(&matrix);
         let scaling = Scaling::new(Array1::ones(5), Array1::ones(5)).unwrap();
         let operational = SafeguardedBasis::factor(
             original.clone(),
@@ -759,7 +763,6 @@ mod tests {
         use basis_probe::Direction;
         use basis_probe::scaling::Scaling;
         use basis_probe::scaling::safeguards::{SafeguardPolicy, SafeguardedBasis};
-        use basis_probe::storage::SparseColumns;
         // Independently known inverse leading block has infinity norm 15.
         // Permuting rows/columns preserves infinity norms; transposition swaps
         // the normal/transpose gates. The fifth diagonal controls the norm.
@@ -782,20 +785,8 @@ mod tests {
                                 base[[i, j]]
                             }
                         });
-                        let mut offsets = vec![0];
-                        let mut rows = Vec::new();
-                        let mut values = Vec::new();
-                        for column in matrix.columns() {
-                            for (i, &v) in column.iter().enumerate() {
-                                if v != 0. {
-                                    rows.push(i);
-                                    values.push(v);
-                                }
-                            }
-                            offsets.push(rows.len());
-                        }
                         let result = SafeguardedBasis::factor(
-                            SparseColumns::from_csc(5, &offsets, &rows, &values).unwrap(),
+                            sparse_test_basis(&matrix),
                             Scaling::new(Array1::ones(5), Array1::ones(5)).unwrap(),
                             SafeguardPolicy::default(),
                         );
@@ -839,7 +830,6 @@ mod tests {
         use basis_probe::scaling::safeguards::{
             OPERATIONAL_REPLACEMENT_SOLVES, SafeguardPolicy, SafeguardedBasis,
         };
-        use basis_probe::storage::SparseColumns;
         use basis_probe::{Direction, RecoveryPolicy, RefactorTrigger};
         let mut matrix = array![
             [49. / 267., 3. / 89., -127. / 1068., 1. / 534., 0.],
@@ -848,20 +838,8 @@ mod tests {
             [-8. / 89., -16. / 89., 7. / 89., 9. / 89., 0.],
             [0., 0., 0., 0., 20_000.],
         ];
-        let mut offsets = vec![0];
-        let mut rows = Vec::new();
-        let mut values = Vec::new();
-        for column in matrix.columns() {
-            for (i, &v) in column.iter().enumerate() {
-                if v != 0. {
-                    rows.push(i);
-                    values.push(v);
-                }
-            }
-            offsets.push(rows.len());
-        }
         let mut basis = SafeguardedBasis::factor(
-            SparseColumns::from_csc(5, &offsets, &rows, &values).unwrap(),
+            sparse_test_basis(&matrix),
             Scaling::new(Array1::ones(5), Array1::ones(5)).unwrap(),
             SafeguardPolicy {
                 recovery: RecoveryPolicy {

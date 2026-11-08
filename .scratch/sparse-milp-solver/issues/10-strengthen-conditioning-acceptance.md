@@ -66,3 +66,9 @@ Clippy (only the existing unused Infeasible warning); complete exact probe
 analysis; negative checks for missing reference/search records and excess raw
 solves; historical ticket-08 evaluation remains byte-identical. Tickets 11–13
 still gate the integrated numerical-foundation decision and LP-engine planning.
+
+Separate Standards and Spec reviews found no remaining issues. Consolidated an
+optional repeated CSC test setup into a private helper, reran the twelve focused
+safeguard tests and checks, and refreshed source-hashed evidence and timing rows.
+The Spec reviewer independently reproduced the exact evaluation; historical
+observations and numerical policy limits remain unchanged.

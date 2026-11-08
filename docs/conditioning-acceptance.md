@@ -176,12 +176,12 @@ of unchanged inputs. Failure groups are partial work, not completed-work speedup
 
 | Case / operation / outcome | Count | Conditioning us | Basis checks us | Total us | External oracle us |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| estimator-blind-spot / factor / NumericalFailure | 1 | 18.292[18.292,18.292] | 22.542[22.542,22.542] | 28.000[28.000,28.000] | 0.000[0.000,0.000] |
-| condition-replacement / replace / Accepted | 2 | 18.021[17.125,18.917] | 20.833[19.875,21.791] | 23.166[23.041,23.291] | 0.000[0.000,0.000] |
-| condition-replacement / replace / NumericalFailure | 1 | 35.833[35.833,35.833] | 41.625[41.625,41.625] | 45.500[45.500,45.500] | 0.000[0.000,0.000] |
-| sparse-1024-steps16-cap8-Blocks8 / factor / Accepted | 1 | 531.042[531.042,531.042] | 607.292[607.292,607.292] | 757.292[757.292,757.292] | 0.000[0.000,0.000] |
-| sparse-1024-steps16-cap8-Blocks8 / replace / Accepted | 16 | 608.042[505.875,798.333] | 692.229[579.958,882.083] | 764.979[664.709,951.708] | 0.000[0.000,0.000] |
-| sparse-1024-steps16-cap8-Blocks8 / solve / Accepted | 34 | 0.000[0.000,0.000] | 0.000[0.000,0.000] | 19.979[15.792,25.000] | 5.917[5.083,6.750] |
+| estimator-blind-spot / factor / NumericalFailure | 1 | 17.667[17.667,17.667] | 21.458[21.458,21.458] | 27.459[27.459,27.459] | 0.000[0.000,0.000] |
+| condition-replacement / replace / Accepted | 2 | 17.729[17.208,18.250] | 20.438[19.875,21.000] | 22.667[22.500,22.834] | 0.000[0.000,0.000] |
+| condition-replacement / replace / NumericalFailure | 1 | 36.041[36.041,36.041] | 41.583[41.583,41.583] | 45.125[45.125,45.125] | 0.000[0.000,0.000] |
+| sparse-1024-steps16-cap8-Blocks8 / factor / Accepted | 1 | 538.750[538.750,538.750] | 614.417[614.417,614.417] | 744.584[744.584,744.584] | 0.000[0.000,0.000] |
+| sparse-1024-steps16-cap8-Blocks8 / replace / Accepted | 16 | 614.208[507.875,790.500] | 693.979[574.708,878.667] | 764.833[685.167,955.042] | 0.000[0.000,0.000] |
+| sparse-1024-steps16-cap8-Blocks8 / solve / Accepted | 34 | 0.000[0.000,0.000] | 0.000[0.000,0.000] | 20.854[16.792,26.292] | 6.188[5.333,6.666] |
 
 Conditioning includes raw solves, mapping, and inner checks. Basis checks also
 include fixed original-equation probes. Recovery/fresh-path time overlaps LU,
@@ -210,3 +210,11 @@ single-start policy and passing after the change. Focused basis-solve regression
 cover the 200 family variants and conditioning-triggered rollback/continuation.
 Typechecking, formatting, Clippy, the full unit suite (58 passed), independent probe evaluation,
 and completeness-negative checks are recorded with the ticket completion notes.
+
+
+Separate Standards and Spec reviews found no remaining issues. The optional
+repeated CSC setup in conditioning tests was consolidated into a private test
+helper; fixture values and independent assertions remain explicit. After that
+cleanup, the twelve focused safeguard tests, typecheck, formatting, Clippy, and
+the refreshed raw/reference replay pass. The report's cost rows use that final
+replay. All measured source and executable hashes match its retained metadata.
