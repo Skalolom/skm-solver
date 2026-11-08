@@ -1,4 +1,5 @@
 mod foundation_benchmark;
+mod lifecycle_probe;
 mod reliability_probe;
 mod safeguards_probe;
 mod simplex;
@@ -599,6 +600,12 @@ fn run_basis_benchmark() -> bool {
 }
 
 fn main() {
+    if std::env::args().nth(1).as_deref() == Some("--basis-lifecycle-probe") {
+        if !lifecycle_probe::run() {
+            std::process::exit(1);
+        }
+        return;
+    }
     if std::env::args().nth(1).as_deref() == Some("--basis-online-accuracy-probe") {
         if !strong_scale_probe::run_online() {
             std::process::exit(1);

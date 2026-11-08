@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Retain locked foundation-v3 or optional online-accuracy-v1 observations.
+"""Retain locked, versioned foundation and lifecycle observations.
 
 Build/metadata commands run before the measured child. On Unix, wait4 records
 that child's resource usage, independently of earlier compiler/metadata children.
@@ -25,8 +25,12 @@ def capture(command):
             "stdout": result.stdout.strip(), "stderr": result.stderr.strip()}
 
 
-def main(output, online=False):
-    study = "online-accuracy-v1" if online else "foundation-v3"
+def main(output, variant="foundation"):
+    study, flag = {
+        "foundation": ("foundation-v3", "--basis-foundation-benchmark"),
+        "online": ("online-accuracy-v1", "--basis-online-accuracy-probe"),
+        "lifecycle": ("bounded-lifecycle-v1", "--basis-lifecycle-probe"),
+    }[variant]
     output = pathlib.Path(output).resolve()
     build_start = time.perf_counter_ns()
     subprocess.run(["cargo", "build", "--locked", "--release"], cwd=ROOT, check=True)
@@ -56,7 +60,7 @@ def main(output, online=False):
         "Cargo.toml", "Cargo.lock", "scripts/run_foundation_benchmark.py",
         "scripts/evaluate_foundation_benchmark.py", "scripts/evaluate_sparse_safeguards.py",
         "scripts/evaluate_basis_reliability.py", "scripts/evaluate_conditioning.py",
-        "scripts/evaluate_subnormal.py", "scripts/evaluate_strong_recovery.py", "scripts/evaluate_online_accuracy.py"]]
+        "scripts/evaluate_subnormal.py", "scripts/evaluate_strong_recovery.py", "scripts/evaluate_online_accuracy.py", "scripts/evaluate_lifecycle.py"]]
     metadata["source_sha256"] = {str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest() for path in sources}
     output.parent.mkdir(parents=True, exist_ok=True)
     progress = output.with_suffix(output.suffix + ".stderr")
@@ -67,7 +71,6 @@ def main(output, online=False):
             print("HOST_MEMORY_BEFORE " + json.dumps(capture(["vm_stat"]), sort_keys=True), file=log)
         log.flush()
         start = time.perf_counter_ns()
-        flag = "--basis-online-accuracy-probe" if online else "--basis-foundation-benchmark"
         process = subprocess.Popen([str(binary), flag], cwd=ROOT,
                                    stdout=log, stderr=errors)
         if hasattr(os, "wait4"):
@@ -93,6 +96,7 @@ def main(output, online=False):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) not in (2, 3) or (len(sys.argv) == 3 and sys.argv[2] != "--online-accuracy"):
-        raise SystemExit("usage: run_foundation_benchmark.py OUTPUT [--online-accuracy]")
-    main(sys.argv[1], online=len(sys.argv) == 3)
+    options = {"--online-accuracy": "online", "--lifecycle": "lifecycle"}
+    if len(sys.argv) not in (2, 3) or (len(sys.argv) == 3 and sys.argv[2] not in options):
+        raise SystemExit("usage: run_foundation_benchmark.py OUTPUT [--online-accuracy|--lifecycle]")
+    main(sys.argv[1], options[sys.argv[2]] if len(sys.argv) == 3 else "foundation")

@@ -185,7 +185,13 @@ impl Comparison {
     }
 }
 
-fn assess(
+pub(super) fn readiness(matrix: &SparseColumns, scaling: &Scaling) -> Result<(), String> {
+    Comparison::new(matrix, &scaling.columns, Direction::Normal)?;
+    Comparison::new(matrix, &scaling.rows, Direction::Transpose)?;
+    Ok(())
+}
+
+pub(super) fn assess(
     matrix: &SparseColumns,
     scaling: &Scaling,
     rhs: &Array1<f64>,

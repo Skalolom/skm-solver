@@ -1,0 +1,283 @@
+//! Opt-in supplied-system policy. Basis readiness proves both comparison
+//! conditions; every answer additionally needs its own original error bound.
+
+use super::online_study::{OnlineAssessment, assess, readiness};
+use super::*;
+
+#[derive(Clone, Copy, Debug, Default)]
+pub(crate) struct BoundedPolicy {
+    pub recovery: RecoveryPolicy,
+    pub reliability: ReliabilityPolicy,
+}
+
+impl BoundedPolicy {
+    fn checked(self) -> Result<SafeguardPolicy, String> {
+        let policy = SafeguardPolicy {
+            recovery: self.recovery,
+            reliability: self.reliability,
+            mode: CheckMode::Operational,
+        };
+        validate_policy(policy)?;
+        if self.reliability.max_refinements > 3 {
+            return Err("bounded policy permits at most three shared corrections".into());
+        }
+        Ok(policy)
+    }
+}
+
+pub(crate) struct BoundedSolveReport {
+    pub values: Array1<f64>,
+    pub witness: Array1<f64>,
+    pub assessment: OnlineAssessment,
+    pub diagnostics: SafeguardDiagnostics,
+}
+
+pub(crate) struct BoundedBasis {
+    original: SparseColumns,
+    scaling: Scaling,
+    basis: Basis<SparseColumns>,
+    policy: BoundedPolicy,
+    last: SafeguardDiagnostics,
+}
+
+fn failure(message: String, mut diagnostics: SafeguardDiagnostics) -> SafeguardFailure {
+    diagnostics.events.push(message.clone());
+    SafeguardFailure {
+        message,
+        diagnostics: Box::new(diagnostics),
+    }
+}
+
+impl BoundedBasis {
+    pub fn factor(
+        original: SparseColumns,
+        scaling: Scaling,
+        policy: BoundedPolicy,
+    ) -> Result<Self, SafeguardFailure> {
+        let start = Instant::now();
+        let mut d = SafeguardDiagnostics::default();
+        let result = (|| {
+            let checked = policy.checked()?;
+            let matrix = transformed(&original, &scaling, &mut d)?;
+            let check_start = Instant::now();
+            let ready = readiness(&original, &scaling);
+            d.basis_check_time += check_start.elapsed();
+            ready?;
+            factor_raw(matrix, checked, &mut d)
+        })();
+        d.total_time = start.elapsed();
+        d.accepted = result.is_ok();
+        match result {
+            Ok(basis) => Ok(Self {
+                original,
+                scaling,
+                basis,
+                policy,
+                last: d,
+            }),
+            Err(message) => Err(failure(message, d)),
+        }
+    }
+
+    pub fn last_diagnostics(&self) -> &SafeguardDiagnostics {
+        &self.last
+    }
+    pub fn update_count(&self) -> usize {
+        self.basis.update_count()
+    }
+
+    pub fn replace_sparse_column(
+        &mut self,
+        position: usize,
+        rows: &[usize],
+        values: &[f64],
+    ) -> Result<SafeguardDiagnostics, SafeguardFailure> {
+        let start = Instant::now();
+        let mut d = SafeguardDiagnostics::default();
+        let result = (|| {
+            let column = self.original.replacement(position, rows, values)?;
+            let mut candidate = self.original.clone();
+            candidate.set_column(position, &column);
+            let scaled_candidate = transformed(&candidate, &self.scaling, &mut d)?;
+            if self.basis.update_count() + 1 < self.policy.recovery.max_updates {
+                let mut scaled_column = Array1::zeros(column.len());
+                for (i, j, value) in scaled_candidate.entries() {
+                    if j == position {
+                        scaled_column[i] = value;
+                    }
+                }
+                d.raw_solves += 1;
+                let check_start = Instant::now();
+                let attempt = self
+                    .basis
+                    .replace_column_checked(position, &scaled_column, |_| {
+                        readiness(&candidate, &self.scaling)
+                    });
+                d.basis_check_time += check_start.elapsed();
+                match attempt {
+                    Ok(phases) => {
+                        d.kernel += phases;
+                        self.original = candidate;
+                        return Ok(());
+                    }
+                    Err(error) => {
+                        d.events.push(format!("eta/candidate check: {error}"));
+                        d.trigger = Some(RefactorTrigger::ReplacementCheck);
+                    }
+                }
+            } else {
+                d.trigger = Some(RefactorTrigger::UpdateLimit);
+            }
+            d.refactor_attempts = 1;
+            let recovery_start = Instant::now();
+            let result = (|| {
+                readiness(&candidate, &self.scaling)?;
+                let fresh = factor_raw(scaled_candidate, self.policy.checked()?, &mut d)?;
+                self.basis = fresh;
+                self.original = candidate;
+                Ok(())
+            })();
+            d.recovery_time += recovery_start.elapsed();
+            result
+        })();
+        d.total_time = start.elapsed();
+        d.accepted = result.is_ok();
+        self.last = d.clone();
+        match result {
+            Ok(()) => Ok(d),
+            Err(message) => {
+                let error = failure(message, d);
+                self.last = (*error.diagnostics).clone();
+                Err(error)
+            }
+        }
+    }
+
+    fn attempt(
+        &self,
+        basis: &Basis<SparseColumns>,
+        rhs: &Array1<f64>,
+        direction: Direction,
+        delta: Option<&Array1<f64>>,
+        d: &mut SafeguardDiagnostics,
+    ) -> Result<BoundedSolveReport, String> {
+        let mut values = raw_solve(basis, &self.original, &self.scaling, rhs, direction, d)?;
+        let mut previous = None;
+        loop {
+            let m = metrics(&self.original, rhs, &values, direction, d)?;
+            // This verification solve is also the next correction if needed.
+            // Its accuracy is never assumed by the error enclosure.
+            let witness = raw_solve(
+                basis,
+                &self.original,
+                &self.scaling,
+                &m.residual,
+                direction,
+                d,
+            )?;
+            let check_start = Instant::now();
+            let assessment = assess(
+                &self.original,
+                &self.scaling,
+                rhs,
+                &values,
+                &witness,
+                direction,
+                delta,
+            );
+            d.original_check_time += check_start.elapsed();
+            let assessment = assessment?;
+            d.forward_indicator = Some(assessment.relative_error_upper);
+            d.steps.push(SafeguardStep {
+                fresh: d.refactor_attempts != 0,
+                residual_inf: m.residual_inf,
+                backward_error: assessment.backward_upper,
+                condition_estimate: f64::NAN,
+                forward_indicator: assessment.relative_error_upper,
+            });
+            if assessment.supported
+                && assessment.relative_error_upper <= self.policy.reliability.forward_error_limit
+                && assessment.backward_upper <= self.policy.recovery.backward_error_limit
+            {
+                return Ok(BoundedSolveReport {
+                    values,
+                    witness,
+                    assessment,
+                    diagnostics: SafeguardDiagnostics::default(),
+                });
+            }
+            if m.residual_inf == 0. {
+                return Err("computed zero residual did not establish the requested bound".into());
+            }
+            if previous.is_some_and(|old| m.residual_inf >= old * 0.5) {
+                return Err("bounded refinement stagnated".into());
+            }
+            if d.refinements >= self.policy.reliability.max_refinements {
+                return Err("shared bounded correction budget exhausted".into());
+            }
+            previous = Some(m.residual_inf);
+            d.refinements += 1;
+            let correction_start = Instant::now();
+            values += &witness;
+            d.refinement_time += correction_start.elapsed();
+            if values.iter().any(|v| !v.is_finite()) {
+                return Err("bounded correction overflowed".into());
+            }
+        }
+    }
+
+    /// At most two requested solves and five witness solves (three applied
+    /// corrections shared across attempts): seven raw solves, one fresh LU.
+    /// Failed requests preserve both actual columns and the prior eta state.
+    pub fn solve(
+        &mut self,
+        rhs: &Array1<f64>,
+        direction: Direction,
+        delta: Option<&Array1<f64>>,
+    ) -> Result<BoundedSolveReport, SafeguardFailure> {
+        let start = Instant::now();
+        let mut d = SafeguardDiagnostics::default();
+        let result = (|| {
+            if rhs.len() != self.original.nrows() || rhs.iter().any(|v| !v.is_finite()) {
+                return Err("right-hand side must match the basis and be finite".into());
+            }
+            if delta.is_some_and(|v| {
+                v.len() != rhs.len() || v.iter().any(|&x| !x.is_finite() || x < 0.)
+            }) {
+                return Err("RHS uncertainty must be finite, nonnegative and matching".into());
+            }
+            match self.attempt(&self.basis, rhs, direction, delta, &mut d) {
+                Ok(answer) => Ok(answer),
+                Err(first) => {
+                    d.events.push(format!("initial request: {first}"));
+                    d.trigger = Some(RefactorTrigger::SolveCheck);
+                    d.refactor_attempts = 1;
+                    let recovery_start = Instant::now();
+                    let retry = (|| {
+                        let fresh =
+                            factor_raw(self.basis.matrix.clone(), self.policy.checked()?, &mut d)?;
+                        let answer = self.attempt(&fresh, rhs, direction, delta, &mut d)?;
+                        self.basis = fresh;
+                        Ok(answer)
+                    })();
+                    d.recovery_time += recovery_start.elapsed();
+                    retry
+                }
+            }
+        })();
+        d.total_time = start.elapsed();
+        d.accepted = result.is_ok();
+        self.last = d.clone();
+        match result {
+            Ok(mut answer) => {
+                answer.diagnostics = d;
+                Ok(answer)
+            }
+            Err(message) => {
+                let error = failure(message, d);
+                self.last = (*error.diagnostics).clone();
+                Err(error)
+            }
+        }
+    }
+}

@@ -1073,6 +1073,297 @@ mod tests {
     }
 
     #[test]
+    fn test_bounded_basis_adopts_supported_strong_requests_without_known_answers() {
+        use basis_probe::Direction;
+        use basis_probe::scaling::safeguards::bounded_basis::{BoundedBasis, BoundedPolicy};
+        use basis_probe::scaling::safeguards::recovery_study::binary_scaling;
+        let case = crate::benchmark_workloads().pop().unwrap();
+        let original = sparse_test_basis(&case.initial);
+        let mut basis = BoundedBasis::factor(
+            original.clone(),
+            binary_scaling(&original).unwrap(),
+            BoundedPolicy::default(),
+        )
+        .unwrap();
+        for direction in [Direction::Normal, Direction::Transpose] {
+            let rhs = match direction {
+                Direction::Normal => case.initial.dot(&case.known),
+                Direction::Transpose => case.initial.t().dot(&case.known),
+            };
+            let report = basis.solve(&rhs, direction, None).unwrap();
+            assert!(report.assessment.supported);
+            assert!(report.assessment.relative_error_upper <= 1e-10);
+            assert!(report.assessment.input_variation.is_none());
+            assert!(report.diagnostics.accepted);
+            assert!(report.diagnostics.raw_solves <= 7);
+        }
+    }
+
+    #[test]
+    fn test_bounded_basis_updates_refactorizes_and_rolls_back_actual_columns() {
+        use basis_probe::Direction;
+        use basis_probe::scaling::Scaling;
+        use basis_probe::scaling::safeguards::bounded_basis::{BoundedBasis, BoundedPolicy};
+        let mut actual = array![[2., 1.], [0., 3.]];
+        let mut policy = BoundedPolicy::default();
+        policy.recovery.max_updates = 2;
+        let mut basis = BoundedBasis::factor(
+            sparse_test_basis(&actual),
+            Scaling::new(Array1::ones(2), Array1::ones(2)).unwrap(),
+            policy,
+        )
+        .unwrap();
+        for (position, column) in [
+            (0, array![4., 2.]),
+            (1, array![1., 4.]),
+            (0, array![3., -1.]),
+        ] {
+            let report = basis
+                .replace_sparse_column(position, &[0, 1], column.as_slice().unwrap())
+                .unwrap();
+            assert!(report.accepted && report.refactor_attempts <= 1);
+            actual.column_mut(position).assign(&column);
+            for direction in [Direction::Normal, Direction::Transpose] {
+                let rhs = match direction {
+                    Direction::Normal => actual.dot(&array![1., -2.]),
+                    Direction::Transpose => actual.t().dot(&array![1., -2.]),
+                };
+                let answer = basis.solve(&rhs, direction, None).unwrap();
+                assert!(
+                    (&answer.values - array![1., -2.])
+                        .iter()
+                        .all(|v| v.abs() < 1e-10)
+                );
+            }
+        }
+        let count = basis.update_count();
+        assert!(basis.replace_sparse_column(0, &[0, 1], &[1., 4.]).is_err());
+        assert_eq!(basis.update_count(), count);
+        for (direction, rhs) in [
+            (Direction::Normal, array![1., -9.]),
+            (Direction::Transpose, array![5., -7.]),
+        ] {
+            let answer = basis.solve(&rhs, direction, None).unwrap();
+            assert!(
+                (&answer.values - array![1., -2.])
+                    .iter()
+                    .all(|v| v.abs() < 1e-10)
+            );
+        }
+    }
+
+    #[test]
+    fn test_bounded_basis_recovers_candidate_pivots_and_eta_overflow_in_both_directions() {
+        use basis_probe::Direction;
+        use basis_probe::scaling::Scaling;
+        use basis_probe::scaling::safeguards::bounded_basis::{BoundedBasis, BoundedPolicy};
+        let mut pivot = BoundedBasis::factor(
+            sparse_test_basis(&array![[1e14, 0.], [0., 1.]]),
+            Scaling::new(Array1::ones(2), Array1::ones(2)).unwrap(),
+            BoundedPolicy::default(),
+        )
+        .unwrap();
+        let replacement = pivot.replace_sparse_column(0, &[0, 1], &[1., 0.5]).unwrap();
+        assert_eq!(replacement.refactor_attempts, 1);
+        assert_eq!(pivot.update_count(), 0);
+        for (direction, rhs) in [
+            (Direction::Normal, array![1., -1.5]),
+            (Direction::Transpose, array![0., -2.]),
+        ] {
+            let answer = pivot.solve(&rhs, direction, None).unwrap();
+            assert!(
+                (&answer.values - array![1., -2.])
+                    .iter()
+                    .all(|v| v.abs() < 1e-10)
+            );
+        }
+        for (initial, entering, rhs, expected, direction) in [
+            (1e-50, 1e100, 1e300, 1e200, Direction::Normal),
+            (1e100, 1e-50, 1e200, 1e250, Direction::Transpose),
+        ] {
+            let mut basis = BoundedBasis::factor(
+                sparse_test_basis(&(Array2::eye(2) * initial)),
+                Scaling::new(Array1::ones(2), Array1::ones(2)).unwrap(),
+                BoundedPolicy::default(),
+            )
+            .unwrap();
+            for i in 0..2 {
+                basis.replace_sparse_column(i, &[i], &[entering]).unwrap();
+            }
+            assert_eq!(basis.update_count(), 2);
+            let answer = basis.solve(&array![rhs, rhs], direction, None).unwrap();
+            assert!(
+                answer
+                    .values
+                    .iter()
+                    .all(|&v| ((v - expected) / expected).abs() < 1e-10)
+            );
+            assert_eq!(answer.diagnostics.refactor_attempts, 1);
+            assert!(answer.diagnostics.raw_solves <= 7);
+            assert_eq!(basis.update_count(), 0);
+        }
+    }
+
+    #[test]
+    fn test_bounded_basis_failed_requests_preserve_eta_state_and_allow_continuation() {
+        use basis_probe::Direction;
+        use basis_probe::scaling::Scaling;
+        use basis_probe::scaling::safeguards::bounded_basis::{BoundedBasis, BoundedPolicy};
+        let mut basis = BoundedBasis::factor(
+            sparse_test_basis(&(Array2::eye(2) * 1e-100)),
+            Scaling::new(Array1::ones(2), Array1::ones(2)).unwrap(),
+            BoundedPolicy::default(),
+        )
+        .unwrap();
+        basis.replace_sparse_column(1, &[1], &[2e-100]).unwrap();
+        let error = basis
+            .solve(&array![1e300, 1e-100], Direction::Normal, None)
+            .err()
+            .unwrap();
+        assert!(!error.diagnostics.accepted && error.diagnostics.refactor_attempts == 1);
+        assert!(error.diagnostics.raw_solves <= 7 && error.diagnostics.refinements <= 3);
+        assert_eq!(basis.update_count(), 1);
+        assert!(!basis.last_diagnostics().accepted);
+        for direction in [Direction::Normal, Direction::Transpose] {
+            let answer = basis
+                .solve(
+                    &array![1e-100, -4e-100],
+                    direction,
+                    Some(&array![1e-116, 1e-116]),
+                )
+                .unwrap();
+            assert!(
+                (&answer.values - array![1., -2.])
+                    .iter()
+                    .all(|v| v.abs() < 1e-10)
+            );
+            assert!(answer.assessment.input_variation.is_some());
+        }
+    }
+
+    #[test]
+    fn test_bounded_basis_preserves_zero_budget_and_requires_both_readiness_checks() {
+        use basis_probe::Direction;
+        use basis_probe::scaling::Scaling;
+        use basis_probe::scaling::safeguards::bounded_basis::{BoundedBasis, BoundedPolicy};
+        use basis_probe::scaling::safeguards::recovery_study::binary_scaling;
+        let case = crate::benchmark_workloads().pop().unwrap();
+        let original = sparse_test_basis(&case.initial);
+        let mut policy = BoundedPolicy::default();
+        policy.reliability.max_refinements = 0;
+        let mut basis =
+            BoundedBasis::factor(original.clone(), binary_scaling(&original).unwrap(), policy)
+                .unwrap();
+        let error = basis
+            .solve(
+                &case.initial.t().dot(&case.known),
+                Direction::Transpose,
+                None,
+            )
+            .err()
+            .unwrap();
+        assert_eq!(error.diagnostics.refinements, 0);
+        assert!(error.diagnostics.raw_solves <= 4 && error.diagnostics.refactor_attempts <= 1);
+        assert!(
+            error
+                .diagnostics
+                .steps
+                .iter()
+                .all(|s| s.backward_error <= 1e-12 && s.forward_indicator > 1e-10)
+        );
+        assert!(
+            basis
+                .solve(&case.initial.dot(&case.known), Direction::Normal, None)
+                .is_ok()
+        );
+        assert!(
+            BoundedBasis::factor(
+                sparse_test_basis(&array![[2., 1.5], [0., 1.]]),
+                Scaling::new(Array1::ones(2), Array1::ones(2)).unwrap(),
+                BoundedPolicy::default()
+            )
+            .is_err()
+        );
+    }
+
+    #[test]
+    fn test_bounded_basis_rejects_lossy_columns_invalid_models_and_loosened_limits() {
+        use basis_probe::Direction;
+        use basis_probe::scaling::Scaling;
+        use basis_probe::scaling::safeguards::bounded_basis::{BoundedBasis, BoundedPolicy};
+        let original = sparse_test_basis(&Array2::eye(2));
+        let scaling = Scaling::new(array![0.5, 1.], Array1::ones(2)).unwrap();
+        let mut basis =
+            BoundedBasis::factor(original.clone(), scaling.clone(), BoundedPolicy::default())
+                .unwrap();
+        assert!(
+            basis
+                .replace_sparse_column(0, &[0], &[f64::from_bits(1)])
+                .is_err()
+        );
+        for rhs in [array![f64::NAN, 0.], array![1.]] {
+            let error = basis.solve(&rhs, Direction::Normal, None).err().unwrap();
+            assert_eq!(error.diagnostics.raw_solves, 0);
+        }
+        assert!(
+            basis
+                .solve(&array![1., 1.], Direction::Normal, Some(&array![-1., 0.]))
+                .is_err()
+        );
+        assert_eq!(basis.last_diagnostics().raw_solves, 0);
+        let answer = basis
+            .solve(&array![1., -2.], Direction::Transpose, None)
+            .unwrap();
+        assert!(
+            (&answer.values - array![1., -2.])
+                .iter()
+                .all(|v| v.abs() < 1e-10)
+        );
+        for change in 0..4 {
+            let mut policy = BoundedPolicy::default();
+            match change {
+                0 => policy.reliability.max_refinements = 4,
+                1 => policy.reliability.forward_error_limit = 1e-9,
+                2 => policy.recovery.backward_error_limit = 1e-11,
+                _ => policy.recovery.max_updates = 0,
+            }
+            assert!(BoundedBasis::factor(original.clone(), scaling.clone(), policy).is_err());
+        }
+    }
+
+    #[test]
+    fn test_bounded_basis_stagnation_is_request_specific_and_keeps_strict_limits() {
+        use basis_probe::Direction;
+        use basis_probe::scaling::Scaling;
+        use basis_probe::scaling::safeguards::bounded_basis::{BoundedBasis, BoundedPolicy};
+        let matrix = array![[1.00001, 1.], [1., 1.00001]];
+        let mut policy = BoundedPolicy::default();
+        policy.reliability.forward_error_limit = 1e-30;
+        let mut basis = BoundedBasis::factor(
+            sparse_test_basis(&matrix),
+            Scaling::new(Array1::ones(2), Array1::ones(2)).unwrap(),
+            policy,
+        )
+        .unwrap();
+        let error = basis
+            .solve(&array![0.1, 0.2], Direction::Normal, None)
+            .err()
+            .unwrap();
+        assert!(error.message.contains("stagnated"));
+        assert!(error.diagnostics.refinements <= 3 && error.diagnostics.refactor_attempts <= 1);
+        for direction in [Direction::Normal, Direction::Transpose] {
+            let rhs = matrix.dot(&array![1., -2.]);
+            let answer = basis.solve(&rhs, direction, None).unwrap();
+            assert!(answer.assessment.relative_error_upper <= 1e-30);
+            assert!(
+                (&answer.values - array![1., -2.])
+                    .iter()
+                    .all(|v| v.abs() < 1e-12)
+            );
+        }
+    }
+
+    #[test]
     fn test_online_accuracy_separates_supplied_answer_and_unknown_input_sensitivity() {
         use basis_probe::Direction;
         use basis_probe::scaling::Scaling;
