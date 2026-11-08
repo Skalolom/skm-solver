@@ -157,3 +157,15 @@ VERIFIED {"blockers": ["Restricted two-direction matrix class excludes retained 
 Raw gzip preserved losslessly in 8 ordered fragments of at most 32 MiB.
 Complete SHA-256: 48db2ef9430079d00cf043cd539da23c02d837e62648307945af01d1405fd646
 Manifest records fragment hashes and exact byte counts; the reconstructed stream is evaluator-compatible.
+
+Shared setup variation reconciled from all 20 measured cap visits for three representative cases.
+All 8 raw gzip fragment sizes/hashes and their joined stream hash verified again.
+Fragment assembly and complete gzip CRC/decompression verified; decoded 2779056681 bytes match original capture SHA-256 51b9370d0d6b056fa76bab684abfe8b9a994a4c9438e2a433f7574980684678f.
+
+Historical lifecycle inputs: all 868 actual matrix snapshots and all 1912 known-vector records match the prior capture. The new sparse-entry accumulation order changes 892 RHS bit vectors and 96 declared boxes versus the prior dense-dot harness, across the 4 caps in one round. Earlier literal inputs/raw artifacts remain unchanged; new cap comparisons use identical newly emitted RHS bits. Direct historical solved-count/timing equivalence is not claimed.
+
+Final independent reviews:
+Standards: 0 findings. Repository guidelines and relevant ADRs respected; no actionable smells.
+Spec: 0 findings. All 34 hashes/executable, raw outcome counts and setup spreads independently verified.
+Full strict evaluator replay exited 0 and VERIFIED exactly matches retained reference.
+Doc-only RHS-accumulation disclosure reviewed: historical literal data preserved, within-study inputs equal, cross-study comparability limited; no actionable gap.

@@ -115,6 +115,15 @@ supported requests preserve columns **and eta state**. The historical comparator
 can commit a fresh representation before a request ultimately fails; that
 narrower historical eta-state contract is audited separately.
 
+The recorder accumulates lifecycle RHSs in its owned sparse-entry order; the
+older lifecycle demonstration used a dense dot product. Across the four caps in
+one round, all **868 actual matrix snapshots** and all 1,912 known-vector records match
+that earlier capture, while 892 rounded RHS vectors and 96 declared boxes differ
+in their bits. The earlier literal inputs and raw artifacts remain intact.
+This is another reason to avoid direct historical solved-count/timing comparisons.
+The new study validates its emitted supplied bits and compares caps only when
+those actual new matrix/RHS/model bits match.
+
 The evaluator uses a fixed independent inventory, checks contiguous operations,
 all matrices and all diagnostics, and validates every state transition. Complete
 cap sequences must match actual matrix/RHS/perturbation/policy bits. Partially
@@ -267,6 +276,17 @@ These overlap and must not be summed.
 | Refactorization / recovery | 60.292 [59.791, 61.166] |
 | Answer-mapping checks | 0.000 [0.000, 0.000] |
 
+
+Shared initial CSC import plus scaling-factor selection, microseconds over the
+20 measured cap visits; shared setup is separate from numerical operation walls.
+Manual factors require no selection algorithm; snapshots inherit initial factors.
+
+| Setup | Median [min,max], us |
+| --- | ---: |
+| base/cyclic-64-width3-steps32-scale-power2 | 3.917 [3.750, 4.125] |
+| base/sparse-256-width2-steps128-Blocks8 | 12.646 [11.958, 15.583] |
+| lifecycle/cyclic-64-width3-steps32-scale-power2/Binary | 10.021 [9.875, 10.417] |
+
 The 2,048-row block/cap-8 case reports maximum owned original/scaled storage
 of **180,224 / 114,976 bytes**, plus
 **114,688 bytes** of eta coefficient payload.
@@ -355,3 +375,29 @@ searches, details, rounding examples, setup and end records, duplicate outcomes,
 missing/reordered trials, excess work, a corrupted answer and a corrupted
 sensitivity enclosure. Rust and Python validation and separate Standards/Spec
 review results are retained in the linked validation record and ticket notes.
+
+
+## Standards
+
+No Standards findings. The changes comply with the applicable repository
+guidelines and ADRs 0003, 0005 and 0008. Numerical additions expose read-only
+observations, existing workloads remain reused, and the report preserves
+explicit failure classifications and provisional readiness limits. No actionable
+heuristic smells were identified; small policy dispatch/recorder adapters serve
+the assessment boundary.
+
+## Spec
+
+No Spec findings. Independent review verified all 34 source/fixture hashes, the
+executable hash, raw warm-up/measured totals and all three added setup-variation
+tables. A complete strict evaluator replay exited 0 and its VERIFIED summary
+matches the retained reference: 28 trials, seven diagnostic rounds, 911 matrices,
+10,646 distinct answer audits and 313 eligible cap-comparison groups. The verdict
+remains RetainFaerProvisionally, with LP-engine planning disabled.
+
+A final review addendum confirms that the quantified sparse-versus-dense RHS
+rounding boundary is adequately disclosed: historical literal evidence remains
+preserved, historical timing/count comparison is limited, and new cap comparisons
+still require identical actual inputs. No actionable requirement gap remains.
+
+Review totals: Standards 0 findings; Spec 0 findings.

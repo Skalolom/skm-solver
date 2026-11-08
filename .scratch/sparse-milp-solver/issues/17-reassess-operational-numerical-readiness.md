@@ -88,3 +88,17 @@ input-sensitivity and subnormal-availability blockers. General historical
 conditioning limitations remain open. No evidence-backed positive planning
 verdict follows, no LP-engine tickets are created, and no backend replacement
 or architectural change is justified by this finite study.
+
+
+Separate Standards review reports no findings or actionable heuristic smells.
+Separate Spec review independently verifies all 34 source/fixture hashes,
+executable hash, complete warm-up/measured counts and shared setup spreads.
+Its complete strict evaluator replay matches the retained VERIFIED summary.
+Final doc-only cross-study reconciliation confirms 868 identical lifecycle matrix
+snapshots and 1,912 matching known-vector records, while sparse-entry versus
+historical dense-dot accumulation changes 892 RHS bit vectors and 96 boxes.
+Earlier literal inputs remain archived, new cap comparisons require identical
+emitted inputs, and direct historical timing/solved-count equivalence is not
+claimed. Spec review confirms this disclosure leaves no actionable gap.
+Raw gzip fragment assembly, hashes, CRC and all 2,779,056,681 decoded bytes match
+the audited capture. Review totals: Standards 0 / Spec 0 findings.

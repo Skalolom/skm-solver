@@ -1,7 +1,7 @@
 # Complete numerical-readiness-v1 raw evidence
 
 Every warm-up and measured observation is retained. The complete gzip stream is
-split into ordered byte fragments below to keep each Git object below 32 MiB.
+split into ordered byte fragments below to keep each Git object at most 32 MiB.
 These are fragments of one gzip file, not independently decodable gzip members.
 No numerical records are removed or deduplicated.
 
