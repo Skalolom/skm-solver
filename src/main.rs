@@ -1,5 +1,6 @@
 mod reliability_probe;
 mod simplex;
+mod sparse_probe;
 
 use crate::simplex::basis_probe::scaling::{ScaledBasis, Scaling, ScalingMode};
 use crate::simplex::basis_probe::{
@@ -595,6 +596,12 @@ fn run_basis_benchmark() -> bool {
 }
 
 fn main() {
+    if std::env::args().nth(1).as_deref() == Some("--basis-sparse-probe") {
+        if !sparse_probe::run() {
+            std::process::exit(1);
+        }
+        return;
+    }
     if std::env::args().nth(1).as_deref() == Some("--basis-reliability-probe") {
         if !reliability_probe::run() {
             std::process::exit(1);
@@ -1157,12 +1164,22 @@ fn run_recovery_probe() -> bool {
 /// columns. Expected failures are verified outcomes, never counted as solves.
 fn run_recovery_case(
     name: &str,
+    current: Array2<f64>,
+    policy: RecoveryPolicy,
+    steps: Vec<(RecoveryAction, RecoveryExpectation)>,
+) -> bool {
+    run_recovery_case_with_storage(name, current.clone(), current, policy, steps)
+}
+
+fn run_recovery_case_with_storage<M: simplex::basis_probe::storage::BasisStorage>(
+    name: &str,
+    storage: M,
     mut current: Array2<f64>,
     policy: RecoveryPolicy,
     steps: Vec<(RecoveryAction, RecoveryExpectation)>,
 ) -> bool {
     println!("case={name} policy={policy:?}");
-    let mut basis = match RecoveringBasis::factor(current.clone(), policy) {
+    let mut basis = match RecoveringBasis::factor(storage, policy) {
         Ok(basis) => basis,
         Err(error) => {
             println!(
@@ -1244,9 +1261,9 @@ fn run_recovery_case(
     passed
 }
 
-fn check_recovery_solve(
+fn check_recovery_solve<M: simplex::basis_probe::storage::BasisStorage>(
     name: &str,
-    basis: &mut RecoveringBasis,
+    basis: &mut RecoveringBasis<M>,
     current: &Array2<f64>,
     rhs: &Array1<f64>,
     known: &Array1<f64>,

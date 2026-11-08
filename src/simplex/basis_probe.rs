@@ -1,12 +1,11 @@
 //! Experimental sparse basis solves, independent of the tableau solver.
 
 pub mod scaling;
+pub mod storage;
 
-use faer::{
-    Mat,
-    linalg::solvers::Solve,
-    sparse::{SparseColMat, Triplet, linalg::solvers::Lu},
-};
+use storage::BasisStorage;
+
+use faer::{Mat, linalg::solvers::Solve, sparse::linalg::solvers::Lu};
 use ndarray::{Array1, Array2};
 use std::time::{Duration, Instant};
 
@@ -56,10 +55,10 @@ struct Eta {
 }
 
 /// Owns the current actual columns, the starting sparse LU, and eta updates.
-/// The dense reference is a small-prototype validation oracle, not the intended
-/// production model representation.
-pub struct Basis {
-    matrix: Array2<f64>,
+/// Dense storage remains the historical reference adapter; SparseColumns is
+/// the operational sparse adapter. Neither representation changes eta algebra.
+pub struct Basis<M = Array2<f64>> {
+    matrix: M,
     lu: Lu<usize, f64>,
     updates: Vec<Eta>,
     backward_error_limit: f64,
@@ -67,17 +66,17 @@ pub struct Basis {
     pub factorization_time: Duration,
 }
 
-impl Basis {
+impl<M: BasisStorage> Basis<M> {
     pub fn update_count(&self) -> usize {
         self.updates.len()
     }
 
-    pub fn factor(matrix: Array2<f64>) -> Result<Self, String> {
+    pub fn factor(matrix: M) -> Result<Self, String> {
         Self::factor_with_checks(matrix, BACKWARD_ERROR_LIMIT, REPLACEMENT_PIVOT_RATIO_LIMIT)
     }
 
     fn factor_with_checks(
-        matrix: Array2<f64>,
+        matrix: M,
         backward_error_limit: f64,
         pivot_ratio_limit: f64,
     ) -> Result<Self, String> {
@@ -92,23 +91,8 @@ impl Basis {
                     .into(),
             );
         }
-        if matrix.nrows() == 0 || matrix.nrows() != matrix.ncols() {
-            return Err("basis must be nonempty and square".into());
-        }
-        if matrix.iter().any(|v| !v.is_finite()) {
-            return Err("basis contains nonfinite values".into());
-        }
-        let entries: Vec<_> = matrix
-            .indexed_iter()
-            .filter(|(_, value)| **value != 0.)
-            .map(|((row, col), &value)| Triplet::new(row, col, value))
-            .collect();
-        let sparse = SparseColMat::<usize, f64>::try_new_from_triplets(
-            matrix.nrows(),
-            matrix.ncols(),
-            &entries,
-        )
-        .map_err(|error| format!("sparse import failed: {error:?}"))?;
+        matrix.validate()?;
+        let sparse = matrix.factor_input()?;
         let start = Instant::now();
         let lu = sparse
             .sp_lu()
@@ -155,7 +139,7 @@ impl Basis {
             position,
             column: transformed,
         });
-        self.matrix.column_mut(position).assign(column);
+        self.matrix.set_column(position, column);
         phases.update_build = start.elapsed();
         Ok(phases)
     }
@@ -230,27 +214,18 @@ impl Basis {
 }
 
 /// Check actual equations, independently of factorization and eta storage.
-fn check_accuracy(
-    matrix: &Array2<f64>,
+fn check_accuracy<M: BasisStorage>(
+    matrix: &M,
     rhs: &Array1<f64>,
     values: &Array1<f64>,
     direction: Direction,
     backward_error_limit: f64,
 ) -> Result<(f64, f64), String> {
-    let matrix = match direction {
-        Direction::Normal => matrix.view(),
-        Direction::Transpose => matrix.t(),
-    };
-    let residual = &matrix.dot(values) - rhs;
+    let (residual, matrix_norm) = matrix.residual_and_norm(rhs, values, direction);
     if residual.iter().any(|v| !v.is_finite()) {
         return Err("residual calculation returned nonfinite values".into());
     }
     let residual_inf = residual.iter().fold(0_f64, |m, value| m.max(value.abs()));
-    let matrix_norm = matrix
-        .rows()
-        .into_iter()
-        .map(|row| row.iter().map(|v| v.abs()).sum::<f64>())
-        .fold(0_f64, f64::max);
     let x_norm = values.iter().fold(0_f64, |m, v| m.max(v.abs()));
     let rhs_norm = rhs.iter().fold(0_f64, |m, v| m.max(v.abs()));
     let scale = matrix_norm * x_norm + rhs_norm;
@@ -306,14 +281,14 @@ pub struct RecoveryDiagnostics {
 }
 
 /// Policy-controlled basis operations. Raw Basis remains the comparison path.
-pub struct RecoveringBasis {
-    basis: Basis,
+pub struct RecoveringBasis<M = Array2<f64>> {
+    basis: Basis<M>,
     policy: RecoveryPolicy,
     diagnostics: RecoveryDiagnostics,
     pub initial_phases: PhaseTimes,
 }
 
-impl RecoveringBasis {
+impl<M: BasisStorage> RecoveringBasis<M> {
     fn begin_operation(&mut self) {
         self.diagnostics.last_trigger = None;
         self.diagnostics.last_check_error = None;
@@ -321,7 +296,7 @@ impl RecoveringBasis {
         self.diagnostics.phases = PhaseTimes::default();
     }
 
-    pub fn factor(matrix: Array2<f64>, policy: RecoveryPolicy) -> Result<Self, String> {
+    pub fn factor(matrix: M, policy: RecoveryPolicy) -> Result<Self, String> {
         if policy.max_updates == 0 {
             return Err("update limit must be positive".into());
         }
@@ -356,7 +331,7 @@ impl RecoveringBasis {
     // Check every unit RHS in both directions, so a singular basis cannot
     // pass merely because a known-solution RHS lies in its range. This is
     // intentionally expensive prototype validation, not production policy.
-    fn validate(basis: &Basis) -> Result<(), String> {
+    fn validate(basis: &Basis<M>) -> Result<(), String> {
         for i in 0..basis.matrix.nrows() {
             let mut rhs = Array1::zeros(basis.matrix.nrows());
             rhs[i] = 1.;
@@ -367,7 +342,7 @@ impl RecoveringBasis {
         Ok(())
     }
 
-    fn refactor(&mut self, matrix: Array2<f64>, trigger: RefactorTrigger) -> Result<Basis, String> {
+    fn refactor(&mut self, matrix: M, trigger: RefactorTrigger) -> Result<Basis<M>, String> {
         self.diagnostics.last_trigger = Some(trigger);
         self.diagnostics.attempts += 1;
         let start = Instant::now();
@@ -401,7 +376,7 @@ impl RecoveringBasis {
         }
         if self.update_count() + 1 >= self.policy.max_updates {
             let mut candidate = self.basis.matrix.clone();
-            candidate.column_mut(position).assign(column);
+            candidate.set_column(position, column);
             let fresh = self.refactor(candidate, RefactorTrigger::UpdateLimit)?;
             self.basis = fresh;
             return Ok(());
@@ -414,7 +389,7 @@ impl RecoveringBasis {
             Err(error) => {
                 self.diagnostics.last_check_error = Some(error.clone());
                 let mut candidate = self.basis.matrix.clone();
-                candidate.column_mut(position).assign(column);
+                candidate.set_column(position, column);
                 let fresh = self
                     .refactor(candidate, RefactorTrigger::ReplacementCheck)
                     .map_err(|recovery| format!("{recovery}; original check: {error}"))?;

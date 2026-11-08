@@ -146,6 +146,361 @@ mod tests {
     use ndarray::array;
 
     #[test]
+    fn test_sparse_basis_copied_import_solves_original_equations() {
+        use basis_probe::storage::SparseColumns;
+        use basis_probe::{Direction, RecoveringBasis, RecoveryPolicy};
+
+        // Columns of [[0,2,0], [0,0,3], [4,5,6]]; answer [1,-2,3].
+        let mut rows = vec![2, 0, 2, 1, 2];
+        let mut coefficients = vec![4., 2., 5., 3., 6.];
+        let matrix = SparseColumns::from_csc(3, &[0, 1, 3, 5], &rows, &coefficients).unwrap();
+        rows.fill(0);
+        coefficients.fill(f64::NAN);
+        let mut basis = RecoveringBasis::factor(matrix, RecoveryPolicy::default()).unwrap();
+        for (direction, rhs) in [
+            (Direction::Normal, array![-4., 9., 12.]),
+            (Direction::Transpose, array![12., 17., 12.]),
+        ] {
+            let report = basis.solve(&rhs, direction).unwrap();
+            assert!(
+                (&report.values - &array![1., -2., 3.])
+                    .iter()
+                    .all(|v| v.abs() < 1e-10)
+            );
+            assert!(report.backward_error <= 1e-12);
+        }
+    }
+
+    #[test]
+    fn test_sparse_basis_pattern_replacements_match_independent_dense_equations() {
+        use basis_probe::storage::SparseColumns;
+        use basis_probe::{Direction, RecoveringBasis, RecoveryPolicy};
+        for max_updates in [2, usize::MAX] {
+            let sparse =
+                SparseColumns::from_csc(3, &[0, 1, 3, 5], &[2, 0, 2, 1, 2], &[4., 2., 5., 3., 6.])
+                    .unwrap();
+            let policy = RecoveryPolicy {
+                max_updates,
+                ..RecoveryPolicy::default()
+            };
+            let mut basis = RecoveringBasis::factor(sparse, policy).unwrap();
+            let mut original = array![[0., 2., 0.], [0., 0., 3.], [4., 5., 6.]];
+            let known = array![1., -2., 3.];
+            for (position, rows, values) in [
+                (0, vec![0, 1, 2], vec![1., 1., 4.]),
+                (2, vec![0, 1, 2], vec![1., -2., 3.]),
+                (0, vec![0, 2], vec![2., 1.]),
+                (1, vec![0, 1, 2], vec![-1., 3., 2.]),
+            ] {
+                basis
+                    .replace_sparse_column(position, &rows, &values)
+                    .unwrap();
+                original.column_mut(position).fill(0.);
+                for (&row, &value) in rows.iter().zip(&values) {
+                    original[[row, position]] = value;
+                }
+                let mut reference = RecoveringBasis::factor(original.clone(), policy).unwrap();
+                for direction in [Direction::Normal, Direction::Transpose] {
+                    let rhs = match direction {
+                        Direction::Normal => original.dot(&known),
+                        Direction::Transpose => original.t().dot(&known),
+                    };
+                    let answer = basis.solve(&rhs, direction).unwrap();
+                    let dense = reference.solve(&rhs, direction).unwrap();
+                    assert!((&answer.values - &known).iter().all(|v| v.abs() < 1e-10));
+                    assert!(
+                        (&answer.values - &dense.values)
+                            .iter()
+                            .all(|v| v.abs() < 1e-10)
+                    );
+                    assert!((answer.residual_inf - dense.residual_inf).abs() < 1e-12);
+                    assert!(answer.backward_error <= 1e-12);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn test_sparse_basis_rejects_malformed_csc_and_handles_explicit_zeros() {
+        use basis_probe::storage::SparseColumns;
+        use basis_probe::{Direction, RecoveringBasis, RecoveryPolicy};
+        for (n, offsets, rows, values) in [
+            (0, vec![0], vec![], vec![]),
+            (usize::MAX, vec![0], vec![], vec![]),
+            (2, vec![0, 1], vec![0], vec![1.]),
+            (2, vec![1, 1, 1], vec![0], vec![1.]),
+            (2, vec![0, 2, 1], vec![0], vec![1.]),
+            (2, vec![0, 1, 2], vec![0], vec![1.]),
+            (2, vec![0, 1, 1], vec![2], vec![1.]),
+            (2, vec![0, 2, 2], vec![1, 0], vec![1., 2.]),
+            (2, vec![0, 2, 2], vec![0, 0], vec![0., 1.]),
+            (2, vec![0, 1, 1], vec![0], vec![]),
+            (2, vec![0, 1, 1], vec![0], vec![f64::NAN]),
+            (2, vec![0, 1, 1], vec![0], vec![f64::INFINITY]),
+        ] {
+            assert!(SparseColumns::from_csc(n, &offsets, &rows, &values).is_err());
+        }
+        let sparse =
+            SparseColumns::from_csc(2, &[0, 2, 4], &[0, 1, 0, 1], &[2., 0., 0., 3.]).unwrap();
+        let mut basis = RecoveringBasis::factor(sparse, RecoveryPolicy::default()).unwrap();
+        for direction in [Direction::Normal, Direction::Transpose] {
+            let result = basis.solve(&array![2., -3.], direction).unwrap();
+            assert!(
+                (&result.values - &array![1., -1.])
+                    .iter()
+                    .all(|v| v.abs() < 1e-10)
+            );
+        }
+    }
+
+    #[test]
+    fn test_sparse_basis_rejections_preserve_accepted_columns() {
+        use basis_probe::storage::SparseColumns;
+        use basis_probe::{Direction, RecoveringBasis, RecoveryPolicy};
+        let sparse =
+            SparseColumns::from_csc(2, &[0, 2, 4], &[0, 1, 0, 1], &[2., 1., 1., 2.]).unwrap();
+        let mut basis = RecoveringBasis::factor(sparse, RecoveryPolicy::default()).unwrap();
+        let original = array![[2., 1.], [1., 2.]];
+        for (position, rows, values, numerical) in [
+            (2, vec![0], vec![1.], false),
+            (0, vec![0, 0], vec![1., 2.], false),
+            (0, vec![1, 0], vec![1., 2.], false),
+            (0, vec![2], vec![1.], false),
+            (0, vec![0], vec![], false),
+            (0, vec![0], vec![f64::NAN], false),
+            (0, vec![], vec![], true),
+            (0, vec![0, 1], vec![1., 2.], true),
+        ] {
+            let before = basis.diagnostics().attempts;
+            assert!(
+                basis
+                    .replace_sparse_column(position, &rows, &values)
+                    .is_err()
+            );
+            assert!(basis.diagnostics().attempts - before <= 1);
+            if !numerical {
+                assert_eq!(basis.diagnostics().attempts, before);
+            }
+            if numerical {
+                let mut dense =
+                    RecoveringBasis::factor(original.clone(), RecoveryPolicy::default()).unwrap();
+                let mut candidate = Array1::zeros(2);
+                for (&i, &v) in rows.iter().zip(&values) {
+                    candidate[i] = v;
+                }
+                assert!(dense.replace_column(position, &candidate).is_err());
+            }
+            for direction in [Direction::Normal, Direction::Transpose] {
+                let report = basis.solve(&array![3., 0.], direction).unwrap();
+                assert!(
+                    (&report.values - &array![2., -1.])
+                        .iter()
+                        .all(|v| v.abs() < 1e-10)
+                );
+            }
+        }
+        for (offsets, rows, values, dense) in [
+            (vec![0, 1, 1], vec![0], vec![1.], array![[1., 0.], [0., 0.]]),
+            (
+                vec![0, 2, 4],
+                vec![0, 1, 0, 1],
+                vec![1., 1., 1., 1.],
+                array![[1., 1.], [1., 1.]],
+            ),
+        ] {
+            let sparse = SparseColumns::from_csc(2, &offsets, &rows, &values).unwrap();
+            assert!(RecoveringBasis::factor(sparse, RecoveryPolicy::default()).is_err());
+            assert!(RecoveringBasis::factor(dense, RecoveryPolicy::default()).is_err());
+        }
+    }
+
+    #[test]
+    fn test_sparse_basis_recovers_actual_candidates_and_eta_overflow() {
+        use basis_probe::storage::SparseColumns;
+        use basis_probe::{Direction, RecoveringBasis, RecoveryPolicy, RefactorTrigger};
+        let sparse = SparseColumns::from_csc(2, &[0, 1, 2], &[0, 1], &[1e14, 1.]).unwrap();
+        let mut basis = RecoveringBasis::factor(sparse, RecoveryPolicy::default()).unwrap();
+        basis.replace_sparse_column(0, &[0, 1], &[1., 1.]).unwrap();
+        assert_eq!(
+            basis.diagnostics().last_trigger,
+            Some(RefactorTrigger::ReplacementCheck)
+        );
+        assert_eq!(basis.diagnostics().attempts, 1);
+        for (direction, rhs) in [
+            (Direction::Normal, array![1., -1.]),
+            (Direction::Transpose, array![-1., -2.]),
+        ] {
+            let answer = basis.solve(&rhs, direction).unwrap();
+            assert_basis_accuracy(
+                &array![[1., 0.], [1., 1.]],
+                &rhs,
+                &array![1., -2.],
+                direction,
+                &answer,
+            );
+        }
+        for (initial, current, rhs, known, direction) in [
+            (
+                1e-150,
+                1e150,
+                array![1e200, 1e-150],
+                array![1e50, 1.],
+                Direction::Normal,
+            ),
+            (
+                1e150,
+                1e-150,
+                array![1e150, 1e-150],
+                array![1e300, 1.],
+                Direction::Transpose,
+            ),
+        ] {
+            let sparse =
+                SparseColumns::from_csc(2, &[0, 1, 2], &[0, 1], &[initial, initial]).unwrap();
+            let mut basis = RecoveringBasis::factor(sparse, RecoveryPolicy::default()).unwrap();
+            basis.replace_sparse_column(0, &[0], &[current]).unwrap();
+            let mut matrix = array![[current, 0.], [0., initial]];
+            if matches!(direction, Direction::Transpose) {
+                basis.replace_sparse_column(1, &[1], &[current]).unwrap();
+                matrix[[1, 1]] = current;
+            }
+            let answer = basis.solve(&rhs, direction).unwrap();
+            assert_basis_accuracy(&matrix, &rhs, &known, direction, &answer);
+            assert_eq!(
+                basis.diagnostics().last_trigger,
+                Some(RefactorTrigger::SolveCheck)
+            );
+            assert_eq!(basis.diagnostics().attempts, 1);
+            assert_eq!(basis.update_count(), 0);
+            basis
+                .replace_sparse_column(1, &[1], &[2. * matrix[[1, 1]]])
+                .unwrap();
+            matrix[[1, 1]] *= 2.;
+            for direction in [Direction::Normal, Direction::Transpose] {
+                let known = array![1., -2.];
+                let rhs = match direction {
+                    Direction::Normal => matrix.dot(&known),
+                    Direction::Transpose => matrix.t().dot(&known),
+                };
+                let answer = basis.solve(&rhs, direction).unwrap();
+                assert_basis_accuracy(&matrix, &rhs, &known, direction, &answer);
+            }
+        }
+    }
+
+    #[test]
+    fn test_sparse_basis_failed_requests_bound_recovery_and_allow_continuation() {
+        use basis_probe::storage::SparseColumns;
+        use basis_probe::{Direction, RecoveringBasis, RecoveryPolicy};
+        for (coefficient, rhs, policy) in [
+            (1e-100, 1e300, RecoveryPolicy::default()),
+            (
+                49.,
+                1.,
+                RecoveryPolicy {
+                    backward_error_limit: 0.,
+                    ..RecoveryPolicy::default()
+                },
+            ),
+        ] {
+            let sparse = SparseColumns::from_csc(1, &[0, 1], &[0], &[1.]).unwrap();
+            let mut basis = RecoveringBasis::factor(sparse, policy).unwrap();
+            basis
+                .replace_sparse_column(0, &[0], &[coefficient])
+                .unwrap();
+            for direction in [Direction::Normal, Direction::Transpose] {
+                for invalid in [array![f64::NAN], array![1., 2.]] {
+                    let before = basis.diagnostics().attempts;
+                    assert!(basis.solve(&invalid, direction).is_err());
+                    assert_eq!(basis.diagnostics().attempts, before);
+                }
+                let before = basis.diagnostics().attempts;
+                assert!(basis.solve(&array![rhs], direction).is_err());
+                assert_eq!(basis.diagnostics().attempts - before, 1);
+                let result = basis.solve(&array![coefficient], direction).unwrap();
+                assert!((result.values[0] - 1.).abs() < 1e-10);
+            }
+        }
+    }
+
+    #[test]
+    fn test_sparse_basis_storage_tracks_pattern_and_refactorization() {
+        use basis_probe::storage::SparseColumns;
+        use basis_probe::{RecoveringBasis, RecoveryPolicy};
+        let sparse = SparseColumns::from_csc(3, &[0, 1, 2, 3], &[0, 1, 2], &[2., 2., 2.]).unwrap();
+        let mut basis = RecoveringBasis::factor(
+            sparse,
+            RecoveryPolicy {
+                max_updates: 2,
+                ..RecoveryPolicy::default()
+            },
+        )
+        .unwrap();
+        assert_eq!(basis.storage_stats().nonzeros, 3);
+        assert_eq!(basis.storage_stats().eta_entries, 0);
+        let mut rows = vec![0, 1, 2];
+        let mut values = vec![3., 0., 0.5];
+        basis.replace_sparse_column(0, &rows, &values).unwrap();
+        rows.fill(0);
+        values.fill(f64::NAN);
+        assert_eq!(basis.storage_stats().nonzeros, 4);
+        assert_eq!(basis.storage_stats().eta_entries, 3);
+        basis.replace_sparse_column(0, &[0], &[4.]).unwrap();
+        assert_eq!(basis.storage_stats().nonzeros, 3);
+        assert_eq!(basis.storage_stats().eta_entries, 0);
+        assert_eq!(basis.diagnostics().attempts, 1);
+        let result = basis
+            .solve(&array![4., -4., 6.], basis_probe::Direction::Normal)
+            .unwrap();
+        assert!(
+            (&result.values - &array![1., -2., 3.])
+                .iter()
+                .all(|v| v.abs() < 1e-10)
+        );
+    }
+
+    #[test]
+    fn test_sparse_basis_larger_case_matches_external_dense_oracle() {
+        use basis_probe::storage::SparseColumns;
+        use basis_probe::{Direction, RecoveringBasis, RecoveryPolicy};
+        let n = 256;
+        let offsets: Vec<_> = (0..=n).collect();
+        let rows: Vec<_> = (0..n).collect();
+        let sparse = SparseColumns::from_csc(n, &offsets, &rows, &vec![4.; n]).unwrap();
+        let mut basis = RecoveringBasis::factor(
+            sparse,
+            RecoveryPolicy {
+                max_updates: 3,
+                ..RecoveryPolicy::default()
+            },
+        )
+        .unwrap();
+        // This dense square is exclusively the external test oracle.
+        let mut original = Array2::eye(n) * 4.;
+        let known = Array1::from_iter((0..n).map(|i| (i % 7) as f64 / 4. - 0.5));
+        for step in 0..9 {
+            let p = step * 7;
+            basis
+                .replace_sparse_column(p, &[p, p + 3], &[5., 0.25])
+                .unwrap();
+            original[[p, p]] = 5.;
+            original[[p + 3, p]] = 0.25;
+            for direction in [Direction::Normal, Direction::Transpose] {
+                let rhs = match direction {
+                    Direction::Normal => original.dot(&known),
+                    Direction::Transpose => original.t().dot(&known),
+                };
+                let result = basis.solve(&rhs, direction).unwrap();
+                assert_basis_accuracy(&original, &rhs, &known, direction, &result);
+            }
+        }
+        assert_eq!(basis.storage_stats().dimension, n);
+        assert_eq!(basis.storage_stats().nonzeros, n + 9);
+        assert_eq!(basis.storage_stats().eta_entries, 0);
+        assert_eq!(basis.diagnostics().attempts, 3);
+    }
+
+    #[test]
     fn test_scaled_basis_returns_original_normal_and_transpose_answers() {
         use basis_probe::scaling::{ScaledBasis, Scaling};
         use basis_probe::{Direction, RecoveryPolicy};
