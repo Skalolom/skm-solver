@@ -146,6 +146,596 @@ mod tests {
     use ndarray::array;
 
     #[test]
+    fn test_safeguarded_sparse_original_requests_use_bounded_checks() {
+        use basis_probe::Direction;
+        use basis_probe::scaling::Scaling;
+        use basis_probe::scaling::safeguards::{CheckMode, SafeguardPolicy, SafeguardedBasis};
+        use basis_probe::storage::SparseColumns;
+        for mode in [CheckMode::Operational, CheckMode::Exhaustive] {
+            let original =
+                SparseColumns::from_csc(3, &[0, 1, 3, 5], &[2, 0, 2, 1, 2], &[4., 2., 5., 3., 6.])
+                    .unwrap();
+            let mut basis = SafeguardedBasis::factor(
+                original,
+                Scaling::new(array![0.5, 2., 0.25], array![4., 0.5, 2.]).unwrap(),
+                SafeguardPolicy {
+                    mode,
+                    ..SafeguardPolicy::default()
+                },
+            )
+            .unwrap();
+            let initial = basis.last_diagnostics();
+            assert_eq!(initial.lu_factorizations, 1);
+            assert_eq!(
+                initial.exhaustive_solves,
+                if mode == CheckMode::Exhaustive { 6 } else { 0 }
+            );
+            if mode == CheckMode::Operational {
+                assert!(initial.raw_solves <= 22);
+            }
+            for (direction, rhs) in [
+                (Direction::Normal, array![-4., 9., 12.]),
+                (Direction::Transpose, array![12., 17., 12.]),
+            ] {
+                let report = basis.solve(&rhs, direction).unwrap();
+                assert!(
+                    (&report.values - &array![1., -2., 3.])
+                        .iter()
+                        .all(|v| v.abs() < 1e-10)
+                );
+                assert!(report.backward_error <= 1e-12);
+                assert!(report.forward_indicator <= 1e-10);
+                assert_eq!(report.diagnostics.refactor_attempts, 0);
+                assert_eq!(report.diagnostics.raw_solves, 1);
+            }
+        }
+    }
+
+    #[test]
+    fn test_safeguarded_sparse_replacements_validate_before_acceptance() {
+        use basis_probe::scaling::Scaling;
+        use basis_probe::scaling::safeguards::{CheckMode, SafeguardPolicy, SafeguardedBasis};
+        use basis_probe::storage::SparseColumns;
+        use basis_probe::{Direction, RecoveryPolicy};
+        for mode in [CheckMode::Operational, CheckMode::Exhaustive] {
+            let original = SparseColumns::from_csc(2, &[0, 1, 2], &[0, 1], &[1., 1.]).unwrap();
+            let mut basis = SafeguardedBasis::factor(
+                original,
+                Scaling::new(array![0.5, 2.], array![2., 0.5]).unwrap(),
+                SafeguardPolicy {
+                    mode,
+                    recovery: RecoveryPolicy {
+                        max_updates: 2,
+                        ..RecoveryPolicy::default()
+                    },
+                    ..SafeguardPolicy::default()
+                },
+            )
+            .unwrap();
+            // This eta has a usable pivot but fails candidate conditioning.
+            let rejected = basis.replace_sparse_column(0, &[0], &[1e7]).err().unwrap();
+            assert_eq!(rejected.diagnostics.refactor_attempts, 1);
+            assert_eq!(basis.update_count(), 0);
+            for direction in [Direction::Normal, Direction::Transpose] {
+                let report = basis.solve(&array![2., -1.], direction).unwrap();
+                assert!(
+                    (&report.values - &array![2., -1.])
+                        .iter()
+                        .all(|v| v.abs() < 1e-10)
+                );
+            }
+            basis.replace_sparse_column(0, &[0, 1], &[2., 1.]).unwrap();
+            assert_eq!(basis.update_count(), 1);
+            basis.replace_sparse_column(1, &[0, 1], &[1., 3.]).unwrap();
+            assert_eq!(basis.update_count(), 0);
+            assert_eq!(basis.last_diagnostics().refactor_attempts, 1);
+            assert!(basis.replace_sparse_column(1, &[0, 1], &[2., 1.]).is_err());
+            for (direction, rhs) in [
+                (Direction::Normal, array![0., -5.]),
+                (Direction::Transpose, array![0., -5.]),
+            ] {
+                let report = basis.solve(&rhs, direction).unwrap();
+                assert!(
+                    (&report.values - &array![1., -2.])
+                        .iter()
+                        .all(|v| v.abs() < 1e-10)
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn test_safeguarded_sparse_refines_requested_original_equations() {
+        use basis_probe::Direction;
+        use basis_probe::scaling::Scaling;
+        use basis_probe::scaling::safeguards::{CheckMode, SafeguardPolicy, SafeguardedBasis};
+        use basis_probe::storage::SparseColumns;
+        for mode in [CheckMode::Operational, CheckMode::Exhaustive] {
+            let original =
+                SparseColumns::from_csc(2, &[0, 2, 4], &[0, 1, 0, 1], &[1., 1., 1., 1.00001])
+                    .unwrap();
+            let mut basis = SafeguardedBasis::factor(
+                original,
+                Scaling::new(array![0.1, 0.3], array![0.7, 0.9]).unwrap(),
+                SafeguardPolicy {
+                    mode,
+                    ..SafeguardPolicy::default()
+                },
+            )
+            .unwrap();
+            for direction in [Direction::Normal, Direction::Transpose] {
+                let report = basis.solve(&array![2., 2.00001], direction).unwrap();
+                assert!(report.diagnostics.refinements > 0);
+                assert_eq!(report.diagnostics.refactor_attempts, 0);
+                assert!(
+                    (&report.values - &array![1., 1.])
+                        .iter()
+                        .all(|v| v.abs() < 1e-10)
+                );
+                assert_eq!(report.residual_inf, 0.);
+            }
+        }
+    }
+
+    #[test]
+    fn test_safeguarded_sparse_shared_budget_retains_stagnation() {
+        use basis_probe::Direction;
+        use basis_probe::scaling::safeguards::{CheckMode, SafeguardPolicy, SafeguardedBasis};
+        use basis_probe::scaling::{ReliabilityPolicy, Scaling};
+        use basis_probe::storage::SparseColumns;
+        for mode in [CheckMode::Operational, CheckMode::Exhaustive] {
+            for direction in [Direction::Normal, Direction::Transpose] {
+                let original =
+                    SparseColumns::from_csc(2, &[0, 2, 4], &[0, 1, 0, 1], &[1., 1., 1., 1.00001])
+                        .unwrap();
+                let mut basis = SafeguardedBasis::factor(
+                    original,
+                    Scaling::new(array![0.1, 0.3], array![0.7, 0.9]).unwrap(),
+                    SafeguardPolicy {
+                        mode,
+                        ..SafeguardPolicy::default()
+                    },
+                )
+                .unwrap();
+                let failed = basis
+                    .solve_with_policy(
+                        &array![0.1, 0.2],
+                        direction,
+                        ReliabilityPolicy {
+                            forward_error_limit: 8.881874e-11,
+                            ..ReliabilityPolicy::default()
+                        },
+                    )
+                    .err()
+                    .unwrap();
+                assert_eq!(failed.diagnostics.refactor_attempts, 1);
+                assert!(failed.diagnostics.refinements <= 3);
+                assert!(failed.message.contains("budget") || failed.message.contains("stagnated"));
+                assert!(
+                    failed
+                        .diagnostics
+                        .events
+                        .iter()
+                        .any(|e| e.contains("stagnated"))
+                );
+                assert!(
+                    failed.diagnostics.raw_solves
+                        <= if mode == CheckMode::Operational {
+                            29
+                        } else {
+                            15
+                        }
+                );
+                let no_corrections = basis
+                    .solve_with_policy(
+                        &array![2., 2.00001],
+                        direction,
+                        ReliabilityPolicy {
+                            max_refinements: 0,
+                            ..ReliabilityPolicy::default()
+                        },
+                    )
+                    .err()
+                    .unwrap();
+                assert_eq!(no_corrections.diagnostics.refinements, 0);
+                assert_eq!(no_corrections.diagnostics.refactor_attempts, 1);
+                let valid = basis.solve(&array![2., 2.00001], direction).unwrap();
+                assert!(
+                    (&valid.values - &array![1., 1.])
+                        .iter()
+                        .all(|v| v.abs() < 1e-10)
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn test_safeguarded_sparse_recovers_one_dimensional_eta_overflow() {
+        use basis_probe::scaling::Scaling;
+        use basis_probe::scaling::safeguards::{CheckMode, SafeguardPolicy, SafeguardedBasis};
+        use basis_probe::storage::SparseColumns;
+        use basis_probe::{Direction, RefactorTrigger};
+        for mode in [CheckMode::Operational, CheckMode::Exhaustive] {
+            for (initial, current, rhs, known, direction) in [
+                (1e-150, 1e150, 1e200, 1e50, Direction::Normal),
+                (1e150, 1e-150, 1e150, 1e300, Direction::Transpose),
+            ] {
+                let original = SparseColumns::from_csc(1, &[0, 1], &[0], &[initial]).unwrap();
+                let mut basis = SafeguardedBasis::factor(
+                    original,
+                    Scaling::new(array![0.5], array![2.]).unwrap(),
+                    SafeguardPolicy {
+                        mode,
+                        ..SafeguardPolicy::default()
+                    },
+                )
+                .unwrap();
+                basis.replace_sparse_column(0, &[0], &[current]).unwrap();
+                assert_eq!(basis.update_count(), 1);
+                let report = basis.solve(&array![rhs], direction).unwrap();
+                assert!((report.values[0] - known).abs() / known.max(1.) <= 1e-10);
+                assert_eq!(report.diagnostics.refactor_attempts, 1);
+                assert_eq!(
+                    report.diagnostics.trigger,
+                    Some(RefactorTrigger::SolveCheck)
+                );
+                assert_eq!(basis.update_count(), 0);
+                basis
+                    .replace_sparse_column(0, &[0], &[current * 2.])
+                    .unwrap();
+                for direction in [Direction::Normal, Direction::Transpose] {
+                    let report = basis.solve(&array![current * 2.], direction).unwrap();
+                    assert!((report.values[0] - 1.).abs() <= 1e-10);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn test_safeguarded_sparse_rejects_original_singularity_despite_selected_rhs() {
+        use basis_probe::scaling::Scaling;
+        use basis_probe::scaling::safeguards::{CheckMode, SafeguardPolicy, SafeguardedBasis};
+        use basis_probe::storage::SparseColumns;
+        use basis_probe::{Basis, Direction};
+        // Scaling rounds this exactly singular original basis to a matrix whose
+        // selected scaled RHS passes the historical backward-only check.
+        let rounded = array![[0.1 * 0.7, 0.1 * 0.9], [0.3 * 0.7, 0.3 * 0.9]];
+        let raw = Basis::factor(rounded).unwrap();
+        assert!(raw.solve(&array![0.2, 0.6], Direction::Normal).is_ok());
+        for mode in [CheckMode::Operational, CheckMode::Exhaustive] {
+            let original =
+                SparseColumns::from_csc(2, &[0, 2, 4], &[0, 1, 0, 1], &[1., 1., 1., 1.]).unwrap();
+            assert!(
+                SafeguardedBasis::factor(
+                    original,
+                    Scaling::new(array![0.1, 0.3], array![0.7, 0.9]).unwrap(),
+                    SafeguardPolicy {
+                        mode,
+                        ..SafeguardPolicy::default()
+                    }
+                )
+                .is_err()
+            );
+            let nearly = SparseColumns::from_csc(
+                2,
+                &[0, 2, 4],
+                &[0, 1, 0, 1],
+                &[1., 1., 1., 1. + 2_f64.powi(-50)],
+            )
+            .unwrap();
+            assert!(
+                SafeguardedBasis::factor(
+                    nearly,
+                    Scaling::new(array![1., 1.], array![1., 1.]).unwrap(),
+                    SafeguardPolicy {
+                        mode,
+                        ..SafeguardPolicy::default()
+                    }
+                )
+                .is_err()
+            );
+        }
+    }
+
+    #[test]
+    fn test_safeguarded_sparse_nonfinite_and_invalid_requests_preserve_state() {
+        use basis_probe::scaling::safeguards::{CheckMode, SafeguardPolicy, SafeguardedBasis};
+        use basis_probe::scaling::{ReliabilityPolicy, Scaling};
+        use basis_probe::storage::SparseColumns;
+        use basis_probe::{Direction, RecoveryPolicy};
+        for mode in [CheckMode::Operational, CheckMode::Exhaustive] {
+            let original = SparseColumns::from_csc(1, &[0, 1], &[0], &[1e-308]).unwrap();
+            let mut basis = SafeguardedBasis::factor(
+                original,
+                Scaling::new(array![1.], array![1.]).unwrap(),
+                SafeguardPolicy {
+                    mode,
+                    ..SafeguardPolicy::default()
+                },
+            )
+            .unwrap();
+            for direction in [Direction::Normal, Direction::Transpose] {
+                for rhs in [array![f64::NAN], array![1., 2.]] {
+                    let failed = basis.solve(&rhs, direction).err().unwrap();
+                    assert_eq!(failed.diagnostics.raw_solves, 0);
+                    assert_eq!(failed.diagnostics.refactor_attempts, 0);
+                }
+                for policy in [
+                    ReliabilityPolicy {
+                        max_refinements: 6,
+                        ..ReliabilityPolicy::default()
+                    },
+                    ReliabilityPolicy {
+                        forward_error_limit: 1e-9,
+                        ..ReliabilityPolicy::default()
+                    },
+                ] {
+                    let failed = basis
+                        .solve_with_policy(&array![1e-308], direction, policy)
+                        .err()
+                        .unwrap();
+                    assert_eq!(failed.diagnostics.raw_solves, 0);
+                }
+                let failed = basis.solve(&array![10.], direction).err().unwrap();
+                assert_eq!(failed.diagnostics.refactor_attempts, 1);
+                assert!(!basis.last_diagnostics().accepted);
+                let valid = basis.solve(&array![1e-308], direction).unwrap();
+                assert!((valid.values[0] - 1.).abs() <= 1e-10);
+            }
+            for (position, rows, values) in [
+                (1, vec![0], vec![1.]),
+                (0, vec![0, 0], vec![1., 1.]),
+                (0, vec![0], vec![f64::INFINITY]),
+            ] {
+                let failed = basis
+                    .replace_sparse_column(position, &rows, &values)
+                    .err()
+                    .unwrap();
+                assert_eq!(failed.diagnostics.refactor_attempts, 0);
+                assert_eq!(failed.diagnostics.raw_solves, 0);
+            }
+            let original = SparseColumns::from_csc(1, &[0, 1], &[0], &[3.]).unwrap();
+            let strict = SafeguardedBasis::factor(
+                original,
+                Scaling::new(array![1.], array![1.]).unwrap(),
+                SafeguardPolicy {
+                    mode,
+                    recovery: RecoveryPolicy {
+                        backward_error_limit: 0.,
+                        ..RecoveryPolicy::default()
+                    },
+                    ..SafeguardPolicy::default()
+                },
+            );
+            assert!(strict.is_err());
+            let original = SparseColumns::from_csc(1, &[0, 1], &[0], &[1e300]).unwrap();
+            let overflow = SafeguardedBasis::factor(
+                original,
+                Scaling::new(array![1e300], array![1.]).unwrap(),
+                SafeguardPolicy {
+                    mode,
+                    ..SafeguardPolicy::default()
+                },
+            )
+            .err()
+            .unwrap();
+            assert_eq!(overflow.diagnostics.lu_factorizations, 0);
+        }
+    }
+
+    #[test]
+    fn test_safeguarded_sparse_recovers_candidate_pivot_with_actual_columns() {
+        use basis_probe::scaling::Scaling;
+        use basis_probe::scaling::safeguards::{CheckMode, SafeguardPolicy, SafeguardedBasis};
+        use basis_probe::storage::SparseColumns;
+        use basis_probe::{Direction, RecoveryPolicy, RefactorTrigger};
+        for mode in [CheckMode::Operational, CheckMode::Exhaustive] {
+            let original = SparseColumns::from_csc(2, &[0, 1, 2], &[0, 1], &[1., 1.]).unwrap();
+            let mut basis = SafeguardedBasis::factor(
+                original,
+                Scaling::new(array![0.5, 2.], array![2., 0.5]).unwrap(),
+                SafeguardPolicy {
+                    mode,
+                    recovery: RecoveryPolicy {
+                        pivot_ratio_limit: 0.5,
+                        ..RecoveryPolicy::default()
+                    },
+                    ..SafeguardPolicy::default()
+                },
+            )
+            .unwrap();
+            let report = basis.replace_sparse_column(0, &[0, 1], &[1., 4.]).unwrap();
+            assert_eq!(report.trigger, Some(RefactorTrigger::ReplacementCheck));
+            assert_eq!(report.refactor_attempts, 1);
+            assert_eq!(basis.update_count(), 0);
+            for (direction, rhs) in [
+                (Direction::Normal, array![1., 2.]),
+                (Direction::Transpose, array![-7., -2.]),
+            ] {
+                let answer = basis.solve(&rhs, direction).unwrap();
+                assert!(
+                    (&answer.values - &array![1., -2.])
+                        .iter()
+                        .all(|v| v.abs() < 1e-10)
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn test_safeguarded_sparse_long_chains_match_exhaustive_and_original_equations() {
+        use basis_probe::scaling::safeguards::{CheckMode, SafeguardPolicy, SafeguardedBasis};
+        use basis_probe::scaling::{Scaling, ScalingMode};
+        use basis_probe::storage::SparseColumns;
+        use basis_probe::{Direction, RecoveryPolicy};
+        let n = 96;
+        let factors: Vec<_> = (0..n).map(|i| 10_f64.powi((i % 5) as i32 - 2)).collect();
+        let coefficients: Vec<_> = factors.iter().map(|v| v * 4.).collect();
+        let original = SparseColumns::from_csc(
+            n,
+            &(0..=n).collect::<Vec<_>>(),
+            &(0..n).collect::<Vec<_>>(),
+            &coefficients,
+        )
+        .unwrap();
+        let scaling = Scaling::equilibrate_sparse(&original, ScalingMode::RowsAndColumns).unwrap();
+        for max_updates in [4, 32] {
+            let policy = SafeguardPolicy {
+                recovery: RecoveryPolicy {
+                    max_updates,
+                    ..RecoveryPolicy::default()
+                },
+                ..SafeguardPolicy::default()
+            };
+            let mut operational =
+                SafeguardedBasis::factor(original.clone(), scaling.clone(), policy).unwrap();
+            assert!(operational.last_diagnostics().raw_solves <= 22);
+            let mut exhaustive = SafeguardedBasis::factor(
+                original.clone(),
+                scaling.clone(),
+                SafeguardPolicy {
+                    mode: CheckMode::Exhaustive,
+                    ..policy
+                },
+            )
+            .unwrap();
+            let mut oracle = Array2::from_diag(&Array1::from_vec(coefficients.clone()));
+            let known = Array1::from_iter((0..n).map(|i| (i % 7) as f64 / 4. - 0.5));
+            for step in 0..20 {
+                let p = step * 3;
+                let rows = [p, p + 5];
+                let values = [5. * factors[p], 0.25 * factors[p + 5]];
+                operational
+                    .replace_sparse_column(p, &rows, &values)
+                    .unwrap();
+                exhaustive.replace_sparse_column(p, &rows, &values).unwrap();
+                oracle[[p, p]] = values[0];
+                oracle[[p + 5, p]] = values[1];
+                for direction in [Direction::Normal, Direction::Transpose] {
+                    let rhs = match direction {
+                        Direction::Normal => oracle.dot(&known),
+                        Direction::Transpose => oracle.t().dot(&known),
+                    };
+                    let a = operational.solve(&rhs, direction).unwrap();
+                    let b = exhaustive.solve(&rhs, direction).unwrap();
+                    assert!(
+                        crate::independent_accuracy(
+                            &oracle, direction, &rhs, &known, &a.values, 1e-12
+                        )
+                        .is_ok()
+                    );
+                    assert!(
+                        crate::independent_accuracy(
+                            &oracle, direction, &rhs, &known, &b.values, 1e-12
+                        )
+                        .is_ok()
+                    );
+                    assert!((&a.values - &b.values).iter().all(|v| v.abs() <= 1e-10));
+                    assert_eq!(a.diagnostics.exhaustive_solves, 0);
+                }
+            }
+            assert_eq!(
+                operational.update_count(),
+                if max_updates == 4 { 0 } else { 20 }
+            );
+        }
+    }
+
+    #[test]
+    fn test_safeguarded_sparse_retains_condition_estimator_missed_rejection() {
+        use basis_probe::Direction;
+        use basis_probe::scaling::Scaling;
+        use basis_probe::scaling::safeguards::{CheckMode, SafeguardPolicy, SafeguardedBasis};
+        use basis_probe::storage::SparseColumns;
+        // Leading block is the rounded inverse of the integer matrix with rows
+        // [3,-3,-2,2], [-1,2,-3,-4], [-4,-4,-4,2], [4,4,-4,3].
+        // Its true inverse infinity norm is about 15, but the bounded iteration
+        // estimates about 10. This is retained evidence, not a certificate.
+        let matrix = array![
+            [
+                0.18352059925093633,
+                0.033707865168539325,
+                -0.11891385767790262,
+                0.0018726591760299626,
+                0.
+            ],
+            [
+                -0.17228464419475656,
+                -0.011235955056179775,
+                -0.015917602996254682,
+                0.1104868913857678,
+                0.
+            ],
+            [
+                -0.056179775280898875,
+                -0.11235955056179775,
+                -0.07584269662921349,
+                -0.06179775280898876,
+                0.
+            ],
+            [
+                -0.0898876404494382,
+                -0.1797752808988764,
+                0.07865168539325842,
+                0.10112359550561797,
+                0.
+            ],
+            [0., 0., 0., 0., 33333.333333333336],
+        ];
+        let mut offsets = vec![0];
+        let mut rows = Vec::new();
+        let mut values = Vec::new();
+        for column in matrix.columns() {
+            for (i, &v) in column.iter().enumerate() {
+                if v != 0. {
+                    rows.push(i);
+                    values.push(v);
+                }
+            }
+            offsets.push(rows.len());
+        }
+        let original = SparseColumns::from_csc(5, &offsets, &rows, &values).unwrap();
+        let scaling = Scaling::new(Array1::ones(5), Array1::ones(5)).unwrap();
+        let mut operational = SafeguardedBasis::factor(
+            original.clone(),
+            scaling.clone(),
+            SafeguardPolicy::default(),
+        )
+        .unwrap();
+        let exhaustive = SafeguardedBasis::factor(
+            original,
+            scaling,
+            SafeguardPolicy {
+                mode: CheckMode::Exhaustive,
+                ..SafeguardPolicy::default()
+            },
+        )
+        .err()
+        .unwrap();
+        assert!(operational.last_diagnostics().conditions[0].unwrap() < 4e5);
+        assert!(exhaustive.diagnostics.conditions[0].unwrap() > 4.9e5);
+        let known = array![1., -2., 3., -1., 0.5];
+        for direction in [Direction::Normal, Direction::Transpose] {
+            let rhs = match direction {
+                Direction::Normal => matrix.dot(&known),
+                Direction::Transpose => matrix.t().dot(&known),
+            };
+            let report = operational.solve(&rhs, direction).unwrap();
+            assert!(
+                crate::independent_accuracy(
+                    &matrix,
+                    direction,
+                    &rhs,
+                    &known,
+                    &report.values,
+                    1e-12
+                )
+                .is_ok()
+            );
+        }
+    }
+
+    #[test]
     fn test_sparse_basis_copied_import_solves_original_equations() {
         use basis_probe::storage::SparseColumns;
         use basis_probe::{Direction, RecoveringBasis, RecoveryPolicy};

@@ -98,6 +98,28 @@ pub struct SparseStorageStats {
 }
 
 impl SparseColumns {
+    pub(super) fn entries(&self) -> impl Iterator<Item = (usize, usize, f64)> + '_ {
+        self.columns
+            .iter()
+            .enumerate()
+            .flat_map(|(j, column)| column.iter().map(move |&(i, v)| (i, j, v)))
+    }
+
+    pub(super) fn try_map_values(
+        &self,
+        mut map: impl FnMut(usize, usize, f64) -> Result<f64, String>,
+    ) -> Result<Self, String> {
+        let mut result = self.clone();
+        for (j, column) in result.columns.iter_mut().enumerate() {
+            for (i, value) in column {
+                *value = map(*i, j, *value)?;
+                if !value.is_finite() || *value == 0. {
+                    return Err("sparse coefficient transformation lost a finite nonzero".into());
+                }
+            }
+        }
+        Ok(result)
+    }
     pub fn from_csc(
         n: usize,
         offsets: &[usize],
@@ -137,7 +159,7 @@ impl SparseColumns {
         Ok(Self { columns })
     }
 
-    fn replacement(
+    pub(super) fn replacement(
         &self,
         position: usize,
         rows: &[usize],

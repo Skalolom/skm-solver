@@ -111,13 +111,14 @@ fn sequences() -> Result<Counts, String> {
 }
 
 /// Flat coordinate equations, assembled outside the sparse storage module.
-struct Equations {
-    n: usize,
-    entries: Vec<(usize, usize, f64)>,
+#[derive(Clone)]
+pub(crate) struct Equations {
+    pub(crate) n: usize,
+    pub(crate) entries: Vec<(usize, usize, f64)>,
 }
 
 impl Equations {
-    fn input(&self) -> Result<SparseColumns, String> {
+    pub(crate) fn input(&self) -> Result<SparseColumns, String> {
         let mut columns = vec![Vec::new(); self.n];
         for &(i, j, value) in &self.entries {
             columns[j].push((i, value));
@@ -136,7 +137,7 @@ impl Equations {
         SparseColumns::from_csc(self.n, &offsets, &rows, &values)
     }
 
-    fn multiply(&self, x: &Array1<f64>, direction: Direction) -> Array1<f64> {
+    pub(crate) fn multiply(&self, x: &Array1<f64>, direction: Direction) -> Array1<f64> {
         let mut result = Array1::zeros(self.n);
         for &(i, j, v) in &self.entries {
             match direction {

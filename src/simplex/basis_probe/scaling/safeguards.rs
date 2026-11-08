@@ -1,0 +1,679 @@
+//! Integrated sparse checks. Operational estimation has a fixed solve budget;
+//! exhaustive unit requests are confined to the explicit validation mode.
+
+use super::{ReliabilityPolicy, Scaling, ScalingMode, product, scale_vector};
+use crate::simplex::basis_probe::storage::{BasisStorage, SparseColumns};
+use crate::simplex::basis_probe::{Basis, Direction, PhaseTimes, RecoveryPolicy, RefactorTrigger};
+use ndarray::Array1;
+use std::time::{Duration, Instant};
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum CheckMode {
+    #[default]
+    Operational,
+    Exhaustive,
+}
+
+#[derive(Clone, Copy, Debug, Default)]
+pub struct SafeguardPolicy {
+    pub recovery: RecoveryPolicy,
+    pub reliability: ReliabilityPolicy,
+    pub mode: CheckMode,
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct SafeguardDiagnostics {
+    pub accepted: bool,
+    pub trigger: Option<RefactorTrigger>,
+    pub refactor_attempts: usize,
+    pub lu_factorizations: usize,
+    pub raw_solves: usize,
+    pub exhaustive_solves: usize,
+    pub refinements: usize,
+    pub conditions: [Option<f64>; 2],
+    pub forward_indicator: Option<f64>,
+    pub events: Vec<String>,
+    pub steps: Vec<SafeguardStep>,
+    pub kernel: PhaseTimes,
+    pub scaling_time: Duration,
+    pub raw_wall_time: Duration,
+    pub original_check_time: Duration,
+    pub condition_time: Duration,
+    pub basis_check_time: Duration,
+    pub exhaustive_time: Duration,
+    pub factor_wall_time: Duration,
+    pub refinement_time: Duration,
+    pub recovery_time: Duration,
+    pub total_time: Duration,
+}
+
+#[derive(Clone, Debug)]
+pub struct SafeguardStep {
+    pub fresh: bool,
+    pub residual_inf: f64,
+    pub backward_error: f64,
+    pub condition_estimate: f64,
+    pub forward_indicator: f64,
+}
+
+#[derive(Clone, Debug)]
+pub struct SafeguardFailure {
+    pub message: String,
+    pub diagnostics: Box<SafeguardDiagnostics>,
+}
+
+impl std::fmt::Display for SafeguardFailure {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.message.fmt(f)
+    }
+}
+
+pub struct SafeguardSolveReport {
+    pub values: Array1<f64>,
+    pub residual_inf: f64,
+    pub backward_error: f64,
+    pub forward_indicator: f64,
+    pub diagnostics: SafeguardDiagnostics,
+}
+
+#[derive(Clone, Copy)]
+struct Quality {
+    inverse_norms: [f64; 2],
+    conditions: [f64; 2],
+}
+
+pub struct SafeguardedBasis {
+    original: SparseColumns,
+    scaling: Scaling,
+    basis: Basis<SparseColumns>,
+    quality: Quality,
+    policy: SafeguardPolicy,
+    last: SafeguardDiagnostics,
+}
+
+fn index(direction: Direction) -> usize {
+    match direction {
+        Direction::Normal => 0,
+        Direction::Transpose => 1,
+    }
+}
+fn transpose(direction: Direction) -> Direction {
+    match direction {
+        Direction::Normal => Direction::Transpose,
+        Direction::Transpose => Direction::Normal,
+    }
+}
+fn inf(values: &Array1<f64>) -> f64 {
+    values.iter().fold(0_f64, |m, v| m.max(v.abs()))
+}
+
+impl Scaling {
+    pub fn equilibrate_sparse(matrix: &SparseColumns, mode: ScalingMode) -> Result<Self, String> {
+        let n = matrix.nrows();
+        let mut row_max = Array1::<f64>::zeros(n);
+        for (i, _, v) in matrix.entries() {
+            row_max[i] = row_max[i].max(v.abs());
+        }
+        if row_max.iter().any(|&v| v == 0.) {
+            return Err("basis has a zero row".into());
+        }
+        let rows = if matches!(mode, ScalingMode::Rows | ScalingMode::RowsAndColumns) {
+            row_max.mapv(|v| 1. / v)
+        } else {
+            Array1::ones(n)
+        };
+        let mut column_max = Array1::<f64>::zeros(n);
+        for (i, j, v) in matrix.entries() {
+            column_max[j] = column_max[j].max(product(v, rows[i])?.abs());
+        }
+        if column_max.iter().any(|&v| v == 0.) {
+            return Err("basis has a zero column".into());
+        }
+        let columns = if matches!(mode, ScalingMode::Columns | ScalingMode::RowsAndColumns) {
+            column_max.mapv(|v| 1. / v)
+        } else {
+            Array1::ones(n)
+        };
+        Self::new(rows, columns)
+    }
+}
+
+fn validate_policy(policy: SafeguardPolicy) -> Result<(), String> {
+    if policy.recovery.max_updates == 0
+        || !policy.recovery.backward_error_limit.is_finite()
+        || !(0. ..=1e-12).contains(&policy.recovery.backward_error_limit)
+        || policy.reliability.max_refinements > 5
+        || !policy.reliability.forward_error_limit.is_finite()
+        || policy.reliability.forward_error_limit <= 0.
+        || policy.reliability.forward_error_limit > 1e-10
+    {
+        return Err("safeguards require positive update cap, backward limit in [0,1e-12], forward limit in (0,1e-10], and at most five corrections".into());
+    }
+    Ok(())
+}
+
+fn transformed(
+    original: &SparseColumns,
+    scaling: &Scaling,
+    d: &mut SafeguardDiagnostics,
+) -> Result<SparseColumns, String> {
+    let start = Instant::now();
+    let result = if original.nrows() != scaling.rows.len() {
+        Err("scaling dimension does not match basis".into())
+    } else {
+        original.try_map_values(|i, j, v| product(product(v, scaling.rows[i])?, scaling.columns[j]))
+    };
+    d.scaling_time += start.elapsed();
+    result
+}
+
+fn factor_raw(
+    matrix: SparseColumns,
+    policy: SafeguardPolicy,
+    d: &mut SafeguardDiagnostics,
+) -> Result<Basis<SparseColumns>, String> {
+    let start = Instant::now();
+    let result = Basis::factor_with_checks(
+        matrix,
+        policy.recovery.backward_error_limit,
+        policy.recovery.pivot_ratio_limit,
+    );
+    d.factor_wall_time += start.elapsed();
+    if let Ok(basis) = &result {
+        d.lu_factorizations += 1;
+        d.kernel.factorization += basis.factorization_time;
+    }
+    result
+}
+
+fn raw_solve(
+    basis: &Basis<SparseColumns>,
+    scaling: &Scaling,
+    rhs: &Array1<f64>,
+    direction: Direction,
+    d: &mut SafeguardDiagnostics,
+) -> Result<Array1<f64>, String> {
+    d.raw_solves += 1;
+    let (r, c) = match direction {
+        Direction::Normal => (&scaling.rows, &scaling.columns),
+        Direction::Transpose => (&scaling.columns, &scaling.rows),
+    };
+    let start = Instant::now();
+    let scaled_rhs = scale_vector(rhs, r);
+    d.scaling_time += start.elapsed();
+    let scaled_rhs = scaled_rhs?;
+    let start = Instant::now();
+    let result = basis.solve(&scaled_rhs, direction);
+    d.raw_wall_time += start.elapsed();
+    let report = result?;
+    d.kernel += report.phases;
+    let start = Instant::now();
+    let result = scale_vector(&report.values, c);
+    d.scaling_time += start.elapsed();
+    result
+}
+
+struct Metrics {
+    residual: Array1<f64>,
+    residual_inf: f64,
+    backward: f64,
+    matrix_norm: f64,
+}
+
+fn metrics(
+    matrix: &SparseColumns,
+    rhs: &Array1<f64>,
+    values: &Array1<f64>,
+    direction: Direction,
+    d: &mut SafeguardDiagnostics,
+) -> Result<Metrics, String> {
+    let start = Instant::now();
+    let result = (|| {
+        let mut residual = rhs.clone();
+        let mut compensation = Array1::<f64>::zeros(rhs.len());
+        let mut sums = Array1::<f64>::zeros(rhs.len());
+        for (i, j, value) in matrix.entries() {
+            let (out, input) = match direction {
+                Direction::Normal => (i, j),
+                Direction::Transpose => (j, i),
+            };
+            let product = -value * values[input];
+            let low = (-value).mul_add(values[input], -product);
+            let old = residual[out];
+            let next = old + product;
+            compensation[out] += if old.abs() >= product.abs() {
+                (old - next) + product
+            } else {
+                (product - next) + old
+            };
+            compensation[out] += low;
+            residual[out] = next;
+            sums[out] += value.abs();
+        }
+        residual += &compensation;
+        let matrix_norm = inf(&sums);
+        let denominator = matrix_norm * inf(values) + inf(rhs);
+        if residual.iter().any(|v| !v.is_finite())
+            || !denominator.is_finite()
+            || !matrix_norm.is_finite()
+        {
+            return Err("original residual or backward-error scale overflowed".into());
+        }
+        let residual_inf = inf(&residual);
+        Ok(Metrics {
+            residual,
+            residual_inf,
+            backward: if denominator == 0. {
+                residual_inf
+            } else {
+                residual_inf / denominator
+            },
+            matrix_norm,
+        })
+    })();
+    d.original_check_time += start.elapsed();
+    result
+}
+
+/// Hager-style one-norm iteration on A^-T estimates ||A^-1||inf. Four
+/// paired steps plus an alternating-ramp probe: at most nine raw solves.
+/// It is a lower estimate in exact arithmetic, not an upper error bound.
+fn estimate_inverse(
+    basis: &Basis<SparseColumns>,
+    scaling: &Scaling,
+    direction: Direction,
+    d: &mut SafeguardDiagnostics,
+) -> Result<f64, String> {
+    let n = basis.matrix.nrows();
+    let mut x = Array1::from_elem(n, 1. / n as f64);
+    let mut estimate = 0_f64;
+    let mut previous = None;
+    for _ in 0..4 {
+        let y = raw_solve(basis, scaling, &x, transpose(direction), d)?;
+        let next = y.iter().map(|v| v.abs()).sum::<f64>();
+        estimate = estimate.max(next);
+        let signs = y.mapv(|v| if v < 0. { -1. } else { 1. });
+        let z = raw_solve(basis, scaling, &signs, direction, d)?;
+        let j = (0..n)
+            .max_by(|&i, &j| z[i].abs().total_cmp(&z[j].abs()))
+            .unwrap();
+        if previous == Some(j) || z[j].abs() <= z.dot(&x) {
+            break;
+        }
+        previous = Some(j);
+        x.fill(0.);
+        x[j] = 1.;
+    }
+    let ramp =
+        Array1::from_iter((0..n).map(|i| {
+            (if i % 2 == 0 { 1. } else { -1. }) * (1. + i as f64 / (n - 1).max(1) as f64)
+        }));
+    let y = raw_solve(basis, scaling, &ramp, transpose(direction), d)?;
+    estimate = estimate
+        .max(y.iter().map(|v| v.abs()).sum::<f64>() / ramp.iter().map(|v| v.abs()).sum::<f64>());
+    if !estimate.is_finite() || estimate <= 0. {
+        return Err("inverse-norm estimate is nonfinite or unusable".into());
+    }
+    Ok(estimate)
+}
+
+fn validate_basis(
+    basis: &Basis<SparseColumns>,
+    original: &SparseColumns,
+    scaling: &Scaling,
+    policy: SafeguardPolicy,
+    d: &mut SafeguardDiagnostics,
+) -> Result<Quality, String> {
+    let start = Instant::now();
+    let result = (|| {
+        let n = original.nrows();
+        let mut norms = [0.; 2];
+        for direction in [Direction::Normal, Direction::Transpose] {
+            for alternating in [false, true] {
+                let rhs = Array1::from_iter(
+                    (0..n).map(|i| if alternating && i % 2 == 1 { -1. } else { 1. }),
+                );
+                let answer = raw_solve(basis, scaling, &rhs, direction, d)?;
+                let m = metrics(original, &rhs, &answer, direction, d)?;
+                norms[index(direction)] = m.matrix_norm;
+                if m.backward > policy.recovery.backward_error_limit {
+                    return Err(format!(
+                        "original probe backward error {:e} exceeds limit",
+                        m.backward
+                    ));
+                }
+            }
+        }
+        let mut inverse_norms = [0.; 2];
+        let start = Instant::now();
+        let estimates = (|| {
+            for direction in [Direction::Normal, Direction::Transpose] {
+                inverse_norms[index(direction)] = match policy.mode {
+                    CheckMode::Operational => estimate_inverse(basis, scaling, direction, d)?,
+                    CheckMode::Exhaustive => {
+                        let validation_start = Instant::now();
+                        let result: Result<f64, String> = (|| {
+                            let mut row_sums = Array1::<f64>::zeros(n);
+                            for j in 0..n {
+                                let mut rhs = Array1::zeros(n);
+                                rhs[j] = 1.;
+                                d.exhaustive_solves += 1;
+                                let answer = raw_solve(basis, scaling, &rhs, direction, d)?;
+                                let m = metrics(original, &rhs, &answer, direction, d)?;
+                                if m.backward > policy.recovery.backward_error_limit {
+                                    return Err("exhaustive original equation check failed".into());
+                                }
+                                row_sums += &answer.mapv(f64::abs);
+                            }
+                            let norm = inf(&row_sums);
+                            if row_sums.iter().any(|v| !v.is_finite()) || norm == 0. {
+                                return Err(
+                                    "exhaustive inverse-norm calculation overflowed or vanished"
+                                        .into(),
+                                );
+                            }
+                            Ok(norm)
+                        })();
+                        d.exhaustive_time += validation_start.elapsed();
+                        result?
+                    }
+                };
+            }
+            Ok::<(), String>(())
+        })();
+        d.condition_time += start.elapsed();
+        estimates?;
+        let mut conditions = [0.; 2];
+        for i in 0..2 {
+            let condition = norms[i] * inverse_norms[i];
+            if !condition.is_finite() || condition <= 0. {
+                return Err("condition estimate overflowed or vanished".into());
+            }
+            conditions[i] = condition.max(1.);
+            d.conditions[i] = Some(conditions[i]);
+            if conditions[i] * f64::EPSILON > policy.reliability.forward_error_limit {
+                return Err(format!(
+                    "basis rounding sensitivity {:e} exceeds forward limit",
+                    conditions[i] * f64::EPSILON
+                ));
+            }
+        }
+        Ok(Quality {
+            inverse_norms,
+            conditions,
+        })
+    })();
+    d.basis_check_time += start.elapsed();
+    result
+}
+
+fn refactor_candidate(
+    matrix: SparseColumns,
+    original: &SparseColumns,
+    scaling: &Scaling,
+    policy: SafeguardPolicy,
+    d: &mut SafeguardDiagnostics,
+) -> Result<(Basis<SparseColumns>, Quality), String> {
+    if d.refactor_attempts != 0 {
+        return Err("shared refactorization budget exhausted".into());
+    }
+    d.refactor_attempts += 1;
+    let start = Instant::now();
+    let result = (|| {
+        let basis = factor_raw(matrix, policy, d)?;
+        let quality = validate_basis(&basis, original, scaling, policy, d)?;
+        Ok((basis, quality))
+    })();
+    d.recovery_time += start.elapsed();
+    result
+}
+
+impl SafeguardedBasis {
+    pub fn last_diagnostics(&self) -> &SafeguardDiagnostics {
+        &self.last
+    }
+    pub fn update_count(&self) -> usize {
+        self.basis.update_count()
+    }
+
+    pub fn factor(
+        original: SparseColumns,
+        scaling: Scaling,
+        policy: SafeguardPolicy,
+    ) -> Result<Self, SafeguardFailure> {
+        let start = Instant::now();
+        let mut d = SafeguardDiagnostics::default();
+        let result = (|| {
+            validate_policy(policy)?;
+            let scaled = transformed(&original, &scaling, &mut d)?;
+            let basis = factor_raw(scaled, policy, &mut d)?;
+            let quality = validate_basis(&basis, &original, &scaling, policy, &mut d)?;
+            Ok::<_, String>((basis, quality))
+        })();
+        d.total_time = start.elapsed();
+        match result {
+            Ok((basis, quality)) => {
+                d.accepted = true;
+                Ok(Self {
+                    original,
+                    scaling,
+                    basis,
+                    quality,
+                    policy,
+                    last: d,
+                })
+            }
+            Err(message) => {
+                d.events.push(message.clone());
+                Err(SafeguardFailure {
+                    message,
+                    diagnostics: Box::new(d),
+                })
+            }
+        }
+    }
+
+    pub fn replace_sparse_column(
+        &mut self,
+        position: usize,
+        rows: &[usize],
+        values: &[f64],
+    ) -> Result<SafeguardDiagnostics, SafeguardFailure> {
+        let start = Instant::now();
+        let mut d = SafeguardDiagnostics::default();
+        let result = (|| {
+            let column = self.original.replacement(position, rows, values)?;
+            let mut candidate = self.original.clone();
+            candidate.set_column(position, &column);
+            let scale_start = Instant::now();
+            let scaled_column = (|| {
+                let mut scaled = scale_vector(&column, &self.scaling.rows)?;
+                for value in &mut scaled {
+                    *value = product(*value, self.scaling.columns[position])?;
+                }
+                Ok::<_, String>(scaled)
+            })();
+            d.scaling_time += scale_start.elapsed();
+            let scaled_column = scaled_column?;
+            let mut scaled_candidate = self.basis.matrix.clone();
+            scaled_candidate.set_column(position, &scaled_column);
+            if self.basis.update_count() + 1 < self.policy.recovery.max_updates {
+                let mut checked_quality = None;
+                d.raw_solves += 1; // The transformed entering-column request.
+                let attempt =
+                    self.basis
+                        .replace_column_checked(position, &scaled_column, |staged| {
+                            checked_quality = Some(validate_basis(
+                                staged,
+                                &candidate,
+                                &self.scaling,
+                                self.policy,
+                                &mut d,
+                            )?);
+                            Ok(())
+                        });
+                match attempt {
+                    Ok(phases) => {
+                        d.kernel += phases;
+                        self.original = candidate;
+                        self.quality = checked_quality.unwrap();
+                        return Ok(());
+                    }
+                    Err(error) => {
+                        d.events.push(format!("eta/candidate check: {error}"));
+                        d.trigger = Some(RefactorTrigger::ReplacementCheck);
+                    }
+                }
+            } else {
+                d.trigger = Some(RefactorTrigger::UpdateLimit);
+            }
+            let (basis, quality) = refactor_candidate(
+                scaled_candidate,
+                &candidate,
+                &self.scaling,
+                self.policy,
+                &mut d,
+            )?;
+            self.basis = basis;
+            self.quality = quality;
+            self.original = candidate;
+            Ok::<(), String>(())
+        })();
+        d.total_time = start.elapsed();
+        d.accepted = result.is_ok();
+        if let Err(message) = result {
+            d.events.push(message.clone());
+            self.last = d.clone();
+            return Err(SafeguardFailure {
+                message,
+                diagnostics: Box::new(d),
+            });
+        }
+        self.last = d.clone();
+        Ok(d)
+    }
+
+    fn attempt(
+        &self,
+        rhs: &Array1<f64>,
+        direction: Direction,
+        policy: ReliabilityPolicy,
+        d: &mut SafeguardDiagnostics,
+    ) -> Result<(Array1<f64>, Metrics, f64), String> {
+        let mut values = raw_solve(&self.basis, &self.scaling, rhs, direction, d)?;
+        let mut previous_residual = None;
+        let i = index(direction);
+        let rounding = self.quality.conditions[i] * f64::EPSILON;
+        d.conditions = self.quality.conditions.map(Some);
+        loop {
+            let m = metrics(&self.original, rhs, &values, direction, d)?;
+            let forward =
+                rounding + self.quality.inverse_norms[i] * m.residual_inf / inf(&values).max(1.);
+            d.forward_indicator = Some(forward);
+            d.steps.push(SafeguardStep {
+                fresh: d.refactor_attempts != 0,
+                residual_inf: m.residual_inf,
+                backward_error: m.backward,
+                condition_estimate: self.quality.conditions[i],
+                forward_indicator: forward,
+            });
+            if !forward.is_finite() {
+                return Err("original forward indicator overflowed".into());
+            }
+            if m.backward <= self.policy.recovery.backward_error_limit
+                && forward <= policy.forward_error_limit
+            {
+                return Ok((values, m, forward));
+            }
+            if rounding > policy.forward_error_limit {
+                return Err("rounding sensitivity exceeds requested forward limit".into());
+            }
+            if previous_residual.is_some_and(|old| m.residual_inf >= old * 0.5) {
+                return Err("refinement stagnated or worsened (residual did not halve)".into());
+            }
+            if d.refinements >= policy.max_refinements {
+                return Err("shared refinement budget exhausted".into());
+            }
+            previous_residual = Some(m.residual_inf);
+            d.refinements += 1;
+            let start = Instant::now();
+            let correction: Result<(), String> = (|| {
+                let correction = raw_solve(&self.basis, &self.scaling, &m.residual, direction, d)?;
+                values += &correction;
+                if values.iter().any(|v| !v.is_finite()) {
+                    return Err("refinement correction overflowed".into());
+                }
+                Ok(())
+            })();
+            d.refinement_time += start.elapsed();
+            correction?;
+        }
+    }
+
+    pub fn solve(
+        &mut self,
+        rhs: &Array1<f64>,
+        direction: Direction,
+    ) -> Result<SafeguardSolveReport, SafeguardFailure> {
+        self.solve_with_policy(rhs, direction, self.policy.reliability)
+    }
+
+    pub fn solve_with_policy(
+        &mut self,
+        rhs: &Array1<f64>,
+        direction: Direction,
+        policy: ReliabilityPolicy,
+    ) -> Result<SafeguardSolveReport, SafeguardFailure> {
+        let start = Instant::now();
+        let mut d = SafeguardDiagnostics::default();
+        let result = (|| {
+            if rhs.len() != self.original.nrows() || rhs.iter().any(|v| !v.is_finite()) {
+                return Err("right-hand side must match the basis and be finite".into());
+            }
+            validate_policy(SafeguardPolicy {
+                reliability: policy,
+                ..self.policy
+            })?;
+            if policy.forward_error_limit > self.policy.reliability.forward_error_limit {
+                return Err("request cannot loosen the configured forward limit".into());
+            }
+            match self.attempt(rhs, direction, policy, &mut d) {
+                Ok(answer) => Ok(answer),
+                Err(first) => {
+                    d.events.push(format!("initial request: {first}"));
+                    d.trigger = Some(RefactorTrigger::SolveCheck);
+                    let (basis, quality) = refactor_candidate(
+                        self.basis.matrix.clone(),
+                        &self.original,
+                        &self.scaling,
+                        self.policy,
+                        &mut d,
+                    )?;
+                    self.basis = basis;
+                    self.quality = quality;
+                    self.attempt(rhs, direction, policy, &mut d)
+                }
+            }
+        })();
+        d.total_time = start.elapsed();
+        d.accepted = result.is_ok();
+        self.last = d.clone();
+        match result {
+            Ok((values, m, forward_indicator)) => Ok(SafeguardSolveReport {
+                values,
+                residual_inf: m.residual_inf,
+                backward_error: m.backward,
+                forward_indicator,
+                diagnostics: d,
+            }),
+            Err(message) => {
+                d.events.push(message.clone());
+                self.last = d.clone();
+                Err(SafeguardFailure {
+                    message,
+                    diagnostics: Box::new(d),
+                })
+            }
+        }
+    }
+}

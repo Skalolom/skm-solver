@@ -11,6 +11,7 @@ use ndarray::{Array1, Array2};
 use std::time::{Duration, Instant};
 
 mod reliability;
+pub mod safeguards;
 pub use reliability::{ReliabilityDiagnostics, ReliabilityPolicy, ReliableSolveReport};
 
 #[derive(Clone)]

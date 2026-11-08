@@ -144,6 +144,25 @@ impl<M: BasisStorage> Basis<M> {
         Ok(phases)
     }
 
+    /// Stage an eta and actual column, rolling both back if additional
+    /// candidate checks reject it. The LU is retained rather than cloned.
+    fn replace_column_checked(
+        &mut self,
+        position: usize,
+        column: &Array1<f64>,
+        check: impl FnOnce(&Self) -> Result<(), String>,
+    ) -> Result<PhaseTimes, String> {
+        let previous = self.matrix.clone();
+        let count = self.updates.len();
+        let phases = self.replace_column_timed(position, column)?;
+        if let Err(error) = check(self) {
+            self.matrix = previous;
+            self.updates.truncate(count);
+            return Err(error);
+        }
+        Ok(phases)
+    }
+
     pub fn solve(&self, rhs: &Array1<f64>, direction: Direction) -> Result<SolveReport, String> {
         if rhs.len() != self.matrix.nrows() || rhs.iter().any(|v| !v.is_finite()) {
             return Err("right-hand side must have the basis dimension and finite values".into());
