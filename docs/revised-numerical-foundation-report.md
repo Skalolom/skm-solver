@@ -372,7 +372,7 @@ speed comparison. Full per-case/per-cap summaries retain all other partial
 failures and unavailable counts.
 
 Whole measured-suite trial walls range from 4.936496 to 6.272456 seconds
-(median across different caps 5.499726 seconds; not a cap comparison).
+(median across different caps 5.506707 seconds; not a cap comparison).
 The Rust study total, including all trials, warm-up, controls, generation and
 reporting, is **155.037430 seconds** (`STUDY_END`). Exact-child process wall is **155.570247
 seconds**, user CPU 154.325890 s, system CPU 0.697862 s. Compilation (2.323966 s)
@@ -436,3 +436,12 @@ match the retained ticket-08 evidence. Missing benchmark/event observations,
 missing strong controls, and a truncated study are rejected by negative checks.
 The complete 28-trial analysis passes. Numerical failures remain explicit gates
 for subsequent work.
+
+Separate Standards and Spec reviews covered the implementation and retained
+evidence. Standards found no documented-rule violations and one optional
+duplicated IEEE-754 output helper; consolidating that harness helper is deferred
+to avoid changing the measured runtime sources for a cosmetic cleanup. Spec
+review independently reproduced the analysis byte for byte and found one
+incorrect whole-suite median population in this report. It is corrected above
+to use only the twenty measured trials; cap comparisons and the verdict are
+unchanged. No blocking review findings remain.

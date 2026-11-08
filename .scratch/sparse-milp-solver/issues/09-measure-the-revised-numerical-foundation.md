@@ -54,3 +54,9 @@ Validation: typecheck, focused storage-observation regression, full unit suite
 (56 passed), formatting, Clippy, all earlier correctness commands, refreshed
 legacy exact evaluation/non-timing comparison, full repeated-study analysis,
 and completeness-negative checks. Expected failure exits remain visible.
+
+Separate Standards/Spec reviews completed. The independent analysis matches the
+retained summaries byte for byte. Corrected a report-only whole-suite median
+that had included warm-ups; cap tables are unchanged. One optional duplicated
+output-encoding helper is deferred to preserve measured runtime provenance;
+there are no documented-standard violations or blocking review findings.
