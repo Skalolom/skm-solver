@@ -887,6 +887,192 @@ mod tests {
     }
 
     #[test]
+    fn test_safeguarded_sparse_cyclic_subnormal_tails_preserve_original_answers() {
+        use basis_probe::Direction;
+        use basis_probe::scaling::safeguards::{CheckMode, SafeguardPolicy, SafeguardedBasis};
+        use basis_probe::scaling::{Scaling, ScalingMode};
+        let n = 1024;
+        let factor = |i: usize| 2_f64.powi((i % 5) as i32 - 2);
+        let mut matrix = Array2::zeros((n, n));
+        for j in 0..n {
+            matrix[[j, j]] = 4. * factor(j);
+            matrix[[(j + 1) % n, j]] = -0.25 * factor((j + 1) % n);
+        }
+        for mode in [CheckMode::Operational, CheckMode::Exhaustive] {
+            let mut actual = matrix.clone();
+            let input = sparse_test_basis(&actual);
+            let scaling = Scaling::equilibrate_sparse(&input, ScalingMode::RowsAndColumns).unwrap();
+            let mut basis = SafeguardedBasis::factor(
+                input,
+                scaling,
+                SafeguardPolicy {
+                    mode,
+                    ..SafeguardPolicy::default()
+                },
+            )
+            .unwrap();
+            for updated in [false, true] {
+                if updated {
+                    basis
+                        .replace_sparse_column(0, &[0, 3], &[5. * factor(0), 0.5 * factor(3)])
+                        .unwrap();
+                    actual.column_mut(0).fill(0.);
+                    actual[[0, 0]] = 5. * factor(0);
+                    actual[[3, 0]] = 0.5 * factor(3);
+                }
+                let known = Array1::from_iter((0..n).map(|i| (i % 7) as f64 / 4. - 0.5));
+                for direction in [Direction::Normal, Direction::Transpose] {
+                    let rhs = match direction {
+                        Direction::Normal => actual.dot(&known),
+                        Direction::Transpose => actual.t().dot(&known),
+                    };
+                    let report = basis.solve(&rhs, direction).unwrap();
+                    assert!(
+                        crate::independent_accuracy(
+                            &actual,
+                            direction,
+                            &rhs,
+                            &known,
+                            &report.values,
+                            1e-12
+                        )
+                        .is_ok()
+                    );
+                    assert!(report.forward_indicator <= 1e-10);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn test_safeguarded_sparse_answer_rounding_preserves_material_tiny_requests() {
+        use basis_probe::Direction;
+        use basis_probe::scaling::Scaling;
+        use basis_probe::scaling::safeguards::{CheckMode, SafeguardPolicy, SafeguardedBasis};
+        let tiny = f64::from_bits(1);
+        let matrix = array![[3., 0.], [0., 1.]];
+        for mode in [CheckMode::Operational, CheckMode::Exhaustive] {
+            let mut basis = SafeguardedBasis::factor(
+                sparse_test_basis(&matrix),
+                Scaling::new(array![0.5, 1.], array![1., 1.]).unwrap(),
+                SafeguardPolicy {
+                    mode,
+                    ..SafeguardPolicy::default()
+                },
+            )
+            .unwrap();
+            // Only the tiny answer tail rounds; the dominant equation remains
+            // exact and the absolute mapping error is negligible for this RHS.
+            for (rhs, first) in [(array![tiny, 1.], 0.), (array![4. * tiny, 1.], 2. * tiny)] {
+                let report = basis.solve(&rhs, Direction::Transpose).unwrap();
+                assert_eq!(report.values, array![first, 1.]);
+                assert!(report.diagnostics.rounded_answer_components > 0);
+                assert!(report.diagnostics.mapping_backward_bound <= 1e-12);
+                assert!(report.backward_error <= 1e-12);
+                assert!(report.forward_indicator <= 1e-10);
+            }
+            // A tiny RHS carrying the entire problem cannot be dropped, even
+            // though absolute error is tiny. Failed requests retain the basis.
+            assert!(
+                basis
+                    .solve(&array![tiny, 0.], Direction::Transpose)
+                    .is_err()
+            );
+            // Incoming RHS transformation is still strict, even with a large
+            // companion component that would make a normwise loss look small.
+            assert!(basis.solve(&array![tiny, 1.], Direction::Normal).is_err());
+            for direction in [Direction::Normal, Direction::Transpose] {
+                let report = basis.solve(&array![3., 1.], direction).unwrap();
+                assert_eq!(report.values, array![1., 1.]);
+            }
+        }
+    }
+
+    #[test]
+    fn test_safeguarded_sparse_underflowing_coefficients_are_transactional() {
+        use basis_probe::Direction;
+        use basis_probe::scaling::Scaling;
+        use basis_probe::scaling::safeguards::{SafeguardPolicy, SafeguardedBasis};
+        let mut basis = SafeguardedBasis::factor(
+            sparse_test_basis(&Array2::eye(2)),
+            Scaling::new(array![1., 0.5], array![1., 1.]).unwrap(),
+            SafeguardPolicy::default(),
+        )
+        .unwrap();
+        let failure = basis
+            .replace_sparse_column(0, &[0, 1], &[1., f64::from_bits(1)])
+            .unwrap_err();
+        assert_eq!(failure.diagnostics.refactor_attempts, 0);
+        for direction in [Direction::Normal, Direction::Transpose] {
+            let report = basis.solve(&array![1., -2.], direction).unwrap();
+            assert_eq!(report.values, array![1., -2.]);
+        }
+    }
+
+    #[test]
+    fn test_safeguarded_sparse_refinement_checks_rounded_correction_answers() {
+        use basis_probe::Direction;
+        use basis_probe::scaling::Scaling;
+        use basis_probe::scaling::safeguards::{CheckMode, SafeguardPolicy, SafeguardedBasis};
+        let matrix = array![[1., 1., 0.], [1., 1.00001, 0.], [0., 0., 1.5]];
+        for mode in [CheckMode::Operational, CheckMode::Exhaustive] {
+            let mut basis = SafeguardedBasis::factor(
+                sparse_test_basis(&matrix),
+                Scaling::new(array![0.1, 0.3, 0.5], array![0.7, 0.9, 1.]).unwrap(),
+                SafeguardPolicy {
+                    mode,
+                    ..SafeguardPolicy::default()
+                },
+            )
+            .unwrap();
+            let report = basis
+                .solve(
+                    &array![2., 2.00001, f64::from_bits(1)],
+                    Direction::Transpose,
+                )
+                .unwrap();
+            assert!(report.diagnostics.refinements > 0);
+            assert!(report.diagnostics.mapping_checks >= 2);
+            assert!(
+                (&report.values - array![1., 1., 0.])
+                    .iter()
+                    .all(|v| v.abs() < 1e-10)
+            );
+            assert!(report.forward_indicator <= 1e-10);
+        }
+    }
+
+    #[test]
+    fn test_safeguarded_sparse_zero_backward_limit_rejects_mapping_allowance() {
+        use basis_probe::Direction;
+        use basis_probe::RecoveryPolicy;
+        use basis_probe::scaling::Scaling;
+        use basis_probe::scaling::safeguards::{SafeguardPolicy, SafeguardedBasis};
+        for limit in [1e-12, 0.] {
+            let mut basis = SafeguardedBasis::factor(
+                sparse_test_basis(&array![[2., 0.], [0., 1.]]),
+                Scaling::new(array![0.5, 1.], array![1., 1.]).unwrap(),
+                SafeguardPolicy {
+                    recovery: RecoveryPolicy {
+                        backward_error_limit: limit,
+                        ..RecoveryPolicy::default()
+                    },
+                    ..SafeguardPolicy::default()
+                },
+            )
+            .unwrap();
+            let result = basis.solve(&array![f64::from_bits(1), 1.], Direction::Transpose);
+            if limit == 0. {
+                let failure = result.err().unwrap();
+                assert!(failure.message.contains("rounded answer mapping"));
+                assert!(failure.diagnostics.mapping_backward_bound > 0.);
+            } else {
+                assert!(result.is_ok());
+            }
+        }
+    }
+
+    #[test]
     fn test_sparse_basis_copied_import_solves_original_equations() {
         use basis_probe::storage::SparseColumns;
         use basis_probe::{Direction, RecoveringBasis, RecoveryPolicy};

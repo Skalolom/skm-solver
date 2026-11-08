@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the locked release executable and retain foundation-v2-conditioning-v1 observations.
+"""Build the locked release executable and retain foundation-v2-subnormal-v1 observations.
 
 Build/metadata commands run before the measured child. On Unix, wait4 records
 that child's resource usage, independently of earlier compiler/metadata children.
@@ -40,7 +40,7 @@ def main(output):
     if sys.platform == "darwin":
         commands.extend([["sw_vers"], ["sysctl", "-n", "machdep.cpu.brand_string", "hw.ncpu", "hw.memsize"]])
     metadata = {
-        "study": "foundation-v2-conditioning-v1", "timestamp_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        "study": "foundation-v2-subnormal-v1", "timestamp_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         "platform": platform.platform(), "machine": platform.machine(), "python": platform.python_version(),
         "build_command": "cargo build --locked --release", "build_ns": build_ns,
         "release_profile": "Cargo default release profile; see retained manifest and explicit environment",
@@ -58,7 +58,7 @@ def main(output):
     metadata["source_sha256"] = {str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest() for path in sources}
     output.parent.mkdir(parents=True, exist_ok=True)
     progress = output.with_suffix(output.suffix + ".stderr")
-    print(f"Running foundation-v2-conditioning-v1; raw={output}; progress={progress}", flush=True)
+    print(f"Running foundation-v2-subnormal-v1; raw={output}; progress={progress}", flush=True)
     with output.open("w") as log, progress.open("w") as errors:
         print("METADATA " + json.dumps(metadata, sort_keys=True), file=log)
         if sys.platform == "darwin":

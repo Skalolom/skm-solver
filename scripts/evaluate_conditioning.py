@@ -23,7 +23,7 @@ def main(path):
     events = {key(fields(l)): fields(l) for l in lines if l.startswith("EVENT ")}
     references = {key(fields(l)): fields(l) for l in lines if l.startswith("REFERENCE ")}
     summary = next(fields(l) for l in lines if l.startswith("SUMMARY "))
-    assert summary["study"] == "conditioning-v1"
+    assert summary["study"] in {"conditioning-v1", "conditioning-v2", "subnormal-v1"}
     expected = {f"condition-level{level}-row{row}-col{col}-transpose{transposed}"
                 for level in range(4) for row in range(5) for col in range(5)
                 for transposed in ["false", "true"]}

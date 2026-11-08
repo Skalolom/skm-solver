@@ -95,7 +95,7 @@ pub fn run() -> bool {
     faer::set_global_parallelism(faer::Par::Seq);
     let study_start = Instant::now();
     println!(
-        "STUDY version=foundation-v2-conditioning-v1 warmups={WARMUPS} repeats={REPEATS} caps=1,4,8,16 faer=0.24.4 f64 threads=1 target={}-{} backward_limit=1e-12 forward_limit=1e-10 corrections=3 estimator_pairs=4 estimator_starts=4",
+        "STUDY version=foundation-v2-subnormal-v1 warmups={WARMUPS} repeats={REPEATS} caps=1,4,8,16 faer=0.24.4 f64 threads=1 target={}-{} backward_limit=1e-12 forward_limit=1e-10 corrections=3 estimator_pairs=4 estimator_starts=4",
         std::env::consts::ARCH,
         std::env::consts::OS
     );
@@ -125,7 +125,7 @@ pub fn run() -> bool {
                 start.elapsed().as_nanos()
             );
             eprintln!(
-                "foundation-v2-conditioning-v1 {phase} {repeat} cap={cap} finished (failures retained)"
+                "foundation-v2-subnormal-v1 {phase} {repeat} cap={cap} finished (failures retained)"
             );
             all_reliable &= reliable;
             id += 1;
@@ -133,7 +133,7 @@ pub fn run() -> bool {
     }
     all_reliable &= strong_controls();
     println!(
-        "STUDY_END version=foundation-v2-conditioning-v1 trials={id} all_reliable={all_reliable} elapsed_ns={}",
+        "STUDY_END version=foundation-v2-subnormal-v1 trials={id} all_reliable={all_reliable} elapsed_ns={}",
         study_start.elapsed().as_nanos()
     );
     all_reliable

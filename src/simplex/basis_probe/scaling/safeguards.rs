@@ -38,6 +38,15 @@ pub struct SafeguardDiagnostics {
     pub raw_solves: usize,
     pub exhaustive_solves: usize,
     pub refinements: usize,
+    /// Answer-only rounding that failed the historical exact round trip.
+    pub rounded_answer_components: usize,
+    pub rounded_answer_zeros: usize,
+    pub mapping_checks: usize,
+    pub first_rounded_answer: Option<RoundedAnswer>,
+    pub mapping_residual_bound: f64,
+    pub mapping_backward_bound: f64,
+    /// Original residual checks plus sparse propagation of mapping uncertainty.
+    pub mapping_check_time: Duration,
     /// Direction-specific heuristic condition estimates, not certified bounds.
     pub conditions: [Option<f64>; 2],
     /// Completed search results in direction order; repeated groups are retries.
@@ -59,6 +68,16 @@ pub struct SafeguardDiagnostics {
     pub refinement_time: Duration,
     pub recovery_time: Duration,
     pub total_time: Duration,
+}
+
+/// First lossy answer product in an operation, retained for independent audit.
+#[derive(Clone, Debug)]
+pub struct RoundedAnswer {
+    pub direction: Direction,
+    pub component: usize,
+    pub scaled: f64,
+    pub factor: f64,
+    pub mapped: f64,
 }
 
 #[derive(Clone, Debug)]
@@ -210,6 +229,7 @@ fn factor_raw(
 
 fn raw_solve(
     basis: &Basis<SparseColumns>,
+    original: &SparseColumns,
     scaling: &Scaling,
     rhs: &Array1<f64>,
     direction: Direction,
@@ -230,11 +250,63 @@ fn raw_solve(
     let report = result?;
     d.kernel += report.phases;
     let start = Instant::now();
-    let result = scale_vector(&report.values, c);
+    let mut rounded = Vec::new();
+    let mut zeros = 0;
+    let result: Result<Array1<f64>, String> = report
+        .values
+        .iter()
+        .zip(c)
+        .enumerate()
+        .map(|(i, (&v, &factor))| {
+            match product(v, factor) {
+                Ok(value) => Ok(value),
+                Err(_)
+                    if v.is_finite()
+                        && (v * factor).is_finite()
+                        && ((v * factor).is_subnormal() || (v != 0. && v * factor == 0.)) =>
+                {
+                    // Only answer quantization may use this path. Coefficients,
+                    // RHSs and incoming correction RHSs still use strict product.
+                    rounded.push(i);
+                    let value = v * factor;
+                    zeros += usize::from(value == 0.);
+                    if d.first_rounded_answer.is_none() {
+                        d.first_rounded_answer = Some(RoundedAnswer {
+                            direction,
+                            component: i,
+                            scaled: v,
+                            factor,
+                            mapped: value,
+                        });
+                    }
+                    Ok(value)
+                }
+                Err(error) => Err(error),
+            }
+        })
+        .collect();
     let elapsed = start.elapsed();
     d.unscaling_time += elapsed;
     d.scaling_time += elapsed;
-    result
+    d.rounded_answer_components += rounded.len();
+    d.rounded_answer_zeros += zeros;
+    let values = result?;
+    if !rounded.is_empty() {
+        d.mapping_checks += 1;
+        let start = Instant::now();
+        let check = check_answer_mapping(
+            original,
+            rhs,
+            &values,
+            &rounded,
+            direction,
+            basis.backward_error_limit,
+            d,
+        );
+        d.mapping_check_time += start.elapsed();
+        check?;
+    }
+    Ok(values)
 }
 
 struct Metrics {
@@ -299,6 +371,56 @@ fn metrics(
     result
 }
 
+/// Bound only the additional subnormal mapping error, not all solve roundoff.
+/// A rounded tiny product loses at most half a minimum subnormal under IEEE
+/// nearest rounding. One whole minimum subnormal is a representable allowance.
+/// Positive error propagation rounds upward; the backward scale rounds down.
+fn check_answer_mapping(
+    original: &SparseColumns,
+    rhs: &Array1<f64>,
+    values: &Array1<f64>,
+    rounded: &[usize],
+    direction: Direction,
+    limit: f64,
+    d: &mut SafeguardDiagnostics,
+) -> Result<(), String> {
+    let m = metrics(original, rhs, values, direction, d)?;
+    let mut errors = vec![false; values.len()];
+    for &i in rounded {
+        errors[i] = true;
+    }
+    let mut residual_bounds = Array1::<f64>::zeros(values.len());
+    let mut norm_lower = Array1::<f64>::zeros(values.len());
+    for (i, j, value) in original.entries() {
+        let (out, input) = match direction {
+            Direction::Normal => (i, j),
+            Direction::Transpose => (j, i),
+        };
+        norm_lower[out] = (norm_lower[out] + value.abs()).next_down().max(0.);
+        if errors[input] {
+            let contribution = (value.abs() * f64::from_bits(1)).next_up();
+            residual_bounds[out] = (residual_bounds[out] + contribution).next_up();
+        }
+    }
+    let uncertainty = inf(&residual_bounds);
+    let lower_product = (inf(&norm_lower) * inf(values)).next_down().max(0.);
+    let lower_scale = (lower_product + inf(rhs)).next_down().max(0.);
+    let upper_residual = (m.residual_inf + uncertainty).next_up();
+    let backward = if lower_scale > 0. {
+        (upper_residual / lower_scale).next_up()
+    } else {
+        f64::INFINITY
+    };
+    d.mapping_residual_bound = d.mapping_residual_bound.max(uncertainty);
+    d.mapping_backward_bound = d.mapping_backward_bound.max(backward);
+    if !backward.is_finite() || backward > limit || m.backward > limit {
+        return Err(format!(
+            "rounded answer mapping cannot meet original backward limit: allowance={backward:e} limit={limit:e}"
+        ));
+    }
+    Ok(())
+}
+
 /// SplitMix64 supplies reproducible sign starts, independent of matrix values.
 /// A constant seed is independent of matrix values; no runtime randomness or
 /// fixture-specific reseeding is used.
@@ -321,6 +443,7 @@ fn sign_start(n: usize, start: usize) -> Array1<f64> {
 /// forward error. Multiple starts reduce one-start blind spots, not all misses.
 fn estimate_inverse(
     basis: &Basis<SparseColumns>,
+    original: &SparseColumns,
     scaling: &Scaling,
     direction: Direction,
     d: &mut SafeguardDiagnostics,
@@ -336,10 +459,10 @@ fn estimate_inverse(
         let mut best = 0_f64;
         let mut previous = None;
         for _ in 0..ESTIMATOR_PAIRS {
-            let y = raw_solve(basis, scaling, &x, transpose(direction), d)?;
+            let y = raw_solve(basis, original, scaling, &x, transpose(direction), d)?;
             best = best.max(y.iter().map(|v| v.abs()).sum::<f64>());
             let signs = y.mapv(|v| if v < 0. { -1. } else { 1. });
-            let z = raw_solve(basis, scaling, &signs, direction, d)?;
+            let z = raw_solve(basis, original, scaling, &signs, direction, d)?;
             let j = (0..n)
                 .max_by(|&i, &j| z[i].abs().total_cmp(&z[j].abs()))
                 .unwrap();
@@ -360,7 +483,7 @@ fn estimate_inverse(
         Array1::from_iter((0..n).map(|i| {
             (if i % 2 == 0 { 1. } else { -1. }) * (1. + i as f64 / (n - 1).max(1) as f64)
         }));
-    let y = raw_solve(basis, scaling, &ramp, transpose(direction), d)?;
+    let y = raw_solve(basis, original, scaling, &ramp, transpose(direction), d)?;
     estimate = estimate
         .max(y.iter().map(|v| v.abs()).sum::<f64>() / ramp.iter().map(|v| v.abs()).sum::<f64>());
     if !estimate.is_finite() || estimate <= 0. {
@@ -385,7 +508,7 @@ fn validate_basis(
                 let rhs = Array1::from_iter(
                     (0..n).map(|i| if alternating && i % 2 == 1 { -1. } else { 1. }),
                 );
-                let answer = raw_solve(basis, scaling, &rhs, direction, d)?;
+                let answer = raw_solve(basis, original, scaling, &rhs, direction, d)?;
                 let m = metrics(original, &rhs, &answer, direction, d)?;
                 norms[index(direction)] = m.matrix_norm;
                 if m.backward > policy.recovery.backward_error_limit {
@@ -401,7 +524,9 @@ fn validate_basis(
         let estimates = (|| {
             for direction in [Direction::Normal, Direction::Transpose] {
                 inverse_norms[index(direction)] = match policy.mode {
-                    CheckMode::Operational => estimate_inverse(basis, scaling, direction, d)?,
+                    CheckMode::Operational => {
+                        estimate_inverse(basis, original, scaling, direction, d)?
+                    }
                     CheckMode::Exhaustive => {
                         let validation_start = Instant::now();
                         let result: Result<f64, String> = (|| {
@@ -410,7 +535,8 @@ fn validate_basis(
                                 let mut rhs = Array1::zeros(n);
                                 rhs[j] = 1.;
                                 d.exhaustive_solves += 1;
-                                let answer = raw_solve(basis, scaling, &rhs, direction, d)?;
+                                let answer =
+                                    raw_solve(basis, original, scaling, &rhs, direction, d)?;
                                 let m = metrics(original, &rhs, &answer, direction, d)?;
                                 if m.backward > policy.recovery.backward_error_limit {
                                     return Err("exhaustive original equation check failed".into());
@@ -621,7 +747,14 @@ impl SafeguardedBasis {
         policy: ReliabilityPolicy,
         d: &mut SafeguardDiagnostics,
     ) -> Result<(Array1<f64>, Metrics, f64), String> {
-        let mut values = raw_solve(&self.basis, &self.scaling, rhs, direction, d)?;
+        let mut values = raw_solve(
+            &self.basis,
+            &self.original,
+            &self.scaling,
+            rhs,
+            direction,
+            d,
+        )?;
         let mut previous_residual = None;
         let i = index(direction);
         let rounding = self.quality.conditions[i] * f64::EPSILON;
@@ -659,7 +792,14 @@ impl SafeguardedBasis {
             d.refinements += 1;
             let start = Instant::now();
             let correction: Result<(), String> = (|| {
-                let correction = raw_solve(&self.basis, &self.scaling, &m.residual, direction, d)?;
+                let correction = raw_solve(
+                    &self.basis,
+                    &self.original,
+                    &self.scaling,
+                    &m.residual,
+                    direction,
+                    d,
+                )?;
                 values += &correction;
                 if values.iter().any(|v| !v.is_finite()) {
                     return Err("refinement correction overflowed".into());

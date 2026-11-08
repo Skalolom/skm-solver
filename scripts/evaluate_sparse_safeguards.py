@@ -28,7 +28,7 @@ def main(path):
     with opener(path, "rt") as source:
         lines = list(source)
     study = next(fields(line)["study"] for line in lines if line.startswith("SUMMARY "))
-    multi_start = study in {"sparse-safeguards-v2", "conditioning-v1", "foundation-v2-conditioning-v1"}
+    multi_start = study in {"sparse-safeguards-v2", "conditioning-v1", "foundation-v2-conditioning-v1", "sparse-safeguards-v3", "conditioning-v2", "subnormal-v1", "foundation-v2-subnormal-v1"}
     assert multi_start or study in {"sparse-safeguards-v1", "foundation-v2"}, "unknown study policy"
     events = {}
     references = {}

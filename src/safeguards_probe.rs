@@ -202,6 +202,31 @@ impl Counts {
             e.oracle_time.as_nanos(),
             e.error
         );
+        println!(
+            "MAPPING case={} op={} mode={:?} components={} zeros={} checks={} residual_bound={:e} backward_bound={:e} check_ns={}",
+            e.case,
+            e.op,
+            e.mode,
+            d.rounded_answer_components,
+            d.rounded_answer_zeros,
+            d.mapping_checks,
+            d.mapping_residual_bound,
+            d.mapping_backward_bound,
+            d.mapping_check_time.as_nanos()
+        );
+        if let Some(example) = &d.first_rounded_answer {
+            println!(
+                "ROUNDING case={} op={} mode={:?} direction={:?} component={} scaled={:016x} factor={:016x} mapped={:016x}",
+                e.case,
+                e.op,
+                e.mode,
+                example.direction,
+                example.component,
+                example.scaled.to_bits(),
+                example.factor.to_bits(),
+                example.mapped.to_bits()
+            );
+        }
         for (direction, searches) in ["Normal", "Transpose"]
             .into_iter()
             .zip(&d.inverse_norm_searches)
@@ -724,13 +749,9 @@ fn larger(counts: &mut Counts) {
             Pattern::Blocks8 => p / 8 * 8 + (p + k) % 8,
             Pattern::Blocks16 => p / 16 * 16 + (p + k) % 16,
         };
-        // Retain the well-conditioned cyclic tail-underflow case as a policy
-        // observation, rather than asserting that every probe can transform it.
-        let expected = if n == 1024 && pattern == Pattern::Cyclic {
-            None
-        } else {
-            Some(true)
-        };
+        // The answer-mapping allowance must now support the complete cyclic
+        // sequence as well as the block controls in both modes.
+        let expected = Some(true);
         let mut initial = Equations {
             n,
             entries: Vec::new(),
@@ -1079,31 +1100,142 @@ fn conditioning_family(counts: &mut Counts) {
     }
 }
 
-pub fn conditioning() -> bool {
+fn subnormal_cases(counts: &mut Counts) {
+    let tiny = f64::from_bits(1);
+    for mode in counts.modes() {
+        let policy = SafeguardPolicy {
+            mode,
+            ..SafeguardPolicy::default()
+        };
+        let mut run = Run::new(
+            "answer-quantization",
+            equations(&array![[3., 0.], [0., 1.]]),
+            Scaling::new(array![0.5, 1.], array![1., 1.]).unwrap(),
+            policy,
+            Some(true),
+            counts,
+        );
+        for rhs in [
+            array![tiny, 1.],
+            array![4. * tiny, 1.],
+            array![0., 1.],
+            array![f64::MIN_POSITIVE, 1.],
+        ] {
+            run.solve(Request {
+                direction: Direction::Transpose,
+                rhs,
+                known: None,
+                policy: None,
+                expected: Some(true),
+            });
+        }
+        for (direction, rhs) in [
+            (Direction::Transpose, array![tiny, 0.]),
+            (Direction::Normal, array![tiny, 1.]),
+            (Direction::Transpose, array![f64::MAX, 1.]),
+        ] {
+            run.solve(Request {
+                direction,
+                rhs,
+                known: None,
+                policy: None,
+                expected: Some(false),
+            });
+        }
+        run.known_requests(&array![1., 1.], Some(true));
+        let mut run = Run::new(
+            "coefficient-underflow-rollback",
+            equations(&Array2::eye(2)),
+            Scaling::new(array![1., 0.5], array![1., 1.]).unwrap(),
+            policy,
+            Some(true),
+            counts,
+        );
+        run.replace(0, &[0, 1], &[1., tiny], Some(false));
+        run.known_requests(&array![1., -2.], Some(true));
+        let mut strict = Run::new(
+            "zero-mapping-allowance",
+            equations(&array![[2., 0.], [0., 1.]]),
+            Scaling::new(array![0.5, 1.], array![1., 1.]).unwrap(),
+            SafeguardPolicy {
+                recovery: RecoveryPolicy {
+                    backward_error_limit: 0.,
+                    ..RecoveryPolicy::default()
+                },
+                ..policy
+            },
+            Some(true),
+            counts,
+        );
+        strict.solve(Request {
+            direction: Direction::Transpose,
+            rhs: array![tiny, 1.],
+            known: None,
+            policy: None,
+            expected: Some(false),
+        });
+        strict.known_requests(&array![1., 1.], Some(true));
+        let mut run = Run::new(
+            "rounded-correction",
+            equations(&array![[1., 1., 0.], [1., 1.00001, 0.], [0., 0., 1.5]]),
+            Scaling::new(array![0.1, 0.3, 0.5], array![0.7, 0.9, 1.]).unwrap(),
+            policy,
+            Some(true),
+            counts,
+        );
+        run.solve(Request {
+            direction: Direction::Transpose,
+            rhs: array![2., 2.00001, tiny],
+            known: None,
+            policy: None,
+            expected: Some(true),
+        });
+        run.known_requests(&array![1., 1., 0.], Some(true));
+    }
+}
+
+#[derive(Clone, Copy, PartialEq)]
+enum Corpus {
+    Controls,
+    Conditioning,
+    Subnormal,
+}
+
+pub fn subnormal() -> bool {
     faer::set_global_parallelism(faer::Par::Seq);
     println!(
-        "EXPERIMENTAL conditioning-v1 faer=0.24.4 precision=f64 threads=1 starts=4 estimator_pairs=4 seed=243f6a8885a308d3 factor_bound={OPERATIONAL_FACTOR_SOLVES} replacement_bound={OPERATIONAL_REPLACEMENT_SOLVES} request_bound={OPERATIONAL_REQUEST_SOLVES} target={}-{} backward_limit=1e-12 forward_limit=1e-10 corrections=3",
+        "EXPERIMENTAL subnormal-v1 faer=0.24.4 precision=f64 threads=1 backward_limit=1e-12 forward_limit=1e-10 corrections=3 estimator_pairs=4 estimator_starts=4 target={}-{}",
         std::env::consts::ARCH,
         std::env::consts::OS
     );
-    run_suite(None, true)
+    run_suite(None, Corpus::Subnormal)
+}
+
+pub fn conditioning() -> bool {
+    faer::set_global_parallelism(faer::Par::Seq);
+    println!(
+        "EXPERIMENTAL conditioning-v2 faer=0.24.4 precision=f64 threads=1 starts=4 estimator_pairs=4 seed=243f6a8885a308d3 factor_bound={OPERATIONAL_FACTOR_SOLVES} replacement_bound={OPERATIONAL_REPLACEMENT_SOLVES} request_bound={OPERATIONAL_REQUEST_SOLVES} target={}-{} backward_limit=1e-12 forward_limit=1e-10 corrections=3",
+        std::env::consts::ARCH,
+        std::env::consts::OS
+    );
+    run_suite(None, Corpus::Conditioning)
 }
 
 pub fn run() -> bool {
     faer::set_global_parallelism(faer::Par::Seq);
     println!(
-        "EXPERIMENTAL sparse-safeguards-v2 faer=0.24.4 f64 threads=1 target={}-{} backward_limit=1e-12 forward_limit=1e-10 corrections=3 estimator_pairs=4 estimator_starts=4",
+        "EXPERIMENTAL sparse-safeguards-v3 faer=0.24.4 f64 threads=1 target={}-{} backward_limit=1e-12 forward_limit=1e-10 corrections=3 estimator_pairs=4 estimator_starts=4",
         std::env::consts::ARCH,
         std::env::consts::OS
     );
-    run_suite(None, false)
+    run_suite(None, Corpus::Controls)
 }
 
 pub(crate) fn benchmark_trial(profile: BenchmarkTrial) -> bool {
-    run_suite(Some(profile), false)
+    run_suite(Some(profile), Corpus::Controls)
 }
 
-fn run_suite(profile: Option<BenchmarkTrial>, include_family: bool) -> bool {
+fn run_suite(profile: Option<BenchmarkTrial>, corpus: Corpus) -> bool {
     let mut counts = Counts {
         profile,
         expectations: true,
@@ -1113,8 +1245,11 @@ fn run_suite(profile: Option<BenchmarkTrial>, include_family: bool) -> bool {
     larger(&mut counts);
     stress(&mut counts);
     blind_spot(&mut counts);
-    if include_family {
+    if corpus != Corpus::Controls {
         conditioning_family(&mut counts);
+    }
+    if corpus == Corpus::Subnormal {
+        subnormal_cases(&mut counts);
     }
     let mut disagreements = 0;
     for ((case, op), pair) in &counts.pairs {
@@ -1141,12 +1276,14 @@ fn run_suite(profile: Option<BenchmarkTrial>, include_family: bool) -> bool {
     }
     println!(
         "SUMMARY study={} events={} accepted={} numerical_failures={} unavailable={} accepted_solves={} oracle_failures={} mode_disagreements={disagreements} value_disagreements={value_disagreements} scenario_expectations={}",
-        if include_family {
-            "conditioning-v1"
+        if corpus == Corpus::Subnormal {
+            "subnormal-v1"
+        } else if corpus == Corpus::Conditioning {
+            "conditioning-v2"
         } else if profile.is_some() {
-            "foundation-v2-conditioning-v1"
+            "foundation-v2-subnormal-v1"
         } else {
-            "sparse-safeguards-v2"
+            "sparse-safeguards-v3"
         },
         counts.accepted + counts.failed + counts.unavailable,
         counts.accepted,

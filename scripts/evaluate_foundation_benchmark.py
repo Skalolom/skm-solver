@@ -42,7 +42,7 @@ def analyze_trial(header, end, lines, temp, samples, signatures, expected_study=
     with contextlib.redirect_stdout(check):
         validate_trial(str(temp))
     print(f"TRIAL_VERIFIED id={header['id']} phase={header['phase']} repeat={header['repeat']} cap={header['cap']} " + check.getvalue().splitlines()[-1])
-    events = {}; observations = {}; setups = {}; summary = None
+    events = {}; observations = {}; mappings = {}; setups = {}; summary = None
     for line in lines:
         if line.startswith("EVENT "):
             row = fields(line); events[key(row)] = row
@@ -50,11 +50,17 @@ def analyze_trial(header, end, lines, temp, samples, signatures, expected_study=
             row = fields(line)
             assert key(row) not in observations, "duplicate benchmark observation"
             observations[key(row)] = row
+        elif line.startswith("MAPPING "):
+            row = fields(line)
+            assert key(row) not in mappings, "duplicate mapping observation"
+            mappings[key(row)] = row
         elif line.startswith("SETUP "):
             row = fields(line); setups[row["case"]] = row
         elif line.startswith("SUMMARY "):
             summary = fields(line)
     assert observations.keys() == events.keys(), "missing benchmark observations"
+    if expected_study == "foundation-v2-subnormal-v1":
+        assert mappings.keys() == events.keys(), "missing mapping observations"
     assert summary is not None and summary["study"] == expected_study
     first = next(iter(events.values()))
     assert first["mode"] == ("Exhaustive" if header["reverse_modes"] == "true" else "Operational")
@@ -86,6 +92,7 @@ def analyze_trial(header, end, lines, temp, samples, signatures, expected_study=
         sample.update({name: sum(int(row[name]) for row, _ in entries) for name in phase_fields})
         for field in ["wall_ns", "input_import_ns", "lu_import_ns", "transform_ns", "unscaling_ns"]:
             sample[field] = sum(int(obs[field]) for _, obs in entries)
+        sample["mapping_ns"] = sum(int(mappings[key(row)]["check_ns"]) for row, _ in entries) if mappings else 0
         sample["import_ns"] = sample["input_import_ns"] + sample["lu_import_ns"]
         sample["kernel_ns"] = sum(sample[name] for name in ["lu_ns", "lu_solve_ns", "eta_ns", "eta_build_ns"])
         sample["basis_bytes"] = max(int(obs["original_bytes"])+int(obs["scaled_bytes"]) for _, obs in entries)
@@ -154,7 +161,7 @@ def main(path):
                 elif line.startswith("HOST_MEMORY_"): print(line.strip())
                 elif current is not None: trial_lines.append(line)
     assert current is None and metadata is not None and study is not None and study_end is not None
-    assert metadata["study"] == study["version"] == study_end["version"] in {"foundation-v2", "foundation-v2-conditioning-v1"}
+    assert metadata["study"] == study["version"] == study_end["version"] in {"foundation-v2", "foundation-v2-conditioning-v1", "foundation-v2-subnormal-v1"}
     caps = list(map(int, study["caps"].split(","))); warmups = int(study["warmups"]); repeats = int(study["repeats"])
     assert caps == [1, 4, 8, 16] and warmups == 2 and repeats == 5
     assert len(headers) == int(study_end["trials"]) == (warmups+repeats)*len(caps)
@@ -177,7 +184,7 @@ def main(path):
             assert current_digest == digest, f"measurement source hash mismatch: {relative}"
     outcomes = strong_references(controls)
     phase_fields = ["wall_ns", "import_ns", "transform_ns", "unscaling_ns", "lu_ns", "lu_solve_ns", "eta_ns", "eta_build_ns", "kernel_ns",
-                    "scaled_check_ns", "original_check_ns", "condition_ns", "basis_check_ns", "exhaustive_ns", "refinement_ns", "recovery_ns", "oracle_ns"]
+                    "scaled_check_ns", "original_check_ns", "condition_ns", "basis_check_ns", "exhaustive_ns", "refinement_ns", "recovery_ns", "mapping_ns", "oracle_ns"]
     groups = collections.defaultdict(list)
     for sample in samples:
         if sample["phase"] == "measured": groups[sample["case"], sample["mode"], sample["cap"], sample["complete"]].append(sample)
