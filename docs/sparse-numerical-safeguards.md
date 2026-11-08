@@ -303,4 +303,8 @@ unchanged. All historical reports and retained observations remain intact.
 Review updates replace probe operation strings with a typed event kind and
 record shared factor-selection setup separately. Typechecking, Clippy, the
 refreshed probe, exact evaluation, and missing-setup completeness guards pass.
-All non-timing outcomes remain unchanged; final re-review is pending.
+All non-timing outcomes remain unchanged. Separate Standards and Spec reviews
+have no outstanding findings after re-review; the Spec reviewer independently
+reproduced the retained evaluator results, including all eleven shared setups.
+Ticket 08 is complete. The production numerical gate remains unresolved for
+ticket 09 as described above.

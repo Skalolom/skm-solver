@@ -6,6 +6,8 @@
 
 **Status:** ready-for-agent
 
+**Implementation:** Complete — 2026-11-08. The status above records triage readiness; implementation evidence is below.
+
 - [x] Exercise one integrated sparse basis-solve boundary through scaling/unscaling, normal and transpose requests, eta updates, fresh refactorization, and bounded refinement/recovery. All reported answers and accuracy diagnostics refer to original equations.
 - [x] Define and document operational checks for initial factorization, candidate replacements, and requested solves. Remove exhaustive unit-RHS solves from the operational path while retaining explicit finite, pivot, residual, and reliability checks supported by the prior experiments.
 - [x] Retain a separate exhaustive validation mode and independent original-equation oracle. Replay equivalent actual basis sequences and requests through both modes; report disagreements and missed detections rather than assuming cheaper checks are equivalent to exhaustive validation.
@@ -27,7 +29,7 @@ Keep eta updates and full refactorization as the architectural direction. Thresh
 
 ## Comments
 
-### Implementation notes — pending review
+### Implementation completed — 2026-11-08
 
 Implemented one integrated sparse scaled basis-solve seam with operational and
 exhaustive modes, cached conditioning estimates, original compensated residuals,
@@ -46,11 +48,14 @@ ticket 09. No LP classifications, ADR changes, or parent-spec changes are made.
 
 Validation: ten focused regressions, all 55 full-suite tests, typechecking,
 formatting, Clippy, all prior command expectations, exact reference/budget
-verification, and evaluator completeness guards pass. Standards and Spec review
-remain pending before completion.
+verification, and evaluator completeness guards pass. Standards and Spec
+reviews have no outstanding findings after the follow-up fixes below.
 
 Review updates: probe operations use a typed event kind; shared scaling-factor
 selection and its temporary input conversion are now measured once per case.
 The refreshed evidence preserves all non-timing outcomes, and the evaluator
-verifies eleven shared setups and rejects missing setup records. Final
-Standards/Spec re-review is pending.
+verifies eleven shared setups and rejects missing setup records. Both axes
+re-reviewed the final diff successfully; the Spec reviewer independently
+reproduced the retained evaluator results. Work is committed on the existing
+`integrate/ticket-06-reliability` branch. Ticket 09 remains the measured
+assessment of the explicitly unresolved production numerical gate.
