@@ -617,6 +617,24 @@ fn main() {
         }
         return;
     }
+    if std::env::args().nth(1).as_deref() == Some("--basis-foundation-check") {
+        faer::set_global_parallelism(faer::Par::Seq);
+        let cap = std::env::args()
+            .nth(2)
+            .map_or(4, |v| v.parse().expect("preflight cap must be an integer"));
+        assert!(
+            [1, 4, 8, 16].contains(&cap),
+            "preflight cap must be 1, 4, 8, or 16"
+        );
+        println!("PREFLIGHT version=foundation-v3 cap={cap}");
+        if !safeguards_probe::benchmark_trial(safeguards_probe::BenchmarkTrial {
+            cap,
+            reverse_modes: false,
+        }) {
+            std::process::exit(1);
+        }
+        return;
+    }
     if std::env::args().nth(1).as_deref() == Some("--basis-foundation-benchmark") {
         if !foundation_benchmark::run() {
             std::process::exit(1);

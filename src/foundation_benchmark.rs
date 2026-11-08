@@ -95,7 +95,7 @@ pub fn run() -> bool {
     faer::set_global_parallelism(faer::Par::Seq);
     let study_start = Instant::now();
     println!(
-        "STUDY version=foundation-v2-subnormal-v1 warmups={WARMUPS} repeats={REPEATS} caps=1,4,8,16 faer=0.24.4 f64 threads=1 target={}-{} backward_limit=1e-12 forward_limit=1e-10 corrections=3 estimator_pairs=4 estimator_starts=4",
+        "STUDY version=foundation-v3 warmups={WARMUPS} repeats={REPEATS} caps=1,4,8,16 faer=0.24.4 precision=f64 threads=1 target={}-{} backward_limit=1e-12 forward_limit=1e-10 corrections=3 estimator_pairs=4 estimator_starts=4 recovery_warmups={WARMUPS} recovery_repeats={REPEATS}",
         std::env::consts::ARCH,
         std::env::consts::OS
     );
@@ -124,16 +124,30 @@ pub fn run() -> bool {
                 "TRIAL_END id={id} elapsed_ns={} all_reliable={reliable}",
                 start.elapsed().as_nanos()
             );
-            eprintln!(
-                "foundation-v2-subnormal-v1 {phase} {repeat} cap={cap} finished (failures retained)"
-            );
+            eprintln!("foundation-v3 {phase} {repeat} cap={cap} finished (failures retained)");
             all_reliable &= reliable;
             id += 1;
         }
     }
+    for round in 0..WARMUPS + REPEATS {
+        let (phase, repeat) = if round < WARMUPS {
+            ("warmup", round)
+        } else {
+            ("measured", round - WARMUPS)
+        };
+        println!("RECOVERY_BEGIN phase={phase} repeat={repeat}");
+        let start = Instant::now();
+        let reliable = crate::strong_scale_probe::run();
+        println!(
+            "RECOVERY_END phase={phase} repeat={repeat} elapsed_ns={} all_reliable={reliable}",
+            start.elapsed().as_nanos()
+        );
+        eprintln!("foundation-v3 recovery {phase} {repeat} finished (failures retained)");
+        all_reliable &= reliable;
+    }
     all_reliable &= strong_controls();
     println!(
-        "STUDY_END version=foundation-v2-subnormal-v1 trials={id} all_reliable={all_reliable} elapsed_ns={}",
+        "STUDY_END version=foundation-v3 trials={id} recovery_trials=7 all_reliable={all_reliable} elapsed_ns={}",
         study_start.elapsed().as_nanos()
     );
     all_reliable

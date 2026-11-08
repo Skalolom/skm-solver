@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the locked release executable and retain foundation-v2-subnormal-v1 observations.
+"""Build the locked release executable and retain foundation-v3 observations.
 
 Build/metadata commands run before the measured child. On Unix, wait4 records
 that child's resource usage, independently of earlier compiler/metadata children.
@@ -40,7 +40,7 @@ def main(output):
     if sys.platform == "darwin":
         commands.extend([["sw_vers"], ["sysctl", "-n", "machdep.cpu.brand_string", "hw.ncpu", "hw.memsize"]])
     metadata = {
-        "study": "foundation-v2-subnormal-v1", "timestamp_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        "study": "foundation-v3", "timestamp_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         "platform": platform.platform(), "machine": platform.machine(), "python": platform.python_version(),
         "build_command": "cargo build --locked --release", "build_ns": build_ns,
         "release_profile": "Cargo default release profile; see retained manifest and explicit environment",
@@ -54,11 +54,12 @@ def main(output):
     sources = sorted(ROOT.joinpath("src").rglob("*.rs")) + [ROOT / name for name in [
         "Cargo.toml", "Cargo.lock", "scripts/run_foundation_benchmark.py",
         "scripts/evaluate_foundation_benchmark.py", "scripts/evaluate_sparse_safeguards.py",
-        "scripts/evaluate_basis_reliability.py"]]
+        "scripts/evaluate_basis_reliability.py", "scripts/evaluate_conditioning.py",
+        "scripts/evaluate_subnormal.py", "scripts/evaluate_strong_recovery.py"]]
     metadata["source_sha256"] = {str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest() for path in sources}
     output.parent.mkdir(parents=True, exist_ok=True)
     progress = output.with_suffix(output.suffix + ".stderr")
-    print(f"Running foundation-v2-subnormal-v1; raw={output}; progress={progress}", flush=True)
+    print(f"Running foundation-v3; raw={output}; progress={progress}", flush=True)
     with output.open("w") as log, progress.open("w") as errors:
         print("METADATA " + json.dumps(metadata, sort_keys=True), file=log)
         if sys.platform == "darwin":

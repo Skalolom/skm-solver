@@ -15,7 +15,7 @@ from evaluate_sparse_safeguards import fields, key, main as validate
 from evaluate_basis_reliability import backward, error, solve, vector
 
 
-def main(path):
+def main(path, cap_override=None):
     validate(path)
     opener = gzip.open if path.endswith(".gz") else open
     with opener(path, "rt") as source:
@@ -23,7 +23,7 @@ def main(path):
     events = {key(fields(l)): fields(l) for l in lines if l.startswith("EVENT ")}
     references = {key(fields(l)): fields(l) for l in lines if l.startswith("REFERENCE ")}
     summary = next(fields(l) for l in lines if l.startswith("SUMMARY "))
-    assert summary["study"] in {"conditioning-v1", "conditioning-v2", "subnormal-v1"}
+    assert summary["study"] in {"conditioning-v1", "conditioning-v2", "subnormal-v1", "foundation-v3"}
     expected = {f"condition-level{level}-row{row}-col{col}-transpose{transposed}"
                 for level in range(4) for row in range(5) for col in range(5)
                 for transposed in ["false", "true"]}
@@ -92,7 +92,8 @@ def main(path):
             assert len(searches[(case, "0", "Operational"), direction]) == 4
     for mode in ["Operational", "Exhaustive"]:
         sequence = [events["condition-replacement", str(op), mode] for op in range(12)]
-        assert sequence[6]["trigger"] == "Some(UpdateLimit)"
+        scheduled = cap_override is None or cap_override <= 2
+        assert sequence[6]["trigger"] == ("Some(UpdateLimit)" if scheduled else "None")
         assert sequence[9]["outcome"] == "NumericalFailure"
         assert sequence[9]["refactor_attempts"] == "1"
         assert all(sequence[op]["outcome"] == "Accepted" for op in [1, 2, 4, 5, 7, 8, 10, 11])

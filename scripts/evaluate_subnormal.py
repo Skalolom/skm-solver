@@ -13,8 +13,8 @@ from evaluate_sparse_safeguards import fields, key
 from evaluate_basis_reliability import vector
 
 
-def main(path):
-    validate_conditioning(path)
+def main(path, cap_override=None):
+    validate_conditioning(path, cap_override)
     opener = gzip.open if path.endswith(".gz") else open
     with opener(path, "rt") as source:
         lines = list(source)
@@ -27,7 +27,7 @@ def main(path):
             mappings[key(row)] = row
     assert events.keys() == mappings.keys(), "missing mapping diagnostics"
     summary = next(fields(l) for l in lines if l.startswith("SUMMARY "))
-    assert summary["study"] == "subnormal-v1" and summary["mode_disagreements"] == "0"
+    assert summary["study"] in {"subnormal-v1", "foundation-v3"} and summary["mode_disagreements"] == "0"
     for identity, row in mappings.items():
         e = events[identity]
         components, zeros, checks = [int(row[k]) for k in ["components", "zeros", "checks"]]
@@ -50,7 +50,8 @@ def main(path):
             exact_error=abs(scaled*factor-mapped)
             assert 0 < exact_error <= vector("0000000000000001")[0], "invalid answer-rounding error allowance"
     assert examples.keys()=={k for k,r in mappings.items() if int(r["components"])>0}, "missing rounding example"
-    for case in ["sparse-1024-steps16-cap8-Cyclic", "sparse-1024-steps16-cap8-Blocks8"]:
+    prefix = "sparse-1024-width2-steps16" if cap_override is not None else "sparse-1024-steps16-cap8"
+    for case in [prefix+"-Cyclic", prefix+"-Blocks8"]:
         for mode in ["Operational", "Exhaustive"]:
             group = [r for r in events.values() if r["case"] == case and r["mode"] == mode]
             assert {int(r["op"]) for r in group} == set(range(51)), "incomplete cyclic/block sequence"

@@ -1232,7 +1232,7 @@ pub fn run() -> bool {
 }
 
 pub(crate) fn benchmark_trial(profile: BenchmarkTrial) -> bool {
-    run_suite(Some(profile), Corpus::Controls)
+    run_suite(Some(profile), Corpus::Subnormal)
 }
 
 fn run_suite(profile: Option<BenchmarkTrial>, corpus: Corpus) -> bool {
@@ -1276,12 +1276,12 @@ fn run_suite(profile: Option<BenchmarkTrial>, corpus: Corpus) -> bool {
     }
     println!(
         "SUMMARY study={} events={} accepted={} numerical_failures={} unavailable={} accepted_solves={} oracle_failures={} mode_disagreements={disagreements} value_disagreements={value_disagreements} scenario_expectations={}",
-        if corpus == Corpus::Subnormal {
+        if profile.is_some() {
+            "foundation-v3"
+        } else if corpus == Corpus::Subnormal {
             "subnormal-v1"
         } else if corpus == Corpus::Conditioning {
             "conditioning-v2"
-        } else if profile.is_some() {
-            "foundation-v2-subnormal-v1"
         } else {
             "sparse-safeguards-v3"
         },
