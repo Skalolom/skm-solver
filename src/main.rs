@@ -3,6 +3,7 @@ mod reliability_probe;
 mod safeguards_probe;
 mod simplex;
 mod sparse_probe;
+mod strong_scale_probe;
 
 use crate::simplex::basis_probe::scaling::{ScaledBasis, Scaling, ScalingMode};
 use crate::simplex::basis_probe::{
@@ -598,6 +599,12 @@ fn run_basis_benchmark() -> bool {
 }
 
 fn main() {
+    if std::env::args().nth(1).as_deref() == Some("--basis-strong-recovery-probe") {
+        if !strong_scale_probe::run() {
+            std::process::exit(1);
+        }
+        return;
+    }
     if std::env::args().nth(1).as_deref() == Some("--basis-subnormal-probe") {
         if !safeguards_probe::subnormal() {
             std::process::exit(1);

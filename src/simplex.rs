@@ -1073,6 +1073,132 @@ mod tests {
     }
 
     #[test]
+    fn test_binary_equilibration_solves_original_equations() {
+        use basis_probe::Direction;
+        use basis_probe::scaling::safeguards::recovery_study::binary_scaling;
+        use basis_probe::scaling::safeguards::{SafeguardPolicy, SafeguardedBasis};
+        let matrix = array![[3., 0.125], [-0.5, 7.]];
+        let original = sparse_test_basis(&matrix);
+        let scaling = binary_scaling(&original).unwrap();
+        let mut basis =
+            SafeguardedBasis::factor(original, scaling, SafeguardPolicy::default()).unwrap();
+        for (direction, rhs) in [
+            (Direction::Normal, array![2.75, -14.5]),
+            (Direction::Transpose, array![4., -13.875]),
+        ] {
+            let report = basis.solve(&rhs, direction).unwrap();
+            assert!(
+                (&report.values - array![1., -2.])
+                    .iter()
+                    .all(|v| v.abs() <= 1e-10)
+            );
+            assert!(report.backward_error <= 1e-12);
+        }
+    }
+
+    #[test]
+    fn test_diagnostic_refinement_is_bounded_and_not_operational_acceptance() {
+        use basis_probe::Direction;
+        use basis_probe::scaling::Scaling;
+        use basis_probe::scaling::safeguards::recovery_study::refinement_trial;
+        let matrix = array![[3., 0.125], [-0.5, 7.]];
+        for budget in [0, 3] {
+            for (direction, rhs) in [
+                (Direction::Normal, array![2.75, -14.5]),
+                (Direction::Transpose, array![4., -13.875]),
+            ] {
+                let report = refinement_trial(
+                    sparse_test_basis(&matrix),
+                    Scaling::new(array![0.1, 0.3], array![0.7, 0.9]).unwrap(),
+                    &rhs,
+                    direction,
+                    budget,
+                );
+                let candidate = report.candidate.unwrap();
+                assert!(
+                    crate::independent_accuracy(
+                        &matrix,
+                        direction,
+                        &rhs,
+                        &array![1., -2.],
+                        &candidate,
+                        1e-12
+                    )
+                    .is_ok()
+                );
+                assert!(report.diagnostics.refinements <= budget);
+                assert!(report.diagnostics.refactor_attempts <= 1);
+                assert!(report.diagnostics.raw_solves <= budget + 2);
+                assert!(!report.initial.accepted && !report.diagnostics.accepted);
+            }
+        }
+        let invalid = refinement_trial(
+            sparse_test_basis(&matrix),
+            Scaling::new(Array1::ones(2), Array1::ones(2)).unwrap(),
+            &array![1., 1.],
+            Direction::Normal,
+            4,
+        );
+        assert!(invalid.candidate.is_none());
+        assert_eq!(invalid.diagnostics.raw_solves, 0);
+    }
+
+    #[test]
+    fn test_strong_scale_binary_alternative_preserves_operational_rejection() {
+        use basis_probe::scaling::safeguards::recovery_study::binary_scaling;
+        use basis_probe::scaling::safeguards::{SafeguardPolicy, SafeguardedBasis};
+        use basis_probe::scaling::{Scaling, ScalingMode};
+        let case = crate::benchmark_workloads().pop().unwrap();
+        for checkpoint in [0, 1, 4, 32] {
+            let mut actual = case.initial.clone();
+            for (position, column) in case.replacements.iter().take(checkpoint) {
+                actual.column_mut(*position).assign(column);
+            }
+            let original = sparse_test_basis(&actual);
+            for scaling in [
+                Scaling::equilibrate_sparse(&original, ScalingMode::None).unwrap(),
+                Scaling::equilibrate_sparse(&original, ScalingMode::RowsAndColumns).unwrap(),
+                binary_scaling(&original).unwrap(),
+            ] {
+                let failure =
+                    SafeguardedBasis::factor(original.clone(), scaling, SafeguardPolicy::default())
+                        .err()
+                        .unwrap();
+                assert!(
+                    failure
+                        .diagnostics
+                        .conditions
+                        .iter()
+                        .flatten()
+                        .any(|v| v * f64::EPSILON > 1e-10)
+                );
+                assert_eq!(failure.diagnostics.refactor_attempts, 0);
+                assert!(!failure.diagnostics.accepted);
+            }
+        }
+    }
+
+    #[test]
+    fn test_diagnostic_refinement_retains_unrepresentable_failure() {
+        use basis_probe::Direction;
+        use basis_probe::scaling::Scaling;
+        use basis_probe::scaling::safeguards::recovery_study::{DiagnosticStop, refinement_trial};
+        let report = refinement_trial(
+            sparse_test_basis(&array![[1e-308]]),
+            Scaling::new(array![1.], array![1.]).unwrap(),
+            &array![10.],
+            Direction::Normal,
+            3,
+        );
+        assert!(report.candidate.is_none());
+        assert!(matches!(report.stop, DiagnosticStop::NumericalFailure(_)));
+        assert_eq!(report.diagnostics.refactor_attempts, 1);
+        assert!(report.diagnostics.raw_solves <= 5);
+        assert!(report.steps.is_empty());
+        assert!(!report.diagnostics.accepted);
+    }
+
+    #[test]
     fn test_sparse_basis_copied_import_solves_original_equations() {
         use basis_probe::storage::SparseColumns;
         use basis_probe::{Direction, RecoveringBasis, RecoveryPolicy};

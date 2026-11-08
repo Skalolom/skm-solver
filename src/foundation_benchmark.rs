@@ -22,7 +22,7 @@ fn bits(values: impl IntoIterator<Item = f64>) -> String {
 /// Diagnostic backward-only control, outside all measured trial samples.
 /// Each checkpoint/direction is replayed independently so a request cannot
 /// clear another request's eta chain through recovery.
-fn strong_controls() -> bool {
+pub(crate) fn strong_controls() -> bool {
     let start = Instant::now();
     let case = crate::benchmark_workloads().pop().unwrap();
     let mut all_accurate = true;

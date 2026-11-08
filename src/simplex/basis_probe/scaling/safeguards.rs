@@ -7,6 +7,8 @@ use crate::simplex::basis_probe::{Basis, Direction, PhaseTimes, RecoveryPolicy, 
 use ndarray::Array1;
 use std::time::{Duration, Instant};
 
+pub(crate) mod recovery_study;
+
 /// Fixed multi-start search budget, independent of basis dimension.
 pub const ESTIMATOR_STARTS: usize = 4;
 pub const ESTIMATOR_PAIRS: usize = 4;
