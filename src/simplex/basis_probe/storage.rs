@@ -98,6 +98,19 @@ pub struct SparseStorageStats {
 }
 
 impl SparseColumns {
+    pub(super) fn storage_stats(&self, eta_entries: usize) -> SparseStorageStats {
+        SparseStorageStats {
+            dimension: self.columns.len(),
+            nonzeros: self.columns.iter().map(Vec::len).sum(),
+            reserved_basis_bytes: self.columns.capacity() * size_of::<Vec<(usize, f64)>>()
+                + self
+                    .columns
+                    .iter()
+                    .map(|c| c.capacity() * size_of::<(usize, f64)>())
+                    .sum::<usize>(),
+            eta_entries,
+        }
+    }
     pub(super) fn entries(&self) -> impl Iterator<Item = (usize, usize, f64)> + '_ {
         self.columns
             .iter()
@@ -183,17 +196,9 @@ impl SparseColumns {
 
 impl RecoveringBasis<SparseColumns> {
     pub fn storage_stats(&self) -> SparseStorageStats {
-        let columns = &self.basis.matrix.columns;
-        SparseStorageStats {
-            dimension: columns.len(),
-            nonzeros: columns.iter().map(Vec::len).sum(),
-            reserved_basis_bytes: columns.capacity() * size_of::<Vec<(usize, f64)>>()
-                + columns
-                    .iter()
-                    .map(|c| c.capacity() * size_of::<(usize, f64)>())
-                    .sum::<usize>(),
-            eta_entries: self.basis.updates.iter().map(|eta| eta.column.len()).sum(),
-        }
+        self.basis
+            .matrix
+            .storage_stats(self.basis.updates.iter().map(|eta| eta.column.len()).sum())
     }
 
     /// The input is an actual column, never an already transformed eta column.

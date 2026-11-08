@@ -146,6 +146,37 @@ mod tests {
     use ndarray::array;
 
     #[test]
+    fn test_foundation_storage_observations_follow_accepted_sparse_basis() {
+        use basis_probe::scaling::Scaling;
+        use basis_probe::scaling::safeguards::{SafeguardPolicy, SafeguardedBasis};
+        use basis_probe::storage::SparseColumns;
+        let original = SparseColumns::from_csc(2, &[0, 1, 2], &[0, 1], &[4., 3.]).unwrap();
+        let mut basis = SafeguardedBasis::factor(
+            original,
+            Scaling::new(array![0.5, 2.], array![2., 0.5]).unwrap(),
+            SafeguardPolicy::default(),
+        )
+        .unwrap();
+        let initial = basis.storage_stats();
+        assert_eq!(initial.original.nonzeros, 2);
+        assert_eq!(initial.scaled.nonzeros, 2);
+        assert_eq!(initial.scaled.eta_entries, 0);
+        basis
+            .replace_sparse_column(0, &[0, 1], &[5., 0.25])
+            .unwrap();
+        let updated = basis.storage_stats();
+        assert_eq!(updated.original.nonzeros, 3);
+        assert_eq!(updated.scaled.nonzeros, 3);
+        assert_eq!(updated.original.eta_entries, 0);
+        assert_eq!(updated.scaled.eta_entries, 2);
+        assert!(basis.replace_sparse_column(1, &[], &[]).is_err());
+        let retained = basis.storage_stats();
+        assert_eq!(retained.original.nonzeros, 3);
+        assert_eq!(retained.scaled.nonzeros, 3);
+        assert_eq!(retained.scaled.eta_entries, 2);
+    }
+
+    #[test]
     fn test_safeguarded_sparse_original_requests_use_bounded_checks() {
         use basis_probe::Direction;
         use basis_probe::scaling::Scaling;

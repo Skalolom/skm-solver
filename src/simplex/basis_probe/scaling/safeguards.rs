@@ -2,7 +2,7 @@
 //! exhaustive unit requests are confined to the explicit validation mode.
 
 use super::{ReliabilityPolicy, Scaling, ScalingMode, product, scale_vector};
-use crate::simplex::basis_probe::storage::{BasisStorage, SparseColumns};
+use crate::simplex::basis_probe::storage::{BasisStorage, SparseColumns, SparseStorageStats};
 use crate::simplex::basis_probe::{Basis, Direction, PhaseTimes, RecoveryPolicy, RefactorTrigger};
 use ndarray::Array1;
 use std::time::{Duration, Instant};
@@ -36,6 +36,8 @@ pub struct SafeguardDiagnostics {
     pub steps: Vec<SafeguardStep>,
     pub kernel: PhaseTimes,
     pub scaling_time: Duration,
+    pub unscaling_time: Duration,
+    pub import_time: Duration,
     pub raw_wall_time: Duration,
     pub original_check_time: Duration,
     pub condition_time: Duration,
@@ -89,6 +91,12 @@ pub struct SafeguardedBasis {
     quality: Quality,
     policy: SafeguardPolicy,
     last: SafeguardDiagnostics,
+}
+
+#[derive(Debug)]
+pub struct SafeguardStorageStats {
+    pub original: SparseStorageStats,
+    pub scaled: SparseStorageStats,
 }
 
 fn index(direction: Direction) -> usize {
@@ -181,6 +189,7 @@ fn factor_raw(
     d.factor_wall_time += start.elapsed();
     if let Ok(basis) = &result {
         d.lu_factorizations += 1;
+        d.import_time += basis.import_time;
         d.kernel.factorization += basis.factorization_time;
     }
     result
@@ -209,7 +218,9 @@ fn raw_solve(
     d.kernel += report.phases;
     let start = Instant::now();
     let result = scale_vector(&report.values, c);
-    d.scaling_time += start.elapsed();
+    let elapsed = start.elapsed();
+    d.unscaling_time += elapsed;
+    d.scaling_time += elapsed;
     result
 }
 
@@ -429,6 +440,15 @@ fn refactor_candidate(
 }
 
 impl SafeguardedBasis {
+    pub fn storage_stats(&self) -> SafeguardStorageStats {
+        SafeguardStorageStats {
+            original: self.original.storage_stats(0),
+            scaled: self
+                .basis
+                .matrix
+                .storage_stats(self.basis.updates.iter().map(|eta| eta.column.len()).sum()),
+        }
+    }
     pub fn last_diagnostics(&self) -> &SafeguardDiagnostics {
         &self.last
     }

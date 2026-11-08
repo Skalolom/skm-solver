@@ -64,6 +64,7 @@ pub struct Basis<M = Array2<f64>> {
     backward_error_limit: f64,
     pivot_ratio_limit: f64,
     pub factorization_time: Duration,
+    pub import_time: Duration,
 }
 
 impl<M: BasisStorage> Basis<M> {
@@ -91,8 +92,10 @@ impl<M: BasisStorage> Basis<M> {
                     .into(),
             );
         }
+        let import_start = Instant::now();
         matrix.validate()?;
         let sparse = matrix.factor_input()?;
+        let import_time = import_start.elapsed();
         let start = Instant::now();
         let lu = sparse
             .sp_lu()
@@ -105,6 +108,7 @@ impl<M: BasisStorage> Basis<M> {
             backward_error_limit,
             pivot_ratio_limit,
             factorization_time,
+            import_time,
         })
     }
 

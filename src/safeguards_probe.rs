@@ -2,7 +2,7 @@
 //! the integrated sparse seam, with exact supplied-system references offline.
 
 use crate::simplex::basis_probe::scaling::safeguards::{
-    CheckMode, SafeguardDiagnostics, SafeguardPolicy, SafeguardedBasis,
+    CheckMode, SafeguardDiagnostics, SafeguardPolicy, SafeguardStorageStats, SafeguardedBasis,
 };
 use crate::simplex::basis_probe::scaling::{ReliabilityPolicy, Scaling, ScalingMode};
 use crate::simplex::basis_probe::{Direction, RecoveryPolicy};
@@ -50,10 +50,26 @@ struct Event<'a> {
     reference: bool,
     error: Option<&'a str>,
     solution: Option<&'a Array1<f64>>,
+    observation: Option<Observation>,
+}
+
+struct Observation {
+    wall: Duration,
+    input_import: Duration,
+    model_hash: u64,
+    request_hash: u64,
+    storage: Option<SafeguardStorageStats>,
+}
+
+#[derive(Clone, Copy)]
+pub(crate) struct BenchmarkTrial {
+    pub cap: usize,
+    pub reverse_modes: bool,
 }
 
 #[derive(Default)]
 struct Counts {
+    profile: Option<BenchmarkTrial>,
     accepted: usize,
     failed: usize,
     unavailable: usize,
@@ -65,6 +81,31 @@ struct Counts {
 }
 
 impl Counts {
+    fn modes(&self) -> [CheckMode; 2] {
+        if self.profile.is_some_and(|p| p.reverse_modes) {
+            [CheckMode::Exhaustive, CheckMode::Operational]
+        } else {
+            [CheckMode::Operational, CheckMode::Exhaustive]
+        }
+    }
+
+    fn observation(
+        &self,
+        equations: &Equations,
+        wall: Duration,
+        input_import: Duration,
+        request_hash: u64,
+        basis: Option<&SafeguardedBasis>,
+    ) -> Option<Observation> {
+        self.profile.map(|_| Observation {
+            wall,
+            input_import,
+            request_hash,
+            model_hash: model_hash(equations),
+            storage: basis.map(SafeguardedBasis::storage_stats),
+        })
+    }
+
     fn record(&mut self, e: Event<'_>) {
         match e.outcome {
             Outcome::Accepted => {
@@ -95,6 +136,31 @@ impl Counts {
             self.solutions.entry((e.case.into(), e.op)).or_default()[i] = Some(values.clone());
         }
         let d = e.diagnostics;
+        if let Some(o) = &e.observation {
+            let (original_bytes, scaled_bytes, nnz, eta_entries) =
+                o.storage.as_ref().map_or((0, 0, 0, 0), |s| {
+                    (
+                        s.original.reserved_basis_bytes,
+                        s.scaled.reserved_basis_bytes,
+                        s.original.nonzeros,
+                        s.scaled.eta_entries,
+                    )
+                });
+            println!(
+                "BENCH case={} op={} mode={:?} wall_ns={} input_import_ns={} lu_import_ns={} transform_ns={} unscaling_ns={} model_hash={:016x} request_hash={:016x} stored={} original_bytes={original_bytes} scaled_bytes={scaled_bytes} nnz={nnz} eta_entries={eta_entries}",
+                e.case,
+                e.op,
+                e.mode,
+                o.wall.as_nanos(),
+                o.input_import.as_nanos(),
+                d.import_time.as_nanos(),
+                d.scaling_time.saturating_sub(d.unscaling_time).as_nanos(),
+                d.unscaling_time.as_nanos(),
+                o.model_hash,
+                o.request_hash,
+                o.storage.is_some()
+            );
+        }
         println!(
             "EVENT case={} op={} mode={:?} kind={} direction={:?} outcome={:?} expected={:?} oracle={:?} reference={} n={} condition0={:e} condition1={:e} forward={:e} raw_solves={} exhaustive_solves={} refinements={} refactor_attempts={} lu_count={} trigger={:?} lu_ns={} lu_solve_ns={} eta_ns={} eta_build_ns={} scaled_check_ns={} scaling_ns={} raw_wall_ns={} original_check_ns={} condition_ns={} basis_check_ns={} exhaustive_ns={} factor_wall_ns={} refinement_ns={} recovery_ns={} total_ns={} oracle_ns={} error={:?}",
             e.case,
@@ -175,6 +241,25 @@ fn bits(values: impl IntoIterator<Item = f64>) -> String {
         .join(",")
 }
 
+fn fingerprint(words: impl IntoIterator<Item = u64>) -> u64 {
+    words
+        .into_iter()
+        .fold(1469598103934665603_u64, |hash, word| {
+            (hash ^ word).wrapping_mul(1099511628211)
+        })
+}
+
+fn model_hash(equations: &Equations) -> u64 {
+    fingerprint(
+        std::iter::once(equations.n as u64).chain(
+            equations
+                .entries
+                .iter()
+                .flat_map(|&(i, j, v)| [i as u64, j as u64, v.to_bits()]),
+        ),
+    )
+}
+
 struct Request {
     direction: Direction,
     rhs: Array1<f64>,
@@ -197,11 +282,18 @@ impl<'a> Run<'a> {
         name: &'a str,
         equations: Equations,
         scaling: Scaling,
-        policy: SafeguardPolicy,
+        mut policy: SafeguardPolicy,
         expected: Option<bool>,
         counts: &'a mut Counts,
     ) -> Self {
-        let result = SafeguardedBasis::factor(equations.input().unwrap(), scaling, policy);
+        if let Some(profile) = counts.profile {
+            policy.recovery.max_updates = profile.cap;
+        }
+        let start = Instant::now();
+        let input = equations.input().unwrap();
+        let input_import = start.elapsed();
+        let result = SafeguardedBasis::factor(input, scaling, policy);
+        let wall = start.elapsed();
         let (outcome, d, error) = match &result {
             Ok(b) => (Outcome::Accepted, b.last_diagnostics(), None),
             Err(e) => (
@@ -210,6 +302,13 @@ impl<'a> Run<'a> {
                 Some(e.message.as_str()),
             ),
         };
+        let observation = counts.observation(
+            &equations,
+            wall,
+            input_import,
+            model_hash(&equations),
+            result.as_ref().ok(),
+        );
         counts.record(Event {
             n: equations.n,
             case: name,
@@ -225,6 +324,7 @@ impl<'a> Run<'a> {
             reference: false,
             error,
             solution: None,
+            observation,
         });
         Self {
             name,
@@ -237,10 +337,16 @@ impl<'a> Run<'a> {
     }
 
     fn replace(&mut self, position: usize, rows: &[usize], values: &[f64], expected: Option<bool>) {
+        let start = Instant::now();
         let result = self
             .basis
             .as_mut()
             .map(|b| b.replace_sparse_column(position, rows, values));
+        let wall = if result.is_some() {
+            start.elapsed()
+        } else {
+            Duration::ZERO
+        };
         let unavailable = SafeguardDiagnostics::default();
         let (outcome, d, error) = match &result {
             Some(Ok(d)) => (Outcome::Accepted, d, None),
@@ -255,6 +361,19 @@ impl<'a> Run<'a> {
                 Some("no accepted basis"),
             ),
         };
+        let request_hash = fingerprint(
+            [position as u64, rows.len() as u64, values.len() as u64]
+                .into_iter()
+                .chain(rows.iter().map(|&i| i as u64))
+                .chain(values.iter().map(|v| v.to_bits())),
+        );
+        let observation = self.counts.observation(
+            &self.equations,
+            wall,
+            Duration::ZERO,
+            request_hash,
+            self.basis.as_ref(),
+        );
         self.counts.record(Event {
             n: self.equations.n,
             case: self.name,
@@ -270,6 +389,7 @@ impl<'a> Run<'a> {
             reference: false,
             error,
             solution: None,
+            observation,
         });
         if outcome == Outcome::Accepted {
             self.equations.entries.retain(|&(_, j, _)| j != position);
@@ -293,10 +413,16 @@ impl<'a> Run<'a> {
     }
 
     fn solve(&mut self, request: Request) {
+        let operation_start = Instant::now();
         let result = self.basis.as_mut().map(|b| match request.policy {
             Some(policy) => b.solve_with_policy(&request.rhs, request.direction, policy),
             None => b.solve(&request.rhs, request.direction),
         });
+        let wall = if result.is_some() {
+            operation_start.elapsed()
+        } else {
+            Duration::ZERO
+        };
         let unavailable = SafeguardDiagnostics::default();
         let (outcome, d, error) = match &result {
             Some(Ok(r)) => (Outcome::Accepted, &r.diagnostics, None),
@@ -364,6 +490,14 @@ impl<'a> Run<'a> {
             );
         }
         let reference = self.equations.n <= 8;
+        let request_hash = fingerprint(request.rhs.iter().map(|v| v.to_bits()));
+        let observation = self.counts.observation(
+            &self.equations,
+            wall,
+            Duration::ZERO,
+            request_hash,
+            self.basis.as_ref(),
+        );
         self.counts.record(Event {
             n: self.equations.n,
             case: self.name,
@@ -382,6 +516,7 @@ impl<'a> Run<'a> {
                 Some(Ok(report)) => Some(&report.values),
                 _ => None,
             },
+            observation,
         });
         if reference {
             let n = self.equations.n;
@@ -452,7 +587,7 @@ fn controls(counts: &mut Counts) {
         } else {
             Some(true)
         };
-        for mode in [CheckMode::Operational, CheckMode::Exhaustive] {
+        for mode in counts.modes() {
             let policy = SafeguardPolicy {
                 mode,
                 ..SafeguardPolicy::default()
@@ -487,7 +622,7 @@ fn controls(counts: &mut Counts) {
                     continue;
                 }
                 let name = format!("{}-snapshot{}", case.name, step + 1);
-                for mode in [CheckMode::Operational, CheckMode::Exhaustive] {
+                for mode in counts.modes() {
                     let mut run = Run::new(
                         &name,
                         equations(&original),
@@ -510,19 +645,71 @@ fn controls(counts: &mut Counts) {
 enum Pattern {
     Cyclic,
     Blocks8,
+    Blocks16,
+}
+
+struct SparseWorkload {
+    n: usize,
+    length: usize,
+    cap: usize,
+    pattern: Pattern,
+    width: usize,
 }
 
 fn larger(counts: &mut Counts) {
-    for (n, length, cap, pattern) in [
+    let mut workloads: Vec<_> = [
         (64, 40, 64, Pattern::Cyclic),
         (256, 24, 8, Pattern::Cyclic),
         (1024, 16, 8, Pattern::Blocks8),
         (1024, 16, 8, Pattern::Cyclic),
-    ] {
+    ]
+    .into_iter()
+    .map(|(n, length, cap, pattern)| SparseWorkload {
+        n,
+        length,
+        cap,
+        pattern,
+        width: 2,
+    })
+    .collect();
+    if counts.profile.is_some() {
+        workloads.extend([
+            SparseWorkload {
+                n: 256,
+                length: 128,
+                cap: 8,
+                pattern: Pattern::Blocks8,
+                width: 2,
+            },
+            SparseWorkload {
+                n: 512,
+                length: 64,
+                cap: 8,
+                pattern: Pattern::Blocks16,
+                width: 7,
+            },
+            SparseWorkload {
+                n: 2048,
+                length: 16,
+                cap: 8,
+                pattern: Pattern::Blocks8,
+                width: 2,
+            },
+        ]);
+    }
+    for SparseWorkload {
+        n,
+        length,
+        cap,
+        pattern,
+        width,
+    } in workloads
+    {
         let factor = |i: usize| 2_f64.powi((i % 5) as i32 - 2);
         let neighbor = |p: usize, k: usize| match pattern {
             Pattern::Cyclic => (p + k) % n,
             Pattern::Blocks8 => p / 8 * 8 + (p + k) % 8,
+            Pattern::Blocks16 => p / 16 * 16 + (p + k) % 16,
         };
         // Retain the well-conditioned cyclic tail-underflow case as a policy
         // observation, rather than asserting that every probe can transform it.
@@ -536,15 +723,33 @@ fn larger(counts: &mut Counts) {
             entries: Vec::new(),
         };
         for j in 0..n {
-            initial.entries.extend([
-                (j, j, 4. * factor(j)),
-                (neighbor(j, 1), j, -0.25 * factor(neighbor(j, 1))),
-            ]);
+            initial.entries.push((
+                j,
+                j,
+                if width == 2 {
+                    4.
+                } else {
+                    (2 * width + 1) as f64
+                } * factor(j),
+            ));
+            for k in 1..width {
+                let row = neighbor(j, k);
+                let coefficient = if width == 2 {
+                    -0.25
+                } else {
+                    (if k % 2 == 0 { 1. } else { -1. }) / (k + 1) as f64
+                };
+                initial.entries.push((row, j, coefficient * factor(row)));
+            }
         }
-        let name = format!("sparse-{n}-steps{length}-cap{cap}-{pattern:?}");
+        let name = if counts.profile.is_some() {
+            format!("sparse-{n}-width{width}-steps{length}-{pattern:?}")
+        } else {
+            format!("sparse-{n}-steps{length}-cap{cap}-{pattern:?}")
+        };
         let scale = equilibrated(&name, &initial);
         let known = Array1::from_iter((0..n).map(|i| (i % 7) as f64 / 4. - 0.5));
-        for mode in [CheckMode::Operational, CheckMode::Exhaustive] {
+        for mode in counts.modes() {
             let policy = SafeguardPolicy {
                 mode,
                 recovery: RecoveryPolicy {
@@ -581,7 +786,7 @@ fn larger(counts: &mut Counts) {
 }
 
 fn stress(counts: &mut Counts) {
-    for mode in [CheckMode::Operational, CheckMode::Exhaustive] {
+    for mode in counts.modes() {
         let policy = SafeguardPolicy {
             mode,
             ..SafeguardPolicy::default()
@@ -761,7 +966,7 @@ fn blind_spot(counts: &mut Counts) {
         [-8. / 89., -16. / 89., 7. / 89., 9. / 89., 0.],
         [0., 0., 0., 0., 100000. / 3.],
     ];
-    for mode in [CheckMode::Operational, CheckMode::Exhaustive] {
+    for mode in counts.modes() {
         let mut run = Run::new(
             "estimator-blind-spot",
             equations(&matrix),
@@ -791,7 +996,16 @@ pub fn run() -> bool {
         std::env::consts::ARCH,
         std::env::consts::OS
     );
+    run_suite(None)
+}
+
+pub(crate) fn benchmark_trial(profile: BenchmarkTrial) -> bool {
+    run_suite(Some(profile))
+}
+
+fn run_suite(profile: Option<BenchmarkTrial>) -> bool {
     let mut counts = Counts {
+        profile,
         expectations: true,
         ..Counts::default()
     };
@@ -823,7 +1037,12 @@ pub fn run() -> bool {
         }
     }
     println!(
-        "SUMMARY study=sparse-safeguards-v1 events={} accepted={} numerical_failures={} unavailable={} accepted_solves={} oracle_failures={} mode_disagreements={disagreements} value_disagreements={value_disagreements} scenario_expectations={}",
+        "SUMMARY study={} events={} accepted={} numerical_failures={} unavailable={} accepted_solves={} oracle_failures={} mode_disagreements={disagreements} value_disagreements={value_disagreements} scenario_expectations={}",
+        if profile.is_some() {
+            "foundation-v2"
+        } else {
+            "sparse-safeguards-v1"
+        },
         counts.accepted + counts.failed + counts.unavailable,
         counts.accepted,
         counts.failed,

@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""Build the locked release executable and retain foundation-v2 observations.
+
+Build/metadata commands run before the measured child. On Unix, wait4 records
+that child's resource usage, independently of earlier compiler/metadata children.
+"""
+
+import datetime
+import hashlib
+import json
+import os
+import pathlib
+import platform
+import subprocess
+import sys
+import time
+
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+
+
+def capture(command):
+    result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
+    return {"command": command, "exit": result.returncode,
+            "stdout": result.stdout.strip(), "stderr": result.stderr.strip()}
+
+
+def main(output):
+    output = pathlib.Path(output).resolve()
+    build_start = time.perf_counter_ns()
+    subprocess.run(["cargo", "build", "--locked", "--release"], cwd=ROOT, check=True)
+    build_ns = time.perf_counter_ns() - build_start
+    cargo = subprocess.run(["cargo", "metadata", "--locked", "--offline", "--format-version", "1"],
+                           cwd=ROOT, check=True, capture_output=True, text=True)
+    target = pathlib.Path(json.loads(cargo.stdout)["target_directory"])
+    if os.environ.get("CARGO_BUILD_TARGET"):
+        target /= os.environ["CARGO_BUILD_TARGET"]
+    binary = target / "release" / ("skm-solver.exe" if os.name == "nt" else "skm-solver")
+    commands = [["rustc", "--version", "--verbose"], ["cargo", "--version"], ["git", "rev-parse", "HEAD"]]
+    if sys.platform == "darwin":
+        commands.extend([["sw_vers"], ["sysctl", "-n", "machdep.cpu.brand_string", "hw.ncpu", "hw.memsize"]])
+    metadata = {
+        "study": "foundation-v2", "timestamp_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        "platform": platform.platform(), "machine": platform.machine(), "python": platform.python_version(),
+        "build_command": "cargo build --locked --release", "build_ns": build_ns,
+        "release_profile": "Cargo default release profile; see retained manifest and explicit environment",
+        "environment": {name: os.environ.get(name) for name in ["RUSTFLAGS", "CARGO_ENCODED_RUSTFLAGS",
+                        "CARGO_PROFILE_RELEASE_OPT_LEVEL", "CARGO_PROFILE_RELEASE_LTO",
+                        "CARGO_PROFILE_RELEASE_CODEGEN_UNITS", "CARGO_PROFILE_RELEASE_DEBUG",
+                        "CARGO_BUILD_TARGET", "CARGO_TARGET_DIR"]},
+        "commands": [capture(command) for command in commands],
+        "binary_sha256": hashlib.sha256(binary.read_bytes()).hexdigest(),
+    }
+    sources = sorted(ROOT.joinpath("src").rglob("*.rs")) + [ROOT / name for name in [
+        "Cargo.toml", "Cargo.lock", "scripts/run_foundation_benchmark.py",
+        "scripts/evaluate_foundation_benchmark.py", "scripts/evaluate_sparse_safeguards.py",
+        "scripts/evaluate_basis_reliability.py"]]
+    metadata["source_sha256"] = {str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest() for path in sources}
+    output.parent.mkdir(parents=True, exist_ok=True)
+    progress = output.with_suffix(output.suffix + ".stderr")
+    print(f"Running foundation-v2; raw={output}; progress={progress}", flush=True)
+    with output.open("w") as log, progress.open("w") as errors:
+        print("METADATA " + json.dumps(metadata, sort_keys=True), file=log)
+        if sys.platform == "darwin":
+            print("HOST_MEMORY_BEFORE " + json.dumps(capture(["vm_stat"]), sort_keys=True), file=log)
+        log.flush()
+        start = time.perf_counter_ns()
+        process = subprocess.Popen([str(binary), "--basis-foundation-benchmark"], cwd=ROOT,
+                                   stdout=log, stderr=errors)
+        if hasattr(os, "wait4"):
+            _, status, usage = os.wait4(process.pid, 0)
+            process.returncode = os.waitstatus_to_exitcode(status)
+            rss = usage.ru_maxrss
+            unit = "bytes" if sys.platform == "darwin" else "KiB" if sys.platform.startswith("linux") else "platform-dependent"
+            peak = int(rss) if unit == "bytes" else int(rss * 1024) if unit == "KiB" else None
+            resource = {"source": "wait4 exact benchmark child", "ru_maxrss": rss, "ru_maxrss_unit": unit,
+                        "peak_rss_bytes": peak, "user_seconds": usage.ru_utime, "system_seconds": usage.ru_stime,
+                        "minor_faults": usage.ru_minflt, "major_faults": usage.ru_majflt}
+        else:
+            process.wait()
+            resource = {"source": "unavailable", "peak_rss_bytes": None}
+        resource.update({"process_wall_ns": time.perf_counter_ns() - start, "exit_code": process.returncode})
+        print("PROCESS_RESOURCE " + json.dumps(resource, sort_keys=True), file=log)
+        if sys.platform == "darwin":
+            print("HOST_MEMORY_AFTER " + json.dumps(capture(["vm_stat"]), sort_keys=True), file=log)
+    print("Retained process observation:", json.dumps(resource, sort_keys=True))
+    if process.returncode not in (0, 1):
+        raise SystemExit(process.returncode)
+    raise SystemExit(process.returncode)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])
