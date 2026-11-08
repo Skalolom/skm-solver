@@ -1,0 +1,12 @@
+{
+  "command": [
+    "python3",
+    "-B",
+    "scripts/evaluate_online_accuracy.py",
+    "/private/tmp/skm-online-accuracy-v1.txt"
+  ],
+  "elapsed_ns": 14342907750,
+  "exit_code": 0,
+  "samples": 1,
+  "boundary": "Separate offline evaluator process: raw/history I/O, baseline and online exact references, exact comparison/rounding/sensitivity audits, completeness/provenance/budget checks, formatting and output. Excludes native experiment and compilation."
+}

@@ -1073,6 +1073,142 @@ mod tests {
     }
 
     #[test]
+    fn test_online_accuracy_separates_supplied_answer_and_unknown_input_sensitivity() {
+        use basis_probe::Direction;
+        use basis_probe::scaling::Scaling;
+        use basis_probe::scaling::safeguards::online_study::online_trial;
+        let report = online_trial(
+            sparse_test_basis(&array![[2., 0.], [0., 4.]]),
+            Scaling::new(Array1::ones(2), Array1::ones(2)).unwrap(),
+            &array![2., -8.],
+            Direction::Normal,
+            3,
+            None,
+        );
+        let assessment = report.assessment.unwrap();
+        assert!(assessment.supported);
+        assert!(assessment.relative_error_upper <= 1e-10);
+        assert!(assessment.input_variation.is_none());
+        assert!(
+            report
+                .refinement
+                .candidate
+                .unwrap()
+                .iter()
+                .zip([1., -2.])
+                .all(|(a, b)| (a - b).abs() <= 1e-12)
+        );
+        assert!(!report.refinement.diagnostics.accepted);
+    }
+
+    #[test]
+    fn test_online_accuracy_supports_refined_strong_transpose_with_bounded_work() {
+        use basis_probe::Direction;
+        use basis_probe::scaling::safeguards::online_study::online_trial;
+        use basis_probe::scaling::safeguards::recovery_study::binary_scaling;
+        let case = crate::benchmark_workloads().pop().unwrap();
+        let original = sparse_test_basis(&case.initial);
+        let scaling = binary_scaling(&original).unwrap();
+        let rhs = case.initial.t().dot(&case.known);
+        let report = online_trial(original, scaling, &rhs, Direction::Transpose, 3, None);
+        let assessment = report.assessment.unwrap();
+        assert!(
+            assessment.supported,
+            "bound={:e}",
+            assessment.relative_error_upper
+        );
+        assert!(report.refinement.diagnostics.raw_solves <= 6);
+        assert!(report.refinement.diagnostics.refinements <= 3);
+        assert!(report.refinement.diagnostics.refactor_attempts <= 1);
+        assert!(!report.refinement.diagnostics.accepted);
+    }
+
+    #[test]
+    fn test_online_accuracy_keeps_small_residual_failure_and_rhs_sensitivity_separate() {
+        use basis_probe::Direction;
+        use basis_probe::scaling::Scaling;
+        use basis_probe::scaling::safeguards::online_study::online_trial;
+        use basis_probe::scaling::safeguards::recovery_study::binary_scaling;
+        let case = crate::benchmark_workloads().pop().unwrap();
+        let original = sparse_test_basis(&case.initial);
+        let scaling = binary_scaling(&original).unwrap();
+        let rhs = case.initial.t().dot(&case.known);
+        let report = online_trial(original, scaling, &rhs, Direction::Transpose, 0, None);
+        let assessment = report.assessment.unwrap();
+        assert!(!assessment.supported);
+        assert!(assessment.backward_upper <= 1e-12);
+        assert!(assessment.relative_error_upper > 1e-10);
+
+        let report = online_trial(
+            sparse_test_basis(&array![[2., 0.], [0., 4.]]),
+            Scaling::new(Array1::ones(2), Array1::ones(2)).unwrap(),
+            &array![2., -8.],
+            Direction::Normal,
+            3,
+            Some(&array![2e-6, 4e-6]),
+        );
+        let assessment = report.assessment.unwrap();
+        assert!(assessment.supported);
+        // Fixed coefficients, |delta b| <= [2e-6,4e-6] gives exactly
+        // |delta x| <= [1e-6,1e-6]. The computed upper bound encloses it.
+        assert!(
+            assessment
+                .input_variation
+                .unwrap()
+                .iter()
+                .all(|&v| (1e-6..1.001e-6).contains(&v))
+        );
+    }
+
+    #[test]
+    fn test_online_accuracy_declines_unproved_matrices_and_invalid_models() {
+        use basis_probe::Direction;
+        use basis_probe::scaling::Scaling;
+        use basis_probe::scaling::safeguards::online_study::online_trial;
+        let scaling = Scaling::new(Array1::ones(2), Array1::ones(2)).unwrap();
+        // Nonsingular but outside this sufficient dominance proof.
+        let report = online_trial(
+            sparse_test_basis(&array![[1., 2.], [2., 1.]]),
+            scaling.clone(),
+            &array![3., 3.],
+            Direction::Normal,
+            3,
+            None,
+        );
+        assert!(report.refinement.candidate.is_some());
+        assert!(report.assessment.unwrap_err().contains("dominance"));
+        for delta in [array![-1., 0.], array![f64::NAN, 0.], array![0.]] {
+            let report = online_trial(
+                sparse_test_basis(&Array2::eye(2)),
+                scaling.clone(),
+                &array![1., 1.],
+                Direction::Normal,
+                3,
+                Some(&delta),
+            );
+            assert!(report.assessment.unwrap_err().contains("uncertainty"));
+        }
+    }
+
+    #[test]
+    fn test_online_accuracy_declines_a_vanished_backward_scale() {
+        use basis_probe::Direction;
+        use basis_probe::scaling::Scaling;
+        use basis_probe::scaling::safeguards::online_study::online_trial;
+        let report = online_trial(
+            sparse_test_basis(&array![[1.]]),
+            Scaling::new(array![1.], array![1.]).unwrap(),
+            &array![f64::from_bits(1)],
+            Direction::Normal,
+            3,
+            None,
+        );
+        // A positive residual uncertainty divided by a zero lower scale
+        // cannot establish a normalized backward-error upper bound.
+        assert!(report.assessment.is_err());
+    }
+
+    #[test]
     fn test_binary_equilibration_solves_original_equations() {
         use basis_probe::Direction;
         use basis_probe::scaling::safeguards::recovery_study::binary_scaling;

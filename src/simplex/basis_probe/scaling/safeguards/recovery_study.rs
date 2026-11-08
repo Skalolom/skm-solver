@@ -62,6 +62,10 @@ pub(crate) struct DiagnosticTrial {
     pub candidate: Option<Array1<f64>>,
     pub stop: DiagnosticStop,
     pub attempt_stops: Vec<DiagnosticStop>,
+    /// Optional ticket-14 verification solve, never added to the candidate.
+    pub witness: Option<Array1<f64>>,
+    pub witness_error: Option<String>,
+    pub witness_time: Duration,
 }
 
 /// Research-only snapshot experiment: no conditioning acceptance is performed.
@@ -74,6 +78,17 @@ pub(crate) fn refinement_trial(
     direction: Direction,
     max_corrections: usize,
 ) -> DiagnosticTrial {
+    run_trial(original, scaling, rhs, direction, max_corrections, false)
+}
+
+pub(super) fn run_trial(
+    original: SparseColumns,
+    scaling: Scaling,
+    rhs: &Array1<f64>,
+    direction: Direction,
+    max_corrections: usize,
+    check_witness: bool,
+) -> DiagnosticTrial {
     let mut report = DiagnosticTrial {
         initial: SafeguardDiagnostics::default(),
         diagnostics: SafeguardDiagnostics::default(),
@@ -81,6 +96,9 @@ pub(crate) fn refinement_trial(
         candidate: None,
         stop: DiagnosticStop::BudgetExhausted,
         attempt_stops: Vec::new(),
+        witness: None,
+        witness_error: None,
+        witness_time: Duration::ZERO,
     };
     if max_corrections > 3 || rhs.len() != original.nrows() || rhs.iter().any(|v| !v.is_finite()) {
         report.stop = DiagnosticStop::NumericalFailure(
@@ -169,6 +187,20 @@ pub(crate) fn refinement_trial(
         if matches!(report.stop, DiagnosticStop::ComputedZero) {
             break;
         }
+    }
+    if check_witness && let Some(candidate) = &report.candidate {
+        let witness_start = Instant::now();
+        // One extra raw solve proposes a witness for the error equation.
+        // Its own accuracy is established by the independent online bound,
+        // not assumed from this solve. No extra refactor or correction occurs.
+        let d = &mut report.diagnostics;
+        let result = metrics(&original, rhs, candidate, direction, d)
+            .and_then(|m| raw_solve(&basis, &original, &scaling, &m.residual, direction, d));
+        match result {
+            Ok(witness) => report.witness = Some(witness),
+            Err(error) => report.witness_error = Some(error),
+        }
+        report.witness_time = witness_start.elapsed();
     }
     report.diagnostics.total_time = start.elapsed();
     report

@@ -1,6 +1,7 @@
 //! Ticket-12 evidence. Original input bits and offline references stay outside
 //! the numerical seam; diagnostic candidates never count as operational solves.
 
+use crate::simplex::basis_probe::scaling::safeguards::online_study::online_trial;
 use crate::simplex::basis_probe::scaling::safeguards::recovery_study::{
     DiagnosticStop, binary_scaling, refinement_trial,
 };
@@ -53,6 +54,11 @@ struct Counts {
     trials: usize,
     candidates: usize,
     expectations: bool,
+    online_trials: usize,
+    online_supported: usize,
+    online_rejected: usize,
+    online_unsupported: usize,
+    online_missing: usize,
 }
 
 struct System<'a> {
@@ -65,6 +71,101 @@ struct System<'a> {
 }
 
 impl System<'_> {
+    fn online(&self, scaling_name: &str, scaling: Scaling, budget: usize, counts: &mut Counts) {
+        for model in ["Unknown", "Fixed", "RhsBox"] {
+            let delta = match model {
+                "Unknown" => None,
+                "Fixed" => Some(Array1::zeros(self.rhs.len())),
+                _ => Some(self.rhs.mapv(|v| (f64::EPSILON * v.abs()).next_up())),
+            };
+            let trial = online_trial(
+                input(self.matrix),
+                scaling.clone(),
+                &self.rhs,
+                self.direction,
+                budget,
+                delta.as_ref(),
+            );
+            let r = &trial.refinement;
+            let a = r.initial.clone();
+            let d = &r.diagnostics;
+            let (stop, _) = stop_fields(&r.stop);
+            let status = if r.candidate.is_none() {
+                "Unavailable"
+            } else {
+                match &trial.assessment {
+                    Ok(check) if check.supported => "Supported",
+                    Ok(_) => "Rejected",
+                    Err(_) => "Unsupported",
+                }
+            };
+            counts.online_trials += 1;
+            match status {
+                "Supported" => counts.online_supported += 1,
+                "Rejected" => counts.online_rejected += 1,
+                "Unsupported" => counts.online_unsupported += 1,
+                _ => counts.online_missing += 1,
+            }
+            let check = trial.assessment.as_ref().ok();
+            let optional_bits = |v: Option<&Array1<f64>>| {
+                v.map_or_else(|| "none".into(), |x| bits(x.iter().copied()))
+            };
+            println!(
+                "ONLINE_RESULT case={} checkpoint={} scaling={scaling_name} direction={:?} budget={budget} model={model} operational=false outcome={status} stop={stop} steps={} attempts={} initial_lu_count={} refactors={} lu_count={} raw_solves={} corrections={} exhaustive_solves={} initial_ns={} request_ns={} witness_ns={} checking_ns={} total_ns={} contraction={:e} relative_upper={:e} backward_upper={:e} delta={} candidate={} witness={} absolute_bounds={} variation={} weights={} error={:?} witness_error={:?}",
+                self.case,
+                self.checkpoint,
+                self.direction,
+                r.steps.len(),
+                r.attempt_stops.len(),
+                a.lu_factorizations,
+                d.refactor_attempts,
+                d.lu_factorizations,
+                d.raw_solves,
+                d.refinements,
+                d.exhaustive_solves,
+                a.total_time.as_nanos(),
+                d.total_time.as_nanos(),
+                r.witness_time.as_nanos(),
+                trial.checking_time.as_nanos(),
+                trial.total_time.as_nanos(),
+                check.map_or(f64::NAN, |c| c.contraction),
+                check.map_or(f64::NAN, |c| c.relative_error_upper),
+                check.map_or(f64::NAN, |c| c.backward_upper),
+                optional_bits(delta.as_ref()),
+                optional_bits(r.candidate.as_ref()),
+                optional_bits(r.witness.as_ref()),
+                optional_bits(check.map(|c| &c.absolute_error)),
+                optional_bits(check.and_then(|c| c.input_variation.as_ref())),
+                optional_bits(check.map(|c| &c.weights)),
+                trial.assessment.as_ref().err(),
+                r.witness_error
+            );
+            for (step, values) in r.steps.iter().enumerate() {
+                println!(
+                    "ONLINE_STEP case={} checkpoint={} scaling={scaling_name} direction={:?} budget={budget} model={model} step={step} fresh={} corrections={} residual={:e} backward={:e} values={}",
+                    self.case,
+                    self.checkpoint,
+                    self.direction,
+                    values.fresh,
+                    values.corrections,
+                    values.residual_inf,
+                    values.backward_error,
+                    bits(values.values.iter().copied())
+                );
+            }
+            for (attempt, stop) in r.attempt_stops.iter().enumerate() {
+                let (label, error) = stop_fields(stop);
+                println!(
+                    "ONLINE_ATTEMPT case={} checkpoint={} scaling={scaling_name} direction={:?} budget={budget} model={model} attempt={attempt} fresh={} stop={label} error={error:?}",
+                    self.case,
+                    self.checkpoint,
+                    self.direction,
+                    attempt == 1
+                );
+            }
+        }
+    }
+
     fn record(&self, counts: &mut Counts) {
         println!(
             "SYSTEM case={} checkpoint={} direction={:?} n={} matrix={} rhs={} known={}",
@@ -240,8 +341,21 @@ impl System<'_> {
 }
 
 pub fn run() -> bool {
+    run_suite(false)
+}
+
+pub fn run_online() -> bool {
+    run_suite(true)
+}
+
+fn run_suite(online: bool) -> bool {
     faer::set_global_parallelism(faer::Par::Seq);
     let study_start = Instant::now();
+    if online {
+        println!(
+            "ONLINE_STUDY version=online-accuracy-v1 precision=f64 threads=1 backward_limit=1e-12 supplied_limit=1e-10 corrections=3 raw_solve_bound=6 refactor_limit=1 coefficients=Fixed rhs_models=Unknown,Fixed,RhsBox"
+        );
+    }
     println!(
         "STUDY version=strong-recovery-v1 faer=0.24.4 precision=f64 threads=1 corrections=3 refactor_limit=1 backward_limit=1e-12 external_limit=1e-10 target={}-{}",
         std::env::consts::ARCH,
@@ -309,6 +423,9 @@ pub fn run() -> bool {
                     }
                     for budget in [0, 3] {
                         system.trial(name, scaling.clone(), budget, &mut counts);
+                        if online {
+                            system.online(name, scaling.clone(), budget, &mut counts);
+                        }
                     }
                 }
             }
@@ -352,6 +469,9 @@ pub fn run() -> bool {
             system.record(&mut counts);
             for budget in [0, 3] {
                 system.trial("Manual", scaling.clone(), budget, &mut counts);
+                if online {
+                    system.online("Manual", scaling.clone(), budget, &mut counts);
+                }
             }
         }
     }
@@ -368,5 +488,16 @@ pub fn run() -> bool {
         counts.expectations,
         study_start.elapsed().as_nanos()
     );
+    if online {
+        println!(
+            "ONLINE_SUMMARY study=online-accuracy-v1 trials={} supported={} rejected={} unsupported={} unavailable={} operational_promoted=false elapsed_ns={}",
+            counts.online_trials,
+            counts.online_supported,
+            counts.online_rejected,
+            counts.online_unsupported,
+            counts.online_missing,
+            study_start.elapsed().as_nanos()
+        );
+    }
     counts.expectations && legacy_accurate && counts.gate_failures == 0
 }

@@ -599,6 +599,12 @@ fn run_basis_benchmark() -> bool {
 }
 
 fn main() {
+    if std::env::args().nth(1).as_deref() == Some("--basis-online-accuracy-probe") {
+        if !strong_scale_probe::run_online() {
+            std::process::exit(1);
+        }
+        return;
+    }
     if std::env::args().nth(1).as_deref() == Some("--basis-strong-recovery-probe") {
         if !strong_scale_probe::run() {
             std::process::exit(1);
