@@ -195,8 +195,10 @@ Measured 2026-11-08 on Apple M4, 10 logical CPUs and 24 GiB RAM, macOS 26.6.2
 faer remains pinned to 0.24.4, Rayon disabled, f64 and explicit `Par::Seq`.
 Recorded release-profile/target/Rust flag overrides were unset. Metadata retains
 all **24** source hashes, executable hash, installed tool output and build
-settings. Git base `76aeef8` is the approved ticket commit; source hashes identify
-this implementation. Every measured source matches directly; no analyzer
+settings. Work starts from approved ticket commit `76aeef8`; the refreshed capture
+records implementation commit `fa8ff3e` plus the final source hashes. Those
+hashes identify the subsequent outcome-accounting cleanup. Every measured source
+matches directly; no analyzer
 snapshot exception is needed. Historical hash checks require their matching
 checkout, and prior studies remain intact.
 
@@ -214,11 +216,11 @@ They are one replay, not repeated-trial variation or a cap comparison.
 
 | Phase | MaxNorm | Binary |
 | --- | ---: | ---: |
-| Initial factor setup | 12.729000 [11.792000, 13.417000] | 12.916500 [12.625000, 13.500000] |
-| Request/refinement plus witness | 25.771000 [20.916000, 26.750000] | 26.083500 [25.625000, 26.667000] |
-| Witness only, nested in request | 1.979500 [1.833000, 2.042000] | 2.021000 [1.959000, 2.042000] |
-| Online enclosure and sensitivity check | 13.459000 [12.875000, 13.625000] | 13.354000 [13.250000, 13.916000] |
-| Complete experimental call | 53.833000 [47.375000, 55.708000] | 54.208500 [54.000000, 55.333000] |
+| Initial factor setup | 12.750000 [12.667000, 13.208000] | 12.020500 [11.416000, 13.583000] |
+| Request/refinement plus witness | 25.083500 [23.458000, 26.750000] | 25.417000 [25.084000, 26.834000] |
+| Witness only, nested in request | 2.021000 [1.833000, 2.083000] | 2.063000 [1.958000, 2.167000] |
+| Online enclosure and sensitivity check | 13.833000 [12.292000, 14.416000] | 13.520500 [13.458000, 14.167000] |
+| Complete experimental call | 53.104000 [51.459000, 55.791000] | 53.104000 [51.917000, 55.875000] |
 
 Initial time includes coefficient transformation, import and LU; request time
 includes bounded attempts, original checks, corrections, copies, fresh recovery
@@ -230,9 +232,9 @@ Witness time overlaps request and original-check/raw-solve work. Baseline phase
 timers and all error-path costs remain in the raw comparison records.
 
 Rust study wall including baseline, experiments, generation and reporting is
-**0.179893 s**; exact-child wall **0.535214 s**, user/system CPU
-0.172881 / 0.013331 s. Compilation **2.384899 s** and metadata precede that
-child. Separate complete offline evaluation takes **14.342908 s** in one
+**0.178403 s**; exact-child wall **0.652799 s**, user/system CPU
+0.171470 / 0.014545 s. Compilation **2.218790 s** and metadata precede that
+child. Separate complete offline evaluation takes **14.309758 s** in one
 observed process, including baseline/history I/O, exact solves, bound audits,
 completeness/provenance checks and output. None of these totals establishes a
 speedup or universal cap choice.
@@ -253,3 +255,17 @@ the pessimistic direct bound and the vanished-scale regression. Typecheck,
 formatting, Clippy and the full suite pass (**72 tests**); only the existing
 unused `Infeasible` warning remains. Negative completeness/tampering checks and
 independent reviews are recorded with the ticket completion notes.
+
+Separate Standards and Spec reviews have no remaining findings. The optional
+string-based outcome-accounting suggestion was resolved with an exhaustive
+private enum, preserving serialized labels. The refreshed capture retains all
+2,941 non-timing baseline/online records exactly, and the report uses its new
+timing observations and hashes.
+
+Spec review independently reproduced the complete analysis byte for byte,
+verified all 24 source hashes and executable hash, the ten timing cells, study
+and reference times, sensitivity maxima, outcomes and 6/3/1 work bounds. Its
+mathematical audit found the conditional enclosure conservative under the stated
+arithmetic assumptions; additional exact-rational scratch checks validated
+8,484 finite residual enclosures spanning extreme exponents, cancellation and
+subnormals. Operational promotion and lifecycle validation remain ticket 15.

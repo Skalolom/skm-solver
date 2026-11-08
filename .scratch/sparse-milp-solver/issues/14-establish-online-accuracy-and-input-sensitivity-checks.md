@@ -72,4 +72,11 @@ source/executable provenance, and equality of all 917 historical baseline
 non-timing records. Missing result/step/attempt records, truncated study,
 tampered enclosures and excess solve counts are checked negatively. The report
 links raw observations, complete offline analysis and separate oracle timing.
-Separate Standards and Spec review results follow when complete.
+Separate Standards and Spec reviews have no remaining findings. Resolved the
+optional string-based outcome accounting with a private enum and exhaustive
+counting. Refreshed evidence preserves all 2,941 non-timing baseline/online
+records, unchanged classifications, work bounds and numerical results.
+Independent review reproduced the final analysis byte for byte and verified
+all 24 source hashes, executable, timing rows, counts and sensitivity results.
+Its mathematical audit and 8,484 exact-rational scratch residual-enclosure checks
+found no correctness issue under the documented arithmetic assumptions.

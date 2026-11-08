@@ -44,6 +44,14 @@ fn input(matrix: &Array2<f64>) -> SparseColumns {
     .unwrap()
 }
 
+#[derive(Debug)]
+enum OnlineOutcome {
+    Supported,
+    Rejected,
+    Unsupported,
+    Unavailable,
+}
+
 #[derive(Default)]
 struct Counts {
     systems: usize,
@@ -91,27 +99,27 @@ impl System<'_> {
             let d = &r.diagnostics;
             let (stop, _) = stop_fields(&r.stop);
             let status = if r.candidate.is_none() {
-                "Unavailable"
+                OnlineOutcome::Unavailable
             } else {
                 match &trial.assessment {
-                    Ok(check) if check.supported => "Supported",
-                    Ok(_) => "Rejected",
-                    Err(_) => "Unsupported",
+                    Ok(check) if check.supported => OnlineOutcome::Supported,
+                    Ok(_) => OnlineOutcome::Rejected,
+                    Err(_) => OnlineOutcome::Unsupported,
                 }
             };
             counts.online_trials += 1;
             match status {
-                "Supported" => counts.online_supported += 1,
-                "Rejected" => counts.online_rejected += 1,
-                "Unsupported" => counts.online_unsupported += 1,
-                _ => counts.online_missing += 1,
+                OnlineOutcome::Supported => counts.online_supported += 1,
+                OnlineOutcome::Rejected => counts.online_rejected += 1,
+                OnlineOutcome::Unsupported => counts.online_unsupported += 1,
+                OnlineOutcome::Unavailable => counts.online_missing += 1,
             }
             let check = trial.assessment.as_ref().ok();
             let optional_bits = |v: Option<&Array1<f64>>| {
                 v.map_or_else(|| "none".into(), |x| bits(x.iter().copied()))
             };
             println!(
-                "ONLINE_RESULT case={} checkpoint={} scaling={scaling_name} direction={:?} budget={budget} model={model} operational=false outcome={status} stop={stop} steps={} attempts={} initial_lu_count={} refactors={} lu_count={} raw_solves={} corrections={} exhaustive_solves={} initial_ns={} request_ns={} witness_ns={} checking_ns={} total_ns={} contraction={:e} relative_upper={:e} backward_upper={:e} delta={} candidate={} witness={} absolute_bounds={} variation={} weights={} error={:?} witness_error={:?}",
+                "ONLINE_RESULT case={} checkpoint={} scaling={scaling_name} direction={:?} budget={budget} model={model} operational=false outcome={status:?} stop={stop} steps={} attempts={} initial_lu_count={} refactors={} lu_count={} raw_solves={} corrections={} exhaustive_solves={} initial_ns={} request_ns={} witness_ns={} checking_ns={} total_ns={} contraction={:e} relative_upper={:e} backward_upper={:e} delta={} candidate={} witness={} absolute_bounds={} variation={} weights={} error={:?} witness_error={:?}",
                 self.case,
                 self.checkpoint,
                 self.direction,
