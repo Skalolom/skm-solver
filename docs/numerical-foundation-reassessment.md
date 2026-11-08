@@ -400,3 +400,18 @@ from the pre-existing unused `Infeasible` warning. Augmented cap-1/cap-4 preflig
 and recovery-block verification pass. Historical conditioning evaluation remains
 byte-identical. Complete-study independent evaluation and negative completeness
 checks are recorded with the ticket's completion notes.
+
+Separate Standards and Spec reviews are complete. Standards found no documented
+rule violations or ADR conflicts and two optional duplication cleanups: the
+round-to-phase/repeat mapping in the two replay loops, and the recovery identity
+field names repeated in sample/summary formatting. These cosmetic changes are
+deferred; the measured runtime and independently reproduced analyzer are kept
+at their documented hashes.
+
+Spec review found no missing, partial, incorrect or out-of-scope requirement.
+It independently reproduced the **10,531,844-byte** analysis byte for byte,
+verified all 22 source-hash entries (including the documented analyzer archive)
+and the executable hash, recounted the complete raw archive, and matched all
+48 cap-table numbers, 36 representative phase entries, eight storage rows,
+suite-wall distributions and reference/recovery counts. No blocking review
+findings remain.

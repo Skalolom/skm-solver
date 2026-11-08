@@ -60,4 +60,13 @@ missing benchmark/mapping/answer records, a whole omitted case with consistent
 summary counts, absent recovery attempt records, and a truncated study.
 Raw observations, per-case/per-phase repeated summaries, exact references,
 progress, offline-evaluation timing and memory boundaries are linked from the
-report. Separate Standards and Spec review results will be appended below.
+report.
+
+Separate Standards and Spec reviews are complete. Standards found no rule
+violations and two optional duplicated-code cleanups (replay phase labeling and
+recovery identity formatting), deferred to preserve the documented measurement
+and analyzer hashes. Spec found no missing, incorrect or out-of-scope work. It
+independently reproduced the analysis byte for byte, verified all 22 source
+hashes and the executable, and matched the complete raw counts and every cap,
+representative phase, storage and suite-wall table entry. No blocking findings
+remain.
