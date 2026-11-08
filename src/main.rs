@@ -1,3 +1,4 @@
+mod conditioning_challenge;
 mod foundation_benchmark;
 mod lifecycle_probe;
 mod reliability_probe;
@@ -600,6 +601,12 @@ fn run_basis_benchmark() -> bool {
 }
 
 fn main() {
+    if std::env::args().nth(1).as_deref() == Some("--basis-conditioning-challenge") {
+        if !conditioning_challenge::run() {
+            std::process::exit(1);
+        }
+        return;
+    }
     if std::env::args().nth(1).as_deref() == Some("--basis-lifecycle-probe") {
         if !lifecycle_probe::run() {
             std::process::exit(1);

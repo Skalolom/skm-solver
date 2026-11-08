@@ -30,6 +30,7 @@ def main(output, variant="foundation"):
         "foundation": ("foundation-v3", "--basis-foundation-benchmark"),
         "online": ("online-accuracy-v1", "--basis-online-accuracy-probe"),
         "lifecycle": ("bounded-lifecycle-v1", "--basis-lifecycle-probe"),
+        "challenge": ("independent-conditioning-v1", "--basis-conditioning-challenge"),
     }[variant]
     output = pathlib.Path(output).resolve()
     build_start = time.perf_counter_ns()
@@ -60,7 +61,10 @@ def main(output, variant="foundation"):
         "Cargo.toml", "Cargo.lock", "scripts/run_foundation_benchmark.py",
         "scripts/evaluate_foundation_benchmark.py", "scripts/evaluate_sparse_safeguards.py",
         "scripts/evaluate_basis_reliability.py", "scripts/evaluate_conditioning.py",
-        "scripts/evaluate_subnormal.py", "scripts/evaluate_strong_recovery.py", "scripts/evaluate_online_accuracy.py", "scripts/evaluate_lifecycle.py"]]
+        "scripts/evaluate_subnormal.py", "scripts/evaluate_strong_recovery.py", "scripts/evaluate_online_accuracy.py", "scripts/evaluate_lifecycle.py",
+        "scripts/evaluate_conditioning_challenge.py", "scripts/test_conditioning_challenge.py"]]
+    if variant == "challenge":
+        sources.append(ROOT / "docs/benchmarks/independent-conditioning-fixtures-v1.json")
     metadata["source_sha256"] = {str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest() for path in sources}
     output.parent.mkdir(parents=True, exist_ok=True)
     progress = output.with_suffix(output.suffix + ".stderr")
@@ -96,7 +100,7 @@ def main(output, variant="foundation"):
 
 
 if __name__ == "__main__":
-    options = {"--online-accuracy": "online", "--lifecycle": "lifecycle"}
+    options = {"--online-accuracy": "online", "--lifecycle": "lifecycle", "--conditioning-challenge": "challenge"}
     if len(sys.argv) not in (2, 3) or (len(sys.argv) == 3 and sys.argv[2] not in options):
-        raise SystemExit("usage: run_foundation_benchmark.py OUTPUT [--online-accuracy|--lifecycle]")
+        raise SystemExit("usage: run_foundation_benchmark.py OUTPUT [--online-accuracy|--lifecycle|--conditioning-challenge]")
     main(sys.argv[1], options[sys.argv[2]] if len(sys.argv) == 3 else "foundation")

@@ -1,0 +1,2244 @@
+{
+  "version": "independent-conditioning-v1",
+  "policy_base": "977c51b7bc806ebadfe56d3b3385b3fb983a1c64",
+  "fixtures": [
+    {
+      "case": "signed-dense-n12-p350-s0",
+      "family": "signed-dense",
+      "n": 12,
+      "entries": "0:0:4152000000000000,0:1:4108000000000000,0:2:4108000000000000,0:3:c108000000000000,0:8:4108000000000000,0:10:c118000000000000,0:11:4118000000000000,1:0:c000000000000000,1:1:4038000000000000,1:2:3ff0000000000000,1:3:3ff0000000000000,1:4:4000000000000000,1:5:4000000000000000,1:8:c000000000000000,1:9:3ff0000000000000,1:10:c000000000000000,1:11:c000000000000000,2:0:4000000000000000,2:2:403a000000000000,2:3:c000000000000000,2:4:c000000000000000,2:5:4000000000000000,2:6:4000000000000000,2:8:bff0000000000000,2:9:bff0000000000000,2:10:3ff0000000000000,2:11:bff0000000000000,3:1:bff0000000000000,3:2:bff0000000000000,3:3:4037000000000000,3:4:3ff0000000000000,3:6:c000000000000000,3:7:4000000000000000,3:8:c000000000000000,3:9:4000000000000000,3:10:4000000000000000,3:11:4000000000000000,4:0:c000000000000000,4:1:4000000000000000,4:2:bff0000000000000,4:3:bff0000000000000,4:4:4039000000000000,4:5:c000000000000000,4:7:c000000000000000,4:8:4000000000000000,4:9:3ff0000000000000,4:11:4000000000000000,5:0:4000000000000000,5:1:c000000000000000,5:2:c000000000000000,5:3:bff0000000000000,5:4:bff0000000000000,5:5:4037000000000000,5:6:3ff0000000000000,5:7:3ff0000000000000,5:8:4000000000000000,5:9:4000000000000000,5:10:c000000000000000,5:11:3ff0000000000000,6:1:bff0000000000000,6:2:bff0000000000000,6:3:c000000000000000,6:4:4000000000000000,6:6:403a000000000000,6:8:3ff0000000000000,6:10:bff0000000000000,6:11:4000000000000000,7:1:bff0000000000000,7:3:bff0000000000000,7:4:3ff0000000000000,7:5:c000000000000000,7:7:4037000000000000,7:8:bff0000000000000,7:9:4000000000000000,7:10:3ff0000000000000,7:11:4000000000000000,8:0:bff0000000000000,8:2:c000000000000000,8:3:3ff0000000000000,8:4:3ff0000000000000,8:5:4000000000000000,8:6:3ff0000000000000,8:7:bff0000000000000,8:8:403a000000000000,8:9:3ff0000000000000,8:10:4000000000000000,8:11:c000000000000000,9:0:c000000000000000,9:2:4000000000000000,9:3:4000000000000000,9:5:bff0000000000000,9:6:bff0000000000000,9:7:4000000000000000,9:9:4037000000000000,9:10:c000000000000000,9:11:3ff0000000000000,10:1:3ff0000000000000,10:2:4000000000000000,10:3:bff0000000000000,10:4:4000000000000000,10:5:c000000000000000,10:6:3ff0000000000000,10:7:3ff0000000000000,10:8:4000000000000000,10:9:3ff0000000000000,10:10:4039000000000000,10:11:c000000000000000,11:0:4000000000000000,11:1:4000000000000000,11:3:bff0000000000000,11:4:c000000000000000,11:5:4000000000000000,11:6:c000000000000000,11:8:3ff0000000000000,11:9:c000000000000000,11:10:bff0000000000000,11:11:4038000000000000",
+      "unresolved": "MissedConditioningGate",
+      "exact_conditions": [
+        "150819432578179053896/333069778584051",
+        "307420982689826458995/888186076224136"
+      ],
+      "events": [
+        {
+          "mode": "Operational",
+          "op": "0",
+          "outcome": "Accepted",
+          "raw": "42",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "4.211605203379573e5",
+          "condition1": "3.461222720319339e5"
+        },
+        {
+          "mode": "Operational",
+          "op": "1",
+          "outcome": "Accepted",
+          "raw": "2",
+          "exhaustive": "0",
+          "corrections": "1",
+          "refactors": "0",
+          "condition0": "4.211605203379573e5",
+          "condition1": "3.461222720319339e5"
+        },
+        {
+          "mode": "Operational",
+          "op": "2",
+          "outcome": "Accepted",
+          "raw": "1",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "4.211605203379573e5",
+          "condition1": "3.461222720319339e5"
+        },
+        {
+          "mode": "Operational",
+          "op": "3",
+          "outcome": "Accepted",
+          "raw": "2",
+          "exhaustive": "0",
+          "corrections": "1",
+          "refactors": "0",
+          "condition0": "4.211605203379573e5",
+          "condition1": "3.461222720319339e5"
+        },
+        {
+          "mode": "Operational",
+          "op": "4",
+          "outcome": "Accepted",
+          "raw": "1",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "4.211605203379573e5",
+          "condition1": "3.461222720319339e5"
+        },
+        {
+          "mode": "Operational",
+          "op": "5",
+          "outcome": "Accepted",
+          "raw": "1",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "4.211605203379573e5",
+          "condition1": "3.461222720319339e5"
+        },
+        {
+          "mode": "Operational",
+          "op": "6",
+          "outcome": "Accepted",
+          "raw": "1",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "4.211605203379573e5",
+          "condition1": "3.461222720319339e5"
+        },
+        {
+          "mode": "Operational",
+          "op": "7",
+          "outcome": "Accepted",
+          "raw": "1",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "4.211605203379573e5",
+          "condition1": "3.461222720319339e5"
+        },
+        {
+          "mode": "Operational",
+          "op": "8",
+          "outcome": "Accepted",
+          "raw": "1",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "4.211605203379573e5",
+          "condition1": "3.461222720319339e5"
+        },
+        {
+          "mode": "Exhaustive",
+          "op": "0",
+          "outcome": "NumericalFailure",
+          "raw": "28",
+          "exhaustive": "24",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "4.528163234123008e5",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Exhaustive",
+          "op": "1",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Exhaustive",
+          "op": "2",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Exhaustive",
+          "op": "3",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Exhaustive",
+          "op": "4",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Exhaustive",
+          "op": "5",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Exhaustive",
+          "op": "6",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Exhaustive",
+          "op": "7",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Exhaustive",
+          "op": "8",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        }
+      ],
+      "requests": [
+        {
+          "case": "signed-dense-n12-p350-s0",
+          "mode": "Operational",
+          "op": "1",
+          "pattern": "alternating",
+          "direction": "Normal",
+          "rhs": "c167400000000000,c038800000000000,c022000000000000,4022000000000000,4043800000000000,404a000000000000,4058000000000000,c04c000000000000,c039000000000000,c031000000000000,4000000000000000,4035800000000000",
+          "known": "c004000000000000,bff8000000000000,bfe0000000000000,3fe0000000000000,3ff8000000000000,4004000000000000,400c000000000000,c004000000000000,bff8000000000000,bfe0000000000000,3fe0000000000000,3ff8000000000000",
+          "values": "c004000000000000,bff8000000000000,bfe0000000000000,3fe0000000000000,3ff8000000000000,4004000000000000,400c000000000000,c004000000000000,bff8000000000000,bfe0000000000000,3fe0000000000000,3ff8000000000000"
+        },
+        {
+          "case": "signed-dense-n12-p350-s0",
+          "mode": "Operational",
+          "op": "2",
+          "pattern": "alternating",
+          "direction": "Transpose",
+          "rhs": "c1667ffed0000000,c11e009000000000,c11e005800000000,411dfff800000000,4041400000000000,404b800000000000,4056000000000000,c04c000000000000,c11e005000000000,c02c000000000000,412e000300000000,c12dff9d00000000",
+          "known": "c004000000000000,bff8000000000000,bfe0000000000000,3fe0000000000000,3ff8000000000000,4004000000000000,400c000000000000,c004000000000000,bff8000000000000,bfe0000000000000,3fe0000000000000,3ff8000000000000",
+          "values": "c004000000000000,bff8000000001391,bfe0000000003b3e,3fe0000000004066,3ff7fffffffff6a4,400400000000082a,400bfffffffffe77,c00400000000033a,bff80000000024b0,bfe00000000016a8,3fe00000000045b5,3ff7ffffffffa740"
+        },
+        {
+          "case": "signed-dense-n12-p350-s0",
+          "mode": "Operational",
+          "op": "3",
+          "pattern": "cancellation",
+          "direction": "Normal",
+          "rhs": "4150800018000000,c03cfffe60000000,403dffffe0000000,c03dfffe40000000,4038000000000000,c037fffe80000000,403bfffff0000000,c035fffe90000000,403a000010000000,c03dfffe50000000,4040fffff0000000,c03afffe70000000",
+          "known": "3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000",
+          "values": "3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000"
+        },
+        {
+          "case": "signed-dense-n12-p350-s0",
+          "mode": "Operational",
+          "op": "4",
+          "pattern": "cancellation",
+          "direction": "Transpose",
+          "rhs": "4151ffffc0000000,4107ff60000b0000,410800c000000000,c10800dffff48000,403b000010000000,c037fffe80000000,4040ffffe0000000,c03dfffe40000000,410800ffffff0000,c039fffe40000000,c117ff8400010000,4117ff8c00070000",
+          "known": "3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000",
+          "values": "3ff0000000000000,bfeffffdffffecda,3ff0000000000b8f,bfeffffe0000304b,3ff000000000057c,bfeffffe0000134f,3ff000000000019d,bfeffffdfffff640,3ff0000000001ad1,bfeffffdfffff2d2,3fefffffffffc4d9,bfeffffdffffa19a"
+        },
+        {
+          "case": "signed-dense-n12-p350-s0",
+          "mode": "Operational",
+          "op": "5",
+          "pattern": "direct",
+          "direction": "Normal",
+          "rhs": "0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,3ff0000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000",
+          "known": "none",
+          "values": "bf1df224c147bf67,3f2ce838c2c96881,bf63e84ba60c9cf9,3f674f1bb9270bc4,bf3c98a44e73fd92,bf601fccb337c57b,3fa3a4ed40ac489c,bf3e0d0e435d983c,bf55bb0e32aa1164,3f55dd6603702d69,bf506ae01fcfa29a,3f6d28932ec123ee"
+        },
+        {
+          "case": "signed-dense-n12-p350-s0",
+          "mode": "Operational",
+          "op": "6",
+          "pattern": "direct",
+          "direction": "Transpose",
+          "rhs": "0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,3ff0000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000",
+          "known": "none",
+          "values": "bde12bb4acbbecdc,3f61aee86d23e2b2,3f5418b149875fea,3f69d673f0bb271e,bf6d20cd8ee3f343,bf305d4e94b97e0a,3fa3a4ed40ac489d,bf44b62a4ae9c9e5,bf4867fe4d9a88fd,bf371e32e0f5226e,3f55c44e4ddfd46e,bf66f934b17418e4"
+        },
+        {
+          "case": "signed-dense-n12-p350-s0",
+          "mode": "Operational",
+          "op": "7",
+          "pattern": "zero",
+          "direction": "Normal",
+          "rhs": "0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000",
+          "known": "0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000",
+          "values": "0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000"
+        },
+        {
+          "case": "signed-dense-n12-p350-s0",
+          "mode": "Operational",
+          "op": "8",
+          "pattern": "zero",
+          "direction": "Transpose",
+          "rhs": "0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000",
+          "known": "0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000",
+          "values": "0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000"
+        },
+        {
+          "case": "signed-dense-n12-p350-s0",
+          "mode": "Exhaustive",
+          "op": "1",
+          "pattern": "alternating",
+          "direction": "Normal",
+          "rhs": "c167400000000000,c038800000000000,c022000000000000,4022000000000000,4043800000000000,404a000000000000,4058000000000000,c04c000000000000,c039000000000000,c031000000000000,4000000000000000,4035800000000000",
+          "known": "c004000000000000,bff8000000000000,bfe0000000000000,3fe0000000000000,3ff8000000000000,4004000000000000,400c000000000000,c004000000000000,bff8000000000000,bfe0000000000000,3fe0000000000000,3ff8000000000000",
+          "values": "none"
+        },
+        {
+          "case": "signed-dense-n12-p350-s0",
+          "mode": "Exhaustive",
+          "op": "2",
+          "pattern": "alternating",
+          "direction": "Transpose",
+          "rhs": "c1667ffed0000000,c11e009000000000,c11e005800000000,411dfff800000000,4041400000000000,404b800000000000,4056000000000000,c04c000000000000,c11e005000000000,c02c000000000000,412e000300000000,c12dff9d00000000",
+          "known": "c004000000000000,bff8000000000000,bfe0000000000000,3fe0000000000000,3ff8000000000000,4004000000000000,400c000000000000,c004000000000000,bff8000000000000,bfe0000000000000,3fe0000000000000,3ff8000000000000",
+          "values": "none"
+        },
+        {
+          "case": "signed-dense-n12-p350-s0",
+          "mode": "Exhaustive",
+          "op": "3",
+          "pattern": "cancellation",
+          "direction": "Normal",
+          "rhs": "4150800018000000,c03cfffe60000000,403dffffe0000000,c03dfffe40000000,4038000000000000,c037fffe80000000,403bfffff0000000,c035fffe90000000,403a000010000000,c03dfffe50000000,4040fffff0000000,c03afffe70000000",
+          "known": "3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000",
+          "values": "none"
+        },
+        {
+          "case": "signed-dense-n12-p350-s0",
+          "mode": "Exhaustive",
+          "op": "4",
+          "pattern": "cancellation",
+          "direction": "Transpose",
+          "rhs": "4151ffffc0000000,4107ff60000b0000,410800c000000000,c10800dffff48000,403b000010000000,c037fffe80000000,4040ffffe0000000,c03dfffe40000000,410800ffffff0000,c039fffe40000000,c117ff8400010000,4117ff8c00070000",
+          "known": "3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000",
+          "values": "none"
+        },
+        {
+          "case": "signed-dense-n12-p350-s0",
+          "mode": "Exhaustive",
+          "op": "5",
+          "pattern": "direct",
+          "direction": "Normal",
+          "rhs": "0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,3ff0000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000",
+          "known": "none",
+          "values": "none"
+        },
+        {
+          "case": "signed-dense-n12-p350-s0",
+          "mode": "Exhaustive",
+          "op": "6",
+          "pattern": "direct",
+          "direction": "Transpose",
+          "rhs": "0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,3ff0000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000",
+          "known": "none",
+          "values": "none"
+        },
+        {
+          "case": "signed-dense-n12-p350-s0",
+          "mode": "Exhaustive",
+          "op": "7",
+          "pattern": "zero",
+          "direction": "Normal",
+          "rhs": "0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000",
+          "known": "0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000",
+          "values": "none"
+        },
+        {
+          "case": "signed-dense-n12-p350-s0",
+          "mode": "Exhaustive",
+          "op": "8",
+          "pattern": "zero",
+          "direction": "Transpose",
+          "rhs": "0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000",
+          "known": "0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000",
+          "values": "none"
+        }
+      ]
+    },
+    {
+      "case": "tiny-n1-p0-s0",
+      "family": "tiny",
+      "n": 1,
+      "entries": "0:0:00000000000007e8",
+      "unresolved": "ConservativeScalingRejection",
+      "exact_conditions": [
+        "1",
+        "1"
+      ],
+      "events": [
+        {
+          "mode": "Operational",
+          "op": "0",
+          "outcome": "NumericalFailure",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Operational",
+          "op": "1",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Operational",
+          "op": "2",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Operational",
+          "op": "3",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Operational",
+          "op": "4",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Operational",
+          "op": "5",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Operational",
+          "op": "6",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Operational",
+          "op": "7",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Operational",
+          "op": "8",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Exhaustive",
+          "op": "0",
+          "outcome": "NumericalFailure",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Exhaustive",
+          "op": "1",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Exhaustive",
+          "op": "2",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Exhaustive",
+          "op": "3",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Exhaustive",
+          "op": "4",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Exhaustive",
+          "op": "5",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Exhaustive",
+          "op": "6",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Exhaustive",
+          "op": "7",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Exhaustive",
+          "op": "8",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        }
+      ],
+      "requests": [
+        {
+          "case": "tiny-n1-p0-s0",
+          "mode": "Operational",
+          "op": "1",
+          "pattern": "alternating",
+          "direction": "Normal",
+          "rhs": "80000000000013c4",
+          "known": "c004000000000000",
+          "values": "none"
+        },
+        {
+          "case": "tiny-n1-p0-s0",
+          "mode": "Operational",
+          "op": "2",
+          "pattern": "alternating",
+          "direction": "Transpose",
+          "rhs": "80000000000013c4",
+          "known": "c004000000000000",
+          "values": "none"
+        },
+        {
+          "case": "tiny-n1-p0-s0",
+          "mode": "Operational",
+          "op": "3",
+          "pattern": "cancellation",
+          "direction": "Normal",
+          "rhs": "00000000000007e8",
+          "known": "3ff0000000000000",
+          "values": "none"
+        },
+        {
+          "case": "tiny-n1-p0-s0",
+          "mode": "Operational",
+          "op": "4",
+          "pattern": "cancellation",
+          "direction": "Transpose",
+          "rhs": "00000000000007e8",
+          "known": "3ff0000000000000",
+          "values": "none"
+        },
+        {
+          "case": "tiny-n1-p0-s0",
+          "mode": "Operational",
+          "op": "5",
+          "pattern": "direct",
+          "direction": "Normal",
+          "rhs": "3ff0000000000000",
+          "known": "none",
+          "values": "none"
+        },
+        {
+          "case": "tiny-n1-p0-s0",
+          "mode": "Operational",
+          "op": "6",
+          "pattern": "direct",
+          "direction": "Transpose",
+          "rhs": "3ff0000000000000",
+          "known": "none",
+          "values": "none"
+        },
+        {
+          "case": "tiny-n1-p0-s0",
+          "mode": "Operational",
+          "op": "7",
+          "pattern": "zero",
+          "direction": "Normal",
+          "rhs": "0000000000000000",
+          "known": "0000000000000000",
+          "values": "none"
+        },
+        {
+          "case": "tiny-n1-p0-s0",
+          "mode": "Operational",
+          "op": "8",
+          "pattern": "zero",
+          "direction": "Transpose",
+          "rhs": "0000000000000000",
+          "known": "0000000000000000",
+          "values": "none"
+        },
+        {
+          "case": "tiny-n1-p0-s0",
+          "mode": "Exhaustive",
+          "op": "1",
+          "pattern": "alternating",
+          "direction": "Normal",
+          "rhs": "80000000000013c4",
+          "known": "c004000000000000",
+          "values": "none"
+        },
+        {
+          "case": "tiny-n1-p0-s0",
+          "mode": "Exhaustive",
+          "op": "2",
+          "pattern": "alternating",
+          "direction": "Transpose",
+          "rhs": "80000000000013c4",
+          "known": "c004000000000000",
+          "values": "none"
+        },
+        {
+          "case": "tiny-n1-p0-s0",
+          "mode": "Exhaustive",
+          "op": "3",
+          "pattern": "cancellation",
+          "direction": "Normal",
+          "rhs": "00000000000007e8",
+          "known": "3ff0000000000000",
+          "values": "none"
+        },
+        {
+          "case": "tiny-n1-p0-s0",
+          "mode": "Exhaustive",
+          "op": "4",
+          "pattern": "cancellation",
+          "direction": "Transpose",
+          "rhs": "00000000000007e8",
+          "known": "3ff0000000000000",
+          "values": "none"
+        },
+        {
+          "case": "tiny-n1-p0-s0",
+          "mode": "Exhaustive",
+          "op": "5",
+          "pattern": "direct",
+          "direction": "Normal",
+          "rhs": "3ff0000000000000",
+          "known": "none",
+          "values": "none"
+        },
+        {
+          "case": "tiny-n1-p0-s0",
+          "mode": "Exhaustive",
+          "op": "6",
+          "pattern": "direct",
+          "direction": "Transpose",
+          "rhs": "3ff0000000000000",
+          "known": "none",
+          "values": "none"
+        },
+        {
+          "case": "tiny-n1-p0-s0",
+          "mode": "Exhaustive",
+          "op": "7",
+          "pattern": "zero",
+          "direction": "Normal",
+          "rhs": "0000000000000000",
+          "known": "0000000000000000",
+          "values": "none"
+        },
+        {
+          "case": "tiny-n1-p0-s0",
+          "mode": "Exhaustive",
+          "op": "8",
+          "pattern": "zero",
+          "direction": "Transpose",
+          "rhs": "0000000000000000",
+          "known": "0000000000000000",
+          "values": "none"
+        }
+      ]
+    },
+    {
+      "case": "vandermonde-n6-p4-s0",
+      "family": "vandermonde",
+      "n": 6,
+      "entries": "0:0:3ff0000000000000,0:1:3ff0000000000000,0:2:3ff0000000000000,0:3:3ff0000000000000,0:4:3ff0000000000000,0:5:3ff0000000000000,1:0:3ff0000000000000,1:1:3ff02aaaaaaaaaab,1:2:3ff055c71c71c71d,1:3:3ff0815684bda130,1:4:3ff0ad5a161f9ade,1:5:3ff0d9d3065a99d1,2:0:3ff0000000000000,2:1:3ff0555555555555,2:2:3ff0ac71c71c71c6,2:3:3ff1055ed097b424,2:4:3ff160261f9add3a,2:5:3ff1bcd19598c1d6,3:0:3ff0000000000000,3:1:3ff0800000000000,3:2:3ff1040000000000,3:3:3ff18c2000000000,3:4:3ff2188100000000,3:5:3ff2a94508000000,4:0:3ff0000000000000,4:1:3ff0aaaaaaaaaaab,4:2:3ff15c71c71c71c8,4:3:3ff215a12f684bdb,4:4:3ff2d687e6b74f05,4:5:3ff39f783afef250,5:0:3ff0000000000000,5:1:3ff0d55555555555,5:2:3ff1b5c71c71c71c,5:3:3ff2a1e97b425ed0,5:4:3ff39a584f032915,5:5:3ff49fb79320a88e",
+      "unresolved": "InaccurateExhaustiveConditionDiagnostic",
+      "exact_conditions": [
+        "2370507052510322904787015202465988204429661460450054319942499293/14764352250956071601376955471423680971351840920698880",
+        "28005195443943330655545884099918115647157313594457094930/176004794251395125405513709442897808210275661"
+      ],
+      "events": [
+        {
+          "mode": "Operational",
+          "op": "0",
+          "outcome": "NumericalFailure",
+          "raw": "42",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "1.6055599087822116e11",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Operational",
+          "op": "1",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Operational",
+          "op": "2",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Operational",
+          "op": "3",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Operational",
+          "op": "4",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Operational",
+          "op": "5",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Operational",
+          "op": "6",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Operational",
+          "op": "7",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Operational",
+          "op": "8",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Exhaustive",
+          "op": "0",
+          "outcome": "NumericalFailure",
+          "raw": "16",
+          "exhaustive": "12",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "1.605559908782212e11",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Exhaustive",
+          "op": "1",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Exhaustive",
+          "op": "2",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Exhaustive",
+          "op": "3",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Exhaustive",
+          "op": "4",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Exhaustive",
+          "op": "5",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Exhaustive",
+          "op": "6",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Exhaustive",
+          "op": "7",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Exhaustive",
+          "op": "8",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        }
+      ],
+      "requests": [
+        {
+          "case": "vandermonde-n6-p4-s0",
+          "mode": "Operational",
+          "op": "1",
+          "pattern": "alternating",
+          "direction": "Normal",
+          "rhs": "0000000000000000,3fc7d2f329beaef0,3fd852eea88f4680,3fe29ffc28000000,3fe95a20436c82b0,3ff02ce095beaedc",
+          "known": "c004000000000000,bff8000000000000,bfe0000000000000,3fe0000000000000,3ff8000000000000,4004000000000000",
+          "values": "none"
+        },
+        {
+          "case": "vandermonde-n6-p4-s0",
+          "mode": "Operational",
+          "op": "2",
+          "pattern": "alternating",
+          "direction": "Transpose",
+          "rhs": "0000000000000000,3fc7555555555540,3fd7f0e38e38e388,3fe26d3097b425f0,3fe9379ddd3c0ca8,3ff02dfc77fbc938",
+          "known": "c004000000000000,bff8000000000000,bfe0000000000000,3fe0000000000000,3ff8000000000000,4004000000000000",
+          "values": "none"
+        },
+        {
+          "case": "vandermonde-n6-p4-s0",
+          "mode": "Operational",
+          "op": "3",
+          "pattern": "cancellation",
+          "direction": "Normal",
+          "rhs": "3ec8000000000000,bfa055fd5a880a80,bfb0aeaa35620970,bfb98e0bca9af800,bfc166380a0f35b8,bfc6369bb6a03238",
+          "known": "3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000",
+          "values": "none"
+        },
+        {
+          "case": "vandermonde-n6-p4-s0",
+          "mode": "Operational",
+          "op": "4",
+          "pattern": "cancellation",
+          "direction": "Transpose",
+          "rhs": "3ec8000000000000,bf9fff3a00000000,bfb06a779b1c71d0,bfb945cb50a00010,bfc14c0fc66b0b10,bfc6341275b4a108",
+          "known": "3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000",
+          "values": "none"
+        },
+        {
+          "case": "vandermonde-n6-p4-s0",
+          "mode": "Operational",
+          "op": "5",
+          "pattern": "direct",
+          "direction": "Normal",
+          "rhs": "0000000000000000,0000000000000000,0000000000000000,3ff0000000000000,0000000000000000,0000000000000000",
+          "known": "none",
+          "values": "none"
+        },
+        {
+          "case": "vandermonde-n6-p4-s0",
+          "mode": "Operational",
+          "op": "6",
+          "pattern": "direct",
+          "direction": "Transpose",
+          "rhs": "0000000000000000,0000000000000000,0000000000000000,3ff0000000000000,0000000000000000,0000000000000000",
+          "known": "none",
+          "values": "none"
+        },
+        {
+          "case": "vandermonde-n6-p4-s0",
+          "mode": "Operational",
+          "op": "7",
+          "pattern": "zero",
+          "direction": "Normal",
+          "rhs": "0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000",
+          "known": "0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000",
+          "values": "none"
+        },
+        {
+          "case": "vandermonde-n6-p4-s0",
+          "mode": "Operational",
+          "op": "8",
+          "pattern": "zero",
+          "direction": "Transpose",
+          "rhs": "0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000",
+          "known": "0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000",
+          "values": "none"
+        },
+        {
+          "case": "vandermonde-n6-p4-s0",
+          "mode": "Exhaustive",
+          "op": "1",
+          "pattern": "alternating",
+          "direction": "Normal",
+          "rhs": "0000000000000000,3fc7d2f329beaef0,3fd852eea88f4680,3fe29ffc28000000,3fe95a20436c82b0,3ff02ce095beaedc",
+          "known": "c004000000000000,bff8000000000000,bfe0000000000000,3fe0000000000000,3ff8000000000000,4004000000000000",
+          "values": "none"
+        },
+        {
+          "case": "vandermonde-n6-p4-s0",
+          "mode": "Exhaustive",
+          "op": "2",
+          "pattern": "alternating",
+          "direction": "Transpose",
+          "rhs": "0000000000000000,3fc7555555555540,3fd7f0e38e38e388,3fe26d3097b425f0,3fe9379ddd3c0ca8,3ff02dfc77fbc938",
+          "known": "c004000000000000,bff8000000000000,bfe0000000000000,3fe0000000000000,3ff8000000000000,4004000000000000",
+          "values": "none"
+        },
+        {
+          "case": "vandermonde-n6-p4-s0",
+          "mode": "Exhaustive",
+          "op": "3",
+          "pattern": "cancellation",
+          "direction": "Normal",
+          "rhs": "3ec8000000000000,bfa055fd5a880a80,bfb0aeaa35620970,bfb98e0bca9af800,bfc166380a0f35b8,bfc6369bb6a03238",
+          "known": "3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000",
+          "values": "none"
+        },
+        {
+          "case": "vandermonde-n6-p4-s0",
+          "mode": "Exhaustive",
+          "op": "4",
+          "pattern": "cancellation",
+          "direction": "Transpose",
+          "rhs": "3ec8000000000000,bf9fff3a00000000,bfb06a779b1c71d0,bfb945cb50a00010,bfc14c0fc66b0b10,bfc6341275b4a108",
+          "known": "3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000",
+          "values": "none"
+        },
+        {
+          "case": "vandermonde-n6-p4-s0",
+          "mode": "Exhaustive",
+          "op": "5",
+          "pattern": "direct",
+          "direction": "Normal",
+          "rhs": "0000000000000000,0000000000000000,0000000000000000,3ff0000000000000,0000000000000000,0000000000000000",
+          "known": "none",
+          "values": "none"
+        },
+        {
+          "case": "vandermonde-n6-p4-s0",
+          "mode": "Exhaustive",
+          "op": "6",
+          "pattern": "direct",
+          "direction": "Transpose",
+          "rhs": "0000000000000000,0000000000000000,0000000000000000,3ff0000000000000,0000000000000000,0000000000000000",
+          "known": "none",
+          "values": "none"
+        },
+        {
+          "case": "vandermonde-n6-p4-s0",
+          "mode": "Exhaustive",
+          "op": "7",
+          "pattern": "zero",
+          "direction": "Normal",
+          "rhs": "0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000",
+          "known": "0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000",
+          "values": "none"
+        },
+        {
+          "case": "vandermonde-n6-p4-s0",
+          "mode": "Exhaustive",
+          "op": "8",
+          "pattern": "zero",
+          "direction": "Transpose",
+          "rhs": "0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000",
+          "known": "0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000",
+          "values": "none"
+        }
+      ]
+    },
+    {
+      "case": "vandermonde-n6-p8-s0",
+      "family": "vandermonde",
+      "n": 6,
+      "entries": "0:0:3ff0000000000000,0:1:3ff0000000000000,0:2:3ff0000000000000,0:3:3ff0000000000000,0:4:3ff0000000000000,0:5:3ff0000000000000,1:0:3ff0000000000000,1:1:3ff002aaaaaaaaab,1:2:3ff00555c71c71c8,1:3:3ff0080155684bdb,1:4:3ff00aad55a13293,1:5:3ff00d59c7da22c6,2:0:3ff0000000000000,2:1:3ff0055555555555,2:2:3ff00aac71c71c71,2:3:3ff0100555ed097a,2:4:3ff01560025f0328,2:5:3ff01abc77b522d3,3:0:3ff0000000000000,3:1:3ff0080000000000,3:2:3ff0100400000000,3:3:3ff0180c02000000,3:4:3ff0201808010000,3:5:3ff0282814050080,4:0:3ff0000000000000,4:1:3ff00aaaaaaaaaab,4:2:3ff0155c71c71c72,4:3:3ff020155a12f685,4:4:3ff02ad5684f032a,4:5:3ff0359ca13f37d7,5:0:3ff0000000000000,5:1:3ff00d5555555555,5:2:3ff01ab5c71c71c6,5:3:3ff028215e97b424,5:4:3ff035982511328f,5:5:3ff0431a23dac0e3",
+      "unresolved": "InaccurateExhaustiveConditionDiagnostic",
+      "exact_conditions": [
+        "546119803579415244883775182791230238816865403455965/4672666055064834300796815261466688",
+        "110861559097438515909592991427190429898659057024900/949135292435044467349353099985421"
+      ],
+      "events": [
+        {
+          "mode": "Operational",
+          "op": "0",
+          "outcome": "NumericalFailure",
+          "raw": "42",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "8.299480565320112e16",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Operational",
+          "op": "1",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Operational",
+          "op": "2",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Operational",
+          "op": "3",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Operational",
+          "op": "4",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Operational",
+          "op": "5",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Operational",
+          "op": "6",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Operational",
+          "op": "7",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Operational",
+          "op": "8",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Exhaustive",
+          "op": "0",
+          "outcome": "NumericalFailure",
+          "raw": "16",
+          "exhaustive": "12",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "8.299480565320107e16",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Exhaustive",
+          "op": "1",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Exhaustive",
+          "op": "2",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Exhaustive",
+          "op": "3",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Exhaustive",
+          "op": "4",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Exhaustive",
+          "op": "5",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Exhaustive",
+          "op": "6",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Exhaustive",
+          "op": "7",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Exhaustive",
+          "op": "8",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        }
+      ],
+      "requests": [
+        {
+          "case": "vandermonde-n6-p8-s0",
+          "mode": "Operational",
+          "op": "1",
+          "pattern": "alternating",
+          "direction": "Normal",
+          "rhs": "0000000000000000,3f875d1d9c87ea00,3f9764e839949400,3fa19187e1c02800,3fa77484774facc0,3fad5b6b9f49e7c0",
+          "known": "c004000000000000,bff8000000000000,bfe0000000000000,3fe0000000000000,3ff8000000000000,4004000000000000",
+          "values": "none"
+        },
+        {
+          "case": "vandermonde-n6-p8-s0",
+          "mode": "Operational",
+          "op": "2",
+          "pattern": "alternating",
+          "direction": "Transpose",
+          "rhs": "0000000000000000,3f87555555555400,3f975f0e38e38e00,3fa18e993097b3c0,3fa7728f7016b6c0,3fad5b6dbc4e1540",
+          "known": "c004000000000000,bff8000000000000,bfe0000000000000,3fe0000000000000,3ff8000000000000,4004000000000000",
+          "values": "none"
+        },
+        {
+          "case": "vandermonde-n6-p8-s0",
+          "mode": "Operational",
+          "op": "3",
+          "pattern": "cancellation",
+          "direction": "Normal",
+          "rhs": "3ec8000000000000,bf5ffea6bc61c400,bf7007abcfefda00,bf78150980bf2000,bf8013e2f0778580,bf841ff2088c4580",
+          "known": "3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000",
+          "values": "none"
+        },
+        {
+          "case": "vandermonde-n6-p8-s0",
+          "mode": "Operational",
+          "op": "4",
+          "pattern": "cancellation",
+          "direction": "Transpose",
+          "rhs": "3ec8000000000000,bf5ff3fa00000000,bf7003a7a9b1c700,bf7811017d14a000,bf801288ffc35280,bf841fef9de4c180",
+          "known": "3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000",
+          "values": "none"
+        },
+        {
+          "case": "vandermonde-n6-p8-s0",
+          "mode": "Operational",
+          "op": "5",
+          "pattern": "direct",
+          "direction": "Normal",
+          "rhs": "0000000000000000,0000000000000000,0000000000000000,3ff0000000000000,0000000000000000,0000000000000000",
+          "known": "none",
+          "values": "none"
+        },
+        {
+          "case": "vandermonde-n6-p8-s0",
+          "mode": "Operational",
+          "op": "6",
+          "pattern": "direct",
+          "direction": "Transpose",
+          "rhs": "0000000000000000,0000000000000000,0000000000000000,3ff0000000000000,0000000000000000,0000000000000000",
+          "known": "none",
+          "values": "none"
+        },
+        {
+          "case": "vandermonde-n6-p8-s0",
+          "mode": "Operational",
+          "op": "7",
+          "pattern": "zero",
+          "direction": "Normal",
+          "rhs": "0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000",
+          "known": "0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000",
+          "values": "none"
+        },
+        {
+          "case": "vandermonde-n6-p8-s0",
+          "mode": "Operational",
+          "op": "8",
+          "pattern": "zero",
+          "direction": "Transpose",
+          "rhs": "0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000",
+          "known": "0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000",
+          "values": "none"
+        },
+        {
+          "case": "vandermonde-n6-p8-s0",
+          "mode": "Exhaustive",
+          "op": "1",
+          "pattern": "alternating",
+          "direction": "Normal",
+          "rhs": "0000000000000000,3f875d1d9c87ea00,3f9764e839949400,3fa19187e1c02800,3fa77484774facc0,3fad5b6b9f49e7c0",
+          "known": "c004000000000000,bff8000000000000,bfe0000000000000,3fe0000000000000,3ff8000000000000,4004000000000000",
+          "values": "none"
+        },
+        {
+          "case": "vandermonde-n6-p8-s0",
+          "mode": "Exhaustive",
+          "op": "2",
+          "pattern": "alternating",
+          "direction": "Transpose",
+          "rhs": "0000000000000000,3f87555555555400,3f975f0e38e38e00,3fa18e993097b3c0,3fa7728f7016b6c0,3fad5b6dbc4e1540",
+          "known": "c004000000000000,bff8000000000000,bfe0000000000000,3fe0000000000000,3ff8000000000000,4004000000000000",
+          "values": "none"
+        },
+        {
+          "case": "vandermonde-n6-p8-s0",
+          "mode": "Exhaustive",
+          "op": "3",
+          "pattern": "cancellation",
+          "direction": "Normal",
+          "rhs": "3ec8000000000000,bf5ffea6bc61c400,bf7007abcfefda00,bf78150980bf2000,bf8013e2f0778580,bf841ff2088c4580",
+          "known": "3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000",
+          "values": "none"
+        },
+        {
+          "case": "vandermonde-n6-p8-s0",
+          "mode": "Exhaustive",
+          "op": "4",
+          "pattern": "cancellation",
+          "direction": "Transpose",
+          "rhs": "3ec8000000000000,bf5ff3fa00000000,bf7003a7a9b1c700,bf7811017d14a000,bf801288ffc35280,bf841fef9de4c180",
+          "known": "3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000",
+          "values": "none"
+        },
+        {
+          "case": "vandermonde-n6-p8-s0",
+          "mode": "Exhaustive",
+          "op": "5",
+          "pattern": "direct",
+          "direction": "Normal",
+          "rhs": "0000000000000000,0000000000000000,0000000000000000,3ff0000000000000,0000000000000000,0000000000000000",
+          "known": "none",
+          "values": "none"
+        },
+        {
+          "case": "vandermonde-n6-p8-s0",
+          "mode": "Exhaustive",
+          "op": "6",
+          "pattern": "direct",
+          "direction": "Transpose",
+          "rhs": "0000000000000000,0000000000000000,0000000000000000,3ff0000000000000,0000000000000000,0000000000000000",
+          "known": "none",
+          "values": "none"
+        },
+        {
+          "case": "vandermonde-n6-p8-s0",
+          "mode": "Exhaustive",
+          "op": "7",
+          "pattern": "zero",
+          "direction": "Normal",
+          "rhs": "0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000",
+          "known": "0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000",
+          "values": "none"
+        },
+        {
+          "case": "vandermonde-n6-p8-s0",
+          "mode": "Exhaustive",
+          "op": "8",
+          "pattern": "zero",
+          "direction": "Transpose",
+          "rhs": "0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000",
+          "known": "0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000",
+          "values": "none"
+        }
+      ]
+    },
+    {
+      "case": "vandermonde-n8-p4-s0",
+      "family": "vandermonde",
+      "n": 8,
+      "entries": "0:0:3ff0000000000000,0:1:3ff0000000000000,0:2:3ff0000000000000,0:3:3ff0000000000000,0:4:3ff0000000000000,0:5:3ff0000000000000,0:6:3ff0000000000000,0:7:3ff0000000000000,1:0:3ff0000000000000,1:1:3ff0200000000000,1:2:3ff0404000000000,1:3:3ff060c080000000,1:4:3ff0818201000000,1:5:3ff0a28505020000,1:6:3ff0c3ca0f0c0400,1:7:3ff0e551a32a1c08,2:0:3ff0000000000000,2:1:3ff0400000000000,2:2:3ff0810000000000,2:3:3ff0c30400000000,2:4:3ff1061010000000,2:5:3ff14a2850400000,2:6:3ff18f50f1810000,2:7:3ff1d58e35470400,3:0:3ff0000000000000,3:1:3ff0600000000000,3:2:3ff0c24000000000,3:3:3ff126cd80000000,3:4:3ff18db651000000,3:5:3ff1f70896e60000,3:6:3ff262d2ca6f6400,3:7:3ff2d123bb2e0058,4:0:3ff0000000000000,4:1:3ff0800000000000,4:2:3ff1040000000000,4:3:3ff18c2000000000,4:4:3ff2188100000000,4:5:3ff2a94508000000,4:6:3ff33e8f30400000,4:7:3ff3d883a9c20000,5:0:3ff0000000000000,5:1:3ff0a00000000000,5:2:3ff1464000000000,5:3:3ff1f2fe80000000,5:4:3ff2a67c71000000,5:5:3ff360fd4d6a0000,5:6:3ff422c732702400,5:7:3ff4ec22fa688568,6:0:3ff0000000000000,6:1:3ff0c00000000000,6:2:3ff1890000000000,6:3:3ff25b6c00000000,6:4:3ff337b510000000,6:5:3ff41e518cc00000,6:6:3ff50fbd5f590000,6:7:3ff60c7a3fd12c00,7:0:3ff0000000000000,7:1:3ff0e00000000000,7:2:3ff1cc4000000000,7:3:3ff2c56b80000000,7:4:3ff3cc3761000000,7:5:3ff4e162684e0000,7:6:3ff605b5ca024400,7:7:3ff73a05bb0e63b8",
+      "unresolved": "InaccurateExhaustiveConditionDiagnostic",
+      "exact_conditions": [
+        "8170618395930330322831229/1509949440",
+        "736671886869829559155395915/137438953472"
+      ],
+      "events": [
+        {
+          "mode": "Operational",
+          "op": "0",
+          "outcome": "NumericalFailure",
+          "raw": "42",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "5.400412155981404e15",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Operational",
+          "op": "1",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Operational",
+          "op": "2",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Operational",
+          "op": "3",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Operational",
+          "op": "4",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Operational",
+          "op": "5",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Operational",
+          "op": "6",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Operational",
+          "op": "7",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Operational",
+          "op": "8",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Exhaustive",
+          "op": "0",
+          "outcome": "NumericalFailure",
+          "raw": "20",
+          "exhaustive": "16",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "5.400412155981399e15",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Exhaustive",
+          "op": "1",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Exhaustive",
+          "op": "2",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Exhaustive",
+          "op": "3",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Exhaustive",
+          "op": "4",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Exhaustive",
+          "op": "5",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Exhaustive",
+          "op": "6",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Exhaustive",
+          "op": "7",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Exhaustive",
+          "op": "8",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        }
+      ],
+      "requests": [
+        {
+          "case": "vandermonde-n8-p4-s0",
+          "mode": "Operational",
+          "op": "1",
+          "pattern": "alternating",
+          "direction": "Normal",
+          "rhs": "3ff0000000000000,3ff2a8c6eac5c7ec,3ff56336a8b1f600,3ff82f762351dd24,3ffb0daa147b0000,3ffdfdf4e98c307c,4000803b53064900,40020aa662d37a5a",
+          "known": "c004000000000000,bff8000000000000,bfe0000000000000,3fe0000000000000,3ff8000000000000,4004000000000000,400c000000000000,c004000000000000",
+          "values": "none"
+        },
+        {
+          "case": "vandermonde-n8-p4-s0",
+          "mode": "Operational",
+          "op": "2",
+          "pattern": "alternating",
+          "direction": "Transpose",
+          "rhs": "3ff0000000000000,3ff2a00000000000,3ff556c000000000,3ff824dd80000000,3ffb0af7ff000000,3ffe09b0d1360000,400090d57887ae00,400229c5654a612c",
+          "known": "c004000000000000,bff8000000000000,bfe0000000000000,3fe0000000000000,3ff8000000000000,4004000000000000,400c000000000000,c004000000000000",
+          "values": "none"
+        },
+        {
+          "case": "vandermonde-n8-p4-s0",
+          "mode": "Operational",
+          "op": "3",
+          "pattern": "cancellation",
+          "direction": "Normal",
+          "rhs": "3ed0000000000000,bfa060def2d4b080,bfb0c5541da5ba80,bfb9c2c51b4ff360,bfc1969fc51ba720,bfc684b3b303a740,bfcbae0446a579c0,bfd08a85f1339610",
+          "known": "3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000",
+          "values": "none"
+        },
+        {
+          "case": "vandermonde-n8-p4-s0",
+          "mode": "Operational",
+          "op": "4",
+          "pattern": "cancellation",
+          "direction": "Transpose",
+          "rhs": "3ed0000000000000,bf9ffef800000000,bfb06fbbeb000000,bfb95639c0080000,bfc15d0bdf09ee00,bfc6514df7095730,bfcb8bbbff119508,bfd08833dcabd108",
+          "known": "3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000",
+          "values": "none"
+        },
+        {
+          "case": "vandermonde-n8-p4-s0",
+          "mode": "Operational",
+          "op": "5",
+          "pattern": "direct",
+          "direction": "Normal",
+          "rhs": "0000000000000000,0000000000000000,0000000000000000,0000000000000000,3ff0000000000000,0000000000000000,0000000000000000,0000000000000000",
+          "known": "none",
+          "values": "none"
+        },
+        {
+          "case": "vandermonde-n8-p4-s0",
+          "mode": "Operational",
+          "op": "6",
+          "pattern": "direct",
+          "direction": "Transpose",
+          "rhs": "0000000000000000,0000000000000000,0000000000000000,0000000000000000,3ff0000000000000,0000000000000000,0000000000000000,0000000000000000",
+          "known": "none",
+          "values": "none"
+        },
+        {
+          "case": "vandermonde-n8-p4-s0",
+          "mode": "Operational",
+          "op": "7",
+          "pattern": "zero",
+          "direction": "Normal",
+          "rhs": "0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000",
+          "known": "0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000",
+          "values": "none"
+        },
+        {
+          "case": "vandermonde-n8-p4-s0",
+          "mode": "Operational",
+          "op": "8",
+          "pattern": "zero",
+          "direction": "Transpose",
+          "rhs": "0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000",
+          "known": "0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000",
+          "values": "none"
+        },
+        {
+          "case": "vandermonde-n8-p4-s0",
+          "mode": "Exhaustive",
+          "op": "1",
+          "pattern": "alternating",
+          "direction": "Normal",
+          "rhs": "3ff0000000000000,3ff2a8c6eac5c7ec,3ff56336a8b1f600,3ff82f762351dd24,3ffb0daa147b0000,3ffdfdf4e98c307c,4000803b53064900,40020aa662d37a5a",
+          "known": "c004000000000000,bff8000000000000,bfe0000000000000,3fe0000000000000,3ff8000000000000,4004000000000000,400c000000000000,c004000000000000",
+          "values": "none"
+        },
+        {
+          "case": "vandermonde-n8-p4-s0",
+          "mode": "Exhaustive",
+          "op": "2",
+          "pattern": "alternating",
+          "direction": "Transpose",
+          "rhs": "3ff0000000000000,3ff2a00000000000,3ff556c000000000,3ff824dd80000000,3ffb0af7ff000000,3ffe09b0d1360000,400090d57887ae00,400229c5654a612c",
+          "known": "c004000000000000,bff8000000000000,bfe0000000000000,3fe0000000000000,3ff8000000000000,4004000000000000,400c000000000000,c004000000000000",
+          "values": "none"
+        },
+        {
+          "case": "vandermonde-n8-p4-s0",
+          "mode": "Exhaustive",
+          "op": "3",
+          "pattern": "cancellation",
+          "direction": "Normal",
+          "rhs": "3ed0000000000000,bfa060def2d4b080,bfb0c5541da5ba80,bfb9c2c51b4ff360,bfc1969fc51ba720,bfc684b3b303a740,bfcbae0446a579c0,bfd08a85f1339610",
+          "known": "3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000",
+          "values": "none"
+        },
+        {
+          "case": "vandermonde-n8-p4-s0",
+          "mode": "Exhaustive",
+          "op": "4",
+          "pattern": "cancellation",
+          "direction": "Transpose",
+          "rhs": "3ed0000000000000,bf9ffef800000000,bfb06fbbeb000000,bfb95639c0080000,bfc15d0bdf09ee00,bfc6514df7095730,bfcb8bbbff119508,bfd08833dcabd108",
+          "known": "3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000",
+          "values": "none"
+        },
+        {
+          "case": "vandermonde-n8-p4-s0",
+          "mode": "Exhaustive",
+          "op": "5",
+          "pattern": "direct",
+          "direction": "Normal",
+          "rhs": "0000000000000000,0000000000000000,0000000000000000,0000000000000000,3ff0000000000000,0000000000000000,0000000000000000,0000000000000000",
+          "known": "none",
+          "values": "none"
+        },
+        {
+          "case": "vandermonde-n8-p4-s0",
+          "mode": "Exhaustive",
+          "op": "6",
+          "pattern": "direct",
+          "direction": "Transpose",
+          "rhs": "0000000000000000,0000000000000000,0000000000000000,0000000000000000,3ff0000000000000,0000000000000000,0000000000000000,0000000000000000",
+          "known": "none",
+          "values": "none"
+        },
+        {
+          "case": "vandermonde-n8-p4-s0",
+          "mode": "Exhaustive",
+          "op": "7",
+          "pattern": "zero",
+          "direction": "Normal",
+          "rhs": "0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000",
+          "known": "0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000",
+          "values": "none"
+        },
+        {
+          "case": "vandermonde-n8-p4-s0",
+          "mode": "Exhaustive",
+          "op": "8",
+          "pattern": "zero",
+          "direction": "Transpose",
+          "rhs": "0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000",
+          "known": "0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000",
+          "values": "none"
+        }
+      ]
+    },
+    {
+      "case": "vandermonde-n8-p8-s0",
+      "family": "vandermonde",
+      "n": 8,
+      "entries": "0:0:3ff0000000000000,0:1:3ff0000000000000,0:2:3ff0000000000000,0:3:3ff0000000000000,0:4:3ff0000000000000,0:5:3ff0000000000000,0:6:3ff0000000000000,0:7:3ff0000000000000,1:0:3ff0000000000000,1:1:3ff0020000000000,1:2:3ff0040040000000,1:3:3ff00600c0080000,1:4:3ff0080180200100,1:5:3ff00a0280500500,1:6:3ff00c03c0a00f01,1:7:3ff00e0541182303,2:0:3ff0000000000000,2:1:3ff0040000000000,2:2:3ff0080100000000,2:3:3ff00c0300400000,2:4:3ff0100601001000,2:5:3ff0140a02805004,2:6:3ff0180f0500f018,2:7:3ff01c1508c23054,3:0:3ff0000000000000,3:1:3ff0060000000000,3:2:3ff00c0240000000,3:3:3ff01206c0d80000,3:4:3ff0180d83605100,3:5:3ff01e168871951e,3:6:3ff02421d0e4bfb6,3:7:3ff02a2f5d93157e,4:0:3ff0000000000000,4:1:3ff0080000000000,4:2:3ff0100400000000,4:3:3ff0180c02000000,4:4:3ff0201808010000,4:5:3ff0282814050080,4:6:3ff0303c280f0300,4:7:3ff0385446230a82,5:0:3ff0000000000000,5:1:3ff00a0000000000,5:2:3ff0140640000000,5:3:3ff01e12c3e80000,5:4:3ff028258fa27100,5:5:3ff0323ea71c3687,5:6:3ff03c5e0e44a829,5:7:3ff04683c90d9312,6:0:3ff0000000000000,6:1:3ff00c0000000000,6:2:3ff0180900000000,6:3:3ff0241b06c00000,6:4:3ff030361b051000,6:5:3ff03c5a439953cc,6:6:3ff04887874c06cb,6:7:3ff054bdecf17fd0,7:0:3ff0000000000000,7:1:3ff00e0000000000,7:2:3ff01c0c40000000,7:3:3ff02a24cab80000,7:4:3ff03849aae96100,7:5:3ff0467aeb5eed35,7:6:3ff054b896ece044,7:7:3ff06302b870ef89",
+      "unresolved": "InaccurateExhaustiveConditionDiagnostic",
+      "exact_conditions": [
+        "392615454340821799107085765/104726528",
+        "19869166287049245290809811137821949/5271058743558144"
+      ],
+      "events": [
+        {
+          "mode": "Operational",
+          "op": "0",
+          "outcome": "NumericalFailure",
+          "raw": "42",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "5.3750617593755405e17",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Operational",
+          "op": "1",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Operational",
+          "op": "2",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Operational",
+          "op": "3",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Operational",
+          "op": "4",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Operational",
+          "op": "5",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Operational",
+          "op": "6",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Operational",
+          "op": "7",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Operational",
+          "op": "8",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Exhaustive",
+          "op": "0",
+          "outcome": "NumericalFailure",
+          "raw": "20",
+          "exhaustive": "16",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "5.375061759375541e17",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Exhaustive",
+          "op": "1",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Exhaustive",
+          "op": "2",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Exhaustive",
+          "op": "3",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Exhaustive",
+          "op": "4",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Exhaustive",
+          "op": "5",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Exhaustive",
+          "op": "6",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Exhaustive",
+          "op": "7",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        },
+        {
+          "mode": "Exhaustive",
+          "op": "8",
+          "outcome": "Unavailable",
+          "raw": "0",
+          "exhaustive": "0",
+          "corrections": "0",
+          "refactors": "0",
+          "condition0": "NaN",
+          "condition1": "NaN"
+        }
+      ],
+      "requests": [
+        {
+          "case": "vandermonde-n8-p8-s0",
+          "mode": "Operational",
+          "op": "1",
+          "pattern": "alternating",
+          "direction": "Normal",
+          "rhs": "3ff0000000000000,3ff02a08c06feafc,3ff05423037eaf8c,3ff07e4ecbc9578c,3ff0a88c1beaf17c,3ff0d2daf67c8eb6,3ff0fd3b5e1541bc,3ff127ad554a1c9c",
+          "known": "c004000000000000,bff8000000000000,bfe0000000000000,3fe0000000000000,3ff8000000000000,4004000000000000,400c000000000000,c004000000000000",
+          "values": "none"
+        },
+        {
+          "case": "vandermonde-n8-p8-s0",
+          "mode": "Operational",
+          "op": "2",
+          "pattern": "alternating",
+          "direction": "Transpose",
+          "rhs": "3ff0000000000000,3ff02a0000000000,3ff05416c0000000,3ff07e4449d80000,3ff0a888a761ff00,3ff0d2e3e279f868,3ff0fd5604fde152,3ff127df18cda602",
+          "known": "c004000000000000,bff8000000000000,bfe0000000000000,3fe0000000000000,3ff8000000000000,4004000000000000,400c000000000000,c004000000000000",
+          "values": "none"
+        },
+        {
+          "case": "vandermonde-n8-p8-s0",
+          "mode": "Operational",
+          "op": "3",
+          "pattern": "cancellation",
+          "direction": "Normal",
+          "rhs": "3ed0000000000000,bf5ffbfabe3fb000,bf7008017f5f8800,bf78170c92cf7a00,bf80161207c12000,bf8423a60eae9800,bf8834447344ad00,bf8c47ef4bba4900",
+          "known": "3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000",
+          "values": "none"
+        },
+        {
+          "case": "vandermonde-n8-p8-s0",
+          "mode": "Operational",
+          "op": "4",
+          "pattern": "cancellation",
+          "direction": "Transpose",
+          "rhs": "3ed0000000000000,bf5feff800000000,bf7002fbfeb00000,bf7811007c0f0800,bf801308ff100f80,bf84211b8877eb00,bf8832bb234ceb00,bf8c47eb1ba73980",
+          "known": "3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000",
+          "values": "none"
+        },
+        {
+          "case": "vandermonde-n8-p8-s0",
+          "mode": "Operational",
+          "op": "5",
+          "pattern": "direct",
+          "direction": "Normal",
+          "rhs": "0000000000000000,0000000000000000,0000000000000000,0000000000000000,3ff0000000000000,0000000000000000,0000000000000000,0000000000000000",
+          "known": "none",
+          "values": "none"
+        },
+        {
+          "case": "vandermonde-n8-p8-s0",
+          "mode": "Operational",
+          "op": "6",
+          "pattern": "direct",
+          "direction": "Transpose",
+          "rhs": "0000000000000000,0000000000000000,0000000000000000,0000000000000000,3ff0000000000000,0000000000000000,0000000000000000,0000000000000000",
+          "known": "none",
+          "values": "none"
+        },
+        {
+          "case": "vandermonde-n8-p8-s0",
+          "mode": "Operational",
+          "op": "7",
+          "pattern": "zero",
+          "direction": "Normal",
+          "rhs": "0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000",
+          "known": "0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000",
+          "values": "none"
+        },
+        {
+          "case": "vandermonde-n8-p8-s0",
+          "mode": "Operational",
+          "op": "8",
+          "pattern": "zero",
+          "direction": "Transpose",
+          "rhs": "0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000",
+          "known": "0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000",
+          "values": "none"
+        },
+        {
+          "case": "vandermonde-n8-p8-s0",
+          "mode": "Exhaustive",
+          "op": "1",
+          "pattern": "alternating",
+          "direction": "Normal",
+          "rhs": "3ff0000000000000,3ff02a08c06feafc,3ff05423037eaf8c,3ff07e4ecbc9578c,3ff0a88c1beaf17c,3ff0d2daf67c8eb6,3ff0fd3b5e1541bc,3ff127ad554a1c9c",
+          "known": "c004000000000000,bff8000000000000,bfe0000000000000,3fe0000000000000,3ff8000000000000,4004000000000000,400c000000000000,c004000000000000",
+          "values": "none"
+        },
+        {
+          "case": "vandermonde-n8-p8-s0",
+          "mode": "Exhaustive",
+          "op": "2",
+          "pattern": "alternating",
+          "direction": "Transpose",
+          "rhs": "3ff0000000000000,3ff02a0000000000,3ff05416c0000000,3ff07e4449d80000,3ff0a888a761ff00,3ff0d2e3e279f868,3ff0fd5604fde152,3ff127df18cda602",
+          "known": "c004000000000000,bff8000000000000,bfe0000000000000,3fe0000000000000,3ff8000000000000,4004000000000000,400c000000000000,c004000000000000",
+          "values": "none"
+        },
+        {
+          "case": "vandermonde-n8-p8-s0",
+          "mode": "Exhaustive",
+          "op": "3",
+          "pattern": "cancellation",
+          "direction": "Normal",
+          "rhs": "3ed0000000000000,bf5ffbfabe3fb000,bf7008017f5f8800,bf78170c92cf7a00,bf80161207c12000,bf8423a60eae9800,bf8834447344ad00,bf8c47ef4bba4900",
+          "known": "3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000",
+          "values": "none"
+        },
+        {
+          "case": "vandermonde-n8-p8-s0",
+          "mode": "Exhaustive",
+          "op": "4",
+          "pattern": "cancellation",
+          "direction": "Transpose",
+          "rhs": "3ed0000000000000,bf5feff800000000,bf7002fbfeb00000,bf7811007c0f0800,bf801308ff100f80,bf84211b8877eb00,bf8832bb234ceb00,bf8c47eb1ba73980",
+          "known": "3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000,3ff0000000000000,bfeffffe00000000",
+          "values": "none"
+        },
+        {
+          "case": "vandermonde-n8-p8-s0",
+          "mode": "Exhaustive",
+          "op": "5",
+          "pattern": "direct",
+          "direction": "Normal",
+          "rhs": "0000000000000000,0000000000000000,0000000000000000,0000000000000000,3ff0000000000000,0000000000000000,0000000000000000,0000000000000000",
+          "known": "none",
+          "values": "none"
+        },
+        {
+          "case": "vandermonde-n8-p8-s0",
+          "mode": "Exhaustive",
+          "op": "6",
+          "pattern": "direct",
+          "direction": "Transpose",
+          "rhs": "0000000000000000,0000000000000000,0000000000000000,0000000000000000,3ff0000000000000,0000000000000000,0000000000000000,0000000000000000",
+          "known": "none",
+          "values": "none"
+        },
+        {
+          "case": "vandermonde-n8-p8-s0",
+          "mode": "Exhaustive",
+          "op": "7",
+          "pattern": "zero",
+          "direction": "Normal",
+          "rhs": "0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000",
+          "known": "0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000",
+          "values": "none"
+        },
+        {
+          "case": "vandermonde-n8-p8-s0",
+          "mode": "Exhaustive",
+          "op": "8",
+          "pattern": "zero",
+          "direction": "Transpose",
+          "rhs": "0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000",
+          "known": "0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000",
+          "values": "none"
+        }
+      ]
+    }
+  ]
+}
