@@ -81,3 +81,12 @@ and completeness/negative checks for missing records/families/source evidence,
 duplicates, work limits, operational exhaustive counts, policy cap and corrupted
 answers. The evaluation exits successfully while reporting the unresolved miss;
 it is not a readiness PASS.
+
+
+Separate Standards review: no findings. Verified all 31 retained source hashes;
+no actionable baseline smells or documented-rule breaches. Separate Spec review:
+no actionable findings. Independently replayed the gzip evaluation, matched
+source and executable hashes, verified the new fixture's exact supplied-bit
+condition and accurate answers, and checked all six unresolved fixtures. Final
+retained analysis reproduces byte for byte except separately measured offline
+timing. Standards 0 / Spec 0 findings.

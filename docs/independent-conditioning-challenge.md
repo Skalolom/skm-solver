@@ -61,7 +61,7 @@ this is the conditioning assessment, not another lifecycle benchmark.
 | Grcar | diagonal and three upper bands +1, lower band -1, n=5/8/12; nonsymmetry and inverse sign structure | 9 | 6 |
 | Triangular | diagonal +1, all upper entries -1, n=8/16/20, common scales 2^-400/1/2^400; inverse growth despite unit diagonal | 9 | 3 |
 | Arrowhead | leaves 1, couplings 1/8, center `(n-1)/64+2^-p`, n=5/9/13, p=0/16/20/24; small Schur complement | 24 | 9 |
-| Signed-dense | deterministic integer entries in [-2,2] plus 2n on diagonal, n=8/12, four seeds and eight first-row scales; diffuse inverse sign structure | 64 | 17 |
+| Signed-dense | deterministic integer entries in [-2,2] plus 2n on diagonal, n=8/12, four seeds and eight first-row scales; diffuse inverse sign structure | 64 | 18 |
 | Poisson | tridiagonal -1, 2+shift, -1, n=64/256, shift=0/2^-12; sparse weak dominance and dimension growth | 8 | 4 |
 | Drift | tridiagonal -1,3,-2, n=64/256; nonsymmetric sparse propagation | 4 | 2 |
 | Controls | original counterexample, exactly singular, nonfinite, tiny 1x1 | 4 | 0 |
@@ -207,6 +207,30 @@ categories, and complete numerical-source provenance. Eight Python seam tests
 cover complete evidence, retained unresolved fixtures, missing records/families,
 duplicate operations, omitted source evidence, excess work, operational unit
 probing, altered cap and a corrupted returned answer. Rust typecheck, formatting,
-Clippy and the full existing Rust suite are run; only the pre-existing unused
+Clippy and the full existing Rust suite (79 passed) are run; only the pre-existing unused
 `Infeasible` warning remains. Separate Standards and Spec reviews are recorded
 with the ticket completion notes.
+
+
+## Standards review
+
+No Standards findings. The diff follows the documented module, vocabulary,
+tracker, numerical-validation and ADR requirements. No actionable baseline code
+smells identified. The separate Rust corpus generator and Python expected-case
+inventory serve independent completeness validation. All 31 retained source
+SHA-256 hashes match current files.
+
+## Spec review
+
+No actionable Spec findings. The reviewer replayed the exact evaluator against
+the retained gzip evidence with source verification enabled; its summary matches
+the retained reference artifact. The current release binary hash matches
+provenance. Independent supplied-bit conditioning of the new fixture is
+452816.3234123008, above the pinned gate, while its eight answers remain accurate.
+Six unresolved fixtures retain both modes' complete events and requests.
+The diff fulfills the assessment scope without modifying numerical policy or
+claiming readiness.
+
+Review totals: Standards 0 findings; Spec 0 findings. Final tabulation against
+the raw gates confirms 18 accepted operational signed-dense bases (49 across
+all families); the family table includes the missed-gate acceptance.
