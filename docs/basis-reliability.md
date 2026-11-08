@@ -201,5 +201,9 @@ LP classifications, storage redesign, or production-readiness claim.
 regressions. `cargo check --locked`, `cargo fmt --check`, and
 `cargo clippy --locked --all-targets` pass with only the pre-existing unused
 `Infeasible` warning. The release reliability probe retains exit code 1 and the
-independent evaluator verifies its complete output. Ticket 06 remains open for
-the requested review.
+independent evaluator verifies its complete output. Separate Standards and Spec
+reviews have no outstanding findings after the probe's named-field refactor
+and policy wording clarification. Final integrated release output independently
+reproduces all 114 outcomes; the exact evaluator and retained source hashes
+pass verification. Ticket 06 is complete; the production numerical gate remains
+unresolved as described above.

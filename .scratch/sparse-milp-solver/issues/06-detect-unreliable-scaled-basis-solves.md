@@ -6,6 +6,8 @@
 
 **Status:** ready-for-agent
 
+**Implementation:** Complete — 2026-11-08. The status above records triage readiness; implementation evidence is below.
+
 - [x] Expose documented reliability diagnostics for normal and transpose requests in original coordinates. Evaluate conditioning information and its relationship to backward error, forward accuracy, and RHS rounding; clearly distinguish estimates from guaranteed bounds or certificates.
 - [x] Use independently computed original equations and reference answers to evaluate diagnostics. Include hand-checked cases, the retained strongly scaled case, and a reference for the actual supplied rounded system where needed to separate RHS-generation error from solve error. Agreement between two paths using the same backend is insufficient as the sole oracle.
 - [x] Evaluate bounded iterative refinement with residuals computed against original equations. State the correction-coordinate mapping, iteration budget, stopping criteria, and how refinement interacts with the existing bounded refactorization path. Prevent nested recovery from creating an unbounded retry loop.
@@ -23,10 +25,12 @@ Ticket 05 establishes reversible scaling and original-coordinate answers. This t
 
 Sparse storage is independent work in ticket 07. Ticket 08 integrates these diagnostics into a sparse operational validation path. No LP feasibility, infeasibility, optimality, or unboundedness classification is introduced here.
 
-## Implementation notes — pending review
+## Comments
 
-Implemented 2026-11-08 at the confirmed scaled basis-solve seam. The ticket
-remains open (`ready-for-agent`) until the parent Standards and Spec review.
+### Implementation completed — 2026-11-08
+
+Implemented at the confirmed scaled basis-solve seam on integration branch
+`integrate/ticket-06-reliability`.
 
 - Added explicit reliable requests, original-coordinate conditioning and
   compensated residual diagnostics, bounded refinement, and one shared fresh
@@ -46,3 +50,7 @@ remains open (`ready-for-agent`) until the parent Standards and Spec review.
 - Validation: all 37 tests, formatting, clippy, check, both earlier correctness
   probes, and the sample pass. Reliability probe intentionally exits 1 for
   retained failures; independent reference evaluation passes.
+- Separate Standards and Spec reviews have no outstanding findings after
+  the probe's named-field refactor and policy wording clarification. Final
+  integrated release output independently reproduces all 114 outcomes, and
+  exact reference evaluation and retained source hashes pass verification.
