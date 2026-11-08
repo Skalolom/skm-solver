@@ -168,5 +168,8 @@ verifies 114 requests, 24 accepted requests, and 90 retained failures. Scaling
 continues to use its dense original-equation adapter until ticket 08.
 
 `cargo check --locked`, eight focused sparse regressions, formatting, and Clippy
-pass with only the existing unused `Infeasible` warning. The full suite passes all 45 tests. Separate Standards/Spec reviews remain
-pending before closure.
+pass with only the existing unused `Infeasible` warning. The full suite passes
+all 45 tests. Separate Standards and Spec reviews have no findings. The Spec
+reviewer independently reproduced the eight sparse regressions, release probe
+outcomes, and retained source hashes. Ticket 07 is complete; sparse numerical
+safeguard integration and production readiness remain later work.

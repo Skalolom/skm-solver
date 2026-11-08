@@ -6,6 +6,8 @@
 
 **Status:** ready-for-agent
 
+**Implementation:** Complete — 2026-11-08. The status above records triage readiness; implementation evidence is below.
+
 - [x] Accept an owned or copied sparse basis representation at the experimental boundary and document its invariants. Validate dimensions, index bounds, finite coefficients, and duplicate-entry handling; reject invalid inputs explicitly and retain caller-data independence.
 - [x] Factor and refactor the actual sparse basis without materializing an operational dense square matrix. Compute normal and transpose matrix-vector products, residuals, and applicable norms from sparse columns. Dense RHS, solution, and eta vectors remain permitted.
 - [x] Apply actual sparse column replacements and eta updates, including changes in sparsity pattern, without confusing transformed update columns with original basis columns. Fresh refactorization must use the requested actual candidate or accepted current basis as appropriate.
@@ -26,7 +28,7 @@ Dense independent validation may remain in the harness, and exhaustive unit-RHS 
 
 ## Comments
 
-### Implementation notes — pending review
+### Implementation completed — 2026-11-08
 
 Implemented sparse CSC import and owned actual columns through the existing
 basis-solve seam. A shared numerical implementation retains dense storage as
@@ -43,5 +45,9 @@ bounded recovery, and independent dense equations. Existing numerical limits
 and prior evidence are unchanged; scaled sparse integration remains ticket 08.
 
 Typechecking, focused tests, formatting, Clippy, all prior command expectations,
-and the prior exact reliability evaluator pass. The full suite passes all 45 tests; Standards/Spec review remains pending
-before completion.
+and the prior exact reliability evaluator pass. The full suite passes all 45
+tests. Separate Standards and Spec reviews have no findings; the Spec reviewer
+independently reran the sparse regressions and release probe and verified the
+retained source hashes. Work is committed on the existing
+`integrate/ticket-06-reliability` branch. Sparse scaling/reliability integration
+and the production numerical gate remain ticket 08 and later work.
