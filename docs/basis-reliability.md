@@ -22,7 +22,9 @@ behavior matched, not that failed systems were solved.
 - [Full release output, including exact input bits](benchmarks/basis-reliability-v1-2026-11-08.txt.gz)
 - [Independent reference evaluation and timing summaries](benchmarks/basis-reliability-reference-v1-2026-11-08.txt)
 
-The retained output includes source hashes and environment metadata. It uses
+The retained output was regenerated after the review-stage `ProbeRequest`
+refactor; all non-timing output matches the prior run. It includes current
+source hashes and environment metadata. It uses
 faer 0.24.4, Rust 1.99.1 (`58cf8f9c3`, 2026-10-13), Cargo 1.99.1,
 macOS 26.6.2 (25G83), `aarch64-apple-darwin`, default release optimization,
 `f64`, and explicit sequential faer execution. Three repetitions include the
@@ -171,11 +173,11 @@ preflight, historical comparison solves, exact reference work, and printing.
 
 | Request | Condition diagnostic | Original residuals | Fresh recovery | Total request |
 | --- | ---: | ---: | ---: | ---: |
-| Hand, normal / transpose | 1.041 / 1.125 | 0.167 / 0.083 | 0 / 0 | 1.958 / 1.792 |
-| One refinement, normal / transpose | 0.958 / 0.875 | 0.083 / 0.124 | 0 / 0 | 2.250 / 1.833 |
-| Strict stagnation, normal / transpose | 1.708 / 1.917 | 0.207 / 0.250 | 2.334 / 2.292 | 7.333 / 7.084 |
-| Eta overflow, normal / transpose | 0.959 / 0.959 | 0.042 / 0.084 | 2.209 / 2.209 | 4.625 / 4.417 |
-| Strong initial maintained, normal / transpose | 401.708 / 580.208 | 9.916 / 11.583 | 421.709 / 462.334 | 840.875 / 1064.334 |
+| Hand, normal / transpose | 0.875 / 0.791 | 0.084 / 0.042 | 0.000 / 0.000 | 1.500 / 1.291 |
+| One refinement, normal / transpose | 0.750 / 0.750 | 0.125 / 0.082 | 0.000 / 0.000 | 1.750 / 1.625 |
+| Strict stagnation, normal / transpose | 1.417 / 1.500 | 0.251 / 0.167 | 2.083 / 2.083 | 6.125 / 6.084 |
+| Eta overflow, normal / transpose | 0.792 / 0.792 | 0.041 / 0.042 | 1.833 / 1.958 | 3.833 / 8.750 |
+| Strong initial maintained, normal / transpose | 328.709 / 495.541 | 8.417 / 9.458 | 340.792 / 352.542 | 683.500 / 845.250 |
 
 `condition_time` includes its raw unit solves and therefore **overlaps**
 `numerical_time`; do not add those columns. Numerical time includes scaling,

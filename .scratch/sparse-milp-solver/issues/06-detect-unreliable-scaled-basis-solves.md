@@ -30,8 +30,9 @@ remains open (`ready-for-agent`) until the parent Standards and Spec review.
 
 - Added explicit reliable requests, original-coordinate conditioning and
   compensated residual diagnostics, bounded refinement, and one shared fresh
-  recovery attempt. Default limits remain backward `1e-12` and forward/known
-  solution `1e-10`; stricter policies cannot loosen them.
+  recovery attempt. The existing configured backward limit is preserved
+  (default `1e-12`); `ReliabilityPolicy` may tighten the new `1e-10` forward
+  gate. The external known-solution limit remains `1e-10`.
 - Nine focused regressions cover both directions, eta/fresh paths, retained
   small-residual failures, actual refinement, stagnation, overflow, singular
   candidate rejection, state preservation, and continuation.

@@ -21,21 +21,31 @@ fn bits(values: impl IntoIterator<Item = f64>) -> String {
         .join(",")
 }
 
-#[allow(clippy::too_many_arguments)]
-fn request(
-    counts: &mut Counts,
+struct ProbeRequest<'a> {
     trial: usize,
-    name: &str,
-    basis: &mut ScaledBasis,
-    matrix: &Array2<f64>,
-    rhs: &Array1<f64>,
-    known: Option<&Array1<f64>>,
+    name: &'a str,
+    matrix: &'a Array2<f64>,
+    rhs: &'a Array1<f64>,
+    known: Option<&'a Array1<f64>>,
     direction: Direction,
     policy: ReliabilityPolicy,
-    expected: bool,
-    legacy: bool,
-) {
-    let legacy = if legacy {
+    expected_accepted: bool,
+    compare_legacy: bool,
+}
+
+fn request(counts: &mut Counts, basis: &mut ScaledBasis, request: ProbeRequest<'_>) {
+    let ProbeRequest {
+        trial,
+        name,
+        matrix,
+        rhs,
+        known,
+        direction,
+        policy,
+        expected_accepted,
+        compare_legacy,
+    } = request;
+    let legacy = if compare_legacy {
         basis.solve(rhs, direction).ok().map(|r| r.solve.values)
     } else {
         None
@@ -57,9 +67,9 @@ fn request(
         counts.failed += 1;
         "NUMERICAL_FAILURE"
     };
-    counts.expectations &= answer.is_ok() == expected;
+    counts.expectations &= answer.is_ok() == expected_accepted;
     println!(
-        "REQUEST trial={trial} case={name} direction={direction:?} status={status} expected_accepted={expected} condition={:e} rounding={:e} indicator={:e} refinements={} refactor_attempts={} refactorizations={} solves={} condition_ns={} residual_ns={} numerical_ns={} refactor_ns={} total_ns={} error={:?}",
+        "REQUEST trial={trial} case={name} direction={direction:?} status={status} expected_accepted={expected_accepted} condition={:e} rounding={:e} indicator={:e} refinements={} refactor_attempts={} refactorizations={} solves={} condition_ns={} residual_ns={} numerical_ns={} refactor_ns={} total_ns={} error={:?}",
         d.condition_estimate.unwrap_or(f64::NAN),
         d.rounding_indicator.unwrap_or(f64::NAN),
         d.forward_indicator.unwrap_or(f64::NAN),
@@ -173,16 +183,18 @@ pub fn run() -> bool {
                 };
                 request(
                     &mut counts,
-                    trial,
-                    name,
                     &mut basis,
-                    &matrix,
-                    &rhs,
-                    Some(&known),
-                    direction,
-                    policy,
-                    expected,
-                    true,
+                    ProbeRequest {
+                        trial,
+                        name,
+                        matrix: &matrix,
+                        rhs: &rhs,
+                        known: Some(&known),
+                        direction,
+                        policy,
+                        expected_accepted: expected,
+                        compare_legacy: true,
+                    },
                 );
             }
         }
@@ -196,35 +208,39 @@ pub fn run() -> bool {
         for direction in [Direction::Normal, Direction::Transpose] {
             request(
                 &mut counts,
-                trial,
-                "stagnation-strict",
                 &mut basis,
-                &matrix,
-                &array![0.1, 0.2],
-                None,
-                direction,
-                ReliabilityPolicy {
-                    forward_error_limit: 8.881874e-11,
-                    ..default
+                ProbeRequest {
+                    trial,
+                    name: "stagnation-strict",
+                    matrix: &matrix,
+                    rhs: &array![0.1, 0.2],
+                    known: None,
+                    direction,
+                    policy: ReliabilityPolicy {
+                        forward_error_limit: 8.881874e-11,
+                        ..default
+                    },
+                    expected_accepted: false,
+                    compare_legacy: true,
                 },
-                false,
-                true,
             );
             request(
                 &mut counts,
-                trial,
-                "budget-zero",
                 &mut basis,
-                &matrix,
-                &array![2., 2.00001],
-                Some(&array![1., 1.]),
-                direction,
-                ReliabilityPolicy {
-                    max_refinements: 0,
-                    ..default
+                ProbeRequest {
+                    trial,
+                    name: "budget-zero",
+                    matrix: &matrix,
+                    rhs: &array![2., 2.00001],
+                    known: Some(&array![1., 1.]),
+                    direction,
+                    policy: ReliabilityPolicy {
+                        max_refinements: 0,
+                        ..default
+                    },
+                    expected_accepted: false,
+                    compare_legacy: true,
                 },
-                false,
-                true,
             );
         }
         for (name, initial, current, rhs, known, direction) in [
@@ -255,16 +271,18 @@ pub fn run() -> bool {
             basis.replace_column(1, &array![0., current]).unwrap();
             request(
                 &mut counts,
-                trial,
-                name,
                 &mut basis,
-                &array![[current, 0.], [0., current]],
-                &rhs,
-                Some(&known),
-                direction,
-                default,
-                true,
-                false,
+                ProbeRequest {
+                    trial,
+                    name,
+                    matrix: &array![[current, 0.], [0., current]],
+                    rhs: &rhs,
+                    known: Some(&known),
+                    direction,
+                    policy: default,
+                    expected_accepted: true,
+                    compare_legacy: false,
+                },
             );
         }
         let matrix = array![[1e-308]];
@@ -277,42 +295,48 @@ pub fn run() -> bool {
         for direction in [Direction::Normal, Direction::Transpose] {
             request(
                 &mut counts,
-                trial,
-                "nonfinite-input",
                 &mut basis,
-                &matrix,
-                &array![f64::NAN],
-                None,
-                direction,
-                default,
-                false,
-                false,
+                ProbeRequest {
+                    trial,
+                    name: "nonfinite-input",
+                    matrix: &matrix,
+                    rhs: &array![f64::NAN],
+                    known: None,
+                    direction,
+                    policy: default,
+                    expected_accepted: false,
+                    compare_legacy: false,
+                },
             );
             request(
                 &mut counts,
-                trial,
-                "unrepresentable-answer",
                 &mut basis,
-                &matrix,
-                &array![10.],
-                None,
-                direction,
-                default,
-                false,
-                false,
+                ProbeRequest {
+                    trial,
+                    name: "unrepresentable-answer",
+                    matrix: &matrix,
+                    rhs: &array![10.],
+                    known: None,
+                    direction,
+                    policy: default,
+                    expected_accepted: false,
+                    compare_legacy: false,
+                },
             );
             request(
                 &mut counts,
-                trial,
-                "continuation",
                 &mut basis,
-                &matrix,
-                &array![1e-308],
-                Some(&array![1.]),
-                direction,
-                default,
-                true,
-                false,
+                ProbeRequest {
+                    trial,
+                    name: "continuation",
+                    matrix: &matrix,
+                    rhs: &array![1e-308],
+                    known: Some(&array![1.]),
+                    direction,
+                    policy: default,
+                    expected_accepted: true,
+                    compare_legacy: false,
+                },
             );
         }
         let singular = ScaledBasis::factor(
@@ -365,16 +389,18 @@ fn strong_case(counts: &mut Counts, trial: usize) {
                 };
                 request(
                     counts,
-                    trial,
-                    &format!("strong-{path}-step{step}"),
                     basis,
-                    &matrix,
-                    &rhs,
-                    Some(&case.known),
-                    direction,
-                    ReliabilityPolicy::default(),
-                    false,
-                    true,
+                    ProbeRequest {
+                        trial,
+                        name: &format!("strong-{path}-step{step}"),
+                        matrix: &matrix,
+                        rhs: &rhs,
+                        known: Some(&case.known),
+                        direction,
+                        policy: ReliabilityPolicy::default(),
+                        expected_accepted: false,
+                        compare_legacy: true,
+                    },
                 );
             }
         }
