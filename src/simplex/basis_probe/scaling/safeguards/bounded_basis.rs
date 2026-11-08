@@ -90,6 +90,16 @@ impl BoundedBasis {
         self.basis.update_count()
     }
 
+    pub fn storage_stats(&self) -> SafeguardStorageStats {
+        SafeguardStorageStats {
+            original: self.original.storage_stats(0),
+            scaled: self
+                .basis
+                .matrix
+                .storage_stats(self.basis.updates.iter().map(|eta| eta.column.len()).sum()),
+        }
+    }
+
     pub fn replace_sparse_column(
         &mut self,
         position: usize,

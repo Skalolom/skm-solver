@@ -1,0 +1,159 @@
+Ticket 17 validation record — numerical-readiness-v1 — 2026-11-08
+
+Observed red/green cycles:
+- Missing evaluator schedule seam -> explicit 28-trial schedule and inventory validator.
+- Missing actual matrix accepted by schema -> all previous/current matrix revisions required.
+- Invalid supported raw/exhaustive/correction/retry counts accepted by schema -> work checks shared at the schema/audit seam.
+- Lifecycle selection setup treated as optional -> exact setup inventory required; final capture refreshed.
+
+Final commands:
+python3 -B scripts/run_foundation_benchmark.py /tmp/numerical-readiness-final.txt --readiness
+Exit 1 intentionally retains failed/unavailable operations; completed all 28 trials and 7 diagnostic rounds.
+python3 -B scripts/evaluate_readiness.py /tmp/numerical-readiness-final.txt
+Exit 0 with strict current-source checks. Verdict RetainFaerProvisionally; LP-engine planning false.
+All 34 retained source/fixture hashes and the current release binary SHA-256 verified.
+Non-timing assessment summary matches the independently audited pilot exactly.
+
+Rust checks:
+cargo check --locked: PASS
+cargo fmt --check: PASS
+cargo clippy --all-targets --locked: PASS; existing unused Infeasible warning only.
+cargo test --locked: PASS, 79 passed, 0 failed (see final test output below).
+
+Python checks at approved capture/evaluator seams:
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 3.902s
+
+OK
+
+Additional metadata/truncation negative checks:
+{
+  "rejected": [
+    "missing-metadata",
+    "missing-study",
+    "truncated-trial",
+    "incomplete-provenance",
+    "altered-policy"
+  ],
+  "source_hashes": 34,
+  "binary_hash_verified": true
+}
+
+Historical non-timing parity checks on unchanged command paths:
+challenge PASS 11859 non-timing records unchanged
+lifecycle PASS 6746 non-timing records unchanged
+online PASS 2941 non-timing records unchanged
+
+Hardware read separately outside sandbox:
+sysctl -n machdep.cpu.brand_string hw.ncpu hw.memsize
+Apple M4; 10 logical CPUs; 25769803776 bytes physical RAM.
+Raw runner query failures and host-memory observations remain intact.
+
+Final Rust suite output:
+   Compiling skm-solver v0.1.0 (/Users/eugenetalygin/repo-self/skm-solver)
+warning: variant `Infeasible` is never constructed
+ --> src/simplex.rs:9:5
+  |
+6 | pub enum SimplexResult {
+  |          ------------- variant in this enum
+...
+9 |     Infeasible,
+  |     ^^^^^^^^^^
+  |
+  = note: `SimplexResult` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `skm-solver` (bin "skm-solver" test) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.41s
+     Running unittests src/main.rs (target/debug/deps/skm_solver-f9caca8cb554df0c)
+
+running 79 tests
+test simplex::tests::test_basis_normal_solve_with_required_permutation ... ok
+test simplex::tests::test_basis_rejects_invalid_inputs ... ok
+test simplex::tests::test_basis_column_replacement_transpose_solve ... ok
+test simplex::tests::test_basis_configurable_checks_bound_unrecoverable_accuracy_failure ... ok
+test simplex::tests::test_basis_reports_nonfinite_solution_as_failure ... ok
+test simplex::tests::test_basis_replacement_handles_negative_pivots_and_reports_overflow ... ok
+test simplex::tests::test_basis_rejects_unusable_replacements_without_changing_current_basis ... ok
+test simplex::tests::test_basis_configurable_pivot_check_triggers_candidate_refactorization ... ok
+test simplex::tests::test_basis_recovers_unusable_pivot_by_factoring_actual_candidate ... ok
+test simplex::tests::test_basis_reports_singular_system_as_failure ... ok
+test simplex::tests::test_basis_reports_nonfinite_fresh_solve_and_invalid_recovery_inputs ... ok
+test simplex::tests::test_basis_single_column_replacement_normal_solve ... ok
+test simplex::tests::test_basis_reuses_factorization_for_distinct_and_zero_rhs ... ok
+test simplex::tests::test_basis_transpose_solve_with_required_permutation ... ok
+test simplex::tests::test_basis_recovers_stressed_normal_and_transpose_solves ... ok
+test simplex::tests::test_basis_unrecoverable_replacement_preserves_previous_basis ... ok
+test simplex::tests::test_bounded_basis_failed_requests_preserve_eta_state_and_allow_continuation ... ok
+test simplex::tests::test_basis_update_limit_refactorizes_and_continues_solving ... ok
+test simplex::tests::test_bounded_basis_rejects_lossy_columns_invalid_models_and_loosened_limits ... ok
+test simplex::tests::test_binary_equilibration_solves_original_equations ... ok
+test simplex::tests::test_bounded_basis_recovers_candidate_pivots_and_eta_overflow_in_both_directions ... ok
+test simplex::tests::test_bounded_basis_stagnation_is_request_specific_and_keeps_strict_limits ... ok
+test simplex::tests::test_basis_multiple_replacements_match_actual_columns_and_fresh_lu ... ok
+test simplex::tests::test_diagnostic_refinement_retains_unrepresentable_failure ... ok
+test simplex::tests::test_diagnostic_refinement_is_bounded_and_not_operational_acceptance ... ok
+test simplex::tests::test_online_accuracy_declines_a_vanished_backward_scale ... ok
+test simplex::tests::test_bounded_basis_updates_refactorizes_and_rolls_back_actual_columns ... ok
+test simplex::tests::test_online_accuracy_separates_supplied_answer_and_unknown_input_sensitivity ... ok
+test simplex::tests::test_online_accuracy_declines_unproved_matrices_and_invalid_models ... ok
+test simplex::tests::test_foundation_storage_observations_follow_accepted_sparse_basis ... ok
+test simplex::tests::test_reliable_scaled_basis_after_eta_and_fresh_rejects_singular_candidates ... ok
+test simplex::tests::test_reliable_scaled_basis_policy_cannot_loosen_limits_or_unbound_retries ... ok
+test simplex::tests::test_reliable_scaled_basis_failed_requests_retain_diagnostics_and_allow_continuation ... ok
+test simplex::tests::test_reliable_scaled_basis_preserves_tight_original_backward_limit ... ok
+test simplex::tests::test_bounded_basis_adopts_supported_strong_requests_without_known_answers ... ok
+test simplex::tests::test_reliable_scaled_basis_refines_original_equations ... ok
+test simplex::tests::test_reliable_scaled_basis_reports_original_accuracy_in_both_directions ... ok
+test simplex::tests::test_reliable_scaled_basis_recovers_eta_overflow_once_in_both_directions ... ok
+test simplex::tests::test_online_accuracy_keeps_small_residual_failure_and_rhs_sensitivity_separate ... ok
+test simplex::tests::test_reliable_scaled_basis_rejects_small_residual_and_preserves_basis ... ok
+test simplex::tests::test_reliable_scaled_basis_retains_stagnation_and_shared_budget ... ok
+test simplex::tests::test_bounded_basis_preserves_zero_budget_and_requires_both_readiness_checks ... ok
+test simplex::tests::test_online_accuracy_supports_refined_strong_transpose_with_bounded_work ... ok
+test simplex::tests::test_safeguarded_sparse_nonfinite_and_invalid_requests_preserve_state ... ok
+test simplex::tests::test_safeguarded_sparse_answer_rounding_preserves_material_tiny_requests ... ok
+test simplex::tests::test_safeguarded_sparse_original_requests_use_bounded_checks ... ok
+test simplex::tests::test_safeguarded_sparse_recovers_candidate_pivot_with_actual_columns ... ok
+test simplex::tests::test_safeguarded_sparse_refinement_checks_rounded_correction_answers ... ok
+test simplex::tests::test_safeguarded_sparse_refines_requested_original_equations ... ok
+test simplex::tests::test_safeguarded_sparse_rejects_original_singularity_despite_selected_rhs ... ok
+test simplex::tests::test_safeguarded_sparse_underflowing_coefficients_are_transactional ... ok
+test simplex::tests::test_safeguarded_sparse_conditioning_rejection_keeps_accepted_basis ... ok
+test simplex::tests::test_safeguarded_sparse_rejects_retained_condition_counterexample ... ok
+test simplex::tests::test_scaled_basis_numerical_recovery_and_continuation ... ok
+test simplex::tests::test_scaled_basis_automatic_equilibration_modes ... ok
+test simplex::tests::test_scaled_basis_rejects_lossy_underflow_and_keeps_previous_basis ... ok
+test simplex::tests::test_scaled_basis_rejects_invalid_and_unrepresentable_transformations ... ok
+test simplex::tests::test_scaled_basis_rejects_singular_original_despite_transformation_rounding ... ok
+test simplex::tests::test_safeguarded_sparse_recovers_one_dimensional_eta_overflow ... ok
+test simplex::tests::test_safeguarded_sparse_zero_backward_limit_rejects_mapping_allowance ... ok
+test simplex::tests::test_simple_maximization ... ok
+test simplex::tests::test_scaled_basis_solves_rounded_rhs_without_claiming_generating_vector_accuracy ... ok
+test simplex::tests::test_sparse_basis_copied_import_solves_original_equations ... ok
+test simplex::tests::test_sparse_basis_failed_requests_bound_recovery_and_allow_continuation ... ok
+test simplex::tests::test_safeguarded_sparse_replacements_validate_before_acceptance ... ok
+test simplex::tests::test_scaled_basis_returns_original_normal_and_transpose_answers ... ok
+test simplex::tests::test_sparse_basis_recovers_actual_candidates_and_eta_overflow ... ok
+test simplex::tests::test_sparse_basis_rejects_malformed_csc_and_handles_explicit_zeros ... ok
+test simplex::tests::test_sparse_basis_storage_tracks_pattern_and_refactorization ... ok
+test simplex::tests::test_sparse_basis_rejections_preserve_accepted_columns ... ok
+test simplex::tests::test_unbounded ... ok
+test simplex::tests::test_scaled_basis_replacements_refactorization_and_rejection_preserve_coordinates ... ok
+test simplex::tests::test_safeguarded_sparse_shared_budget_retains_stagnation ... ok
+test simplex::tests::test_sparse_basis_pattern_replacements_match_independent_dense_equations ... ok
+test simplex::tests::test_strong_scale_binary_alternative_preserves_operational_rejection ... ok
+test simplex::tests::test_safeguarded_sparse_conditioning_permutations_and_thresholds ... ok
+test simplex::tests::test_sparse_basis_larger_case_matches_external_dense_oracle ... ok
+test simplex::tests::test_safeguarded_sparse_long_chains_match_exhaustive_and_original_equations ... ok
+test simplex::tests::test_safeguarded_sparse_cyclic_subnormal_tails_preserve_original_answers ... ok
+
+test result: ok. 79 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 28.84s
+
+
+VERIFIED {"blockers": ["Restricted two-direction matrix class excludes retained bases", "Legacy heuristic conditioning gate still has an independent missed rejection", "Input sensitivity covers only fixed coefficients and declared RHS boxes", "Subnormal and strong-scale availability is policy- and request-dependent"], "cap_comparison_cases": 313, "conditioning": {"measured:Exhaustive:Agreement:True": 960, "measured:Exhaustive:ConservativeRejection:False": 20, "measured:Exhaustive:CorrectRejection:False": 2320, "measured:Exhaustive:NoOrdinaryReference:False": 40, "measured:Legacy:Agreement:True": 960, "measured:Legacy:ConservativeRejection:False": 20, "measured:Legacy:CorrectRejection:False": 2300, "measured:Legacy:MissedGate:True": 20, "measured:Legacy:NoOrdinaryReference:False": 40, "measured:Supported:AboveHistoricalGate:False": 1340, "measured:Supported:AboveHistoricalGate:True": 980, "measured:Supported:BelowHistoricalGate:False": 560, "measured:Supported:BelowHistoricalGate:True": 420, "measured:Supported:NoOrdinaryReference:False": 40, "warmup:Exhaustive:Agreement:True": 384, "warmup:Exhaustive:ConservativeRejection:False": 8, "warmup:Exhaustive:CorrectRejection:False": 928, "warmup:Exhaustive:NoOrdinaryReference:False": 16, "warmup:Legacy:Agreement:True": 384, "warmup:Legacy:ConservativeRejection:False": 8, "warmup:Legacy:CorrectRejection:False": 920, "warmup:Legacy:MissedGate:True": 8, "warmup:Legacy:NoOrdinaryReference:False": 16, "warmup:Supported:AboveHistoricalGate:False": 536, "warmup:Supported:AboveHistoricalGate:True": 392, "warmup:Supported:BelowHistoricalGate:False": 224, "warmup:Supported:BelowHistoricalGate:True": 168, "warmup:Supported:NoOrdinaryReference:False": 16}, "diagnostic_candidates": {"measured:Rejected": 120, "measured:Supported": 1260, "measured:Unavailable": 120, "measured:Unsupported": 180, "warmup:Rejected": 48, "warmup:Supported": 504, "warmup:Unavailable": 48, "warmup:Unsupported": 72}, "diagnostics": 7, "lp_engine_planning": false, "max_raw": {"Exhaustive:factor": 4100, "Exhaustive:replace": 4101, "Exhaustive:solve": 13, "Legacy:factor": 50, "Legacy:solve": 2, "Supported:factor": 0, "Supported:replace": 1, "Supported:solve": 6}, "maxima": {"measured:Exhaustive:backward_error": 5.414254171273032e-16, "measured:Exhaustive:known_error": 5.005551528824981e-12, "measured:Exhaustive:rhs_generation_error": 78.84320960511022, "measured:Exhaustive:rhs_generation_error_upper": 4.022754611043929e-05, "measured:Exhaustive:rhs_generation_residual": 8.740017237084588e+183, "measured:Exhaustive:supplied_error": 5.005551528824981e-12, "measured:Exhaustive:supplied_error_upper": 7.387682015431937e-15, "measured:Legacy:backward_error": 1.850371707708594e-16, "measured:Legacy:known_error": 5.005551528824981e-12, "measured:Legacy:rhs_generation_error": 78.84320960511022, "measured:Legacy:rhs_generation_residual": 1.487190508806062e+105, "measured:Legacy:supplied_error": 5.005551528824981e-12, "measured:Supported:backward_error": 5.414254171273032e-16, "measured:Supported:known_error": 4.357351567311789e-06, "measured:Supported:online_relative_upper": 4.354849814092179e-11, "measured:Supported:rhs_generation_error": 78.84320960511022, "measured:Supported:rhs_generation_error_upper": 4.6968257642647466e-05, "measured:Supported:rhs_generation_residual": 6.686874693293414e+283, "measured:Supported:sensitivity_upper": 0.0007351804529786194, "measured:Supported:supplied_error": 4.3548498140921765e-11, "measured:Supported:supplied_error_upper": 3.546837923568828e-11, "warmup:Exhaustive:backward_error": 5.414254171273032e-16, "warmup:Exhaustive:known_error": 5.005551528824981e-12, "warmup:Exhaustive:rhs_generation_error": 78.84320960511022, "warmup:Exhaustive:rhs_generation_error_upper": 4.022754611043929e-05, "warmup:Exhaustive:rhs_generation_residual": 8.740017237084588e+183, "warmup:Exhaustive:supplied_error": 5.005551528824981e-12, "warmup:Exhaustive:supplied_error_upper": 7.387682015431937e-15, "warmup:Legacy:backward_error": 1.850371707708594e-16, "warmup:Legacy:known_error": 5.005551528824981e-12, "warmup:Legacy:rhs_generation_error": 78.84320960511022, "warmup:Legacy:rhs_generation_residual": 1.487190508806062e+105, "warmup:Legacy:supplied_error": 5.005551528824981e-12, "warmup:Supported:backward_error": 5.414254171273032e-16, "warmup:Supported:known_error": 4.357351567311789e-06, "warmup:Supported:online_relative_upper": 4.354849814092179e-11, "warmup:Supported:rhs_generation_error": 78.84320960511022, "warmup:Supported:rhs_generation_error_upper": 4.6968257642647466e-05, "warmup:Supported:rhs_generation_residual": 6.686874693293414e+283, "warmup:Supported:sensitivity_upper": 0.0007351804529786194, "warmup:Supported:supplied_error": 4.3548498140921765e-11, "warmup:Supported:supplied_error_upper": 3.546837923568828e-11}, "outcomes": {"measured:Exhaustive:factor:Accepted": 3420, "measured:Exhaustive:factor:NumericalFailure": 4640, "measured:Exhaustive:replace:Accepted": 9040, "measured:Exhaustive:replace:NumericalFailure": 120, "measured:Exhaustive:replace:Unavailable": 1280, "measured:Exhaustive:solve:Accepted": 30740, "measured:Exhaustive:solve:NumericalFailure": 240, "measured:Exhaustive:solve:Unavailable": 26080, "measured:Legacy:factor:Accepted": 980, "measured:Legacy:factor:NumericalFailure": 2360, "measured:Legacy:solve:Accepted": 7840, "measured:Legacy:solve:Unavailable": 18880, "measured:Supported:factor:Accepted": 3540, "measured:Supported:factor:NumericalFailure": 6500, "measured:Supported:replace:Accepted": 14240, "measured:Supported:replace:NumericalFailure": 120, "measured:Supported:replace:Unavailable": 140, "measured:Supported:solve:Accepted": 42940, "measured:Supported:solve:NumericalFailure": 580, "measured:Supported:solve:Unavailable": 24780, "warmup:Exhaustive:factor:Accepted": 1368, "warmup:Exhaustive:factor:NumericalFailure": 1856, "warmup:Exhaustive:replace:Accepted": 3616, "warmup:Exhaustive:replace:NumericalFailure": 48, "warmup:Exhaustive:replace:Unavailable": 512, "warmup:Exhaustive:solve:Accepted": 12296, "warmup:Exhaustive:solve:NumericalFailure": 96, "warmup:Exhaustive:solve:Unavailable": 10432, "warmup:Legacy:factor:Accepted": 392, "warmup:Legacy:factor:NumericalFailure": 944, "warmup:Legacy:solve:Accepted": 3136, "warmup:Legacy:solve:Unavailable": 7552, "warmup:Supported:factor:Accepted": 1416, "warmup:Supported:factor:NumericalFailure": 2600, "warmup:Supported:replace:Accepted": 5696, "warmup:Supported:replace:NumericalFailure": 48, "warmup:Supported:replace:Unavailable": 56, "warmup:Supported:solve:Accepted": 17176, "warmup:Supported:solve:NumericalFailure": 232, "warmup:Supported:solve:Unavailable": 9912}, "references": {"measured:Exhaustive:ExactMMatrixTridiagonal": 1920, "measured:Exhaustive:ExactRational": 34100, "measured:Exhaustive:NonfiniteInput": 160, "measured:Exhaustive:NonfiniteRhs": 40, "measured:Exhaustive:OriginalEquationBound": 20560, "measured:Exhaustive:OutsideF64": 80, "measured:Exhaustive:Singular": 200, "measured:Legacy:ExactMMatrixTridiagonal": 1920, "measured:Legacy:ExactRational": 24440, "measured:Legacy:NonfiniteInput": 160, "measured:Legacy:OutsideF64": 40, "measured:Legacy:Singular": 160, "measured:Supported:ExactMMatrixTridiagonal": 1920, "measured:Supported:ExactRational": 34780, "measured:Supported:NonfiniteInput": 160, "measured:Supported:NonfiniteRhs": 40, "measured:Supported:OriginalEquationBound": 30700, "measured:Supported:OutsideF64": 160, "measured:Supported:Singular": 320, "measured:Supported:UnavailableGeneralSparse": 220, "warmup:Exhaustive:ExactMMatrixTridiagonal": 768, "warmup:Exhaustive:ExactRational": 13640, "warmup:Exhaustive:NonfiniteInput": 64, "warmup:Exhaustive:NonfiniteRhs": 16, "warmup:Exhaustive:OriginalEquationBound": 8224, "warmup:Exhaustive:OutsideF64": 32, "warmup:Exhaustive:Singular": 80, "warmup:Legacy:ExactMMatrixTridiagonal": 768, "warmup:Legacy:ExactRational": 9776, "warmup:Legacy:NonfiniteInput": 64, "warmup:Legacy:OutsideF64": 16, "warmup:Legacy:Singular": 64, "warmup:Supported:ExactMMatrixTridiagonal": 768, "warmup:Supported:ExactRational": 13912, "warmup:Supported:NonfiniteInput": 64, "warmup:Supported:NonfiniteRhs": 16, "warmup:Supported:OriginalEquationBound": 12280, "warmup:Supported:OutsideF64": 64, "warmup:Supported:Singular": 128, "warmup:Supported:UnavailableGeneralSparse": 88}, "trials": 28, "unique_answer_audits": 10646, "unique_matrices": 911, "verdict": "RetainFaerProvisionally", "version": "numerical-readiness-v1"}
+
+Raw gzip preserved losslessly in 8 ordered fragments of at most 32 MiB.
+Complete SHA-256: 48db2ef9430079d00cf043cd539da23c02d837e62648307945af01d1405fd646
+Manifest records fragment hashes and exact byte counts; the reconstructed stream is evaluator-compatible.

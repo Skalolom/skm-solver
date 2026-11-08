@@ -29,6 +29,10 @@ pub enum ScalingMode {
 }
 
 impl Scaling {
+    pub(crate) fn factors(&self) -> (&Array1<f64>, &Array1<f64>) {
+        (&self.rows, &self.columns)
+    }
+
     /// One deterministic max-norm pass: rows first, then columns of R B.
     /// This is equilibration, not a conditioning or forward-accuracy guarantee.
     pub fn equilibrate(matrix: &Array2<f64>, mode: ScalingMode) -> Result<Self, String> {

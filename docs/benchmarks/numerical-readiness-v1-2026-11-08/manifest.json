@@ -1,0 +1,49 @@
+{
+  "study": "numerical-readiness-v1",
+  "format": "ordered byte fragments of one gzip stream; concatenate before decoding",
+  "gzip_sha256": "48db2ef9430079d00cf043cd539da23c02d837e62648307945af01d1405fd646",
+  "gzip_bytes": 239644881,
+  "uncompressed_bytes": 2779056681,
+  "parts": [
+    {
+      "name": "raw.txt.gz.000",
+      "bytes": 33554432,
+      "sha256": "ef8f2c400be9ee52dc10f6fa12131057ac897f0fb93cbe4a7f54959a69eb804e"
+    },
+    {
+      "name": "raw.txt.gz.001",
+      "bytes": 33554432,
+      "sha256": "8a0c1175818ff288198dbb067378ae08f903257345ccb12cf509289cbe229655"
+    },
+    {
+      "name": "raw.txt.gz.002",
+      "bytes": 33554432,
+      "sha256": "3db6096c4311a94b1c7848fcfb6520aa352648f7f766731bf2d801a8f21535ea"
+    },
+    {
+      "name": "raw.txt.gz.003",
+      "bytes": 33554432,
+      "sha256": "e4819976329b9cc0571e72d5775ff695ade9c23cce674d469caf0689aa2db8a2"
+    },
+    {
+      "name": "raw.txt.gz.004",
+      "bytes": 33554432,
+      "sha256": "6d64501880bb67b908fc4ac9cb4c61fb9e0e393f3bcdb324937107199c4ebf21"
+    },
+    {
+      "name": "raw.txt.gz.005",
+      "bytes": 33554432,
+      "sha256": "48d84714279d6d49ed43b4bde2dff0ba6b5fa613774f2e78c4cc113c6e61fa22"
+    },
+    {
+      "name": "raw.txt.gz.006",
+      "bytes": 33554432,
+      "sha256": "598ad20f8b81d19f776bdf3d3808ecbe41c4ac6e05365ec09b709323e7ced77a"
+    },
+    {
+      "name": "raw.txt.gz.007",
+      "bytes": 4763857,
+      "sha256": "0d8f7d9e6c9d608bdd5a372391485c89ea68005057945715b6c1a408afc3b706"
+    }
+  ]
+}

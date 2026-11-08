@@ -72,6 +72,7 @@ pub(crate) struct BenchmarkTrial {
 #[derive(Default)]
 struct Counts {
     profile: Option<BenchmarkTrial>,
+    readiness: bool,
     accepted: usize,
     failed: usize,
     unavailable: usize,
@@ -307,6 +308,7 @@ struct Request {
 }
 
 struct Run<'a> {
+    integrated: Option<crate::readiness_probe::Session>,
     name: &'a str,
     mode: CheckMode,
     equations: Equations,
@@ -326,6 +328,29 @@ impl<'a> Run<'a> {
     ) -> Self {
         if let Some(profile) = counts.profile {
             policy.recovery.max_updates = profile.cap;
+        }
+        if counts.readiness {
+            let mode = if policy.mode == CheckMode::Operational {
+                crate::readiness_probe::Policy::Supported
+            } else {
+                crate::readiness_probe::Policy::Exhaustive
+            };
+            let session = crate::readiness_probe::Session::new(
+                format!("base/{name}"),
+                equations.clone(),
+                Ok(scaling),
+                policy,
+                mode,
+            );
+            return Self {
+                integrated: Some(session),
+                name,
+                mode: policy.mode,
+                equations,
+                basis: None,
+                op: 1,
+                counts,
+            };
         }
         let start = Instant::now();
         let input = equations.input().unwrap();
@@ -365,6 +390,7 @@ impl<'a> Run<'a> {
             observation,
         });
         Self {
+            integrated: None,
             name,
             mode: policy.mode,
             equations,
@@ -375,6 +401,10 @@ impl<'a> Run<'a> {
     }
 
     fn replace(&mut self, position: usize, rows: &[usize], values: &[f64], expected: Option<bool>) {
+        if let Some(s) = &mut self.integrated {
+            s.replace(position, rows, values);
+            return;
+        }
         let start = Instant::now();
         let result = self
             .basis
@@ -451,6 +481,17 @@ impl<'a> Run<'a> {
     }
 
     fn solve(&mut self, request: Request) {
+        if let Some(s) = &mut self.integrated {
+            s.solve(
+                &request.rhs,
+                request.known.as_ref(),
+                request.direction,
+                request.policy,
+                None,
+                "Unknown",
+            );
+            return;
+        }
         let operation_start = Instant::now();
         let result = self.basis.as_mut().map(|b| match request.policy {
             Some(policy) => b.solve_with_policy(&request.rhs, request.direction, policy),
@@ -583,6 +624,10 @@ impl<'a> Run<'a> {
     }
 
     fn known_requests(&mut self, known: &Array1<f64>, expected: Option<bool>) {
+        if let Some(s) = &mut self.integrated {
+            s.known_requests(known, false);
+            return;
+        }
         for direction in [Direction::Normal, Direction::Transpose] {
             self.solve(Request {
                 direction,
@@ -1298,4 +1343,18 @@ fn run_suite(profile: Option<BenchmarkTrial>, corpus: Corpus) -> bool {
         && counts.unavailable == 0
         && disagreements == 0
         && value_disagreements == 0
+}
+
+pub(crate) fn readiness_trial(profile: BenchmarkTrial) {
+    let mut counts = Counts {
+        profile: Some(profile),
+        readiness: true,
+        ..Counts::default()
+    };
+    controls(&mut counts);
+    larger(&mut counts);
+    stress(&mut counts);
+    blind_spot(&mut counts);
+    conditioning_family(&mut counts);
+    subnormal_cases(&mut counts);
 }

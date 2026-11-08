@@ -38,6 +38,7 @@ fn input(matrix: &Array2<f64>) -> crate::simplex::basis_probe::storage::SparseCo
 
 #[derive(Default)]
 struct Counts {
+    readiness: bool,
     events: usize,
     accepted: usize,
     failures: usize,
@@ -47,6 +48,7 @@ struct Counts {
 }
 
 struct Session<'a> {
+    integrated: Option<crate::readiness_probe::Session>,
     id: usize,
     op: usize,
     revision: usize,
@@ -66,6 +68,28 @@ impl<'a> Session<'a> {
     ) -> Self {
         let id = counts.sessions;
         counts.sessions += 1;
+        if counts.readiness {
+            let integrated = crate::readiness_probe::Session::new(
+                format!("lifecycle/{case}/{scale}"),
+                crate::readiness_probe::equations(&actual),
+                Ok(scaling),
+                SafeguardPolicy {
+                    recovery: policy.recovery,
+                    reliability: policy.reliability,
+                    ..SafeguardPolicy::default()
+                },
+                crate::readiness_probe::Policy::Supported,
+            );
+            return Self {
+                integrated: Some(integrated),
+                id,
+                op: 0,
+                revision: 0,
+                actual,
+                basis: None,
+                counts,
+            };
+        }
         println!(
             "SESSION id={id} case={case} scaling={scale} cap={} budget={} forward_limit={:e} backward_limit={:e} n={}",
             policy.recovery.max_updates,
@@ -86,6 +110,7 @@ impl<'a> Session<'a> {
         };
         let message = result.as_ref().err().map(|e| e.message.as_str());
         let mut session = Self {
+            integrated: None,
             id,
             op: 0,
             revision: 0,
@@ -181,6 +206,16 @@ impl<'a> Session<'a> {
         self.op += 1;
     }
     fn replace(&mut self, position: usize, column: &Array1<f64>) {
+        if let Some(s) = &mut self.integrated {
+            let (rows, values): (Vec<_>, Vec<_>) = column
+                .iter()
+                .enumerate()
+                .filter(|(_, v)| **v != 0.)
+                .map(|(i, &v)| (i, v))
+                .unzip();
+            s.replace(position, &rows, &values);
+            return;
+        }
         let previous = self.revision;
         let before = self.basis.as_ref().map_or(0, BoundedBasis::update_count);
         println!(
@@ -230,6 +265,17 @@ impl<'a> Session<'a> {
         model: bool,
     ) {
         let delta = model.then(|| rhs.mapv(|v| (f64::EPSILON * v.abs()).next_up()));
+        if let Some(s) = &mut self.integrated {
+            s.solve(
+                rhs,
+                known,
+                direction,
+                None,
+                delta.as_ref(),
+                if model { "RhsBox" } else { "Unknown" },
+            );
+            return;
+        }
         let before = self.basis.as_ref().map_or(0, BoundedBasis::update_count);
         let result = self
             .basis
@@ -269,6 +315,10 @@ impl<'a> Session<'a> {
         );
     }
     fn answers(&mut self, known: &Array1<f64>, model: bool) {
+        if let Some(s) = &mut self.integrated {
+            s.known_requests(known, model);
+            return;
+        }
         for direction in [Direction::Normal, Direction::Transpose] {
             let rhs = match direction {
                 Direction::Normal => self.actual.dot(known),
@@ -280,39 +330,58 @@ impl<'a> Session<'a> {
 }
 
 pub fn run() -> bool {
+    run_suite(&[1, 4, 8, 16], false)
+}
+pub(crate) fn readiness_trial(cap: usize) {
+    run_suite(&[cap], true);
+}
+fn run_suite(caps: &[usize], readiness: bool) -> bool {
     faer::set_global_parallelism(faer::Par::Seq);
     let start = Instant::now();
     println!(
         "STUDY version=bounded-lifecycle-v1 threads=1 precision=f64 backward_limit=1e-12 forward_limit=1e-10 corrections=3 request_bound=7 replacement_bound=1 caps=1,4,8,16"
     );
-    let mut counts = Counts::default();
-    for cap in [1, 4, 8, 16] {
+    let mut counts = Counts {
+        readiness,
+        ..Counts::default()
+    };
+    for &cap in caps {
         for case in crate::benchmark_workloads()
             .into_iter()
             .filter(|c| c.name.starts_with("cyclic-64-width3-steps32-scale-power"))
         {
             for scale in ["MaxNorm", "Binary"] {
+                let setup_start = Instant::now();
                 let original = input(&case.initial);
                 let scaling = if scale == "Binary" {
                     binary_scaling(&original).unwrap()
                 } else {
                     Scaling::equilibrate_sparse(&original, ScalingMode::RowsAndColumns).unwrap()
                 };
-                // Prior policy comparison on identical initial bits.
-                let old = SafeguardedBasis::factor(
-                    original,
-                    scaling.clone(),
-                    SafeguardPolicy {
-                        mode: CheckMode::Operational,
-                        ..SafeguardPolicy::default()
-                    },
-                );
-                println!(
-                    "LEGACY session={} accepted={} error={:?}",
-                    counts.sessions,
-                    old.is_ok(),
-                    old.as_ref().err().map(|e| e.message.as_str())
-                );
+                if readiness {
+                    println!(
+                        "R_SETUP case=lifecycle/{}/{scale} total_ns={}",
+                        case.name,
+                        setup_start.elapsed().as_nanos()
+                    );
+                }
+                if !readiness {
+                    // Prior policy comparison on identical initial bits.
+                    let old = SafeguardedBasis::factor(
+                        original,
+                        scaling.clone(),
+                        SafeguardPolicy {
+                            mode: CheckMode::Operational,
+                            ..SafeguardPolicy::default()
+                        },
+                    );
+                    println!(
+                        "LEGACY session={} accepted={} error={:?}",
+                        counts.sessions,
+                        old.is_ok(),
+                        old.as_ref().err().map(|e| e.message.as_str())
+                    );
+                }
                 let mut policy = BoundedPolicy::default();
                 policy.recovery.max_updates = cap;
                 let mut session = Session::new(

@@ -9,13 +9,13 @@ use ndarray::{Array1, Array2, array};
 use std::collections::BTreeMap;
 use std::time::Instant;
 
-struct Case {
-    name: String,
+pub(crate) struct Case {
+    pub name: String,
     family: &'static str,
-    matrix: Array2<f64>,
+    pub matrix: Array2<f64>,
 }
 
-fn corpus() -> Vec<Case> {
+pub(crate) fn corpus() -> Vec<Case> {
     let mut cases = Vec::new();
     let mut add = |family: &'static str, n, parameter, scale, mut matrix: Array2<f64>| {
         for ((i, _), value) in matrix.indexed_iter_mut() {
@@ -280,38 +280,7 @@ pub fn run() -> bool {
                 .collect::<Vec<_>>()
                 .join(",")
         );
-        let mut requests = Vec::new();
-        for pattern in ["alternating", "cancellation", "direct", "zero"] {
-            let known = Array1::from_iter((0..n).map(|i| match pattern {
-                "cancellation" => {
-                    if i % 2 == 0 {
-                        1.
-                    } else {
-                        -1. + 2_f64.powi(-20)
-                    }
-                }
-                "zero" => 0.,
-                _ => (i % 7) as f64 - 2.5,
-            }));
-            for direction in [Direction::Normal, Direction::Transpose] {
-                let rhs = if pattern == "direct" {
-                    Array1::from_iter((0..n).map(|i| if i == n / 2 { 1. } else { 0. }))
-                } else {
-                    let a = if matches!(direction, Direction::Normal) {
-                        case.matrix.view()
-                    } else {
-                        case.matrix.t()
-                    };
-                    a.dot(&known)
-                };
-                requests.push((
-                    pattern,
-                    direction,
-                    rhs,
-                    (pattern != "direct").then(|| known.clone()),
-                ));
-            }
-        }
+        let requests = requests(case);
         for mode in [CheckMode::Operational, CheckMode::Exhaustive] {
             let start = Instant::now();
             let result = equations
@@ -395,4 +364,42 @@ pub fn run() -> bool {
     );
     counts.get("NumericalFailure").copied().unwrap_or(0) == 0
         && counts.get("Unavailable").copied().unwrap_or(0) == 0
+}
+
+pub(crate) type ChallengeRequest = (&'static str, Direction, Array1<f64>, Option<Array1<f64>>);
+pub(crate) fn requests(case: &Case) -> Vec<ChallengeRequest> {
+    let n = case.matrix.nrows();
+    let mut requests = Vec::new();
+    for pattern in ["alternating", "cancellation", "direct", "zero"] {
+        let known = Array1::from_iter((0..n).map(|i| match pattern {
+            "cancellation" => {
+                if i % 2 == 0 {
+                    1.
+                } else {
+                    -1. + 2_f64.powi(-20)
+                }
+            }
+            "zero" => 0.,
+            _ => (i % 7) as f64 - 2.5,
+        }));
+        for direction in [Direction::Normal, Direction::Transpose] {
+            let rhs = if pattern == "direct" {
+                Array1::from_iter((0..n).map(|i| if i == n / 2 { 1. } else { 0. }))
+            } else {
+                let a = if matches!(direction, Direction::Normal) {
+                    case.matrix.view()
+                } else {
+                    case.matrix.t()
+                };
+                a.dot(&known)
+            };
+            requests.push((
+                pattern,
+                direction,
+                rhs,
+                (pattern != "direct").then(|| known.clone()),
+            ));
+        }
+    }
+    requests
 }

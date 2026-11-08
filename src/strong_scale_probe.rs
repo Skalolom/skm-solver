@@ -54,6 +54,7 @@ enum OnlineOutcome {
 
 #[derive(Default)]
 struct Counts {
+    readiness: bool,
     systems: usize,
     gates: usize,
     gate_failures: usize,
@@ -86,6 +87,29 @@ impl System<'_> {
                 "Fixed" => Some(Array1::zeros(self.rhs.len())),
                 _ => Some(self.rhs.mapv(|v| (f64::EPSILON * v.abs()).next_up())),
             };
+            if counts.readiness {
+                let name = format!(
+                    "online/{}/cp{}/{}-{:?}-b{budget}-{model}",
+                    self.case, self.checkpoint, scaling_name, self.direction
+                );
+                let mut policy = SafeguardPolicy::default();
+                policy.reliability.max_refinements = budget;
+                let mut session = crate::readiness_probe::Session::new(
+                    name,
+                    crate::readiness_probe::equations(self.matrix),
+                    Ok(scaling.clone()),
+                    policy,
+                    crate::readiness_probe::Policy::Supported,
+                );
+                session.solve(
+                    &self.rhs,
+                    self.known,
+                    self.direction,
+                    None,
+                    delta.as_ref(),
+                    model,
+                );
+            }
             let trial = online_trial(
                 input(self.matrix),
                 scaling.clone(),
@@ -349,14 +373,18 @@ impl System<'_> {
 }
 
 pub fn run() -> bool {
-    run_suite(false)
+    run_suite(false, false)
 }
 
 pub fn run_online() -> bool {
-    run_suite(true)
+    run_suite(true, false)
 }
 
-fn run_suite(online: bool) -> bool {
+pub(crate) fn run_readiness() -> bool {
+    run_suite(true, true)
+}
+
+fn run_suite(online: bool, readiness: bool) -> bool {
     faer::set_global_parallelism(faer::Par::Seq);
     let study_start = Instant::now();
     if online {
@@ -371,6 +399,7 @@ fn run_suite(online: bool) -> bool {
     );
     let legacy_accurate = crate::foundation_benchmark::strong_controls();
     let mut counts = Counts {
+        readiness,
         expectations: true,
         ..Counts::default()
     };
