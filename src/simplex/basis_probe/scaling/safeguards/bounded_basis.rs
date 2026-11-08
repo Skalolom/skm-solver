@@ -3,6 +3,7 @@
 
 use super::online_study::{OnlineAssessment, assess, readiness};
 use super::*;
+use crate::simplex::basis_probe::REPLACEMENT_PIVOT_RATIO_LIMIT;
 
 #[derive(Clone, Copy, Debug, Default)]
 pub(crate) struct BoundedPolicy {
@@ -18,6 +19,9 @@ impl BoundedPolicy {
             mode: CheckMode::Operational,
         };
         validate_policy(policy)?;
+        if !(REPLACEMENT_PIVOT_RATIO_LIMIT..1.).contains(&self.recovery.pivot_ratio_limit) {
+            return Err("bounded pivot ratio must remain in [1e-12,1)".into());
+        }
         if self.reliability.max_refinements > 3 {
             return Err("bounded policy permits at most three shared corrections".into());
         }

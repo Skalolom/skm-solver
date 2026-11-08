@@ -35,6 +35,8 @@ is assumed by that enclosure.
 Default limits remain **backward 1e-12, supplied-system forward 1e-10, three
 shared corrections and cap 8**. Configurations can tighten these limits; they
 cannot loosen them, exceed three corrections or set a zero update cap. The
+relative pivot safeguard stays in [1e-12,1); higher thresholds tighten it, and
+lower or nonfinite thresholds are rejected. The
 interface accepts no known vector or exact reference. Supplied-system and
 generating-vector reporting thresholds remain distinct; neither is silently
 redefined to make the strong family appear accurate for its generating vector.
@@ -123,7 +125,8 @@ faer 0.24.4 remains pinned, with Rayon disabled and explicit `Par::Seq`, f64 and
 one numerical thread. Recorded release/target/Rust-flag overrides were unset.
 Metadata records all **27** source hashes, executable hash, tool output and
 build settings. Git base `04ccc43` identifies ticket 14's completed state;
-source hashes identify this additional measured implementation. All measured
+the refreshed capture records implementation commit `f19e4ac` and source
+hashes identify the final pivot-limit guard and regression. All measured
 sources match their hashes directly; no archived analyzer exception is needed.
 
 There are **60 sessions**. Three 64-row cyclic families use row-scale powers
@@ -182,28 +185,28 @@ observations include cold-start variation. They do not justify changing cap 8.
 
 | Row-scale power / factors | Cap 1 | Cap 4 | Cap 8 | Cap 16 |
 | --- | ---: | ---: | ---: | ---: |
-| 0 / MaxNorm | 5.696420 | 1.474877 | 1.500167 | 1.542668 |
-| 0 / Binary | 3.027126 | 1.479752 | 1.501833 | 1.524620 |
-| 1 / MaxNorm | 2.297207 | 1.572578 | 1.528042 | 1.568794 |
-| 1 / Binary | 1.903211 | 1.564007 | 1.511677 | 1.559876 |
-| 2 / MaxNorm | 2.309039 | 2.162332 | 2.117074 | 2.161910 |
-| 2 / Binary | 2.321329 | 2.147670 | 2.126541 | 2.148579 |
+| 0 / MaxNorm | 4.149080 | 1.547955 | 1.497292 | 1.535004 |
+| 0 / Binary | 2.658452 | 1.535042 | 1.501457 | 1.523333 |
+| 1 / MaxNorm | 2.192537 | 1.636621 | 1.566626 | 1.589456 |
+| 1 / Binary | 1.844335 | 1.614585 | 1.555341 | 1.571915 |
+| 2 / MaxNorm | 2.365915 | 2.212041 | 2.147745 | 2.177334 |
+| 2 / Binary | 2.368001 | 2.183212 | 2.149537 | 2.165631 |
 
 Representative cumulative microseconds for the complete **strong / Binary /
 cap-8** sequence:
 
 | Phase | Initialization (1) | Replacements (32) | Requests (74) |
 | --- | ---: | ---: | ---: |
-| Operation wall | 15.625000 | 253.208000 | 1857.708000 |
-| LU | 11.334000 | 41.625000 | 0.000000 |
-| LU solves | 0.000000 | 19.955000 | 119.165000 |
-| Eta application | 0.000000 | 5.207000 | 31.009000 |
-| Eta building | 0.000000 | 2.665000 | 0.000000 |
-| Transforms/unscaling | 1.000000 | 29.504000 | 119.471000 |
-| Original checks/bounds | 0.000000 | 0.000000 | 1465.914000 |
-| Readiness/candidate check | 1.125000 | 107.164000 | 0.000000 |
-| Correction addition | 0.000000 | 0.000000 | 0.584000 |
-| Fresh path | 0.000000 | 60.250000 | 0.000000 |
+| Operation wall | 13.875000 | 254.124000 | 1881.538000 |
+| LU | 10.042000 | 41.251000 | 0.000000 |
+| LU solves | 0.000000 | 19.166000 | 118.503000 |
+| Eta application | 0.000000 | 5.082000 | 30.123000 |
+| Eta building | 0.000000 | 2.581000 | 0.000000 |
+| Transforms/unscaling | 0.875000 | 31.126000 | 118.047000 |
+| Original checks/bounds | 0.000000 | 0.000000 | 1492.751000 |
+| Readiness/candidate check | 1.167000 | 106.582000 | 0.000000 |
+| Correction addition | 0.000000 | 0.000000 | 0.666000 |
+| Fresh path | 0.000000 | 59.709000 | 0.000000 |
 | Answer mapping guard | 0.000000 | 0.000000 | 0.000000 |
 
 Operation totals exclude external input/actual-model/RHS construction, logging,
@@ -217,15 +220,15 @@ retry. These phases overlap, and failed partial kernel components can be absent
 even though failed work remains in operation wall and attempt counts.
 
 Rust study wall, including old-policy comparisons, generation and reporting,
-is **0.359574 s**; exact-child wall is **0.905254 s**,
-user/system CPU 0.320653 / 0.046178 s. The cached release-build
-step (2.465406 s) and metadata precede the child. Separate complete offline
-evaluation takes **49.523782 s** in one observed process, covering raw I/O,
+is **0.348150 s**; exact-child wall is **0.826974 s**,
+user/system CPU 0.309251 / 0.042561 s. The cached release-build
+step (2.540425 s) and metadata precede the child. Separate complete offline
+evaluation takes **49.236039 s** in one observed process, covering raw I/O,
 exact references, state/comparison/sensitivity/provenance audits and output.
 Offline time is excluded from all numerical operation walls.
 
-The exact-child peak RSS is **4,358,144 bytes (4.156250 MiB)**, including harness,
-backend and runtime allocations, with 465 minor and zero major faults. It is
+The exact-child peak RSS is **4,259,840 bytes (4.062500 MiB)**, including harness,
+backend and runtime allocations, with 460 minor and zero major faults. It is
 not per-cap or solver-only memory. Host snapshots and units remain in the raw
 wrapper output. Ticket 17 supplies the broader repeated timing/memory study;
 no whole-solver competitiveness or universal threshold follows here.
@@ -246,3 +249,21 @@ sessions or summary, invalid absolute bounds, excess solve counts and altered
 eta-state reports. Complete independent evaluation passes. Historical studies,
 parent specification and architectural decisions are preserved. Separate review
 results are recorded with this ticket's completion notes.
+
+Separate Standards review found no documented-rule or architectural violations.
+It identified three optional maintenance suggestions: replace the harness's
+string labels and long event argument list with a typed record; share repeated
+result-to-diagnostic conversion; and share operation-diagnostic finalization.
+These nonblocking cleanups are deferred to future harness maintenance.
+
+Spec review found a pivot-configuration gap: callers could lower the relative
+pivot threshold below the retained 1e-12 safeguard. An observed failing
+configuration regression now passes after the policy guard; default and
+tightened thresholds remain accepted. The full 79-test suite passes again.
+All 6,746 non-timing lifecycle records are identical after this fix, with
+refreshed source/executable hashes and timing observations.
+
+Final independent Spec review has no remaining findings. It reproduced the
+591,187-byte analysis byte for byte, verified all 27 source hashes and the
+executable, all 24 cap-table values and 33 phase sums, total timings/resource
+units, counts and work bounds. No blocking review findings remain.

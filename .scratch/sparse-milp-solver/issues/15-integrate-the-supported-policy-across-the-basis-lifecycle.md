@@ -72,4 +72,17 @@ non-timing records unchanged. Negative checks reject missing events, matrices,
 columns, steps, sessions or summary, altered absolute bounds, excess work and
 changed eta-state reports. The report links complete raw data, exact evaluation
 and separate offline cost. Default cap 8, earlier studies, ADRs and parent spec
-remain unchanged. Separate Standards and Spec review results follow below.
+remain unchanged.
+
+Separate Standards review found no rule or ADR violations and three optional
+maintenance suggestions: typed event records, shared result formatting and
+shared diagnostic finalization. These nonblocking cleanups are deferred.
+Spec review caught a configurable pivot threshold that could drop below the
+retained 1e-12 safeguard. Fixed it with a failing-then-passing regression;
+default and tightened thresholds remain valid. All 79 tests pass again and
+all 6,746 non-timing lifecycle records match the prior capture. Refreshed
+evidence and report tables use the final source hashes.
+
+Final independent Spec review reports no remaining findings, reproduces the
+analysis byte for byte, and verifies all 27 source hashes, executable, 24 cap
+values, 33 phase sums, timing/resource observations, counts and bounded work.

@@ -1319,15 +1319,21 @@ mod tests {
                 .iter()
                 .all(|v| v.abs() < 1e-10)
         );
-        for change in 0..4 {
+        for change in 0..5 {
             let mut policy = BoundedPolicy::default();
             match change {
                 0 => policy.reliability.max_refinements = 4,
                 1 => policy.reliability.forward_error_limit = 1e-9,
                 2 => policy.recovery.backward_error_limit = 1e-11,
-                _ => policy.recovery.max_updates = 0,
+                3 => policy.recovery.max_updates = 0,
+                _ => policy.recovery.pivot_ratio_limit = 1e-16,
             }
             assert!(BoundedBasis::factor(original.clone(), scaling.clone(), policy).is_err());
+        }
+        for pivot_ratio_limit in [1e-12, 1e-6] {
+            let mut policy = BoundedPolicy::default();
+            policy.recovery.pivot_ratio_limit = pivot_ratio_limit;
+            assert!(BoundedBasis::factor(original.clone(), scaling.clone(), policy).is_ok());
         }
     }
 

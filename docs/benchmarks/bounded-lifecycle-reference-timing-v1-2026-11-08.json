@@ -5,7 +5,7 @@
     "scripts/evaluate_lifecycle.py",
     "/private/tmp/skm-lifecycle-v1.txt"
   ],
-  "elapsed_ns": 49523781667,
+  "elapsed_ns": 49236038542,
   "exit_code": 0,
   "samples": 1,
   "boundary": "Separate offline process: raw I/O, exact supplied-bit references, comparison/sensitivity/rounding audits, lifecycle/corpus/state/provenance/budget checks and output; excludes native study and build."
