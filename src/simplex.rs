@@ -1065,4 +1065,313 @@ mod tests {
 
         assert_eq!(result, SimplexResult::Unbounded);
     }
+
+    #[test]
+    fn test_reliable_scaled_basis_reports_original_accuracy_in_both_directions() {
+        use basis_probe::scaling::{ScaledBasis, Scaling};
+        use basis_probe::{Direction, RecoveryPolicy};
+
+        let matrix = array![[4., 1.], [2., 3.]];
+        let mut basis = ScaledBasis::factor(
+            matrix,
+            Scaling::new(array![0.1, 0.3], array![0.7, 0.9]).unwrap(),
+            RecoveryPolicy::default(),
+        )
+        .unwrap();
+        for (direction, rhs, condition) in [
+            (Direction::Normal, array![6., 8.], 3.0),
+            (Direction::Transpose, array![8., 7.], 3.0),
+        ] {
+            let report = basis.solve_reliable(&rhs, direction).unwrap();
+            assert!(
+                (&report.values - &array![1., 2.])
+                    .iter()
+                    .all(|v| v.abs() < 1e-10)
+            );
+            assert!(report.backward_error <= basis_probe::BACKWARD_ERROR_LIMIT);
+            assert!((report.diagnostics.condition_estimate.unwrap() - condition).abs() < 1e-12);
+            assert!(report.diagnostics.forward_indicator.unwrap() <= 1e-10);
+            assert!(basis.last_reliability().unwrap().failure.is_none());
+        }
+    }
+
+    #[test]
+    fn test_reliable_scaled_basis_rejects_small_residual_and_preserves_basis() {
+        use basis_probe::scaling::{ScaledBasis, Scaling};
+        use basis_probe::{Direction, RecoveryPolicy};
+
+        let delta = 2_f64.powi(-50);
+        let matrix = array![[1., 1.], [1., 1. + delta]];
+        let mut basis = ScaledBasis::factor(
+            matrix,
+            Scaling::new(array![0.1, 0.3], array![0.7, 0.9]).unwrap(),
+            RecoveryPolicy::default(),
+        )
+        .unwrap();
+        for direction in [Direction::Normal, Direction::Transpose] {
+            let rhs = array![2., 2. + delta];
+            let legacy = basis.solve(&rhs, direction).unwrap();
+            assert!(legacy.solve.backward_error < 1e-12);
+            assert!(
+                (&legacy.solve.values - &array![1., 1.])
+                    .iter()
+                    .any(|v| v.abs() > 1e-10)
+            );
+            assert!(basis.solve_reliable(&rhs, direction).is_err());
+            let diagnostic = basis.last_reliability().unwrap();
+            assert!(
+                diagnostic
+                    .failure
+                    .as_ref()
+                    .unwrap()
+                    .contains("rounding sensitivity")
+            );
+            assert_eq!(diagnostic.refactorizations, 1);
+            assert_eq!(diagnostic.refinements, 0);
+            assert_eq!(diagnostic.steps.len(), 2);
+        }
+        // A valid replacement after failed requests restores a well-conditioned
+        // basis; errors did not poison its columns or retry budget.
+        basis.replace_column(1, &array![0., 1.]).unwrap();
+        let report = basis
+            .solve_reliable(&array![1., 3.], Direction::Normal)
+            .unwrap();
+        assert!(
+            (&report.values - &array![1., 2.])
+                .iter()
+                .all(|v| v.abs() < 1e-10)
+        );
+    }
+
+    #[test]
+    fn test_reliable_scaled_basis_refines_original_equations() {
+        use basis_probe::scaling::{ReliabilityPolicy, ScaledBasis, Scaling};
+        use basis_probe::{Direction, RecoveryPolicy};
+
+        let matrix = array![[1., 1.], [1., 1.00001]];
+        let mut basis = ScaledBasis::factor(
+            matrix,
+            Scaling::new(array![0.1, 0.3], array![0.7, 0.9]).unwrap(),
+            RecoveryPolicy::default(),
+        )
+        .unwrap();
+        for direction in [Direction::Normal, Direction::Transpose] {
+            let result = basis.solve_reliable_with_policy(
+                &array![2., 2.00001],
+                direction,
+                ReliabilityPolicy {
+                    max_refinements: 3,
+                    forward_error_limit: 9e-11,
+                },
+            );
+            let report = result.unwrap();
+            assert!(report.diagnostics.refinements > 0);
+            assert!(
+                (&report.values - &array![1., 1.])
+                    .iter()
+                    .all(|v| v.abs() < 1e-10)
+            );
+        }
+    }
+
+    #[test]
+    fn test_reliable_scaled_basis_retains_stagnation_and_shared_budget() {
+        use basis_probe::scaling::{ReliabilityPolicy, ScaledBasis, Scaling};
+        use basis_probe::{Direction, RecoveryPolicy};
+
+        for direction in [Direction::Normal, Direction::Transpose] {
+            let mut basis = ScaledBasis::factor(
+                array![[1., 1.], [1., 1.00001]],
+                Scaling::new(array![0.1, 0.3], array![0.7, 0.9]).unwrap(),
+                RecoveryPolicy::default(),
+            )
+            .unwrap();
+            let result = basis.solve_reliable_with_policy(
+                &array![0.1, 0.2],
+                direction,
+                ReliabilityPolicy {
+                    max_refinements: 3,
+                    forward_error_limit: 8.881874e-11,
+                },
+            );
+            assert!(result.is_err());
+            let diagnostics = basis.last_reliability().unwrap();
+            assert!(
+                diagnostics.events.iter().any(|e| e.contains("stagnated"))
+                    || diagnostics.failure.as_ref().unwrap().contains("stagnated")
+            );
+            assert!(diagnostics.refinements <= 3);
+            assert_eq!(diagnostics.refactorizations, 1);
+        }
+    }
+
+    #[test]
+    fn test_reliable_scaled_basis_after_eta_and_fresh_rejects_singular_candidates() {
+        use basis_probe::scaling::{ScaledBasis, Scaling};
+        use basis_probe::{Direction, RecoveryPolicy};
+        for max_updates in [1, 8] {
+            let mut basis = ScaledBasis::factor(
+                array![[4., 0.], [2., 3.]],
+                Scaling::new(array![0.1, 0.3], array![0.7, 0.9]).unwrap(),
+                RecoveryPolicy {
+                    max_updates,
+                    ..RecoveryPolicy::default()
+                },
+            )
+            .unwrap();
+            basis.replace_column(1, &array![1., 3.]).unwrap();
+            assert!(basis.replace_column(1, &array![4., 2.]).is_err());
+            for (direction, rhs) in [
+                (Direction::Normal, array![6., 8.]),
+                (Direction::Transpose, array![8., 7.]),
+            ] {
+                let answer = basis.solve_reliable(&rhs, direction).unwrap();
+                assert!(
+                    (&answer.values - &array![1., 2.])
+                        .iter()
+                        .all(|v| v.abs() < 1e-10)
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn test_reliable_scaled_basis_failed_requests_retain_diagnostics_and_allow_continuation() {
+        use basis_probe::scaling::{ScaledBasis, Scaling};
+        use basis_probe::{Direction, RecoveryPolicy};
+        let mut basis = ScaledBasis::factor(
+            array![[1e-308]],
+            Scaling::new(array![1.], array![1.]).unwrap(),
+            RecoveryPolicy::default(),
+        )
+        .unwrap();
+        for direction in [Direction::Normal, Direction::Transpose] {
+            assert!(basis.solve_reliable(&array![f64::NAN], direction).is_err());
+            assert_eq!(basis.last_reliability().unwrap().refactorizations, 0);
+            assert!(basis.solve_reliable(&array![10.], direction).is_err());
+            let diagnostics = basis.last_reliability().unwrap();
+            assert_eq!(diagnostics.refactorizations, 1);
+            assert_eq!(diagnostics.refinements, 0);
+            assert!(diagnostics.failure.as_ref().unwrap().contains("nonfinite"));
+            let answer = basis.solve_reliable(&array![1e-308], direction).unwrap();
+            assert!((answer.values[0] - 1.).abs() < 1e-10);
+        }
+    }
+
+    #[test]
+    fn test_reliable_scaled_basis_recovers_eta_overflow_once_in_both_directions() {
+        use basis_probe::scaling::{ScaledBasis, Scaling};
+        use basis_probe::{Direction, RecoveryPolicy};
+        for (initial, current, rhs, expected, direction) in [
+            (
+                1e-100,
+                1e100,
+                array![1e250, 1e100],
+                array![1e150, 1.],
+                Direction::Normal,
+            ),
+            (
+                1e100,
+                1e-100,
+                array![1e150, 1e-100],
+                array![1e250, 1.],
+                Direction::Transpose,
+            ),
+        ] {
+            let mut basis = ScaledBasis::factor(
+                array![[initial, 0.], [0., initial]],
+                Scaling::new(array![1., 1.], array![1., 1.]).unwrap(),
+                RecoveryPolicy::default(),
+            )
+            .unwrap();
+            basis.replace_column(0, &array![current, 0.]).unwrap();
+            basis.replace_column(1, &array![0., current]).unwrap();
+            let answer = basis.solve_reliable(&rhs, direction).unwrap();
+            assert_eq!(
+                answer.diagnostics.refactorizations, 1,
+                "{direction:?}: {:?}",
+                answer.diagnostics
+            );
+            assert!(
+                (&answer.values - &expected)
+                    .iter()
+                    .fold(0_f64, |m, v| m.max(v.abs()))
+                    / expected.iter().fold(1_f64, |m, v| m.max(v.abs()))
+                    <= 1e-10
+            );
+            assert_eq!(answer.diagnostics.refinements, 0);
+        }
+    }
+
+    #[test]
+    fn test_reliable_scaled_basis_policy_cannot_loosen_limits_or_unbound_retries() {
+        use basis_probe::scaling::{ReliabilityPolicy, ScaledBasis, Scaling};
+        use basis_probe::{Direction, RecoveryPolicy};
+        let mut basis = ScaledBasis::factor(
+            array![[1.]],
+            Scaling::new(array![1.], array![1.]).unwrap(),
+            RecoveryPolicy::default(),
+        )
+        .unwrap();
+        for policy in [
+            ReliabilityPolicy {
+                max_refinements: 6,
+                ..ReliabilityPolicy::default()
+            },
+            ReliabilityPolicy {
+                forward_error_limit: 1e-9,
+                ..ReliabilityPolicy::default()
+            },
+            ReliabilityPolicy {
+                forward_error_limit: f64::NAN,
+                ..ReliabilityPolicy::default()
+            },
+        ] {
+            assert!(
+                basis
+                    .solve_reliable_with_policy(&array![1.], Direction::Normal, policy)
+                    .is_err()
+            );
+            assert_eq!(basis.last_reliability().unwrap().refactorizations, 0);
+        }
+        assert_eq!(
+            basis
+                .solve_reliable(&array![1.], Direction::Normal)
+                .unwrap()
+                .values[0],
+            1.
+        );
+    }
+
+    #[test]
+    fn test_reliable_scaled_basis_preserves_tight_original_backward_limit() {
+        use basis_probe::scaling::{ScaledBasis, Scaling};
+        use basis_probe::{Direction, RecoveryPolicy};
+        let mut basis = ScaledBasis::factor(
+            array![[3.]],
+            Scaling::new(array![1.], array![1.]).unwrap(),
+            RecoveryPolicy {
+                backward_error_limit: 0.,
+                ..RecoveryPolicy::default()
+            },
+        )
+        .unwrap();
+        for direction in [Direction::Normal, Direction::Transpose] {
+            // 3 * rounded(1/3) rounds to one in ordinary f64 arithmetic;
+            // the compensated original-equation residual still detects error.
+            assert!(basis.solve_reliable(&array![1.], direction).is_err());
+            assert!(!basis.last_reliability().unwrap().steps.is_empty());
+            assert!(
+                basis
+                    .last_reliability()
+                    .unwrap()
+                    .steps
+                    .iter()
+                    .all(|s| s.backward_error > 0.)
+            );
+            let answer = basis.solve_reliable(&array![3.], direction).unwrap();
+            assert_eq!(answer.backward_error, 0.);
+            assert_eq!(answer.values[0], 1.);
+        }
+    }
 }

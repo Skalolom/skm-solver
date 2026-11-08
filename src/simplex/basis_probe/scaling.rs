@@ -10,6 +10,9 @@ use super::{
 use ndarray::{Array1, Array2};
 use std::time::{Duration, Instant};
 
+mod reliability;
+pub use reliability::{ReliabilityDiagnostics, ReliabilityPolicy, ReliableSolveReport};
+
 #[derive(Clone)]
 pub struct Scaling {
     rows: Array1<f64>,
@@ -146,6 +149,7 @@ pub struct ScaledBasis {
     scaling: Scaling,
     inner: RecoveringBasis,
     backward_error_limit: f64,
+    last_reliability: Option<ReliabilityDiagnostics>,
     pub initial_scaling_time: Duration,
     pub initial_original_preflight_time: Duration,
 }
@@ -198,11 +202,14 @@ impl ScaledBasis {
             scaling,
             inner,
             backward_error_limit: policy.backward_error_limit,
+            last_reliability: None,
             initial_scaling_time,
             initial_original_preflight_time,
         })
     }
 
+    /// Historical backward-error-only request used by the ticket-05 probe.
+    /// Use `solve_reliable` to apply the ticket-06 experimental forward gate.
     pub fn solve(
         &mut self,
         rhs: &Array1<f64>,

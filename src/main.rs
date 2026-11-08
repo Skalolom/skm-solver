@@ -1,3 +1,4 @@
+mod reliability_probe;
 mod simplex;
 
 use crate::simplex::basis_probe::scaling::{ScaledBasis, Scaling, ScalingMode};
@@ -594,6 +595,12 @@ fn run_basis_benchmark() -> bool {
 }
 
 fn main() {
+    if std::env::args().nth(1).as_deref() == Some("--basis-reliability-probe") {
+        if !reliability_probe::run() {
+            std::process::exit(1);
+        }
+        return;
+    }
     if std::env::args().nth(1).as_deref() == Some("--basis-scaling-probe") {
         if !run_scaling_probe() {
             std::process::exit(1);
