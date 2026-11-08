@@ -27,6 +27,9 @@ def main(path):
     opener = gzip.open if path.endswith(".gz") else open
     with opener(path, "rt") as source:
         lines = list(source)
+    study = next(fields(line)["study"] for line in lines if line.startswith("SUMMARY "))
+    multi_start = study in {"sparse-safeguards-v2", "conditioning-v1", "foundation-v2-conditioning-v1"}
+    assert multi_start or study in {"sparse-safeguards-v1", "foundation-v2"}, "unknown study policy"
     events = {}
     references = {}
     summaries = []
@@ -49,9 +52,9 @@ def main(path):
             assert row["oracle"] != "Some(false)", row
             n = int(row["n"])
             operational = row["mode"] == "Operational"
-            bound = {"factor": 22 if operational else 2*n+4,
-                     "replace": 45 if operational else 4*n+9,
-                     "solve": 29 if operational else 2*n+11}[row["kind"]]
+            bound = {"factor": (70 if multi_start else 22) if operational else 2*n+4,
+                     "replace": (141 if multi_start else 45) if operational else 4*n+9,
+                     "solve": (77 if multi_start else 29) if operational else 2*n+11}[row["kind"]]
             assert int(row["raw_solves"]) <= bound, row
             assert int(row["refactor_attempts"]) <= 1 and int(row["refinements"]) <= 3, row
             if operational:
@@ -141,10 +144,14 @@ def main(path):
     condition = float(matrix_norm * inverse_norm)
     op = events["estimator-blind-spot", "0", "Operational"]
     ex = events["estimator-blind-spot", "0", "Exhaustive"]
-    assert op["outcome"] == "Accepted" and ex["outcome"] == "NumericalFailure"
-    assert float(op["condition0"]) < 4e5 < condition and condition > 4.9e5
+    assert ex["outcome"] == "NumericalFailure" and condition > 4.9e5
+    if multi_start:
+        assert op["outcome"] == "NumericalFailure" and float(op["condition0"]) > 4.9e5
+    else:
+        assert op["outcome"] == "Accepted" and float(op["condition0"]) < 4e5
     assert abs(float(ex["condition0"]) / condition - 1.) <= 1e-10
-    print(f"MISSED_GATE case=estimator-blind-spot exact_supplied_condition={condition:.9e} "
+    prefix = f"CONDITION_GATE policy={study}" if multi_start else "MISSED_GATE"
+    print(f"{prefix} case=estimator-blind-spot exact_supplied_condition={condition:.9e} "
           f"operational_estimate={float(op['condition0']):.9e} exhaustive_estimate={float(ex['condition0']):.9e}")
 
     counts = collections.Counter((r["mode"], r["kind"], r["outcome"]) for r in events.values())

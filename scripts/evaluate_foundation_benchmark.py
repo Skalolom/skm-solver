@@ -36,7 +36,7 @@ def spread(values):
     return f"{statistics.median(values):.6f}[{min(values):.6f},{max(values):.6f}]"
 
 
-def analyze_trial(header, end, lines, temp, samples, signatures):
+def analyze_trial(header, end, lines, temp, samples, signatures, expected_study="foundation-v2"):
     temp.write_text("".join(lines))
     check = io.StringIO()
     with contextlib.redirect_stdout(check):
@@ -55,7 +55,7 @@ def analyze_trial(header, end, lines, temp, samples, signatures):
         elif line.startswith("SUMMARY "):
             summary = fields(line)
     assert observations.keys() == events.keys(), "missing benchmark observations"
-    assert summary is not None and summary["study"] == "foundation-v2"
+    assert summary is not None and summary["study"] == expected_study
     first = next(iter(events.values()))
     assert first["mode"] == ("Exhaustive" if header["reverse_modes"] == "true" else "Operational")
     grouped = collections.defaultdict(list)
@@ -146,7 +146,7 @@ def main(path):
                 elif line.startswith("TRIAL_END "):
                     end = fields(line)
                     assert current is not None and current["id"] == end["id"], "trial boundary mismatch"
-                    summaries.append(analyze_trial(current, end, trial_lines, temp, samples, signatures))
+                    summaries.append(analyze_trial(current, end, trial_lines, temp, samples, signatures, study["version"]))
                     current = None
                 elif line.startswith("STRONG_CONTROL "): controls.append(fields(line))
                 elif line.startswith("STUDY_END "): study_end = fields(line)
@@ -154,7 +154,7 @@ def main(path):
                 elif line.startswith("HOST_MEMORY_"): print(line.strip())
                 elif current is not None: trial_lines.append(line)
     assert current is None and metadata is not None and study is not None and study_end is not None
-    assert metadata["study"] == study["version"] == study_end["version"] == "foundation-v2"
+    assert metadata["study"] == study["version"] == study_end["version"] in {"foundation-v2", "foundation-v2-conditioning-v1"}
     caps = list(map(int, study["caps"].split(","))); warmups = int(study["warmups"]); repeats = int(study["repeats"])
     assert caps == [1, 4, 8, 16] and warmups == 2 and repeats == 5
     assert len(headers) == int(study_end["trials"]) == (warmups+repeats)*len(caps)

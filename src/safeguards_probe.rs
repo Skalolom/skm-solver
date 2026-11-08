@@ -2,7 +2,9 @@
 //! the integrated sparse seam, with exact supplied-system references offline.
 
 use crate::simplex::basis_probe::scaling::safeguards::{
-    CheckMode, SafeguardDiagnostics, SafeguardPolicy, SafeguardStorageStats, SafeguardedBasis,
+    CheckMode, OPERATIONAL_FACTOR_SOLVES, OPERATIONAL_REPLACEMENT_SOLVES,
+    OPERATIONAL_REQUEST_SOLVES, SafeguardDiagnostics, SafeguardPolicy, SafeguardStorageStats,
+    SafeguardedBasis,
 };
 use crate::simplex::basis_probe::scaling::{ReliabilityPolicy, Scaling, ScalingMode};
 use crate::simplex::basis_probe::{Direction, RecoveryPolicy};
@@ -200,6 +202,17 @@ impl Counts {
             e.oracle_time.as_nanos(),
             e.error
         );
+        for (direction, searches) in ["Normal", "Transpose"]
+            .into_iter()
+            .zip(&d.inverse_norm_searches)
+        {
+            for (search, value) in searches.iter().enumerate() {
+                println!(
+                    "SEARCH case={} op={} mode={:?} direction={direction} search={search} inverse_norm={value:e} heuristic=true",
+                    e.case, e.op, e.mode
+                );
+            }
+        }
         for (step, s) in d.steps.iter().enumerate() {
             println!(
                 "STEP case={} op={} mode={:?} step={step} fresh={} residual={:e} backward={:e} condition={:e} forward={:e}",
@@ -975,35 +988,122 @@ fn blind_spot(counts: &mut Counts) {
                 mode,
                 ..SafeguardPolicy::default()
             },
-            Some(mode == CheckMode::Operational),
+            Some(false),
             counts,
         );
-        run.known_requests(
-            &array![1., -2., 3., -1., 0.5],
-            if mode == CheckMode::Operational {
-                Some(true)
-            } else {
-                None
-            },
-        );
+        run.known_requests(&array![1., -2., 3., -1., 0.5], None);
     }
+}
+
+/// Independent permutations/transpose variants and both sides of the unchanged
+/// condition*EPSILON threshold. The leading inverse has infinity norm 15;
+/// the offline evaluator checks that against the actual rounded matrix.
+fn conditioning_family(counts: &mut Counts) {
+    // Sequence counterpart: accept an eta, refactor at the cap, reject a
+    // high-condition candidate, then solve against the still-accepted basis.
+    for mode in counts.modes() {
+        let base = array![
+            [49. / 267., 3. / 89., -127. / 1068., 1. / 534., 0.],
+            [-46. / 267., -1. / 89., -17. / 1068., 59. / 534., 0.],
+            [-5. / 89., -10. / 89., -27. / 356., -11. / 178., 0.],
+            [-8. / 89., -16. / 89., 7. / 89., 9. / 89., 0.],
+            [0., 0., 0., 0., 20_000.],
+        ];
+        let mut run = Run::new(
+            "condition-replacement",
+            equations(&base),
+            Scaling::new(Array1::ones(5), Array1::ones(5)).unwrap(),
+            SafeguardPolicy {
+                mode,
+                recovery: RecoveryPolicy {
+                    max_updates: 2,
+                    ..RecoveryPolicy::default()
+                },
+                ..SafeguardPolicy::default()
+            },
+            Some(true),
+            counts,
+        );
+        run.known_requests(&array![1., -2., 3., -1., 0.5], Some(true));
+        for (diagonal, expected) in [(20_001., true), (30_000., true), (100_000. / 3., false)] {
+            run.replace(4, &[4], &[diagonal], Some(expected));
+            run.known_requests(&array![1., -2., 3., -1., 0.5], Some(true));
+        }
+    }
+    for (level, diagonal) in [20_000., 30_000., 30_200., 100_000. / 3.]
+        .into_iter()
+        .enumerate()
+    {
+        let base = array![
+            [49. / 267., 3. / 89., -127. / 1068., 1. / 534., 0.],
+            [-46. / 267., -1. / 89., -17. / 1068., 59. / 534., 0.],
+            [-5. / 89., -10. / 89., -27. / 356., -11. / 178., 0.],
+            [-8. / 89., -16. / 89., 7. / 89., 9. / 89., 0.],
+            [0., 0., 0., 0., diagonal],
+        ];
+        for row_shift in 0..5 {
+            for column_shift in 0..5 {
+                for transposed in [false, true] {
+                    let matrix = Array2::from_shape_fn((5, 5), |(i, j)| {
+                        let (i, j) = ((i + row_shift) % 5, (j + column_shift) % 5);
+                        if transposed {
+                            base[[j, i]]
+                        } else {
+                            base[[i, j]]
+                        }
+                    });
+                    let name = format!(
+                        "condition-level{level}-row{row_shift}-col{column_shift}-transpose{transposed}"
+                    );
+                    for mode in counts.modes() {
+                        let expected = diagonal <= 30_000.;
+                        let mut run = Run::new(
+                            &name,
+                            equations(&matrix),
+                            Scaling::new(Array1::ones(5), Array1::ones(5)).unwrap(),
+                            SafeguardPolicy {
+                                mode,
+                                ..SafeguardPolicy::default()
+                            },
+                            Some(expected),
+                            counts,
+                        );
+                        run.known_requests(
+                            &array![1., -2., 3., -1., 0.5],
+                            if expected { Some(true) } else { None },
+                        );
+                    }
+                }
+            }
+        }
+    }
+}
+
+pub fn conditioning() -> bool {
+    faer::set_global_parallelism(faer::Par::Seq);
+    println!(
+        "EXPERIMENTAL conditioning-v1 faer=0.24.4 precision=f64 threads=1 starts=4 estimator_pairs=4 seed=243f6a8885a308d3 factor_bound={OPERATIONAL_FACTOR_SOLVES} replacement_bound={OPERATIONAL_REPLACEMENT_SOLVES} request_bound={OPERATIONAL_REQUEST_SOLVES} target={}-{} backward_limit=1e-12 forward_limit=1e-10 corrections=3",
+        std::env::consts::ARCH,
+        std::env::consts::OS
+    );
+    run_suite(None, true)
 }
 
 pub fn run() -> bool {
     faer::set_global_parallelism(faer::Par::Seq);
     println!(
-        "EXPERIMENTAL sparse-safeguards-v1 faer=0.24.4 f64 threads=1 target={}-{} backward_limit=1e-12 forward_limit=1e-10 corrections=3 estimator_pairs=4",
+        "EXPERIMENTAL sparse-safeguards-v2 faer=0.24.4 f64 threads=1 target={}-{} backward_limit=1e-12 forward_limit=1e-10 corrections=3 estimator_pairs=4 estimator_starts=4",
         std::env::consts::ARCH,
         std::env::consts::OS
     );
-    run_suite(None)
+    run_suite(None, false)
 }
 
 pub(crate) fn benchmark_trial(profile: BenchmarkTrial) -> bool {
-    run_suite(Some(profile))
+    run_suite(Some(profile), false)
 }
 
-fn run_suite(profile: Option<BenchmarkTrial>) -> bool {
+fn run_suite(profile: Option<BenchmarkTrial>, include_family: bool) -> bool {
     let mut counts = Counts {
         profile,
         expectations: true,
@@ -1013,6 +1113,9 @@ fn run_suite(profile: Option<BenchmarkTrial>) -> bool {
     larger(&mut counts);
     stress(&mut counts);
     blind_spot(&mut counts);
+    if include_family {
+        conditioning_family(&mut counts);
+    }
     let mut disagreements = 0;
     for ((case, op), pair) in &counts.pairs {
         assert!(pair.iter().all(Option::is_some), "missing paired mode");
@@ -1038,10 +1141,12 @@ fn run_suite(profile: Option<BenchmarkTrial>) -> bool {
     }
     println!(
         "SUMMARY study={} events={} accepted={} numerical_failures={} unavailable={} accepted_solves={} oracle_failures={} mode_disagreements={disagreements} value_disagreements={value_disagreements} scenario_expectations={}",
-        if profile.is_some() {
-            "foundation-v2"
+        if include_family {
+            "conditioning-v1"
+        } else if profile.is_some() {
+            "foundation-v2-conditioning-v1"
         } else {
-            "sparse-safeguards-v1"
+            "sparse-safeguards-v2"
         },
         counts.accepted + counts.failed + counts.unavailable,
         counts.accepted,

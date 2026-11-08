@@ -598,6 +598,12 @@ fn run_basis_benchmark() -> bool {
 }
 
 fn main() {
+    if std::env::args().nth(1).as_deref() == Some("--basis-conditioning-probe") {
+        if !safeguards_probe::conditioning() {
+            std::process::exit(1);
+        }
+        return;
+    }
     if std::env::args().nth(1).as_deref() == Some("--basis-foundation-benchmark") {
         if !foundation_benchmark::run() {
             std::process::exit(1);

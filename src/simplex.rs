@@ -202,7 +202,10 @@ mod tests {
                 if mode == CheckMode::Exhaustive { 6 } else { 0 }
             );
             if mode == CheckMode::Operational {
-                assert!(initial.raw_solves <= 22);
+                assert!(
+                    initial.raw_solves
+                        <= basis_probe::scaling::safeguards::OPERATIONAL_FACTOR_SOLVES
+                );
             }
             for (direction, rhs) in [
                 (Direction::Normal, array![-4., 9., 12.]),
@@ -352,7 +355,7 @@ mod tests {
                 assert!(
                     failed.diagnostics.raw_solves
                         <= if mode == CheckMode::Operational {
-                            29
+                            basis_probe::scaling::safeguards::OPERATIONAL_REQUEST_SOLVES
                         } else {
                             15
                         }
@@ -620,7 +623,10 @@ mod tests {
             };
             let mut operational =
                 SafeguardedBasis::factor(original.clone(), scaling.clone(), policy).unwrap();
-            assert!(operational.last_diagnostics().raw_solves <= 22);
+            assert!(
+                operational.last_diagnostics().raw_solves
+                    <= basis_probe::scaling::safeguards::OPERATIONAL_FACTOR_SOLVES
+            );
             let mut exhaustive = SafeguardedBasis::factor(
                 original.clone(),
                 scaling.clone(),
@@ -673,8 +679,7 @@ mod tests {
     }
 
     #[test]
-    fn test_safeguarded_sparse_retains_condition_estimator_missed_rejection() {
-        use basis_probe::Direction;
+    fn test_safeguarded_sparse_rejects_retained_condition_counterexample() {
         use basis_probe::scaling::Scaling;
         use basis_probe::scaling::safeguards::{CheckMode, SafeguardPolicy, SafeguardedBasis};
         use basis_probe::storage::SparseColumns;
@@ -727,12 +732,13 @@ mod tests {
         }
         let original = SparseColumns::from_csc(5, &offsets, &rows, &values).unwrap();
         let scaling = Scaling::new(Array1::ones(5), Array1::ones(5)).unwrap();
-        let mut operational = SafeguardedBasis::factor(
+        let operational = SafeguardedBasis::factor(
             original.clone(),
             scaling.clone(),
             SafeguardPolicy::default(),
         )
-        .unwrap();
+        .err()
+        .expect("operational conditioning gate must reject the retained counterexample");
         let exhaustive = SafeguardedBasis::factor(
             original,
             scaling,
@@ -743,26 +749,162 @@ mod tests {
         )
         .err()
         .unwrap();
-        assert!(operational.last_diagnostics().conditions[0].unwrap() < 4e5);
+        assert!(operational.diagnostics.conditions[0].unwrap() > 4.9e5);
         assert!(exhaustive.diagnostics.conditions[0].unwrap() > 4.9e5);
-        let known = array![1., -2., 3., -1., 0.5];
-        for direction in [Direction::Normal, Direction::Transpose] {
-            let rhs = match direction {
-                Direction::Normal => matrix.dot(&known),
-                Direction::Transpose => matrix.t().dot(&known),
-            };
-            let report = operational.solve(&rhs, direction).unwrap();
-            assert!(
-                crate::independent_accuracy(
-                    &matrix,
-                    direction,
-                    &rhs,
-                    &known,
-                    &report.values,
-                    1e-12
-                )
-                .is_ok()
-            );
+        assert_eq!(operational.diagnostics.exhaustive_solves, 0);
+    }
+
+    #[test]
+    fn test_safeguarded_sparse_conditioning_permutations_and_thresholds() {
+        use basis_probe::Direction;
+        use basis_probe::scaling::Scaling;
+        use basis_probe::scaling::safeguards::{SafeguardPolicy, SafeguardedBasis};
+        use basis_probe::storage::SparseColumns;
+        // Independently known inverse leading block has infinity norm 15.
+        // Permuting rows/columns preserves infinity norms; transposition swaps
+        // the normal/transpose gates. The fifth diagonal controls the norm.
+        for diagonal in [20_000., 30_000., 30_200., 100_000. / 3.] {
+            let base = array![
+                [49. / 267., 3. / 89., -127. / 1068., 1. / 534., 0.],
+                [-46. / 267., -1. / 89., -17. / 1068., 59. / 534., 0.],
+                [-5. / 89., -10. / 89., -27. / 356., -11. / 178., 0.],
+                [-8. / 89., -16. / 89., 7. / 89., 9. / 89., 0.],
+                [0., 0., 0., 0., diagonal],
+            ];
+            for row_shift in 0..5 {
+                for column_shift in 0..5 {
+                    for transposed in [false, true] {
+                        let matrix = Array2::from_shape_fn((5, 5), |(i, j)| {
+                            let (i, j) = ((i + row_shift) % 5, (j + column_shift) % 5);
+                            if transposed {
+                                base[[j, i]]
+                            } else {
+                                base[[i, j]]
+                            }
+                        });
+                        let mut offsets = vec![0];
+                        let mut rows = Vec::new();
+                        let mut values = Vec::new();
+                        for column in matrix.columns() {
+                            for (i, &v) in column.iter().enumerate() {
+                                if v != 0. {
+                                    rows.push(i);
+                                    values.push(v);
+                                }
+                            }
+                            offsets.push(rows.len());
+                        }
+                        let result = SafeguardedBasis::factor(
+                            SparseColumns::from_csc(5, &offsets, &rows, &values).unwrap(),
+                            Scaling::new(Array1::ones(5), Array1::ones(5)).unwrap(),
+                            SafeguardPolicy::default(),
+                        );
+                        if diagonal > 30_000. {
+                            assert!(
+                                result.is_err(),
+                                "missed conditioning gate: diagonal={diagonal} row={row_shift} col={column_shift} transpose={transposed}"
+                            );
+                        } else {
+                            let mut basis = result.unwrap();
+                            let known = array![1., -2., 3., -1., 0.5];
+                            for direction in [Direction::Normal, Direction::Transpose] {
+                                let rhs = match direction {
+                                    Direction::Normal => matrix.dot(&known),
+                                    Direction::Transpose => matrix.t().dot(&known),
+                                };
+                                let report = basis.solve(&rhs, direction).unwrap();
+                                assert!(
+                                    crate::independent_accuracy(
+                                        &matrix,
+                                        direction,
+                                        &rhs,
+                                        &known,
+                                        &report.values,
+                                        1e-12
+                                    )
+                                    .is_ok()
+                                );
+                                assert!(report.forward_indicator <= 1e-10);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn test_safeguarded_sparse_conditioning_rejection_keeps_accepted_basis() {
+        use basis_probe::scaling::Scaling;
+        use basis_probe::scaling::safeguards::{
+            OPERATIONAL_REPLACEMENT_SOLVES, SafeguardPolicy, SafeguardedBasis,
+        };
+        use basis_probe::storage::SparseColumns;
+        use basis_probe::{Direction, RecoveryPolicy, RefactorTrigger};
+        let mut matrix = array![
+            [49. / 267., 3. / 89., -127. / 1068., 1. / 534., 0.],
+            [-46. / 267., -1. / 89., -17. / 1068., 59. / 534., 0.],
+            [-5. / 89., -10. / 89., -27. / 356., -11. / 178., 0.],
+            [-8. / 89., -16. / 89., 7. / 89., 9. / 89., 0.],
+            [0., 0., 0., 0., 20_000.],
+        ];
+        let mut offsets = vec![0];
+        let mut rows = Vec::new();
+        let mut values = Vec::new();
+        for column in matrix.columns() {
+            for (i, &v) in column.iter().enumerate() {
+                if v != 0. {
+                    rows.push(i);
+                    values.push(v);
+                }
+            }
+            offsets.push(rows.len());
+        }
+        let mut basis = SafeguardedBasis::factor(
+            SparseColumns::from_csc(5, &offsets, &rows, &values).unwrap(),
+            Scaling::new(Array1::ones(5), Array1::ones(5)).unwrap(),
+            SafeguardPolicy {
+                recovery: RecoveryPolicy {
+                    max_updates: 2,
+                    ..RecoveryPolicy::default()
+                },
+                ..SafeguardPolicy::default()
+            },
+        )
+        .unwrap();
+        for (diagonal, accepted) in [(20_001., true), (30_000., true), (100_000. / 3., false)] {
+            let result = basis.replace_sparse_column(4, &[4], &[diagonal]);
+            if accepted {
+                let d = result.unwrap();
+                if diagonal == 30_000. {
+                    assert_eq!(d.trigger, Some(RefactorTrigger::UpdateLimit));
+                }
+                matrix[[4, 4]] = diagonal;
+            } else {
+                let failure = result.unwrap_err();
+                assert_eq!(failure.diagnostics.refactor_attempts, 1);
+                assert_eq!(failure.diagnostics.exhaustive_solves, 0);
+                assert!(failure.diagnostics.raw_solves <= OPERATIONAL_REPLACEMENT_SOLVES);
+            }
+            let known = array![1., -2., 3., -1., 0.5];
+            for direction in [Direction::Normal, Direction::Transpose] {
+                let rhs = match direction {
+                    Direction::Normal => matrix.dot(&known),
+                    Direction::Transpose => matrix.t().dot(&known),
+                };
+                let report = basis.solve(&rhs, direction).unwrap();
+                assert!(
+                    crate::independent_accuracy(
+                        &matrix,
+                        direction,
+                        &rhs,
+                        &known,
+                        &report.values,
+                        1e-12
+                    )
+                    .is_ok()
+                );
+            }
         }
     }
 

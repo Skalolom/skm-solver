@@ -7,6 +7,14 @@ use crate::simplex::basis_probe::{Basis, Direction, PhaseTimes, RecoveryPolicy, 
 use ndarray::Array1;
 use std::time::{Duration, Instant};
 
+/// Fixed multi-start search budget, independent of basis dimension.
+pub const ESTIMATOR_STARTS: usize = 4;
+pub const ESTIMATOR_PAIRS: usize = 4;
+pub const OPERATIONAL_FACTOR_SOLVES: usize = 4 + 2 * (2 * ESTIMATOR_STARTS * ESTIMATOR_PAIRS + 1);
+pub const OPERATIONAL_REPLACEMENT_SOLVES: usize = 2 * OPERATIONAL_FACTOR_SOLVES + 1;
+/// Two request attempts and five shared corrections, plus fresh basis checks.
+pub const OPERATIONAL_REQUEST_SOLVES: usize = OPERATIONAL_FACTOR_SOLVES + 7;
+
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum CheckMode {
     #[default]
@@ -30,7 +38,11 @@ pub struct SafeguardDiagnostics {
     pub raw_solves: usize,
     pub exhaustive_solves: usize,
     pub refinements: usize,
+    /// Direction-specific heuristic condition estimates, not certified bounds.
     pub conditions: [Option<f64>; 2],
+    /// Completed search results in direction order; repeated groups are retries.
+    /// These are heuristic lower estimates, never certified upper bounds.
+    pub inverse_norm_searches: [Vec<f64>; 2],
     pub forward_indicator: Option<f64>,
     pub events: Vec<String>,
     pub steps: Vec<SafeguardStep>,
@@ -74,6 +86,7 @@ pub struct SafeguardSolveReport {
     pub values: Array1<f64>,
     pub residual_inf: f64,
     pub backward_error: f64,
+    /// Heuristic screening indicator; passing it is not an accuracy certificate.
     pub forward_indicator: f64,
     pub diagnostics: SafeguardDiagnostics,
 }
@@ -286,9 +299,26 @@ fn metrics(
     result
 }
 
-/// Hager-style one-norm iteration on A^-T estimates ||A^-1||inf. Four
-/// paired steps plus an alternating-ramp probe: at most nine raw solves.
-/// It is a lower estimate in exact arithmetic, not an upper error bound.
+/// SplitMix64 supplies reproducible sign starts, independent of matrix values.
+/// A constant seed is independent of matrix values; no runtime randomness or
+/// fixture-specific reseeding is used.
+fn sign_start(n: usize, start: usize) -> Array1<f64> {
+    let mut state = 0x243f_6a88_85a3_08d3_u64 ^ start as u64;
+    Array1::from_iter((0..n).map(|_| {
+        state = state.wrapping_add(0x9e37_79b9_7f4a_7c15);
+        let mut bits = state;
+        bits = (bits ^ (bits >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+        bits = (bits ^ (bits >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+        bits ^= bits >> 31;
+        (if bits >> 63 == 0 { 1. } else { -1. }) / n as f64
+    }))
+}
+
+/// Four scalar Hager-style searches on A^-T, each at most four paired
+/// iterations, followed by the historical ramp. This is not the block
+/// Higham-Tisseur algorithm: starts are independent, and solves are scalar.
+/// The maximum remains a lower estimate in exact arithmetic, not a bound on
+/// forward error. Multiple starts reduce one-start blind spots, not all misses.
 fn estimate_inverse(
     basis: &Basis<SparseColumns>,
     scaling: &Scaling,
@@ -296,24 +326,35 @@ fn estimate_inverse(
     d: &mut SafeguardDiagnostics,
 ) -> Result<f64, String> {
     let n = basis.matrix.nrows();
-    let mut x = Array1::from_elem(n, 1. / n as f64);
     let mut estimate = 0_f64;
-    let mut previous = None;
-    for _ in 0..4 {
-        let y = raw_solve(basis, scaling, &x, transpose(direction), d)?;
-        let next = y.iter().map(|v| v.abs()).sum::<f64>();
-        estimate = estimate.max(next);
-        let signs = y.mapv(|v| if v < 0. { -1. } else { 1. });
-        let z = raw_solve(basis, scaling, &signs, direction, d)?;
-        let j = (0..n)
-            .max_by(|&i, &j| z[i].abs().total_cmp(&z[j].abs()))
-            .unwrap();
-        if previous == Some(j) || z[j].abs() <= z.dot(&x) {
-            break;
+    for start in 0..ESTIMATOR_STARTS {
+        let mut x = if start == 0 {
+            Array1::from_elem(n, 1. / n as f64)
+        } else {
+            sign_start(n, start)
+        };
+        let mut best = 0_f64;
+        let mut previous = None;
+        for _ in 0..ESTIMATOR_PAIRS {
+            let y = raw_solve(basis, scaling, &x, transpose(direction), d)?;
+            best = best.max(y.iter().map(|v| v.abs()).sum::<f64>());
+            let signs = y.mapv(|v| if v < 0. { -1. } else { 1. });
+            let z = raw_solve(basis, scaling, &signs, direction, d)?;
+            let j = (0..n)
+                .max_by(|&i, &j| z[i].abs().total_cmp(&z[j].abs()))
+                .unwrap();
+            if previous == Some(j) || z[j].abs() <= z.dot(&x) {
+                break;
+            }
+            previous = Some(j);
+            x.fill(0.);
+            x[j] = 1.;
         }
-        previous = Some(j);
-        x.fill(0.);
-        x[j] = 1.;
+        if !best.is_finite() || best <= 0. {
+            return Err("inverse-norm search is nonfinite or unusable".into());
+        }
+        d.inverse_norm_searches[index(direction)].push(best);
+        estimate = estimate.max(best);
     }
     let ramp =
         Array1::from_iter((0..n).map(|i| {
