@@ -21,6 +21,15 @@ fn bits(values: impl IntoIterator<Item = f64>) -> String {
         .join(",")
 }
 
+fn stop_fields(stop: &DiagnosticStop) -> (&'static str, Option<&str>) {
+    match stop {
+        DiagnosticStop::ComputedZero => ("ComputedZero", None),
+        DiagnosticStop::Stagnated => ("Stagnated", None),
+        DiagnosticStop::BudgetExhausted => ("BudgetExhausted", None),
+        DiagnosticStop::NumericalFailure(error) => ("NumericalFailure", Some(error.as_str())),
+    }
+}
+
 fn input(matrix: &Array2<f64>) -> SparseColumns {
     Equations {
         n: matrix.nrows(),
@@ -170,12 +179,7 @@ impl System<'_> {
             self.direction,
             budget,
         );
-        let (stop, error) = match &trial.stop {
-            DiagnosticStop::ComputedZero => ("ComputedZero", None),
-            DiagnosticStop::Stagnated => ("Stagnated", None),
-            DiagnosticStop::BudgetExhausted => ("BudgetExhausted", None),
-            DiagnosticStop::NumericalFailure(e) => ("NumericalFailure", Some(e.as_str())),
-        };
+        let (stop, error) = stop_fields(&trial.stop);
         counts.trials += 1;
         counts.candidates += usize::from(trial.candidate.is_some());
         let a = &trial.initial;
@@ -210,12 +214,7 @@ impl System<'_> {
                 .map_or_else(|| "none".into(), |v| bits(v.iter().copied()))
         );
         for (attempt, stop) in trial.attempt_stops.iter().enumerate() {
-            let (label, error) = match stop {
-                DiagnosticStop::ComputedZero => ("ComputedZero", None),
-                DiagnosticStop::Stagnated => ("Stagnated", None),
-                DiagnosticStop::BudgetExhausted => ("BudgetExhausted", None),
-                DiagnosticStop::NumericalFailure(e) => ("NumericalFailure", Some(e.as_str())),
-            };
+            let (label, error) = stop_fields(stop);
             println!(
                 "ATTEMPT case={} checkpoint={} scaling={scaling_name} direction={:?} budget={budget} attempt={attempt} fresh={} stop={label} error={error:?}",
                 self.case,

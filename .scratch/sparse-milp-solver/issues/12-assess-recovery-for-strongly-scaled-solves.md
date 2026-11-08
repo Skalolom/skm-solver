@@ -72,3 +72,9 @@ parent spec and ADRs are unchanged.
 The supported-case policy keeps operational checks mandatory and strong cases
 explicitly unsolved. Ticket 13 must assess the combined evidence and remaining
 online-reliability/input-sensitivity gate before LP-engine planning proceeds.
+
+Separate Standards and Spec reviews found no remaining issues. Independent
+review reproduced all exact-reference output and verified provenance, tables,
+counts, budgets and the supported-case policy. Consolidated the optional
+repeated stop formatting; refreshed evidence and timing rows match current
+sources, with all numerical/non-timing records unchanged.

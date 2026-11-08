@@ -198,12 +198,12 @@ Selected strong-system three-correction observations in microseconds, median
 
 | Scaling / direction | Startup total us | Initial LU us | Request total us | Original checks us | Corrections us | Fresh path us |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| None / Normal | 12.896[12.042,13.250] | 10.021[9.250,10.125] | 21.917[20.500,23.375] | 1.458[1.332,1.750] | 3.458[3.250,5.542] | 16.750[16.250,18.000] |
-| None / Transpose | 11.834[11.750,14.209] | 9.167[9.042,11.000] | 22.105[19.875,30.375] | 1.562[1.251,1.624] | 3.875[3.000,12.708] | 16.145[15.542,18.583] |
-| MaxNorm / Normal | 12.271[11.417,13.166] | 9.458[8.833,10.042] | 22.334[20.834,24.250] | 1.626[1.458,1.917] | 4.875[3.500,5.167] | 16.812[15.459,17.625] |
-| MaxNorm / Transpose | 12.334[11.667,13.958] | 9.500[9.000,10.750] | 22.000[21.375,25.208] | 1.626[1.541,1.792] | 4.625[3.458,5.208] | 16.646[15.917,18.583] |
-| Binary / Normal | 12.167[11.250,13.250] | 9.334[8.666,10.125] | 22.166[20.958,25.875] | 1.687[1.416,1.916] | 4.854[3.250,5.250] | 16.521[15.666,19.334] |
-| Binary / Transpose | 12.250[11.334,13.375] | 9.417[8.666,10.292] | 22.625[21.250,24.125] | 1.624[1.585,1.834] | 4.792[4.584,5.125] | 16.604[15.458,17.625] |
+| None / Normal | 12.500[11.792,13.250] | 9.688[9.084,10.084] | 22.458[21.291,22.500] | 1.584[1.416,1.626] | 3.583[3.250,5.292] | 17.459[16.084,17.833] |
+| None / Transpose | 12.375[11.792,13.750] | 9.521[8.917,10.417] | 21.375[19.625,23.875] | 1.417[1.250,1.750] | 3.812[2.959,5.124] | 16.521[15.792,17.417] |
+| MaxNorm / Normal | 12.541[11.583,12.667] | 9.604[8.875,9.792] | 22.521[20.041,24.167] | 1.792[1.416,1.833] | 4.749[3.292,5.500] | 16.458[15.875,17.334] |
+| MaxNorm / Transpose | 11.729[11.541,13.875] | 8.916[8.792,10.833] | 22.938[19.583,24.333] | 1.564[1.334,1.668] | 4.938[3.084,5.209] | 16.792[15.625,17.708] |
+| Binary / Normal | 12.646[11.667,13.083] | 9.771[8.917,9.959] | 23.166[21.084,27.000] | 1.730[1.458,1.916] | 5.168[3.250,5.541] | 17.251[15.833,20.167] |
+| Binary / Transpose | 12.291[11.667,12.708] | 9.459[8.834,10.000] | 22.541[21.666,23.750] | 1.584[1.498,1.710] | 4.833[4.666,5.251] | 16.458[15.792,17.209] |
 
 Startup time includes coefficient transformation, import, and initial LU, but
 excludes harness input construction and the separately recorded initial factor
@@ -220,7 +220,7 @@ initial rejection. Legacy replay and metadata costs are outside those timers.
 The child study total includes legacy controls, generation, selection, both
 operational modes, diagnostics and reporting; it excludes compilation and
 offline references. The separate complete offline evaluator process took
-3.331790 seconds, including input/history I/O, exact arithmetic,
+3.316580 seconds, including input/history I/O, exact arithmetic,
 checks and formatting. Its time is not part of the numerical request cost.
 No speedup or update-cap decision is drawn from these one-replay observations.
 
@@ -251,3 +251,13 @@ Typechecking, formatting, Clippy, the full `cargo test --locked` suite
 (**67 passed**), independent reference evaluation, historical-input matching,
 and missing-system/iterate/attempt and excess-correction negative checks pass.
 Only the pre-existing unused `Infeasible` warning remains.
+
+
+Separate Standards and Spec reviews found no remaining issues. Independent
+review reproduced the reference output, verified source/executable provenance,
+accuracy/cost tables and accounting, and confirmed the ticket's explicit
+unsupported-case completion branch. The optional repeated stop-label formatting
+was consolidated into one probe helper. After that cleanup, typecheck,
+formatting, Clippy and the refreshed complete release/reference replay pass;
+all non-timing numerical records are unchanged and final timing rows use that
+refreshed replay.
