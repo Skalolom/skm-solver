@@ -48,3 +48,9 @@ Validation: ten focused regressions, all 55 full-suite tests, typechecking,
 formatting, Clippy, all prior command expectations, exact reference/budget
 verification, and evaluator completeness guards pass. Standards and Spec review
 remain pending before completion.
+
+Review updates: probe operations use a typed event kind; shared scaling-factor
+selection and its temporary input conversion are now measured once per case.
+The refreshed evidence preserves all non-timing outcomes, and the evaluator
+verifies eleven shared setups and rejects missing setup records. Final
+Standards/Spec re-review is pending.

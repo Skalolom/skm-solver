@@ -31,8 +31,15 @@ def main(path):
     references = {}
     summaries = []
     values = []
+    setups = {}
     for line in lines:
-        if line.startswith("EVENT "):
+        if line.startswith("SETUP "):
+            row = fields(line)
+            assert row["case"] not in setups, "duplicate shared setup"
+            assert row["shared"] == "true"
+            assert int(row["setup_total_ns"]) >= int(row["factor_selection_ns"]) + int(row["selection_input_ns"])
+            setups[row["case"]] = row
+        elif line.startswith("EVENT "):
             row = fields(line)
             assert key(row) not in events, "duplicate event"
             events[key(row)] = row
@@ -59,6 +66,10 @@ def main(path):
             values.append(fields(line))
     assert len(summaries) == 1 and events, "missing or duplicate summary/events"
     summary = summaries[0]
+    # The versioned corpus selects factors for controls/larger cases once;
+    # named stress fixtures supply factors and snapshots reuse their control's.
+    selected_cases = {row["case"] for row in events.values() if row["kind"] == "factor" and "-snapshot" not in row["case"] and (row["case"].startswith(("cyclic-", "sparse-")) or row["case"] == "permuted-3")}
+    assert setups.keys() == selected_cases, "missing or extra shared factor selection"
     expected_refs = {k for k, row in events.items() if row["reference"] == "true"}
     assert expected_refs == references.keys(), "missing or extra reference records"
     pairs = collections.defaultdict(dict)
@@ -139,6 +150,9 @@ def main(path):
     counts = collections.Counter((r["mode"], r["kind"], r["outcome"]) for r in events.values())
     for (mode, kind, outcome), count in sorted(counts.items()):
         print(f"COUNT mode={mode} kind={kind} outcome={outcome} count={count}")
+    for case, row in sorted(setups.items()):
+        print(f"SETUP_COST case={case} shared=true selection_input_us={int(row['selection_input_ns'])/1000:.3f} "
+              f"factor_selection_us={int(row['factor_selection_ns'])/1000:.3f} setup_total_us={int(row['setup_total_ns'])/1000:.3f}")
     groups = collections.defaultdict(list)
     for row in events.values():
         groups[row["case"], row["mode"], row["kind"], row["outcome"]].append(row)
@@ -150,7 +164,7 @@ def main(path):
         print(f"COST case={case} mode={mode} kind={kind} outcome={outcome} samples={len(rows)} " + " ".join(timings))
     print(f"VERIFIED events={len(events)} accepted={observed['Accepted']} numerical_failures={observed['NumericalFailure']} "
           f"unavailable={observed['Unavailable']} mode_disagreements={disagreements} references={len(references)} "
-          f"finite_references={finite} accepted_references={accepted} singular_references={singular} nonfinite_references={nonfinite}")
+          f"finite_references={finite} accepted_references={accepted} singular_references={singular} nonfinite_references={nonfinite} shared_setups={len(setups)}")
 
 
 if __name__ == "__main__":

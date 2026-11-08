@@ -231,17 +231,29 @@ integration does not recover information lost in RHS generation.
 
 ## Costs and measurement boundaries
 
-Selected 1,024-row block-sparse costs in microseconds, medians over the
-recorded operations (one initial factor, 16 replacements, 34 solves per mode):
+Scaling factors are selected once for each of the seven controls and four
+larger cases. Eleven `SETUP` records measure the temporary sparse input
+conversion and equilibration separately; these costs are shared by both modes
+and reused by snapshots. They are not charged to either mode's operation timer.
+Selected single setup observations in microseconds:
+
+| Case | Selection input conversion | Factor selection | Shared setup total |
+| --- | ---: | ---: | ---: |
+| cyclic-128-width3-steps64-scale-power0 | 18.583 | 5.833 | 24.500 |
+| sparse-1024-steps16-cap8-Blocks8 | 49.125 | 8.208 | 57.333 |
+| sparse-1024-steps16-cap8-Cyclic | 40.708 | 8.125 | 48.917 |
+
+Selected 1,024-row block-sparse operation costs in microseconds, medians over
+the recorded operations (one initial factor, 16 replacements, 34 solves per mode):
 
 | Mode / operation | Scaling | Basis checks | Exhaustive part | Refinement | Fresh path | Total |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Exhaustive factor | 9519.065 | 36306.666 | 36238.667 | 0.000 | 0.000 | 36419.458 |
-| Exhaustive replace | 9507.498 | 41906.980 | 41824.979 | 0.000 | 0.000 | 41975.438 |
-| Exhaustive solve | 5.125 | 0.000 | 0.000 | 0.000 | 0.000 | 20.751 |
-| Operational factor | 74.204 | 216.125 | 0.000 | 0.000 | 0.000 | 351.208 |
-| Operational replace | 66.395 | 244.729 | 0.000 | 0.000 | 0.000 | 329.730 |
-| Operational solve | 4.833 | 0.000 | 0.000 | 0.000 | 0.000 | 20.584 |
+| Exhaustive factor | 9902.413 | 38079.375 | 38005.959 | 0.000 | 0.000 | 38206.292 |
+| Exhaustive replace | 9717.073 | 42234.312 | 42152.459 | 0.000 | 0.000 | 42308.084 |
+| Exhaustive solve | 5.167 | 0.000 | 0.000 | 0.000 | 0.000 | 21.500 |
+| Operational factor | 79.502 | 237.584 | 0.000 | 0.000 | 0.000 | 377.833 |
+| Operational replace | 69.375 | 268.292 | 0.000 | 0.000 | 0.000 | 345.854 |
+| Operational solve | 5.000 | 0.000 | 0.000 | 0.000 | 0.000 | 21.417 |
 
 The table's replacement/solve medians aggregate different sequence positions.
 They are not repeated-trial confidence estimates or a basis for a universal
@@ -253,7 +265,12 @@ unavailable operations have separate groups in the retained evaluation.
   `eta_build_ns` report successful raw kernel phases. `scaled_check_ns` is the
   inner backward check, distinct from original checks.
 - `scaling_ns` covers matrix/column/RHS transformations and answer unscaling.
-  Input CSC construction in the harness precedes the operational timer.
+  `factor_selection_ns` records the separate shared equilibration described
+  above, and `selection_input_ns` records its temporary CSC construction. Fixed
+  factors in small stress fixtures are supplied explicitly; their constructors
+  perform no equilibration and remain harness setup. Each mode's actual basis
+  input construction still precedes its operational timer; full import-cost
+  accounting and repeated measurements remain ticket 09.
 - `original_check_ns` covers compensated original residuals/norms;
   `condition_ns` includes estimator or exhaustive solves; `basis_check_ns`
   includes fixed probes, original checks, and conditioning.
@@ -283,4 +300,7 @@ fill still consume memory; this study does not measure RSS or peak memory.
 only the pre-existing unused `Infeasible` warning. All previous commands retain
 their expected outcomes. The prior reliability probe's 475 non-timing lines are
 unchanged. All historical reports and retained observations remain intact.
-Separate Standards and Spec reviews are recorded before ticket closure.
+Review updates replace probe operation strings with a typed event kind and
+record shared factor-selection setup separately. Typechecking, Clippy, the
+refreshed probe, exact evaluation, and missing-setup completeness guards pass.
+All non-timing outcomes remain unchanged; final re-review is pending.

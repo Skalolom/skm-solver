@@ -18,12 +18,29 @@ enum Outcome {
     Unavailable,
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum EventKind {
+    Factor,
+    Replace,
+    Solve,
+}
+
+impl EventKind {
+    fn label(self) -> &'static str {
+        match self {
+            Self::Factor => "factor",
+            Self::Replace => "replace",
+            Self::Solve => "solve",
+        }
+    }
+}
+
 struct Event<'a> {
     n: usize,
     case: &'a str,
     op: usize,
     mode: CheckMode,
-    kind: &'static str,
+    kind: EventKind,
     direction: Option<Direction>,
     outcome: Outcome,
     diagnostics: &'a SafeguardDiagnostics,
@@ -52,7 +69,7 @@ impl Counts {
         match e.outcome {
             Outcome::Accepted => {
                 self.accepted += 1;
-                if e.kind == "solve" {
+                if e.kind == EventKind::Solve {
                     self.solves += 1;
                 }
             }
@@ -83,7 +100,7 @@ impl Counts {
             e.case,
             e.op,
             e.mode,
-            e.kind,
+            e.kind.label(),
             e.direction,
             e.outcome,
             e.expected,
@@ -198,7 +215,7 @@ impl<'a> Run<'a> {
             case: name,
             op: 0,
             mode: policy.mode,
-            kind: "factor",
+            kind: EventKind::Factor,
             direction: None,
             outcome,
             diagnostics: d,
@@ -243,7 +260,7 @@ impl<'a> Run<'a> {
             case: self.name,
             op: self.op,
             mode: self.mode,
-            kind: "replace",
+            kind: EventKind::Replace,
             direction: None,
             outcome,
             diagnostics: d,
@@ -352,7 +369,7 @@ impl<'a> Run<'a> {
             case: self.name,
             op: self.op,
             mode: self.mode,
-            kind: "solve",
+            kind: EventKind::Solve,
             direction: Some(request.direction),
             outcome,
             diagnostics: d,
@@ -405,12 +422,30 @@ impl<'a> Run<'a> {
     }
 }
 
+/// Factor selection is shared by both modes and later snapshots. Keep its
+/// temporary CSC conversion separate from the selection algorithm itself.
+fn equilibrated(case: &str, equations: &Equations) -> Scaling {
+    let start = Instant::now();
+    let input = equations.input().unwrap();
+    let input_time = start.elapsed();
+    let selection_start = Instant::now();
+    let scaling = Scaling::equilibrate_sparse(&input, ScalingMode::RowsAndColumns).unwrap();
+    let selection_time = selection_start.elapsed();
+    let total_time = start.elapsed();
+    println!(
+        "SETUP case={case} shared=true n={} selection_input_ns={} factor_selection_ns={} setup_total_ns={}",
+        equations.n,
+        input_time.as_nanos(),
+        selection_time.as_nanos(),
+        total_time.as_nanos()
+    );
+    scaling
+}
+
 fn controls(counts: &mut Counts) {
     for case in crate::benchmark_workloads() {
         let initial = equations(&case.initial);
-        let scale =
-            Scaling::equilibrate_sparse(&initial.input().unwrap(), ScalingMode::RowsAndColumns)
-                .unwrap();
+        let scale = equilibrated(&case.name, &initial);
         let expected = if case.name.ends_with("scale-power1") || case.name.ends_with("scale-power2")
         {
             None
@@ -506,11 +541,9 @@ fn larger(counts: &mut Counts) {
                 (neighbor(j, 1), j, -0.25 * factor(neighbor(j, 1))),
             ]);
         }
-        let scale =
-            Scaling::equilibrate_sparse(&initial.input().unwrap(), ScalingMode::RowsAndColumns)
-                .unwrap();
-        let known = Array1::from_iter((0..n).map(|i| (i % 7) as f64 / 4. - 0.5));
         let name = format!("sparse-{n}-steps{length}-cap{cap}-{pattern:?}");
+        let scale = equilibrated(&name, &initial);
+        let known = Array1::from_iter((0..n).map(|i| (i % 7) as f64 / 4. - 0.5));
         for mode in [CheckMode::Operational, CheckMode::Exhaustive] {
             let policy = SafeguardPolicy {
                 mode,
