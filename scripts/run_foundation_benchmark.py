@@ -33,6 +33,7 @@ def main(output, variant="foundation"):
         "challenge": ("independent-conditioning-v1", "--basis-conditioning-challenge"),
         "readiness": ("numerical-readiness-v1", "--numerical-readiness-study"),
         "fresh": ("fresh-acceptance-v1", "--basis-fresh-acceptance-probe"),
+        "input": ("input-uncertainty-v1", "--basis-input-uncertainty-probe"),
     }[variant]
     output = pathlib.Path(output).resolve()
     build_start = time.perf_counter_ns()
@@ -71,6 +72,8 @@ def main(output, variant="foundation"):
         sources.extend(ROOT / name for name in ["scripts/evaluate_readiness.py", "scripts/test_readiness.py", "docs/benchmarks/independent-conditioning-fixtures-v1.json"])
     if variant == "fresh":
         sources.extend(ROOT / name for name in ["scripts/evaluate_fresh_acceptance.py", "scripts/test_fresh_acceptance.py", "docs/benchmarks/fresh-acceptance-fixtures-v1.json"])
+    if variant == "input":
+        sources.extend(ROOT / name for name in ["scripts/evaluate_input_uncertainty.py", "scripts/test_input_uncertainty.py", "docs/benchmarks/input-uncertainty-fixtures-v1.json"])
     metadata["source_sha256"] = {str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest() for path in sources}
     output.parent.mkdir(parents=True, exist_ok=True)
     progress = output.with_suffix(output.suffix + ".stderr")
@@ -106,7 +109,7 @@ def main(output, variant="foundation"):
 
 
 if __name__ == "__main__":
-    options = {"--online-accuracy": "online", "--lifecycle": "lifecycle", "--conditioning-challenge": "challenge", "--readiness": "readiness", "--fresh-acceptance": "fresh"}
+    options = {"--online-accuracy": "online", "--lifecycle": "lifecycle", "--conditioning-challenge": "challenge", "--readiness": "readiness", "--fresh-acceptance": "fresh", "--input-uncertainty": "input"}
     if len(sys.argv) not in (2, 3) or (len(sys.argv) == 3 and sys.argv[2] not in options):
-        raise SystemExit("usage: run_foundation_benchmark.py OUTPUT [--online-accuracy|--lifecycle|--conditioning-challenge|--readiness|--fresh-acceptance]")
+        raise SystemExit("usage: run_foundation_benchmark.py OUTPUT [--online-accuracy|--lifecycle|--conditioning-challenge|--readiness|--fresh-acceptance|--input-uncertainty]")
     main(sys.argv[1], options[sys.argv[2]] if len(sys.argv) == 3 else "foundation")

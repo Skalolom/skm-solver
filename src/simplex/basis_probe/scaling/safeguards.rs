@@ -9,6 +9,7 @@ use std::time::{Duration, Instant};
 
 pub(crate) mod bounded_basis;
 pub(crate) mod fresh_acceptance;
+pub(crate) mod input_uncertainty;
 pub(crate) mod online_study;
 pub(crate) mod recovery_study;
 

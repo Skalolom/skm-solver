@@ -111,7 +111,8 @@ impl SparseColumns {
             eta_entries,
         }
     }
-    pub(super) fn entries(&self) -> impl Iterator<Item = (usize, usize, f64)> + '_ {
+    /// Read-only original coefficient bits, including for experiment recorders.
+    pub(crate) fn entries(&self) -> impl Iterator<Item = (usize, usize, f64)> + '_ {
         self.columns
             .iter()
             .enumerate()

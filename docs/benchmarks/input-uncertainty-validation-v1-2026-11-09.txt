@@ -1,0 +1,42 @@
+input-uncertainty-v1 validation — 2026-11-09
+
+Fixed point: 2b89ac9e5f8fea7d37e976f205347c4bb40cd89e
+Spec: ticket 19, Establish an input-uncertainty contract
+Seams: agreed basis-request boundary and emitted-capture/offline evaluator.
+
+Observed red/green:
+- Joint coefficient/RHS enclosure test failed with unavailable confidence, then passed.
+- Explicit Fixed-versus-Unknown test failed with absent-model outcome, then passed.
+- Missing-evidence test failed to reject an empty capture, then passed.
+- Outcome mutation exposed supported confidence without an enclosure; the
+  evaluator now rejects it explicitly, and the final mutation suite passes.
+
+Validation:
+- cargo check --locked: PASS (repeated during implementation).
+- cargo test test_input_uncertainty -- --nocapture: 5 passed.
+- cargo test --locked: 87 passed, 0 failed, 14.30 seconds test time.
+- cargo fmt --check: PASS.
+- cargo clippy --all-targets --locked: PASS; only existing unused Infeasible.
+- git diff --check: PASS.
+- python3 -B scripts/run_foundation_benchmark.py /tmp/input-uncertainty-v1.txt --input-uncertainty: exit 0.
+- python3 -B scripts/evaluate_input_uncertainty.py /tmp/input-uncertainty-v1.txt:
+  VERIFIED trials=5376 unique_nominal_checks=96 unique_confidence_checks=1344
+  corner_checks=320 max_point_error=2.552916505e-18
+  max_supplied_bound=2.184773078e-16 max_known_error=4.353958767e-06.
+- INPUT_EVIDENCE=/tmp/input-uncertainty-v1.txt python3 -B -m unittest discover -s scripts -p test_input_uncertainty.py:
+  6 passed, no skips, 11.172 seconds.
+
+All 38 source/fixture hashes and current release executable match retained evidence.
+Executable SHA-256: 03bc212158b78e15f2e54dcbc2fca4659c63403a549badd9168ac4b2f32b7b07
+Raw decoded bytes: 16470836
+Raw decoded SHA-256: 8fa09c9bd61c4a9d5da69300dd0154bb661aa12c79d76fe00f3a838cf63d3b07
+Analysis decoded bytes: 1230710
+Analysis decoded SHA-256: 1332cb293053eeb90a6742d6db17f7872aaa8abf2b242a623392f1d523dd9474
+Compressed archives retain complete observations, including failed and invalid work.
+
+Hardware: authorized sysctl -n machdep.cpu.brand_string hw.ncpu hw.memsize
+returned Apple M4 / 10 / 25769803776. Runner combined sysctl failure inside
+sandbox is preserved in metadata; hardware was read separately with authorization.
+macOS 26.6.2 ARM64, rustc/cargo 1.99.1, locked release, explicit faer sequential mode.
+
+Two-axis review: pending independent Standards and Spec review.

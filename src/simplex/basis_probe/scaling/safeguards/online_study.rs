@@ -24,7 +24,7 @@ pub(crate) struct OnlineTrial {
     pub total_time: Duration,
 }
 
-fn finite(value: f64) -> Result<f64, String> {
+pub(super) fn finite(value: f64) -> Result<f64, String> {
     if value.is_finite() {
         Ok(value)
     } else {
@@ -32,7 +32,7 @@ fn finite(value: f64) -> Result<f64, String> {
     }
 }
 
-fn add_up(a: f64, b: f64) -> f64 {
+pub(super) fn add_up(a: f64, b: f64) -> f64 {
     if b == 0. {
         a
     } else if a == 0. {
@@ -42,7 +42,7 @@ fn add_up(a: f64, b: f64) -> f64 {
     }
 }
 
-fn mul_up(a: f64, b: f64) -> f64 {
+pub(super) fn mul_up(a: f64, b: f64) -> f64 {
     if a == 0. || b == 0. {
         0.
     } else {
@@ -50,7 +50,7 @@ fn mul_up(a: f64, b: f64) -> f64 {
     }
 }
 
-fn div_up(a: f64, b: f64) -> f64 {
+pub(super) fn div_up(a: f64, b: f64) -> f64 {
     if a == 0. { 0. } else { (a / b).next_up() }
 }
 
@@ -130,14 +130,14 @@ fn residual_bound(
 /// For positive weights w, strict row dominance of M*diag(w) gives
 /// ||diag(w)^-1 M^-1 r||inf <= max_i |r_i|/|M_ii*w_i| / (1-q).
 /// All nonnegative numerators round up, positive denominators round down.
-struct Comparison {
+pub(super) struct Comparison {
     diagonal: Array1<f64>,
     weights: Array1<f64>,
     contraction: f64,
 }
 
 impl Comparison {
-    fn new(
+    pub(super) fn new(
         matrix: &SparseColumns,
         weights: &Array1<f64>,
         direction: Direction,
@@ -171,7 +171,7 @@ impl Comparison {
         })
     }
 
-    fn inverse_bound(&self, rhs: &Array1<f64>) -> Result<Array1<f64>, String> {
+    pub(super) fn inverse_bound(&self, rhs: &Array1<f64>) -> Result<Array1<f64>, String> {
         let maximum = rhs
             .iter()
             .zip(&self.diagonal)

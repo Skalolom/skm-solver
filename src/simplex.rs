@@ -1467,6 +1467,175 @@ mod tests {
     }
 
     #[test]
+    fn test_input_uncertainty_encloses_joint_coefficient_and_rhs_changes() {
+        use basis_probe::Direction;
+        use basis_probe::scaling::Scaling;
+        use basis_probe::scaling::safeguards::bounded_basis::BoundedPolicy;
+        use basis_probe::scaling::safeguards::input_uncertainty::{
+            InputConfidence, InputUncertainty, input_trial,
+        };
+        let declaration = InputUncertainty::Box {
+            coefficients: sparse_test_basis(&array![[0.1]]),
+            rhs: array![0.2],
+        };
+        for direction in [Direction::Normal, Direction::Transpose] {
+            let trial = input_trial(
+                sparse_test_basis(&array![[2.]]),
+                Scaling::new(array![1.], array![1.]).unwrap(),
+                &array![4.],
+                direction,
+                BoundedPolicy::default(),
+                &declaration,
+            );
+            assert!(trial.request.as_ref().unwrap().is_ok());
+            let InputConfidence::Supported(envelope) = trial.confidence else {
+                panic!("joint input box must have an enclosure")
+            };
+            // Entire real interval: (4+db)/(2+dA); extremum is 4.2/1.9.
+            assert!((0.21052631578947367..0.21052631579).contains(&envelope.variation[0]));
+            assert!(envelope.combined_error[0] >= envelope.variation[0]);
+        }
+    }
+
+    #[test]
+    fn test_input_uncertainty_distinguishes_absent_and_fixed_inputs_without_changing_the_solve() {
+        use basis_probe::Direction;
+        use basis_probe::scaling::Scaling;
+        use basis_probe::scaling::safeguards::bounded_basis::BoundedPolicy;
+        use basis_probe::scaling::safeguards::input_uncertainty::{
+            InputConfidence, InputUncertainty, input_trial,
+        };
+        let solve = |declaration| {
+            input_trial(
+                sparse_test_basis(&array![[2.]]),
+                Scaling::new(array![1.], array![1.]).unwrap(),
+                &array![4.],
+                Direction::Normal,
+                BoundedPolicy::default(),
+                declaration,
+            )
+        };
+        let absent = solve(&InputUncertainty::Unknown);
+        assert!(matches!(
+            absent.confidence,
+            InputConfidence::Unavailable("no input model")
+        ));
+        let fixed = solve(&InputUncertainty::Fixed);
+        let InputConfidence::Supported(envelope) = fixed.confidence else {
+            panic!("explicitly fixed inputs have zero input variation")
+        };
+        assert_eq!(envelope.variation[0], 0.);
+        let absent = absent.request.unwrap().unwrap();
+        let fixed = fixed.request.unwrap().unwrap();
+        assert_eq!(absent.values, fixed.values);
+        assert_eq!(
+            absent.assessment.absolute_error,
+            fixed.assessment.absolute_error
+        );
+        assert_eq!(envelope.combined_error, fixed.assessment.absolute_error);
+    }
+
+    #[test]
+    fn test_input_uncertainty_maps_original_coefficient_bounds_in_both_directions() {
+        use basis_probe::Direction;
+        use basis_probe::scaling::Scaling;
+        use basis_probe::scaling::safeguards::bounded_basis::BoundedPolicy;
+        use basis_probe::scaling::safeguards::input_uncertainty::{
+            InputConfidence, InputUncertainty, input_trial,
+        };
+        let declaration = InputUncertainty::Box {
+            coefficients: sparse_test_basis(&array![[0., 0.25], [0., 0.]]),
+            rhs: array![0., 0.],
+        };
+        for (direction, lower, upper) in [
+            (Direction::Normal, 0.285714285714, 0.285714285715),
+            (Direction::Transpose, 0.066666666666, 0.066666666667),
+        ] {
+            let trial = input_trial(
+                sparse_test_basis(&array![[2., 0.], [0., 4.]]),
+                Scaling::new(Array1::ones(2), Array1::ones(2)).unwrap(),
+                &array![2., 8.],
+                direction,
+                BoundedPolicy::default(),
+                &declaration,
+            );
+            let InputConfidence::Supported(envelope) = trial.confidence else {
+                panic!("original coefficient box must be mapped by solve direction")
+            };
+            assert!((lower..upper).contains(&envelope.variation[0]));
+            assert!(envelope.contraction < 1.);
+        }
+    }
+
+    #[test]
+    fn test_input_uncertainty_keeps_invalid_and_unsupported_models_separate_from_the_solve() {
+        use basis_probe::Direction;
+        use basis_probe::scaling::Scaling;
+        use basis_probe::scaling::safeguards::bounded_basis::BoundedPolicy;
+        use basis_probe::scaling::safeguards::input_uncertainty::{
+            InputConfidence, InputUncertainty, input_trial,
+        };
+        for rhs in [
+            array![-1.],
+            array![f64::NAN],
+            array![f64::INFINITY],
+            array![0., 0.],
+        ] {
+            let declaration = InputUncertainty::Box {
+                coefficients: sparse_test_basis(&array![[0.]]),
+                rhs,
+            };
+            let trial = input_trial(
+                sparse_test_basis(&array![[2.]]),
+                Scaling::new(array![1.], array![1.]).unwrap(),
+                &array![4.],
+                Direction::Normal,
+                BoundedPolicy::default(),
+                &declaration,
+            );
+            assert!(matches!(trial.confidence, InputConfidence::Invalid(_)));
+            assert_eq!(trial.request.unwrap().unwrap().values[0], 2.);
+        }
+        let declaration = InputUncertainty::Box {
+            coefficients: sparse_test_basis(&array![[2.]]),
+            rhs: array![0.],
+        };
+        let trial = input_trial(
+            sparse_test_basis(&array![[2.]]),
+            Scaling::new(array![1.], array![1.]).unwrap(),
+            &array![4.],
+            Direction::Normal,
+            BoundedPolicy::default(),
+            &declaration,
+        );
+        assert!(matches!(trial.confidence, InputConfidence::Unsupported(_)));
+        assert_eq!(trial.request.unwrap().unwrap().values[0], 2.);
+    }
+
+    #[test]
+    fn test_input_uncertainty_requires_an_accepted_supplied_system_answer() {
+        use basis_probe::Direction;
+        use basis_probe::scaling::Scaling;
+        use basis_probe::scaling::safeguards::bounded_basis::BoundedPolicy;
+        use basis_probe::scaling::safeguards::input_uncertainty::{
+            InputConfidence, InputUncertainty, input_trial,
+        };
+        let trial = input_trial(
+            sparse_test_basis(&array![[1., 1.], [-1., 1.]]),
+            Scaling::new(Array1::ones(2), Array1::ones(2)).unwrap(),
+            &array![1., 1.],
+            Direction::Normal,
+            BoundedPolicy::default(),
+            &InputUncertainty::Fixed,
+        );
+        assert!(trial.request.is_none());
+        assert!(matches!(
+            trial.confidence,
+            InputConfidence::Unavailable("no accepted supplied-system answer")
+        ));
+    }
+
+    #[test]
     fn test_online_accuracy_separates_supplied_answer_and_unknown_input_sensitivity() {
         use basis_probe::Direction;
         use basis_probe::scaling::Scaling;
