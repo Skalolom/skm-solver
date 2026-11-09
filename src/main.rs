@@ -1,5 +1,6 @@
 mod conditioning_challenge;
 mod foundation_benchmark;
+mod fresh_acceptance_probe;
 mod lifecycle_probe;
 mod readiness_probe;
 mod reliability_probe;
@@ -602,6 +603,12 @@ fn run_basis_benchmark() -> bool {
 }
 
 fn main() {
+    if std::env::args().nth(1).as_deref() == Some("--basis-fresh-acceptance-probe") {
+        if !fresh_acceptance_probe::run() {
+            std::process::exit(1);
+        }
+        return;
+    }
     if std::env::args().nth(1).as_deref() == Some("--numerical-readiness-study") {
         if !readiness_probe::run() {
             std::process::exit(1);

@@ -1,0 +1,42 @@
+fresh-acceptance-v1 validation — 2026-11-09
+
+Starting fixed point: f70734900dd362e0674dc46a95364463c4903c79
+Spec: ticket 18, Broaden supported basis acceptance
+Test seams: agreed basis-request interface and emitted-capture/offline evaluator.
+
+Observed red/green:
+- Row-ordering regression first failed with weighted diagonal unavailable, then passed.
+- Positive-weight triangular regression first failed with dominance unavailable, then passed.
+- Missing-evidence evaluator regression first failed to reject empty input, then passed.
+- Capture mutation tests initially exposed missing structural/work validation;
+  they pass after checking inventory, selected candidates, enclosures and work bounds.
+
+Commands and final pre-review results:
+- cargo check --locked: PASS.
+- cargo test test_fresh_acceptance -- --nocapture: 3 passed.
+- cargo test --locked: 82 passed, 0 failed, 34.54 seconds test time.
+- cargo fmt --check: PASS.
+- cargo clippy --all-targets --locked: PASS; only pre-existing unused Infeasible.
+- git diff --check: PASS.
+- python3 -B scripts/run_foundation_benchmark.py /tmp/fresh-acceptance-v1.txt --fresh-acceptance: exit 0.
+- python3 -B scripts/evaluate_fresh_acceptance.py /tmp/fresh-acceptance-v1.txt:
+  VERIFIED trials=928 max_point_error=8.635164672e-12 max_backward=1.899500725e-16
+  max_supplied_bound=1.332075873e-11 max_known_error=4.353958767e-06 operational=false.
+- FRESH_EVIDENCE=/tmp/fresh-acceptance-v1.txt python3 -B -m unittest discover -s scripts -p test_fresh_acceptance.py:
+  4 passed, no skips, 74.589 seconds.
+
+All 36 source/fixture hashes and the retained executable hash match the capture.
+Executable SHA-256: 0d4c7f49eacf33ac9dc1b11f95b237614d76a6b6054da81bea40ce5344c47558
+Raw decoded bytes: 7597767
+Raw decoded SHA-256: cb56f8b41c3f65f839d9f65e292ad7383bc35c336773509c69d10ffea8c7e50e
+Analysis decoded bytes: 201797
+Analysis decoded SHA-256: f4bdb480965b9169c9eb00e037eee4475ab43a32309bc7f5b4c307c2b1ff4858
+Both retained gzip files decompress successfully and match their source captures.
+
+Hardware provenance:
+Runner combined sysctl capture was denied in the sandbox (preserved in metadata).
+Separately authorized command: sysctl -n machdep.cpu.brand_string hw.ncpu hw.memsize
+Output: Apple M4 / 10 / 25769803776
+macOS 26.6.2 ARM64; rustc/cargo 1.99.1; explicit faer sequential execution.
+
+Two-axis review: pending separate Standards and Spec review against the fixed point.

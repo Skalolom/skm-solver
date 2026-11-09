@@ -191,6 +191,15 @@ pub(super) fn readiness(matrix: &SparseColumns, scaling: &Scaling) -> Result<(),
     Ok(())
 }
 
+/// Reuse the same outward-rounded sufficient check for experimental weights.
+pub(super) fn comparison_ready(
+    matrix: &SparseColumns,
+    weights: &Array1<f64>,
+    direction: Direction,
+) -> Result<(), String> {
+    Comparison::new(matrix, weights, direction).map(|_| ())
+}
+
 pub(super) fn assess(
     matrix: &SparseColumns,
     scaling: &Scaling,

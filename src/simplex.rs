@@ -1370,6 +1370,103 @@ mod tests {
     }
 
     #[test]
+    fn test_fresh_acceptance_supports_row_ordering_in_original_coordinates() {
+        use basis_probe::Direction;
+        use basis_probe::scaling::Scaling;
+        use basis_probe::scaling::safeguards::bounded_basis::{BoundedBasis, BoundedPolicy};
+        use basis_probe::scaling::safeguards::fresh_acceptance::fresh_trial;
+        let matrix = array![[0., 4., 1.], [0., 1., 8.], [16., 1., 0.]];
+        let scaling = Scaling::new(Array1::ones(3), Array1::ones(3)).unwrap();
+        assert!(
+            BoundedBasis::factor(
+                sparse_test_basis(&matrix),
+                scaling.clone(),
+                BoundedPolicy::default()
+            )
+            .is_err()
+        );
+        for (direction, rhs) in [
+            (Direction::Normal, array![-5., 22., 14.]),
+            (Direction::Transpose, array![48., 5., -15.]),
+        ] {
+            let trial = fresh_trial(
+                sparse_test_basis(&matrix),
+                scaling.clone(),
+                &rhs,
+                direction,
+                3,
+                None,
+            );
+            assert!(trial.assessment.as_ref().unwrap().supported);
+            let values = trial.refinement.candidate.unwrap();
+            for (actual, expected) in values.iter().zip([1., -2., 3.]) {
+                assert!((actual - expected).abs() <= 1e-12);
+            }
+        }
+    }
+
+    #[test]
+    fn test_fresh_acceptance_finds_positive_weights_for_a_benign_rejected_basis() {
+        use basis_probe::Direction;
+        use basis_probe::scaling::Scaling;
+        use basis_probe::scaling::safeguards::fresh_acceptance::fresh_trial;
+        let matrix = array![[1., -1., -1.], [0., 1., -1.], [0., 0., 1.]];
+        for (direction, rhs) in [
+            (Direction::Normal, array![0., -5., 3.]),
+            (Direction::Transpose, array![1., -3., 4.]),
+        ] {
+            let trial = fresh_trial(
+                sparse_test_basis(&matrix),
+                Scaling::new(Array1::ones(3), Array1::ones(3)).unwrap(),
+                &rhs,
+                direction,
+                3,
+                None,
+            );
+            assert!(trial.baseline.is_err());
+            assert!(trial.assessment.as_ref().unwrap().supported);
+            for (actual, expected) in trial
+                .refinement
+                .candidate
+                .unwrap()
+                .iter()
+                .zip([1., -2., 3.])
+            {
+                assert!((actual - expected).abs() <= 1e-12);
+            }
+        }
+    }
+
+    #[test]
+    fn test_fresh_acceptance_keeps_unproved_and_unrepresentable_requests_explicit() {
+        use basis_probe::Direction;
+        use basis_probe::scaling::Scaling;
+        use basis_probe::scaling::safeguards::fresh_acceptance::fresh_trial;
+        for (matrix, rhs, has_candidate) in [
+            (array![[1., 1.], [-1., 1.]], array![0.1, -0.2], true),
+            (array![[1., 1.], [1., 1.]], array![1., 1.], false),
+            (array![[1e-308]], array![10.], false),
+        ] {
+            let n = rhs.len();
+            for direction in [Direction::Normal, Direction::Transpose] {
+                let trial = fresh_trial(
+                    sparse_test_basis(&matrix),
+                    Scaling::new(Array1::ones(n), Array1::ones(n)).unwrap(),
+                    &rhs,
+                    direction,
+                    3,
+                    None,
+                );
+                assert_eq!(trial.refinement.candidate.is_some(), has_candidate);
+                assert!(trial.assessment.is_err());
+                assert!(trial.refinement.diagnostics.raw_solves <= 6);
+                assert!(trial.refinement.diagnostics.refactor_attempts <= 1);
+                assert_eq!(trial.refinement.diagnostics.exhaustive_solves, 0);
+            }
+        }
+    }
+
+    #[test]
     fn test_online_accuracy_separates_supplied_answer_and_unknown_input_sensitivity() {
         use basis_probe::Direction;
         use basis_probe::scaling::Scaling;
