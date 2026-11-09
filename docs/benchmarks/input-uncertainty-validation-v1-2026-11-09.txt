@@ -28,10 +28,10 @@ Validation:
 
 All 38 source/fixture hashes and current release executable match retained evidence.
 Executable SHA-256: 03bc212158b78e15f2e54dcbc2fca4659c63403a549badd9168ac4b2f32b7b07
-Raw decoded bytes: 16470836
-Raw decoded SHA-256: 8fa09c9bd61c4a9d5da69300dd0154bb661aa12c79d76fe00f3a838cf63d3b07
-Analysis decoded bytes: 1230710
-Analysis decoded SHA-256: 1332cb293053eeb90a6742d6db17f7872aaa8abf2b242a623392f1d523dd9474
+Raw decoded bytes: 16470686
+Raw decoded SHA-256: 38ffdfa437b8ac0f6267ec5a88d3343c821da7c72ec3c2c242afcab23b6a5ed3
+Analysis decoded bytes: 1230712
+Analysis decoded SHA-256: 7ed8c9e21bfeef93a662f9448b61c228f756eb72d1c010c018c54f5909dbec82
 Compressed archives retain complete observations, including failed and invalid work.
 
 Hardware: authorized sysctl -n machdep.cpu.brand_string hw.ncpu hw.memsize
@@ -39,4 +39,24 @@ returned Apple M4 / 10 / 25769803776. Runner combined sysctl failure inside
 sandbox is preserved in metadata; hardware was read separately with authorization.
 macOS 26.6.2 ARM64, rustc/cargo 1.99.1, locked release, explicit faer sequential mode.
 
-Two-axis review: pending independent Standards and Spec review.
+Two-axis review against the fixed point through implementation b45cf45:
+Standards: 0 documented breaches. One optional duplicate matrix-decoding smell
+was addressed in the shared requested_matrix helper during review.
+Standards recheck: 0 documented breaches / 0 actionable heuristic smells.
+Spec: 0 findings. Independent complete replay verified 5376 trials, 1344 unique
+confidence configurations and 320 corners; whole-box and mapping audit passed.
+Spec recheck: helper preserves both directions and explicit radius transpose;
+independent asymmetric 2x2 check passed, with 0 new findings.
+
+Final evidence refresh after the evaluator-only refactor:
+- Raw capture uses /tmp/input-uncertainty-final-v1.txt; analysis uses
+  /tmp/input-uncertainty-final-v1-analysis.txt, with the same --input-uncertainty mode.
+- Final capture metadata identifies b45cf45 plus all 38 matching source/fixture hashes.
+- Rust numerical sources and executable are unchanged; full Rust rerun was unnecessary.
+- All 12830 non-timing study records match the initial reviewed capture exactly.
+- Initial raw/reference gzip artifacts remain archived with initial-v1 names.
+- Both final gzip archives decompress and match their source bytes.
+- Final evaluator and six capture tests pass; final duration recorded below.
+- Final git diff --check passes.
+
+Final INPUT_EVIDENCE capture suite: 6 passed, no skips, 5.608 seconds.

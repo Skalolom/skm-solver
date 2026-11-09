@@ -82,16 +82,16 @@ Measured sensitivity microseconds by outcome are:
 
 | Outcome | Minimum | Median | Maximum |
 | --- | ---: | ---: | ---: |
-| Supported | 0.000 | 0.375 | 7.875 |
-| Unavailable | 0.000 | 0.041 | 0.333 |
-| Invalid | 0.000 | 0.041 | 0.125 |
-| Unsupported | 0.166 | 1.542 | 8.084 |
+| Supported | 0.000 | 0.375 | 13.500 |
+| Unavailable | 0.000 | 0.041 | 0.334 |
+| Invalid | 0.000 | 0.041 | 0.208 |
+| Unsupported | 0.166 | 1.625 | 3.291 |
 
 Zero reported times reflect clock granularity. Complete per-case/direction/pattern/model/budget warm-up and measured setup, solve, sensitivity and total spreads are retained in the independent analysis. Different case sizes and early exits prevent interpreting aggregate medians as an LP solve cost. Reference evaluation runs in a separate Python process, outside numerical/sensitivity timers; its retained total includes parsing, provenance/structure checks, cached exact references and report formatting.
 
-The benchmark child took 0.691714 seconds including fixtures, warm-up, measurements and reporting. Exact-child wait4 peak RSS was 4,210,688 bytes, covering the recorder, numerical backend, vectors and temporary allocations; it is not a measurement of owned sensitivity storage. Host memory observations have separate boundaries in the capture. No solver competitiveness or eta-cap recommendation follows from these measurements.
+The benchmark child took 0.764746 seconds including fixtures, warm-up, measurements and reporting. Exact-child wait4 peak RSS was 4,210,688 bytes, covering the recorder, numerical backend, vectors and temporary allocations; it is not a measurement of owned sensitivity storage. Host memory observations have separate boundaries in the capture. No solver competitiveness or eta-cap recommendation follows from these measurements.
 
-The capture records starting commit 2b89ac9e5f8fea7d37e976f205347c4bb40cd89e with the working implementation identified by 38 source/fixture hashes. Executable SHA-256 is 03bc212158b78e15f2e54dcbc2fca4659c63403a549badd9168ac4b2f32b7b07. The starting SHA alone does not identify the measured uncommitted sources; the hashes do.
+The review fixed point is 2b89ac9e5f8fea7d37e976f205347c4bb40cd89e. The final capture records implementation commit b45cf45bbd3ee1f29d0248ab3119f18147acf916 with the reviewed evaluator helper change identified by 38 source/fixture hashes. Executable SHA-256 is 03bc212158b78e15f2e54dcbc2fca4659c63403a549badd9168ac4b2f32b7b07. The starting SHA alone does not identify the measured uncommitted sources; the hashes do.
 
     python3 -B scripts/run_foundation_benchmark.py /tmp/input-uncertainty-v1.txt --input-uncertainty
     python3 -B scripts/evaluate_input_uncertainty.py /tmp/input-uncertainty-v1.txt > /tmp/input-uncertainty-v1-analysis.txt
@@ -104,3 +104,14 @@ The evaluator checks source/fixture hashes against the current checkout. Histori
 - [Validation and review record](benchmarks/input-uncertainty-validation-v1-2026-11-09.txt).
 
 Five Rust regressions exercise joint uncertainty, absent/fixed independence, direction mappings, malformed/unproved declarations and unavailable nominal answers. Six capture/evaluator tests cover complete evidence, missing/duplicate records, altered nominal answers, excess work, invalid contraction/variation/combined bounds, transpose misuse and outcome distinctions. Full Rust, formatting, typechecking and lint results are retained with the evidence.
+
+
+## Standards
+
+No documented-standard breaches or actionable heuristic smells remain. The initial review suggested sharing the evaluator’s duplicated matrix decoder; the reviewed helper now supplies both nominal and whole-box checks, with coefficient-radius transposition still explicit.
+
+## Spec
+
+No findings. Independent review replayed all 5,376 trials, verified 1,344 confidence configurations and 320 corners, and checked the whole-box argument, original-coordinate mappings, failure distinctions and deferred adoption. The helper refactor also passed a separate asymmetric 2x2 mapping recheck.
+
+Final capture/evaluator tests pass, all 38 source/fixture hashes and the executable match, and all 12,830 non-timing study records match the initial reviewed capture. Both the [initial raw capture](benchmarks/input-uncertainty-initial-v1-2026-11-09.txt.gz) and [initial analysis](benchmarks/input-uncertainty-reference-initial-v1-2026-11-09.txt.gz) remain archived. Historical replay of those initial files uses the implementation commit’s matching evaluator. Review totals: Standards 0 / Spec 0 remaining findings.

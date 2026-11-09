@@ -65,4 +65,10 @@ storage bounds, reproduction instructions and the restricted recommendation.
 
 Ticket 21 controls lifecycle integration and ticket 23 retains the planning
 verdict. Parent specification, historical reports, ADRs and eta cap 8 are
-unchanged. Separate Standards and Spec review follows the implementation commit.
+unchanged. Separate Standards and Spec reviews are complete. The single optional matrix-
+decoding duplication suggested by Standards was removed and rechecked; no
+Standards or Spec findings remain. Spec independently replayed the full capture
+and checked an asymmetric mapping example after the helper refactor. Final
+source-hashed capture/evaluator tests pass with all 12,830 non-timing records
+unchanged. Initial and final observations remain archived; numerical Rust
+sources and executable are unchanged by review.

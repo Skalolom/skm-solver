@@ -111,9 +111,14 @@ def comparison(matrix,weights):
     return diagonal,q
 
 
+def requested_matrix(case,direction):
+    n=int(case['n']);flat=vector(case['matrix'])
+    matrix=[flat[i*n:(i+1)*n] for i in range(n)]
+    return matrix if direction=='Normal' else list(map(list,zip(*matrix)))
+
+
 def verify_nominal(case,system,row):
-    n=int(case['n']);flat=vector(case['matrix']);matrix=[flat[i*n:(i+1)*n] for i in range(n)]
-    if row['direction']=='Transpose':matrix=list(map(list,zip(*matrix)))
+    matrix=requested_matrix(case,row['direction']);n=len(matrix)
     rhs=vector(system['rhs']);known=vector(system['known']);candidate=vector(row['candidate'])
     if n<=3:
         try: reference=solve(matrix,rhs);category='Point' if norm(reference)<=F.from_float(sys.float_info.max) else 'OutsideF64'
@@ -147,9 +152,9 @@ def verify_confidence(case,system,decl,row):
     if not accepted:assert status=='Unavailable';return 0
     if status=='Unsupported':assert kind=='Box';return 0
     assert status=='Supported'
-    flat=vector(case['matrix']);matrix=[flat[i*n:(i+1)*n] for i in range(n)]
+    matrix=requested_matrix(case,row['direction'])
     if row['direction']=='Transpose':
-        matrix=list(map(list,zip(*matrix)));coefficients=list(map(list,zip(*coefficients)))
+        coefficients=list(map(list,zip(*coefficients)))
     candidate=vector(row['candidate']);bounds=vector(row['absolute_bounds']);weights=vector(row['weights']);variation=vector(row['variation']);combined=vector(row['combined'])
     assert variation is not None and combined is not None, 'supported confidence has no enclosure'
     assert len(variation)==len(combined)==n and all(v>=0 for v in variation+combined)
