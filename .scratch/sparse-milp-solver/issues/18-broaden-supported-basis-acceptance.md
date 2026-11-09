@@ -62,3 +62,9 @@ bounds and reproduction commands. Ticket 21 controls lifecycle adoption,
 ticket 22 independently challenges the policy, and ticket 23 retains the
 planning verdict. Parent specification, historical evidence, ADRs and eta cap 8
 remain unchanged.
+
+Separate Standards and Spec reviews report 0 findings each. Spec independently
+checked permutation mappings, sufficient bounds, work caps, failure controls
+and the restricted recommendation. The final report clarifies that proof-search
+counters exclude baseline and fixed per-candidate checking work. This doc-only
+clarification changes no source, fixture or capture; final hashes still match.

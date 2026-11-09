@@ -22,7 +22,7 @@ A witness v is arbitrary: its solve is not trusted. Enclose b-M*x-M*v, apply the
 
 ## Bounded work and scope
 
-There are at most two orderings, 132 direction-specific comparison checks and 128 weight-update passes. The separate old-readiness baseline adds at most two comparison checks. Each search/check pass visits sparse coefficients; the one permutation import sorts each column by its new row indices. Proof storage and temporary sparse copies are O(nnz+n); this excludes LU fill and harness dense fixtures.
+Proof search performs at most two orderings, 132 direction-specific comparison checks and 128 weight-update passes. The separate old-readiness baseline adds at most two comparison checks. Per-candidate assessment separately recomputes its direction’s comparison check once, encloses two residual expressions and accumulates row norms in fixed sparse passes; these are outside the search counters. Each search/check pass visits sparse coefficients; the one permutation import sorts each column by its new row indices. Proof storage and temporary sparse copies are O(nnz+n); this excludes LU fill and harness dense fixtures.
 
 Candidate generation reuses the existing diagnostic refinement path: at most three shared corrections, one numerical fresh-factorization attempt and R+3 <= 6 raw solves, including the witness. The initial factorization is separate from the single numerical retry. Failed work is counted. Observed maxima are 64 weight passes, 66 comparison checks and six raw solves; no exhaustive unit-RHS probe occurs. A successful proof can coexist with an unrepresentable answer; proof readiness alone never returns an answer.
 
@@ -84,3 +84,5 @@ The evaluator checks source/fixture hashes against the current checkout, so repr
 - [Validation record](benchmarks/fresh-acceptance-validation-v1-2026-11-09.txt).
 
 Observed red/green tests cover row ordering, positive-weight discovery and missing evidence. Focused seam regressions retain unsupported, singular and unrepresentable requests. Capture tests reject missing/duplicate inputs, results, iterates, attempts and summaries; altered candidates/bounds/orderings; and excessive raw solves, probes, corrections, retries or search work. Full Rust validation and the two-axis review are recorded with the evidence.
+
+Separate Standards and Spec reviews against the implementation’s starting fixed point report **0 findings each**. Spec checked both-direction mappings, mathematical acceptance, bounded work, evidence completeness and deferred adoption. The final documentation clarification separates proof-search counters from baseline and per-candidate checking work; numerical sources and retained captures are unchanged.

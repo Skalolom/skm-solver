@@ -39,4 +39,13 @@ Separately authorized command: sysctl -n machdep.cpu.brand_string hw.ncpu hw.mem
 Output: Apple M4 / 10 / 25769803776
 macOS 26.6.2 ARM64; rustc/cargo 1.99.1; explicit faer sequential execution.
 
-Two-axis review: pending separate Standards and Spec review against the fixed point.
+Two-axis review against f70734900dd362e0674dc46a95364463c4903c79...530b21b:
+Standards: 0 findings; documented conventions and numerical boundaries conform,
+with no actionable baseline code smells.
+Spec: 0 findings; bounded search, normal/transpose mappings, supplied-system
+bounds, failure controls, independent references and deferred adoption match ticket 18.
+Reviewers used separate fresh contexts and made no repository changes.
+Spec also reviewed the final doc-only clarification: proof-search counters exclude
+baseline checks and the fixed per-candidate comparison/residual/norm checks.
+No numerical source, fixture, executable or capture changed during review.
+Final source/fixture and executable hash check and git diff --check: PASS.
