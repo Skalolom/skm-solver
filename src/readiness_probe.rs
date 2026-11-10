@@ -15,6 +15,7 @@ use std::time::Instant;
 #[derive(Clone, Copy)]
 pub(crate) enum Policy {
     Supported,
+    WitnessFallback,
     Legacy,
     Exhaustive,
 }
@@ -22,6 +23,7 @@ impl Policy {
     fn label(self) -> &'static str {
         match self {
             Self::Supported => "Supported",
+            Self::WitnessFallback => "WitnessFallback",
             Self::Legacy => "Legacy",
             Self::Exhaustive => "Exhaustive",
         }
@@ -124,12 +126,13 @@ impl Session {
         let result = input.map_err(failure).and_then(|input| {
             let scaling = scaling.map_err(failure)?;
             match mode {
-                Policy::Supported => BoundedBasis::factor(
+                Policy::Supported | Policy::WitnessFallback => BoundedBasis::factor(
                     input,
                     scaling,
                     BoundedPolicy {
                         recovery: policy.recovery,
                         reliability: policy.reliability,
+                        zero_witness_on_failure: matches!(mode, Policy::WitnessFallback),
                     },
                 )
                 .map(NumericalBasis::Supported),

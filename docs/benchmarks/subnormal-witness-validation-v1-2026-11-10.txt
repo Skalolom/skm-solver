@@ -1,0 +1,73 @@
+subnormal-witness-v1 validation — 2026-11-10
+
+Fixed point: 7603dd6f60ccd3c21774320c045ce1b4a8c9d269
+Spec: ticket 20, Resolve subnormal witness availability
+Review covers only ticket-20 paths, excluding the existing unrelated index.
+Seams: existing basis lifecycle API and emitted-capture / offline audit.
+
+Observed red/green:
+- The retained cyclic regression failed at cap 1, step 2, Normal with the
+  strict subnormal witness transformation error before enabling treatment.
+- It passed the entire 16-update sequence at caps 1 and 8 in both directions
+  after adding the bounded zero-witness enclosure fallback.
+- Focused tight/zero-budget and strict transformation/continuation checks pass.
+
+Validation:
+- cargo check --locked: PASS, repeated during implementation.
+- New focused lifecycle regressions: PASS (3 new tests).
+- cargo test --locked: 90 passed, 0 failed, 30.32 seconds test time.
+- cargo fmt --check: PASS.
+- cargo clippy --all-targets --locked: PASS, only existing unused Infeasible.
+- git diff --check: PASS; final staged check repeated before commit.
+- Capture runner --witness: exit 0, records 78 sessions / 1,554 operations.
+- Independent evaluate_witness.py: PASS, all 882 returned answers verified,
+  21 cached matrices / 198 distinct answer-audit signatures.
+- WITNESS_EVIDENCE capture suite: final rerun 5 passed, no skips, 43.946 s.
+- Missing/duplicate capture, excess work/changed state, and corrupted returned
+  answer/enclosure records are rejected. Corruption is applied to every repeat
+  and first passes the structural audit, so rejection exercises exact auditing.
+- Historical input digests pin cap-1 and cap-8 actual columns, candidate
+  columns, scaling and all RHS bits from ticket 17's unchanged raw fragment.
+
+Final retained evidence:
+All 40 source/fixture digests and executable digest match the final capture.
+Executable SHA-256: e9689851f866be56335dba851608ec8dd7a798b0de5599116e506eda58226080
+Raw decoded bytes: 112935223
+Raw decoded SHA-256: 8c6bbfb5e0971f10a1af3765eef9d584d1ec68c824f2d8aad1dae76c88c3ea57
+Analysis decoded bytes: 22669
+Analysis decoded SHA-256: e5d8d6ff0a766a2a12f4a075990626279b8c9bdc4bcf1ec362743cc3a7fdb802
+Both gzip archives round-trip to their complete source bytes.
+
+Final reference capture costs:
+Exact numerical child wall: 1.514726417 s.
+User/system CPU: 0.974455/0.106252 s.
+Peak child RSS: 5439488 bytes.
+Metadata retains sandbox hardware-query results, toolchain and host provenance.
+Whole independent evaluator: 8.110243208 s.
+Cached exact accuracy audit: 4.397455569 s.
+These are separate observations, not a performance or wall-time guarantee.
+
+Standards review:
+0 hard documented-standard violations. One nonblocking duplicated fixture
+replay was removed by reusing the already-built checkpoint in the recorder.
+Regressions retain independent original-column assembly for verification.
+Recheck: 0 hard violations, 0 remaining actionable heuristic findings.
+
+Spec review:
+0 findings. Independent reviewer replayed the final exact evaluator, confirming
+882 verified answers / 1,554 operations and the 266-to-322 measured acceptance
+increase. Reviewer separately decompressed and compared 238 historical records
+from ticket 17: both caps' factors, actual matrices, columns, RHS bits and
+baseline outcomes match. The arbitrary-witness theorem, strict primary
+transforms, failed work, correction/retry limits and preservation on failure
+satisfy the spec. Remaining availability restrictions are stated explicitly.
+
+Review-stage refresh:
+- Strengthened the answer/enclosure corruption test to mutate every repeat.
+- Removed duplicate checkpoint replay from the recorder; solver policy unchanged.
+- Reran typecheck, focused cyclic regression, formatting and Clippy successfully.
+- Refreshed source-hashed release capture and independent evaluator after refactor.
+- All 12,986 non-timing study records match the reviewed initial capture:
+  SHA-256 0995f87b787ee9d30030a5b6633c7b15e20afa46af24f7a562fc543558833c95.
+- The 90-test full suite passed before this recorder-only refactor; focused
+  regression and bit-for-bit evidence equivalence verify the final source.

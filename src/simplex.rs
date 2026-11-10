@@ -1073,6 +1073,126 @@ mod tests {
     }
 
     #[test]
+    fn test_bounded_basis_subnormal_witness_sequence_remains_available() {
+        use basis_probe::Direction;
+        use basis_probe::scaling::safeguards::bounded_basis::{BoundedBasis, BoundedPolicy};
+        use basis_probe::scaling::{Scaling, ScalingMode};
+        let initial = crate::witness_probe::cyclic();
+        let known = Array1::from_iter((0..1024).map(|i| (i % 7) as f64 / 4. - 0.5));
+        // Cap 1 reproduces the retained failure after two replacements; cap 8
+        // also exercises an eta chain and update-limit fresh factorization.
+        for cap in [1, 8] {
+            let mut actual = initial.clone();
+            let input = actual.input().unwrap();
+            let mut policy = BoundedPolicy {
+                zero_witness_on_failure: true,
+                ..BoundedPolicy::default()
+            };
+            policy.recovery.max_updates = cap;
+            let scaling = Scaling::equilibrate_sparse(&input, ScalingMode::RowsAndColumns).unwrap();
+            let mut basis = BoundedBasis::factor(input, scaling, policy).unwrap();
+            for step in 0..=16 {
+                if step > 0 {
+                    let (p, rows, values) = crate::witness_probe::replacement(step - 1);
+                    basis.replace_sparse_column(p, &rows, &values).unwrap();
+                    actual.entries.retain(|&(_, j, _)| j != p);
+                    actual
+                        .entries
+                        .extend(rows.iter().zip(&values).map(|(&i, &v)| (i, p, v)));
+                }
+                for direction in [Direction::Normal, Direction::Transpose] {
+                    let rhs = actual.multiply(&known, direction);
+                    let answer = basis.solve(&rhs, direction, None).unwrap_or_else(|e| {
+                        panic!("cap={cap} step={step} {direction:?}: {}", e.message)
+                    });
+                    assert!(answer.assessment.relative_error_upper <= 1e-10);
+                    assert!(answer.assessment.backward_upper <= 1e-12);
+                    assert!(answer.diagnostics.raw_solves <= 7);
+                    assert!(answer.diagnostics.refinements <= 3);
+                    assert!(answer.diagnostics.refactor_attempts <= 1);
+                    assert_eq!(answer.diagnostics.exhaustive_solves, 0);
+                    assert!((&answer.values - &known).iter().all(|v| v.abs() <= 1e-10));
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn test_bounded_basis_zero_witness_failure_preserves_basis_and_tight_budget() {
+        use basis_probe::Direction;
+        use basis_probe::scaling::safeguards::bounded_basis::{BoundedBasis, BoundedPolicy};
+        use basis_probe::scaling::{Scaling, ScalingMode};
+        let mut actual = crate::witness_probe::cyclic();
+        let input = actual.input().unwrap();
+        let scaling = Scaling::equilibrate_sparse(&input, ScalingMode::RowsAndColumns).unwrap();
+        let mut policy = BoundedPolicy {
+            zero_witness_on_failure: true,
+            ..BoundedPolicy::default()
+        };
+        policy.reliability.forward_error_limit = 1e-30;
+        policy.reliability.max_refinements = 0;
+        let mut basis = BoundedBasis::factor(input, scaling, policy).unwrap();
+        for step in 0..2 {
+            let (p, rows, values) = crate::witness_probe::replacement(step);
+            basis.replace_sparse_column(p, &rows, &values).unwrap();
+            actual.entries.retain(|&(_, j, _)| j != p);
+            actual
+                .entries
+                .extend(rows.iter().zip(&values).map(|(&i, &v)| (i, p, v)));
+        }
+        let before = basis.update_count();
+        let known = Array1::from_iter((0..1024).map(|i| (i % 7) as f64 / 4. - 0.5));
+        for direction in [Direction::Normal, Direction::Transpose] {
+            let rhs = actual.multiply(&known, direction);
+            let error = basis.solve(&rhs, direction, None).err().unwrap();
+            assert_eq!(error.diagnostics.refinements, 0);
+            assert_eq!(error.diagnostics.refactor_attempts, 1);
+            assert!(error.diagnostics.raw_solves <= 4);
+            assert_eq!(basis.update_count(), before);
+            let answer = basis.solve(&Array1::zeros(1024), direction, None).unwrap();
+            assert_eq!(answer.values, Array1::zeros(1024));
+            assert_eq!(basis.update_count(), before);
+        }
+    }
+
+    #[test]
+    fn test_bounded_basis_witness_policy_keeps_strict_transformations_and_continuation() {
+        use basis_probe::Direction;
+        use basis_probe::scaling::Scaling;
+        use basis_probe::scaling::safeguards::bounded_basis::{BoundedBasis, BoundedPolicy};
+        let policy = BoundedPolicy {
+            zero_witness_on_failure: true,
+            ..BoundedPolicy::default()
+        };
+        let mut basis = BoundedBasis::factor(
+            sparse_test_basis(&array![[3., 0.], [0., 1.]]),
+            Scaling::new(array![0.5, 1.], array![1., 1.]).unwrap(),
+            policy,
+        )
+        .unwrap();
+        let tiny = f64::from_bits(1);
+        assert!(
+            basis
+                .replace_sparse_column(0, &[0, 1], &[tiny, 0.])
+                .is_err()
+        );
+        assert!(
+            basis
+                .solve(&array![tiny, 1.], Direction::Normal, None)
+                .is_err()
+        );
+        let answer = basis
+            .solve(&array![tiny, 1.], Direction::Transpose, None)
+            .unwrap();
+        assert_eq!(answer.values, array![0., 1.]);
+        for direction in [Direction::Normal, Direction::Transpose] {
+            assert!(basis.solve(&array![tiny, 0.], direction, None).is_err());
+            let answer = basis.solve(&array![3., 1.], direction, None).unwrap();
+            assert_eq!(answer.values, array![1., 1.]);
+        }
+    }
+
+    #[test]
     fn test_bounded_basis_adopts_supported_strong_requests_without_known_answers() {
         use basis_probe::Direction;
         use basis_probe::scaling::safeguards::bounded_basis::{BoundedBasis, BoundedPolicy};

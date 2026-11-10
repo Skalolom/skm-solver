@@ -9,6 +9,9 @@ use crate::simplex::basis_probe::REPLACEMENT_PIVOT_RATIO_LIMIT;
 pub(crate) struct BoundedPolicy {
     pub recovery: RecoveryPolicy,
     pub reliability: ReliabilityPolicy,
+    /// Opt-in ticket-20 treatment. A failed witness may be replaced by zero
+    /// only when the original-coordinate enclosure still proves acceptance.
+    pub zero_witness_on_failure: bool,
 }
 
 impl BoundedPolicy {
@@ -175,7 +178,9 @@ impl BoundedBasis {
         delta: Option<&Array1<f64>>,
         d: &mut SafeguardDiagnostics,
     ) -> Result<BoundedSolveReport, String> {
-        let mut values = raw_solve(basis, &self.original, &self.scaling, rhs, direction, d)?;
+        let mut values = raw_solve(basis, &self.original, &self.scaling, rhs, direction, d)
+            .inspect_err(|e| d.events.push(format!("primary failed: {e}")))?;
+        d.events.push("primary succeeded".into());
         let mut previous = None;
         loop {
             let m = metrics(&self.original, rhs, &values, direction, d)?;
@@ -188,7 +193,25 @@ impl BoundedBasis {
                 &m.residual,
                 direction,
                 d,
-            )?;
+            );
+            let (witness, witness_failed) = match witness {
+                Ok(witness) => {
+                    d.events.push("witness succeeded".into());
+                    (witness, false)
+                }
+                Err(error) => {
+                    d.events.push(format!("witness failed: {error}"));
+                    if !self.policy.zero_witness_on_failure {
+                        return Err(error);
+                    }
+                    // assess accepts an arbitrary witness and bounds its full
+                    // original-equation defect. Zero avoids transforming a
+                    // residual RHS, without dropping any term from that proof.
+                    // A failed numerical witness is never used as a correction.
+                    d.events.push("using zero witness enclosure".into());
+                    (Array1::zeros(rhs.len()), true)
+                }
+            };
             let check_start = Instant::now();
             let assessment = assess(
                 &self.original,
@@ -213,12 +236,16 @@ impl BoundedBasis {
                 && assessment.relative_error_upper <= self.policy.reliability.forward_error_limit
                 && assessment.backward_upper <= self.policy.recovery.backward_error_limit
             {
+                d.events.push("original enclosure accepted".into());
                 return Ok(BoundedSolveReport {
                     values,
                     witness,
                     assessment,
                     diagnostics: SafeguardDiagnostics::default(),
                 });
+            }
+            if witness_failed {
+                return Err("zero witness enclosure did not establish the requested bounds".into());
             }
             if m.residual_inf == 0. {
                 return Err("computed zero residual did not establish the requested bound".into());
@@ -260,6 +287,7 @@ impl BoundedBasis {
             }) {
                 return Err("RHS uncertainty must be finite, nonnegative and matching".into());
             }
+            d.events.push("initial attempt".into());
             match self.attempt(&self.basis, rhs, direction, delta, &mut d) {
                 Ok(answer) => Ok(answer),
                 Err(first) => {
@@ -270,6 +298,7 @@ impl BoundedBasis {
                     let retry = (|| {
                         let fresh =
                             factor_raw(self.basis.matrix.clone(), self.policy.checked()?, &mut d)?;
+                        d.events.push("fresh attempt".into());
                         let answer = self.attempt(&fresh, rhs, direction, delta, &mut d)?;
                         self.basis = fresh;
                         Ok(answer)
