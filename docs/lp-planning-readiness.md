@@ -32,7 +32,7 @@ The streaming Python evaluator uses exact rational values reconstructed from sup
 
 All **55,235 returned operational answers** pass: 15,245 exact point references and 39,990 independently verified sufficient bounds. Maximum accepted point error is `1.364268984e-11`, maximum supplied-system sufficient upper bound `1.419664082e-11`, and maximum exact backward error `1.736661714e-15`. These finite-family observations do not prove a universal estimator guarantee.
 
-Returned generating-vector error reaches `7.314801704e-6`. RHS-generation point error across all referenced systems, including declined ill-conditioned controls, reaches `2.928087704e1`; the largest sufficient RHS-generation upper bound is `1.227763596e-4`. These quantities concern different information and must not be read as accepted supplied-system errors. The analysis emits separately labeled per-request point/bound, backward, generating-vector and RHS-generation metrics for the first measured repeat of each cap/replay, while checking every repeat.
+Returned generating-vector error reaches `7.314801704e-6`. RHS-generation point error across all referenced systems, including declined ill-conditioned controls, reaches `2.928087704e1`; the largest sufficient RHS-generation upper bound is `1.227763596e-4`. These quantities concern different information and must not be read as accepted supplied-system errors. Direct-RHS records have `known=none`; generating-vector and RHS-generation errors are unavailable for those requests, and absent metrics do not mean zero. The analysis emits separately labeled per-request point/bound, backward, generating-vector and RHS-generation metrics for the first measured repeat of each cap/replay, while checking every repeat.
 
 Of 8,085 requests without a returned answer, 3,945 have ordinary representable exact point references, 190 have outside-f64 references, 900 are singular, 320 retain unavailable general sparse references, and 2,730 have a sufficient basis proof without a returned-answer accuracy result. The last category does not assert the accuracy of an unavailable answer. Missing references never inherit an answer from another f64 solve. Nonfinite imports remain a separate `NonfiniteInput` category. All six non-operational diagnostic candidates remain inaccurate despite small backward errors.
 
@@ -63,11 +63,11 @@ All 37 parent sequences have equivalent actual basis/RHS histories across caps. 
 
 | Mode | Parent operation wall ms: min / median / max | Nominal total ms: median | Maximum eta f64 payload bytes |
 | --- | ---: | ---: | ---: |
-| Full | 91.120 / 91.272 / 91.445 | 87.835 | 0 |
-| Eta1 | 91.190 / 91.295 / 91.716 | 87.883 | 0 |
-| Eta4 | 82.827 / 83.448 / 83.733 | 80.076 | 49,152 |
-| Eta8 | 82.592 / 83.025 / 83.418 | 79.702 | 114,688 |
-| Eta16 | 85.467 / 85.615 / 86.039 | 82.287 | 196,608 |
+| Full | 90.013 / 90.241 / 90.479 | 86.962 | 0 |
+| Eta1 | 90.196 / 90.533 / 90.701 | 87.229 | 0 |
+| Eta4 | 81.618 / 82.345 / 82.841 | 79.040 | 49,152 |
+| Eta8 | 82.979 / 83.156 / 83.250 | 79.858 | 114,688 |
+| Eta16 | 85.057 / 85.185 / 85.306 | 81.880 | 196,608 |
 
 The complete cohort includes the long-update, strong-scale, larger sparse, ordering and recovery sequences. The comparison sums parent operations only; independently fresh checkpoint sessions are retained and audited separately. Input confidence time is inside operation wall time and outside nominal numerical `total_ns`. Nested phase times must not be added twice. Per-case/phase/repeat totals, failures, memory and all measured phase spreads remain in `SEQUENCE` observations and the final audit JSON.
 
@@ -75,24 +75,24 @@ Phase values below are milliseconds per complete-cohort repeat: median [minimum,
 
 | Phase | Full | Eta1 | Eta4 | Eta8 | Eta16 |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Proof search | 3.533 [3.532, 3.563] | 3.535 [3.530, 3.544] | 5.799 [5.725, 5.837] | 6.421 [6.348, 6.421] | 7.175 [7.063, 7.232] |
-| Original check | 49.220 [49.085, 49.309] | 49.292 [49.067, 49.313] | 49.439 [49.340, 49.473] | 49.048 [48.983, 49.515] | 49.615 [49.428, 49.840] |
-| LU kernel factorization | 13.354 [13.342, 13.428] | 13.381 [13.368, 13.492] | 4.038 [3.997, 4.211] | 2.224 [2.202, 2.296] | 1.303 [1.288, 1.317] |
-| LU kernel solve | 5.371 [5.338, 5.371] | 5.407 [5.357, 5.413] | 5.986 [5.920, 6.016] | 6.684 [6.607, 6.694] | 7.599 [7.576, 7.606] |
-| Eta apply | 0.000 [0.000, 0.000] | 0.000 [0.000, 0.000] | 0.526 [0.524, 0.533] | 1.599 [1.591, 1.604] | 3.696 [3.675, 3.703] |
-| Scaling | 6.100 [6.063, 6.113] | 6.113 [6.058, 6.124] | 6.051 [5.985, 6.134] | 6.104 [6.046, 6.109] | 6.083 [6.057, 6.130] |
-| Unscaling | 2.482 [2.462, 2.486] | 2.481 [2.462, 2.481] | 2.423 [2.418, 2.468] | 2.468 [2.455, 2.488] | 2.459 [2.451, 2.483] |
-| Sparse import | 2.230 [2.229, 2.257] | 2.234 [2.215, 2.257] | 0.661 [0.653, 0.671] | 0.361 [0.361, 0.365] | 0.213 [0.211, 0.214] |
-| Refinement | 0.003 [0.003, 0.003] | 0.003 [0.003, 0.003] | 0.003 [0.003, 0.004] | 0.003 [0.003, 0.003] | 0.003 [0.003, 0.004] |
-| Recovery | 17.598 [17.568, 17.675] | 17.629 [17.584, 17.753] | 4.573 [4.496, 4.715] | 2.046 [2.023, 2.103] | 0.772 [0.763, 0.777] |
-| Answer mapping | 0.000 [0.000, 0.000] | 0.000 [0.000, 0.000] | 0.000 [0.000, 0.000] | 0.015 [0.014, 0.015] | 0.048 [0.047, 0.048] |
-| Input confidence | 2.769 [2.752, 2.782] | 2.785 [2.751, 2.787] | 2.687 [2.642, 2.697] | 2.666 [2.641, 2.669] | 2.671 [2.669, 2.688] |
+| Proof search | 3.516 [3.488, 3.520] | 3.495 [3.487, 3.514] | 5.819 [5.778, 5.919] | 6.556 [6.513, 6.562] | 7.180 [7.140, 7.202] |
+| Original check | 48.322 [48.232, 48.696] | 48.545 [48.484, 48.721] | 48.678 [48.212, 48.847] | 49.015 [48.994, 49.200] | 49.143 [48.876, 49.267] |
+| LU kernel factorization | 13.235 [13.219, 13.259] | 13.264 [13.233, 13.269] | 3.967 [3.953, 3.984] | 2.209 [2.189, 2.235] | 1.295 [1.295, 1.306] |
+| LU kernel solve | 5.365 [5.329, 5.379] | 5.380 [5.369, 5.411] | 5.971 [5.897, 5.991] | 6.685 [6.673, 6.728] | 7.560 [7.534, 7.621] |
+| Eta apply | 0.000 [0.000, 0.000] | 0.000 [0.000, 0.000] | 0.532 [0.531, 0.537] | 1.606 [1.602, 1.607] | 3.680 [3.672, 3.683] |
+| Scaling | 6.008 [5.975, 6.023] | 5.999 [5.974, 6.015] | 5.929 [5.887, 5.964] | 6.012 [5.993, 6.016] | 5.999 [5.992, 6.026] |
+| Unscaling | 2.408 [2.386, 2.417] | 2.401 [2.396, 2.413] | 2.346 [2.343, 2.368] | 2.401 [2.394, 2.401] | 2.401 [2.394, 2.402] |
+| Sparse import | 2.200 [2.197, 2.238] | 2.213 [2.205, 2.225] | 0.651 [0.646, 0.653] | 0.364 [0.354, 0.370] | 0.209 [0.207, 0.216] |
+| Refinement | 0.003 [0.003, 0.003] | 0.003 [0.003, 0.003] | 0.003 [0.003, 0.004] | 0.004 [0.003, 0.004] | 0.004 [0.003, 0.004] |
+| Recovery | 17.499 [17.479, 17.546] | 17.539 [17.492, 17.541] | 4.489 [4.470, 4.500] | 2.019 [2.017, 2.054] | 0.767 [0.766, 0.777] |
+| Answer mapping | 0.000 [0.000, 0.000] | 0.000 [0.000, 0.000] | 0.000 [0.000, 0.000] | 0.015 [0.014, 0.015] | 0.047 [0.046, 0.048] |
+| Input confidence | 2.628 [2.626, 2.634] | 2.648 [2.638, 2.655] | 2.651 [2.616, 2.653] | 2.638 [2.636, 2.642] | 2.645 [2.639, 2.656] |
 
 Eta-build time and declaration/RHS-construction time are not separately exposed by this recorder. Initial scaling-factor selection and corpus construction occur outside operation clocks, inside child elapsed; transformation with the fixed factors remains measured. Eta building is included in operation/checking totals; declaration/RHS construction, input formatting and output are included in trial/child elapsed time. LU fill/allocator/backend workspace and proof-cache allocation capacities are not exposed as owned storage counters. These unavailable measurements are not zero. No cap default is selected from overall elapsed time or offline-reference totals. This heterogeneous basis corpus and three repeats do not justify changing experimental cap 8.
 
-Observed maxima for reserved original sparse storage, reserved scaled sparse storage and eta f64 payload are 180,224, 115,072 and 196,608 bytes, respectively; maxima need not coincide. Sparse counters include reserved column-vector headers and `(row,value)` capacity. Eta payload counts f64 components only, excluding eta headers, positions and spare capacity. The child peak RSS is 16,351,232 bytes (wait4, exact benchmark child), including backend, harness and temporary state. It is not owned basis storage. Host memory observations are retained separately. The child elapsed 11.989 seconds including emission of the complete multi-GB evidence. Operational trial wall spreads are retained by mode; these totals include harness construction/reporting and are not solver timings.
+Observed maxima for reserved original sparse storage, reserved scaled sparse storage and eta f64 payload are 180,224, 115,072 and 196,608 bytes, respectively; maxima need not coincide. Sparse counters include reserved column-vector headers and `(row,value)` capacity. Eta payload counts f64 components only, excluding eta headers, positions and spare capacity. The child peak RSS is 16,367,616 bytes (wait4, exact benchmark child), including backend, harness and temporary state. It is not owned basis storage. Host memory observations are retained separately. The child elapsed 11.925 seconds including emission of the complete multi-GB evidence. Operational trial wall spreads are retained by mode; these totals include harness construction/reporting and are not solver timings.
 
-Independent exact answer/bound/input checks consumed 15.822 seconds of inner reference work. The complete evaluator took 56.703 seconds including streaming, hashing, inventory/state checks, replay compatibility and reporting. These offline costs are outside every operational timing above. Offline process-memory cost is not measured. No overall LP runtime, benchmark competitiveness or production cap recommendation follows.
+Independent exact answer/bound/input checks consumed 15.794 seconds of inner reference work. The complete evaluator took 57.118 seconds including streaming, hashing, inventory/state checks, replay compatibility and reporting. These offline costs are outside every operational timing above. Offline process-memory cost is not measured. No overall LP runtime, benchmark competitiveness or production cap recommendation follows.
 
 ## Gate assessment and next action
 
@@ -120,9 +120,20 @@ The release recorder exits zero after complete capture, including intentional fa
 
 The retained raw directory contains ordered chunks of one XZ stream, with compressed and decoded lengths/SHA-256 values in its manifest. Pass that directory directly to the evaluator or `PLANNING_EVIDENCE`; it streams and verifies every chunk plus the decoded payload. Do not parse the chunks independently. The source-hashed recorder/evaluator reuse was also replayed against ticket 21's original six-test evidence suite.
 
-Reference host: Apple M4, 10 logical CPUs, 25,769,803,776 bytes RAM, macOS 26.6.2 arm64; Rust/Cargo 1.99.1, faer 0.24.4, Python 3.14.6. The locked default release profile, environment overrides and toolchain commands are retained. The runner's combined sysctl read was sandbox-denied and remains in metadata; a separate authorized read confirmed those hardware values. Git base is `41571759d06b6fa711a4b23c115f4b313b5b8a33` with working recorder/evaluator changes identified by all 51 source/fixture hashes. Executable SHA-256: `15e91ca1bf39f51d17cf388bd504dfdc8d75bd21357209ff5de39d2acf91e063`. The binary and every captured digest are checked against the final source checkout.
+Reference host: Apple M4, 10 logical CPUs, 25,769,803,776 bytes RAM, macOS 26.6.2 arm64; Rust/Cargo 1.99.1, faer 0.24.4, Python 3.14.6. The locked default release profile, environment overrides and toolchain commands are retained. The runner's combined sysctl read was sandbox-denied and remains in metadata; a separate authorized read confirmed those hardware values. Policy/review baseline is `41571759d06b6fa711a4b23c115f4b313b5b8a33`; final capture Git base is `37fbc39f1ec143f7ae24332debf2d4372a4cff12` with the subsequent metadata-parser refactor identified by all 51 source/fixture hashes. Executable SHA-256: `15e91ca1bf39f51d17cf388bd504dfdc8d75bd21357209ff5de39d2acf91e063`. The binary and every captured digest are checked against the final source checkout.
 
 - [Complete chunked raw observations](benchmarks/planning-readiness-v1-2026-11-10/manifest.json).
 - [Independent reference, compatibility, availability and phase analysis](benchmarks/planning-readiness-reference-v1-2026-11-10.txt.gz).
 - [Frozen policy, historical evidence, inputs, decisions and transcripts](benchmarks/planning-readiness-fixtures-v1.json).
 - [Validation and separate review record](benchmarks/planning-readiness-validation-v1-2026-11-10.txt).
+
+
+Separate reviews found no Spec gap and one low Standards duplication in session
+metadata parsing. That parsing is now shared. The Spec reviewer independently
+replayed the initial retained XZ capture: all 80,430 events and 55,235 answers
+passed, with published audit fields matching after excluding runtime counters.
+The refreshed capture preserves all frozen inputs, outcomes and transcript
+hashes; the metadata refactor changes no numerical policy. Final review results
+are recorded in the linked validation record.
+
+Final follow-up reviews report **0 outstanding Standards findings** and **0 Spec findings**. All 96 Rust tests, five integrated-verifier tests and six original lifecycle-verifier tests pass.

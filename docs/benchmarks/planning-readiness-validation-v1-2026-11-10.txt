@@ -83,17 +83,58 @@ Runner's combined sysctl read is sandbox-denied and preserved in metadata.
 Separate authorized sysctl read confirms the hardware values above.
 
 Final integrated run:
-- python3 -B scripts/run_foundation_benchmark.py /tmp/planning-retained.txt --planning-readiness: exit 0.
-- python3 -B scripts/evaluate_planning_readiness.py /tmp/planning-retained.txt: PASS; all 80430 events and 55235 returned answers verified; verdict retains faer provisionally and blocks LP planning.
-- PLANNING_EVIDENCE=/tmp/planning-retained.txt python3 -B -m unittest discover -s scripts -p test_planning_readiness.py: 5 passed, no skips, 65.303 seconds.
+- python3 -B scripts/run_foundation_benchmark.py /tmp/planning-final-reviewed.txt --planning-readiness: exit 0.
+- python3 -B scripts/evaluate_planning_readiness.py /tmp/planning-final-reviewed.txt: PASS; all 80430 events and 55235 returned answers verified; verdict retains faer provisionally and blocks LP planning.
+- PLANNING_EVIDENCE=/tmp/planning-final-reviewed.txt python3 -B -m unittest discover -s scripts -p test_planning_readiness.py: 5 passed, no skips, 64.867 seconds.
 - Streaming scan of retained XZ chunks against fixture: PASS; all chunks, decoded byte length/SHA, 825 transcript identities, 80430 storage events and 4920 replay requests verified.
 - All 51 source/fixture hashes and executable match retained metadata.
 Executable SHA-256: 15e91ca1bf39f51d17cf388bd504dfdc8d75bd21357209ff5de39d2acf91e063
-decoded_bytes: 2562965189
-decoded_sha256: 75773aa4ff2d7a1bbe27f463bbcdea796c345de29921c8223c269494519136e5
-compressed_bytes: 15482912
-compressed_sha256: 97fa016cb09686c476b7654c4d8e00b304c854cbd60ba582e36201e102a99b6e
+decoded_bytes: 2562962893
+decoded_sha256: faee928d16861c66b8c40e397a0590bfcb22d3b94dcd9560f7bdcb3d523ed888
+compressed_bytes: 15491440
+compressed_sha256: bfdf0ee4c4209cf2ecb589ee6bfa1db5b58e9f21a551942c88871eb21057af0b
 Compressed chunks: 15; ordered parts of one XZ stream.
-Analysis decoded bytes: 5566708
-Analysis decoded SHA-256: dedb705e6c160aaec7a650db351703761265a4bcf5020aea95a678752cfdfbcb
-Two-axis reviews are recorded after the implementation commit.
+Analysis decoded bytes: 5566699
+Analysis decoded SHA-256: f36e5183926c2c54f4c8578495e28f1a7b890de70029148a2d92f07c0f6af167
+
+Two-axis review against 4157175...37fbc39:
+
+## Standards
+
+0 documented-standard violations; 1 low P3 judgement call: duplicated session
+metadata decoding in classify/observe/sequence_samples. Corrected with shared
+session_metadata(); classify remains an interface adapter for the shared audit.
+The follow-up review confirms 0 final Standards findings, with no new rule
+violations or baseline smells.
+
+## Spec
+
+0 findings. No missing/partial requirements, scope creep or incorrect
+implementation found. Explicit evidence-backed negative planning verdict,
+experimental cap 8, actionable blockers and provisional faer retention match
+ticket 23 without changing ADRs. Exact point/sufficient bounds, original
+coordinate mappings, frozen-policy reconciliation, equivalent cap cohorts,
+failed work, costs and transcript integrity were inspected independently.
+The reviewer replayed the initial retained XZ stream: all 80430 events,
+55235 answers and 4110 sessions verified in 64.80 seconds. Published final
+audit fields matched excluding evaluator/reference runtime counters; all 51
+source hashes and actual executable provenance matched. Numerical-source
+map matched ticket 22. Worst initial Spec severity: none.
+
+Final refresh after the metadata-only parser refactor:
+No Rust, numerical policy or fixture changes. All 825 transcript identities,
+19502 supplied-input hashes and 16086 operation outcomes remain unchanged.
+Every non-cost final-audit field matches the independently reviewed publication.
+Full audit, five verifier tests, retained chunk decoder, source/executable and
+decoded-payload hash checks pass again. Capture Git base is
+37fbc39f1ec143f7ae24332debf2d4372a4cff12 plus the hashed parser refactor;
+policy/review baseline remains 4157175.
+Final narrow Spec follow-up: 0 findings; prior approval preserved.
+The metadata refactor preserves round/phase/mode for all 4110 scheduled
+sessions. All 51 refreshed source hashes match. Only timing/checking-cost/
+process-resource fields differ from the independently verified initial audit;
+numerical results, counts and negative verdict are identical. Worst severity:
+none. No new math audit was necessary for this metadata-only refactor.
+
+Final summary: Standards 0 outstanding; Spec 0 findings. All 51 source/fixture
+hashes, executable, retained decoded payload and analysis bytes are verified.

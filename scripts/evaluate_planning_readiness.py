@@ -217,10 +217,15 @@ def audit(lines):
     return records,storage,replays,headers,ends
 
 
-def classify(name):
+def session_metadata(name):
     index=int(name.split('/')[0][1:]);round_=index//5 if index<25 else index-25
     phase='warmup' if round_<2 else 'measured'
     mode=name.split('/')[1].split(':',1)[0][1:] if index<25 else 'Replay'
+    return round_,phase,mode
+
+
+def classify(name):
+    _,phase,mode=session_metadata(name)
     return phase,mode
 
 
@@ -268,8 +273,8 @@ def sequence_samples(records,storage):
         if key[0].split('/')[1].startswith('m') and key[0].endswith('/chain'):grouped[key[0]].append((key,event))
     cohorts=collections.defaultdict(list);samples=[]
     for name,group in sorted(grouped.items()):
-        group.sort(key=lambda pair:pair[0][1]);index=int(name.split('/')[0][1:]);round_=index//5
-        phase,mode=classify(name);base=name.split('/')[1].split(':',1)[1]
+        group.sort(key=lambda pair:pair[0][1]);round_,phase,mode=session_metadata(name)
+        base=name.split('/')[1].split(':',1)[1]
         signature=[]
         for key,event in group:
             request=requests.get(key)
@@ -304,7 +309,7 @@ def sequence_samples(records,storage):
 def evaluate(lines,emit=False):
     start=time.perf_counter_ns();records,storage,replays,headers,ends=audit(lines)
     def observe(key,metrics):
-        index=int(key[0].split('/')[0][1:]);round_=index//5 if index<25 else index-25
+        round_,_,_=session_metadata(key[0])
         if emit and round_==2:print('ANSWER_REFERENCE '+json.dumps(dict(case=key[0],op=key[1],**metrics),sort_keys=True))
     result=lifecycle_evaluate(lines,emit=False,auditor=lambda _:records,classify=classify,observe=observe)
     result['replay_comparisons']=compare_replays(records,replays,emit)
