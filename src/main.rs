@@ -5,6 +5,7 @@ mod input_uncertainty_probe;
 mod lifecycle_probe;
 mod readiness_probe;
 mod reliability_probe;
+mod revised_lifecycle_probe;
 mod safeguards_probe;
 mod simplex;
 mod sparse_probe;
@@ -605,6 +606,12 @@ fn run_basis_benchmark() -> bool {
 }
 
 fn main() {
+    if std::env::args().nth(1).as_deref() == Some("--basis-revised-lifecycle-probe") {
+        if !revised_lifecycle_probe::run() {
+            std::process::exit(1);
+        }
+        return;
+    }
     if std::env::args().nth(1).as_deref() == Some("--basis-witness-probe") {
         if !witness_probe::run() {
             std::process::exit(1);

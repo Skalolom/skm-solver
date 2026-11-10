@@ -1,6 +1,7 @@
 //! Opt-in supplied-system policy. Basis readiness proves both comparison
 //! conditions; every answer additionally needs its own original error bound.
 
+use super::fresh_acceptance::{FreshProof, ProofWork, proof};
 use super::online_study::{OnlineAssessment, assess, readiness};
 use super::*;
 use crate::simplex::basis_probe::REPLACEMENT_PIVOT_RATIO_LIMIT;
@@ -12,9 +13,19 @@ pub(crate) struct BoundedPolicy {
     /// Opt-in ticket-20 treatment. A failed witness may be replaced by zero
     /// only when the original-coordinate enclosure still proves acceptance.
     pub zero_witness_on_failure: bool,
+    /// Cache ticket-18's bounded ordering/weight proof for each accepted basis.
+    pub broader_readiness: bool,
 }
 
 impl BoundedPolicy {
+    /// Selected ticket-21 contract; Default retains the historical policy.
+    pub fn revised() -> Self {
+        Self {
+            zero_witness_on_failure: true,
+            broader_readiness: true,
+            ..Self::default()
+        }
+    }
     fn checked(self) -> Result<SafeguardPolicy, String> {
         let policy = SafeguardPolicy {
             recovery: self.recovery,
@@ -45,6 +56,22 @@ pub(crate) struct BoundedBasis {
     basis: Basis<SparseColumns>,
     policy: BoundedPolicy,
     last: SafeguardDiagnostics,
+    proof: Option<FreshProof>,
+}
+
+fn revised_proof(
+    original: &SparseColumns,
+    scaling: &Scaling,
+    d: &mut SafeguardDiagnostics,
+) -> Result<FreshProof, String> {
+    let start = Instant::now();
+    let mut work = ProofWork::default();
+    let result = proof(original, scaling, &mut work);
+    d.proof_orderings += work.orderings;
+    d.proof_checks += work.checks;
+    d.proof_passes += work.passes;
+    d.basis_check_time += start.elapsed();
+    result
 }
 
 fn failure(message: String, mut diagnostics: SafeguardDiagnostics) -> SafeguardFailure {
@@ -56,6 +83,31 @@ fn failure(message: String, mut diagnostics: SafeguardDiagnostics) -> SafeguardF
 }
 
 impl BoundedBasis {
+    pub fn solve_with_input(
+        &mut self,
+        rhs: &Array1<f64>,
+        direction: Direction,
+        declaration: &super::input_uncertainty::InputUncertainty,
+    ) -> super::input_uncertainty::InputRequest {
+        let answer = self.solve(rhs, direction, None);
+        let start = Instant::now();
+        let mut work = super::input_uncertainty::InputWork::default();
+        let confidence = super::input_uncertainty::confidence(
+            &self.original,
+            direction,
+            answer.as_ref().ok(),
+            declaration,
+            self.proof.as_ref(),
+            &mut work,
+        );
+        super::input_uncertainty::InputRequest {
+            answer,
+            confidence,
+            work,
+            sensitivity_time: start.elapsed(),
+        }
+    }
+
     pub fn factor(
         original: SparseColumns,
         scaling: Scaling,
@@ -66,21 +118,27 @@ impl BoundedBasis {
         let result = (|| {
             let checked = policy.checked()?;
             let matrix = transformed(&original, &scaling, &mut d)?;
-            let check_start = Instant::now();
-            let ready = readiness(&original, &scaling);
-            d.basis_check_time += check_start.elapsed();
-            ready?;
-            factor_raw(matrix, checked, &mut d)
+            let proof = if policy.broader_readiness {
+                Some(revised_proof(&original, &scaling, &mut d)?)
+            } else {
+                let check_start = Instant::now();
+                let ready = readiness(&original, &scaling);
+                d.basis_check_time += check_start.elapsed();
+                ready?;
+                None
+            };
+            Ok((factor_raw(matrix, checked, &mut d)?, proof))
         })();
         d.total_time = start.elapsed();
         d.accepted = result.is_ok();
         match result {
-            Ok(basis) => Ok(Self {
+            Ok((basis, proof)) => Ok(Self {
                 original,
                 scaling,
                 basis,
                 policy,
                 last: d,
+                proof,
             }),
             Err(message) => Err(failure(message, d)),
         }
@@ -91,6 +149,10 @@ impl BoundedBasis {
     }
     pub fn update_count(&self) -> usize {
         self.basis.update_count()
+    }
+
+    pub fn proof(&self) -> Option<&FreshProof> {
+        self.proof.as_ref()
     }
 
     pub fn storage_stats(&self) -> SafeguardStorageStats {
@@ -116,6 +178,14 @@ impl BoundedBasis {
             let mut candidate = self.original.clone();
             candidate.set_column(position, &column);
             let scaled_candidate = transformed(&candidate, &self.scaling, &mut d)?;
+            // Proof search is deterministic in the actual candidate columns;
+            // a fresh LU cannot repair a missing proof. Compute it once and
+            // commit it only together with the accepted numerical basis.
+            let candidate_proof = if self.policy.broader_readiness {
+                Some(revised_proof(&candidate, &self.scaling, &mut d)?)
+            } else {
+                None
+            };
             if self.basis.update_count() + 1 < self.policy.recovery.max_updates {
                 let mut scaled_column = Array1::zeros(column.len());
                 for (i, j, value) in scaled_candidate.entries() {
@@ -128,13 +198,18 @@ impl BoundedBasis {
                 let attempt = self
                     .basis
                     .replace_column_checked(position, &scaled_column, |_| {
-                        readiness(&candidate, &self.scaling)
+                        if candidate_proof.is_some() {
+                            Ok(())
+                        } else {
+                            readiness(&candidate, &self.scaling)
+                        }
                     });
                 d.basis_check_time += check_start.elapsed();
                 match attempt {
                     Ok(phases) => {
                         d.kernel += phases;
                         self.original = candidate;
+                        self.proof = candidate_proof;
                         return Ok(());
                     }
                     Err(error) => {
@@ -148,10 +223,13 @@ impl BoundedBasis {
             d.refactor_attempts = 1;
             let recovery_start = Instant::now();
             let result = (|| {
-                readiness(&candidate, &self.scaling)?;
+                if candidate_proof.is_none() {
+                    readiness(&candidate, &self.scaling)?;
+                }
                 let fresh = factor_raw(scaled_candidate, self.policy.checked()?, &mut d)?;
                 self.basis = fresh;
                 self.original = candidate;
+                self.proof = candidate_proof;
                 Ok(())
             })();
             d.recovery_time += recovery_start.elapsed();
@@ -213,15 +291,19 @@ impl BoundedBasis {
                 }
             };
             let check_start = Instant::now();
-            let assessment = assess(
-                &self.original,
-                &self.scaling,
-                rhs,
-                &values,
-                &witness,
-                direction,
-                delta,
-            );
+            let assessment = if let Some(proof) = &self.proof {
+                proof.assess(rhs, &values, &witness, direction, delta)
+            } else {
+                assess(
+                    &self.original,
+                    &self.scaling,
+                    rhs,
+                    &values,
+                    &witness,
+                    direction,
+                    delta,
+                )
+            };
             d.original_check_time += check_start.elapsed();
             let assessment = assessment?;
             d.forward_indicator = Some(assessment.relative_error_upper);

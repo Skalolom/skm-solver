@@ -44,6 +44,9 @@ pub struct SafeguardDiagnostics {
     pub raw_solves: usize,
     pub exhaustive_solves: usize,
     pub refinements: usize,
+    pub proof_orderings: usize,
+    pub proof_checks: usize,
+    pub proof_passes: usize,
     /// Answer-only rounding that failed the historical exact round trip.
     pub rounded_answer_components: usize,
     pub rounded_answer_zeros: usize,

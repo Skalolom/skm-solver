@@ -1,6 +1,7 @@
 //! Experimental input confidence, independent of supplied-system acceptance.
 use super::bounded_basis::{BoundedBasis, BoundedPolicy, BoundedSolveReport};
-use super::online_study::{Comparison, add_up, div_up, finite, mul_up};
+use super::fresh_acceptance::{FreshProof, OriginalComparison};
+use super::online_study::{add_up, div_up, finite, mul_up};
 use super::*;
 
 /// Caller assertions about real inputs around the supplied coefficient/RHS bits.
@@ -49,12 +50,20 @@ pub(crate) struct InputTrial {
     pub total_time: Duration,
 }
 
+pub(crate) struct InputRequest {
+    pub answer: Result<BoundedSolveReport, SafeguardFailure>,
+    pub confidence: InputConfidence,
+    pub work: InputWork,
+    pub sensitivity_time: Duration,
+}
+
 fn box_envelope(
     original: &SparseColumns,
     direction: Direction,
     answer: &BoundedSolveReport,
     coefficients: &SparseColumns,
     rhs: &Array1<f64>,
+    proof: Option<&FreshProof>,
     work: &mut InputWork,
 ) -> Result<InputEnvelope, String> {
     // For M=A or A^T, let x* be the exact supplied-system answer. Its
@@ -62,7 +71,7 @@ fn box_envelope(
     // theorem bounds M^-1 applied to any vector, without trusting another LU.
     let weights = &answer.assessment.weights;
     work.comparison_checks += 1;
-    let comparison = Comparison::new(original, weights, direction)?;
+    let comparison = OriginalComparison::new(original, weights, direction, proof)?;
     let center: Array1<f64> = answer
         .values
         .iter()
@@ -114,11 +123,12 @@ fn box_envelope(
     })
 }
 
-fn confidence(
+pub(crate) fn confidence(
     original: &SparseColumns,
     direction: Direction,
     answer: Option<&BoundedSolveReport>,
     declaration: &InputUncertainty,
+    proof: Option<&FreshProof>,
     work: &mut InputWork,
 ) -> InputConfidence {
     match declaration {
@@ -153,7 +163,7 @@ fn confidence(
             let Some(answer) = answer else {
                 return InputConfidence::Unavailable("no accepted supplied-system answer");
             };
-            match box_envelope(original, direction, answer, coefficients, rhs, work) {
+            match box_envelope(original, direction, answer, coefficients, rhs, proof, work) {
                 Ok(envelope) => InputConfidence::Supported(envelope),
                 Err(error) => InputConfidence::Unsupported(error),
             }
@@ -189,6 +199,7 @@ pub(crate) fn input_trial(
         direction,
         request.as_ref().and_then(|r| r.as_ref().ok()),
         declaration,
+        basis.as_ref().and_then(BoundedBasis::proof),
         &mut work,
     );
     InputTrial {

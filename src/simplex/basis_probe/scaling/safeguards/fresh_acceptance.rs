@@ -1,5 +1,5 @@
-//! Fresh-checkpoint research policy; never changes lifecycle acceptance.
-use super::online_study::{OnlineAssessment, assess, comparison_ready, readiness};
+//! Bounded proof search shared by fresh checkpoints and the selected lifecycle.
+use super::online_study::{Comparison, OnlineAssessment, assess, comparison_ready, readiness};
 use super::recovery_study::{DiagnosticTrial, run_trial};
 use super::*;
 
@@ -145,7 +145,7 @@ fn proof_scaling(
     Scaling::new(rows, columns)
 }
 
-fn proof(
+pub(super) fn proof(
     matrix: &SparseColumns,
     scaling: &Scaling,
     work: &mut ProofWork,
@@ -171,6 +171,99 @@ fn proof(
         scaling,
         matrix,
     })
+}
+
+impl FreshProof {
+    pub(super) fn assess(
+        &self,
+        rhs: &Array1<f64>,
+        candidate: &Array1<f64>,
+        witness: &Array1<f64>,
+        direction: Direction,
+        rhs_uncertainty: Option<&Array1<f64>>,
+    ) -> Result<OnlineAssessment, String> {
+        let (rhs, candidate, witness, delta) = match direction {
+            Direction::Normal => (
+                permute(rhs, &self.row_order),
+                candidate.clone(),
+                witness.clone(),
+                rhs_uncertainty.map(|v| permute(v, &self.row_order)),
+            ),
+            Direction::Transpose => (
+                rhs.clone(),
+                permute(candidate, &self.row_order),
+                permute(witness, &self.row_order),
+                rhs_uncertainty.cloned(),
+            ),
+        };
+        let mut assessment = assess(
+            &self.matrix,
+            &self.scaling,
+            &rhs,
+            &candidate,
+            &witness,
+            direction,
+            delta.as_ref(),
+        )?;
+        if matches!(direction, Direction::Transpose) {
+            assessment.absolute_error = unpermute(&assessment.absolute_error, &self.row_order);
+            assessment.weights = unpermute(&assessment.weights, &self.row_order);
+            assessment.input_variation = assessment
+                .input_variation
+                .map(|v| unpermute(&v, &self.row_order));
+        }
+        Ok(assessment)
+    }
+}
+
+/// Apply a proof's inverse enclosure in the caller's original coordinates.
+/// The same comparison object serves both input-envelope applications.
+pub(super) struct OriginalComparison<'a> {
+    comparison: Comparison,
+    order: Option<&'a [usize]>,
+    direction: Direction,
+}
+
+impl<'a> OriginalComparison<'a> {
+    pub(super) fn new(
+        original: &SparseColumns,
+        weights: &Array1<f64>,
+        direction: Direction,
+        proof: Option<&'a FreshProof>,
+    ) -> Result<Self, String> {
+        let (comparison, order) = if let Some(proof) = proof {
+            let weights = match direction {
+                Direction::Normal => &proof.scaling.columns,
+                Direction::Transpose => &proof.scaling.rows,
+            };
+            (
+                Comparison::new(&proof.matrix, weights, direction)?,
+                Some(proof.row_order.as_slice()),
+            )
+        } else {
+            (Comparison::new(original, weights, direction)?, None)
+        };
+        Ok(Self {
+            comparison,
+            order,
+            direction,
+        })
+    }
+
+    pub(super) fn inverse_bound(&self, rhs: &Array1<f64>) -> Result<Array1<f64>, String> {
+        let rhs = if matches!(self.direction, Direction::Normal) {
+            self.order.map_or_else(|| rhs.clone(), |p| permute(rhs, p))
+        } else {
+            rhs.clone()
+        };
+        let bound = self.comparison.inverse_bound(&rhs)?;
+        Ok(if matches!(self.direction, Direction::Transpose) {
+            self.order
+                .map_or_else(|| bound.clone(), |p| unpermute(&bound, p))
+        } else {
+            bound
+        })
+    }
 }
 
 /// Candidate generation uses the supplied system and fixed numerical scaling.
@@ -213,37 +306,7 @@ pub(crate) fn fresh_trial(
             .ok_or("no backward-valid candidate")?;
         let zero = Array1::zeros(rhs.len());
         let witness = refinement.witness.as_ref().unwrap_or(&zero);
-        let (rhs, candidate, witness, delta) = match direction {
-            Direction::Normal => (
-                permute(rhs, &proof.row_order),
-                candidate.clone(),
-                witness.clone(),
-                rhs_uncertainty.map(|v| permute(v, &proof.row_order)),
-            ),
-            Direction::Transpose => (
-                rhs.clone(),
-                permute(candidate, &proof.row_order),
-                permute(witness, &proof.row_order),
-                rhs_uncertainty.cloned(),
-            ),
-        };
-        let mut assessment = assess(
-            &proof.matrix,
-            &proof.scaling,
-            &rhs,
-            &candidate,
-            &witness,
-            direction,
-            delta.as_ref(),
-        )?;
-        if matches!(direction, Direction::Transpose) {
-            assessment.absolute_error = unpermute(&assessment.absolute_error, &proof.row_order);
-            assessment.weights = unpermute(&assessment.weights, &proof.row_order);
-            assessment.input_variation = assessment
-                .input_variation
-                .map(|v| unpermute(&v, &proof.row_order));
-        }
-        Ok(assessment)
+        proof.assess(rhs, candidate, witness, direction, rhs_uncertainty)
     })();
     FreshTrial {
         baseline,

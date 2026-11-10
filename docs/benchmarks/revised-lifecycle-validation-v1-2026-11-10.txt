@@ -1,0 +1,81 @@
+revised-lifecycle-v1 validation — 2026-11-10
+
+Fixed point: e6835c3729a46f37eb1bd299eb1a265da661c862
+Spec: ticket 21, Validate the revised policies through the basis lifecycle
+Seams: existing basis lifecycle and emitted-capture/exact-audit boundary.
+Only ticket-21 paths are included; pre-existing .gitignore/.idea staging is excluded.
+
+Observed red/green:
+- Ordered lifecycle factorization initially failed weighted-diagonal readiness.
+  It now passes normal/transpose requests through nine updates, scheduled
+  refactorization, rejected replacements and independent fresh comparisons.
+- Ordered coefficient uncertainty initially failed confidence assessment.
+  The mapped original-coordinate comparison now supports both directions.
+- Additional focused changing-order and numerical-recovery regressions pass.
+- Retained cyclic regression covers both historical and revised readiness,
+  at caps 1 and 8 through all 16 replacements, in both solve directions.
+
+Checks:
+- Repeated cargo check --locked: PASS.
+- cargo test --locked test_revised_basis_: 4 passed.
+- Focused extended cyclic regression: PASS.
+- cargo test --locked: 94 passed, 0 failed, 17.85 seconds test time.
+- cargo fmt --check: PASS.
+- cargo clippy --all-targets --locked: PASS; only existing unused Infeasible.
+- git diff --check: PASS; staged check repeated before commit.
+- Versioned release runner --revised-lifecycle: exit 0, complete capture.
+- evaluate_revised_lifecycle.py: PASS; 522 sessions, 10,842 operations,
+  6,288 verified returned answers and 2,182 exact perturbation corners.
+- REVISED_EVIDENCE capture suite: initial 6 passed, no skips, 39.382 seconds.
+  Missing/duplicate lifecycle records, excessive work, changed failed state,
+  corrupt answers/enclosures and valid-but-wrong permutations are rejected.
+  Numerical corruptions mutate all repeats and first pass structural audit.
+
+Work maxima:
+Revised raw factor/replacement/request: 0/1/7, corrections 3, fresh attempts 1.
+Proof orderings/checks/passes: 2/66/64, under finite 2/132/128 limits.
+Input coefficient visits/comparisons/inverse applications: 4114/1/2.
+No operational exact reference, known-answer gate or exhaustive unit probe.
+Six standalone diagnostic candidates remain explicitly operational=false;
+all have supplied error >1e-10 despite original backward error <1e-12.
+
+Numerical code passed the full suite before the final recorder-only addition
+of available failed-work phase timers/mapping counters. Typecheck and the
+complete independent capture/evaluator suite pass on that final recorder.
+
+Final evidence resources:
+Exact child wall 2.177325750 s;
+user/system CPU 1.045987/0.295322 s;
+peak child RSS 13025280 bytes.
+Independent evaluator 7.569027792 s; cached nominal/input audits
+5.897515687 s. Other exact state/diagnostic work is in evaluator total.
+All 44 current source/fixture digests and executable digest match final capture.
+Executable SHA-256: 68bfefafeb2dd66b1ffd2faa84131af9f35cc85f8364325ad0bb388dab9eb64b
+revised-lifecycle-v1-2026-11-10.txt.gz
+  decoded bytes: 214984404
+  decoded SHA-256: 081c92b03fd1a073286a0a6e8469d3e93adcc8e9f6e93bbfce1598aef79b4c8d
+revised-lifecycle-reference-v1-2026-11-10.txt.gz
+  decoded bytes: 57574
+  decoded SHA-256: 941fb79fb8597d5d28555f9ca393c6e14393b4f341bf071fbc94ff480192db35
+Both complete gzip archives round-trip to source bytes. Metadata retains
+build, toolchain, platform, environment and sandbox hardware-query results.
+
+Standards review:
+0 documented breaches. One optional string-model smell was resolved by a typed
+InputModel enum with exhaustive declaration construction and explicit labels.
+Recheck: 0 documented breaches, 0 remaining actionable heuristic findings.
+
+Spec review:
+0 findings. Independent reviewer replayed the complete evaluator: 522 sessions,
+10,842 operations, 6,288 verified answers and 2,182 perturbation corners.
+Reviewed cached-proof transactionality, both solve directions and whole-box
+coordinate mappings, strict transforms, identical-system retries, shared work,
+rollback and continuation. All explicit rejection and unavailable outcomes remain.
+
+Review-stage final refresh:
+- Numerical policy source is unchanged by the recorder enum refactor.
+- Final typecheck, formatting and Clippy pass.
+- Final source-hashed capture and exact evaluator pass after that refactor.
+- All 68,396 non-timing study records match the reviewed capture exactly:
+  SHA-256 0bc79258f462d5273e671853abbfd8fa129f4bc12fb20805ff230cc64e2f4bb7.
+- Final capture/corruption suite: 6 passed, no skips, 36.789 seconds.
