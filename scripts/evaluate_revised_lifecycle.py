@@ -58,7 +58,7 @@ def schedule():
 def hashed(row,keys):return hashlib.sha256(json.dumps({k:row[k] for k in keys},sort_keys=True).encode()).hexdigest()
 
 
-def audit(lines):
+def audit(lines, *, contract=None):
     singles={};sessions={};matrices={};events={};requests={};columns={};ends={};pairs={};diag_cases={};diagnostics={}
     steps=collections.defaultdict(list);details=collections.defaultdict(list)
     for line in lines:
@@ -67,7 +67,7 @@ def audit(lines):
             assert prefix not in singles,('duplicate',prefix)
             singles[prefix]=json.loads(line.split(' ',1)[1]) if prefix in ['METADATA','PROCESS_RESOURCE'] else fields(line)
         elif prefix.startswith('S_'):
-            r=fields(line);name=r['case']
+            r={k:sys.intern(v) for k,v in fields(line).items()};name=r['case']
             if prefix in ['S_DETAIL','S_STEP']:
                 key=name,int(r['op'])
                 if prefix=='S_DETAIL':r['message']=json.loads(line.split(' error=',1)[1])
@@ -76,15 +76,17 @@ def audit(lines):
             key=name if prefix in ['S_SESSION','S_END','S_DIAG_CASE'] else (name,r['direction']) if prefix=='S_DIAGNOSTIC' else (name,int(r['revision'] if prefix=='S_MATRIX' else r['op']))
             assert key not in target,('duplicate',prefix,key);target[key]=r
     assert singles.keys()=={'METADATA','PROCESS_RESOURCE','S_STUDY','S_SUMMARY'},'missing study evidence'
-    assert singles['S_STUDY']==dict(version=VERSION,rounds='3',warmups='1',threads='1',precision='f64',cap='8',corrections='3',raw_bound='7',refactors='1',proof_checks='132',proof_passes='128',proof_orderings='2')
-    assert singles['S_SUMMARY']==dict(version=VERSION,cases='27')
-    meta=singles['METADATA'];assert meta['study']==VERSION and singles['PROCESS_RESOURCE']['exit_code']==0
+    study = contract['study'] if contract else dict(version=VERSION,rounds='3',warmups='1',threads='1',precision='f64',cap='8',corrections='3',raw_bound='7',refactors='1',proof_checks='132',proof_passes='128',proof_orderings='2')
+    assert singles['S_STUDY']==study
+    assert singles['S_SUMMARY']==(contract['summary'] if contract else dict(version=VERSION,cases='27'))
+    meta=singles['METADATA'];assert meta['study']==study['version'] and singles['PROCESS_RESOURCE']['exit_code']==0
     required={str(p.relative_to(ROOT)) for p in ROOT.joinpath('src').rglob('*.rs')}
     required.update(['Cargo.toml','Cargo.lock','scripts/run_foundation_benchmark.py','scripts/evaluate_revised_lifecycle.py','scripts/test_revised_lifecycle.py','scripts/evaluate_readiness.py','scripts/evaluate_conditioning_challenge.py','scripts/evaluate_basis_reliability.py','scripts/evaluate_sparse_safeguards.py','docs/benchmarks/revised-lifecycle-fixtures-v1.json'])
+    if contract: required.update(contract['sources'])
     assert required<=meta['source_sha256'].keys(),'missing provenance'
     for path,sha in meta['source_sha256'].items():assert hashlib.sha256((ROOT/path).read_bytes()).hexdigest()==sha,('source hash mismatch',path)
     assert meta['build_command']=='cargo build --locked --release' and len(meta['binary_sha256'])==64
-    expected,expected_pairs=schedule()
+    expected,expected_pairs=contract['schedule'] if contract else schedule()
     assert sessions.keys()==ends.keys()==expected.keys(),'missing lifecycle session'
     assert events.keys()=={(s,i) for s,ops in expected.items() for i in range(len(ops))},'missing lifecycle event'
     assert requests.keys()=={k for k,r in events.items() if r['kind']=='solve'},'missing request'
@@ -95,7 +97,10 @@ def audit(lines):
     assert details.keys()<=events.keys() and steps.keys()<=events.keys()
     assert diag_cases.keys()=={'vandermonde-n6-p4-s0','vandermonde-n8-p4-s0','vandermonde-n8-p8-s0'}
     assert diagnostics.keys()=={(name,d) for name in diag_cases for d in DIRECTIONS},'missing diagnostic control'
-    fixture=json.loads((ROOT/'docs/benchmarks/revised-lifecycle-fixtures-v1.json').read_text());assert fixture['version']==VERSION
+    fixture_path=ROOT/(contract['fixture'] if contract else 'docs/benchmarks/revised-lifecycle-fixtures-v1.json')
+    opener=gzip.open if fixture_path.suffix=='.gz' else open
+    with opener(fixture_path,'rt') as source:fixture=json.load(source)
+    assert fixture['version']==study['version']
     for path,sha in fixture['historical_sha256'].items():assert hashlib.sha256((ROOT/path).read_bytes()).hexdigest()==sha
     keys={'S_SESSION':['n','cap','budget','forward_limit','backward_limit','broad','zero','rows','columns'], 'S_MATRIX':['n','entries'],
           'S_COLUMN':['position','rows','values'],'S_REQUEST':['direction','model','declaration','radii','delta','rhs','known'],'S_DIAG_CASE':['n','entries','rows','columns'],'S_DIAGNOSTIC':['direction','operational','rhs']}
@@ -111,9 +116,12 @@ def audit(lines):
         s=sessions[name];revision=updates=0;accepted=False;previous_proof=None
         case=name.split('/')[1];mode=name.split('/')[2]
         assert s['broad']==s['zero']==str(mode=='Revised').lower()
-        assert s['cap']==('1' if case=='retained-cyclic-cap1' else '8')
-        assert s['budget']==('0' if case.endswith('-b0') or case=='tight' else '3')
-        assert s['forward_limit']==('1e-30' if case=='stagnation' else '1e-10') and s['backward_limit']==('0e0' if case=='tight' else '1e-12')
+        if contract:
+            contract['session_check'](s,name)
+        else:
+            assert s['cap']==('1' if case=='retained-cyclic-cap1' else '8')
+            assert s['budget']==('0' if case.endswith('-b0') or case=='tight' else '3')
+            assert s['forward_limit']==('1e-30' if case=='stagnation' else '1e-10') and s['backward_limit']==('0e0' if case=='tight' else '1e-12')
         assert int(ends[name]['ops'])==len(ops)
         for op,(kind,direction,model) in enumerate(ops):
             key=name,op;r=events[key];status=r['outcome']
@@ -238,13 +246,14 @@ def confidence_audit(proof,request,accepted):
     return corners
 
 
-def evaluate(lines,emit=False):
-    start=time.perf_counter_ns();data=audit(lines)
+def evaluate(lines,emit=False, *, auditor=audit, classify=None, observe=None):
+    start=time.perf_counter_ns();data=auditor(lines)
     singles,sessions,matrices,events,requests,pairs,diag_cases,diagnostics=data
     counts=collections.Counter();confidence=collections.Counter();references=collections.Counter();work=collections.Counter();costs=collections.defaultdict(list);maxima=collections.defaultdict(float)
     proofs={};checks={};input_checks={};corners=0;reference_ns=0;checking_costs=collections.defaultdict(list)
     for key,event in events.items():
-        name,op=key;s=sessions[name];mode=name.split('/')[2];phase='warmup' if name.startswith('r0/') else 'measured'
+        name,op=key;s=sessions[name]
+        phase,mode=classify(name) if classify else ('warmup' if name.startswith('r0/') else 'measured',name.split('/')[2])
         counts[phase,mode,event['kind'],event['outcome']]+=1
         for field in ['raw','checks','passes','orderings','corrections','refactors']:work[mode,event['kind'],field]=max(work[mode,event['kind'],field],int(event[field]))
         costs[phase,mode,name.split('/')[1],event['kind'],event['outcome']].append(int(event['total_ns']))
@@ -270,6 +279,7 @@ def evaluate(lines,emit=False):
         for f in ['visits','comparisons','inverse_bounds']:work[mode,'input',f]=max(work[mode,'input',f],int(r[f]))
         if signature not in input_checks:corners+=confidence_audit(proof,r,accepted);input_checks[signature]=True
         reference_ns+=time.perf_counter_ns()-t
+        if observe:observe(key,metrics)
     paired=collections.Counter();max_disagreement=Q(0)
     for key,pair in pairs.items():
         other=pair['fresh'],int(pair['fresh_op']);a,b=requests[key],requests[other]
@@ -296,7 +306,7 @@ def evaluate(lines,emit=False):
         diagnostic_counts[category]+=1
         diagnostic_records.append(dict(case=key[0],direction=key[1],supplied_error=float(error),backward_error=float(backward),category=category))
     assert diagnostic_counts['InaccurateSmallResidual']>0,'missing inaccurate small-residual control'
-    result=dict(version=VERSION,events=len(events),answers=sum(r['values']!='none' for r in requests.values()),sessions=len(sessions),corners=corners,
+    result=dict(version=singles['S_STUDY']['version'],events=len(events),answers=sum(r['values']!='none' for r in requests.values()),sessions=len(sessions),corners=corners,
                 counts={'|'.join(k):v for k,v in sorted(counts.items())},confidence={'|'.join(k):v for k,v in sorted(confidence.items())},references={'|'.join(k):v for k,v in sorted(references.items())},
                 work={'|'.join(k):v for k,v in sorted(work.items())},maxima=dict(maxima),paired={'|'.join(k):v for k,v in sorted(paired.items())},max_pair_disagreement=float(max_disagreement),diagnostics=dict(diagnostic_counts),
                 reference_ns=reference_ns,evaluator_ns=time.perf_counter_ns()-start,operational_process=singles['PROCESS_RESOURCE'])

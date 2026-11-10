@@ -4,6 +4,7 @@ mod foundation_benchmark;
 mod fresh_acceptance_probe;
 mod input_uncertainty_probe;
 mod lifecycle_probe;
+mod planning_readiness_probe;
 mod readiness_probe;
 mod reliability_probe;
 mod revised_lifecycle_probe;
@@ -607,6 +608,12 @@ fn run_basis_benchmark() -> bool {
 }
 
 fn main() {
+    if std::env::args().nth(1).as_deref() == Some("--planning-readiness-study") {
+        if !planning_readiness_probe::run() {
+            std::process::exit(1);
+        }
+        return;
+    }
     if std::env::args().nth(1).as_deref() == Some("--basis-acceptance-challenge") {
         if !acceptance_challenge::run() {
             std::process::exit(1);

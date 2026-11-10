@@ -36,6 +36,7 @@ def main(output, variant="foundation"):
         "fresh": ("fresh-acceptance-v1", "--basis-fresh-acceptance-probe"),
         "input": ("input-uncertainty-v1", "--basis-input-uncertainty-probe"),
         "witness": ("subnormal-witness-v1", "--basis-witness-probe"),
+        "planning": ("planning-readiness-v1", "--planning-readiness-study"),
         "revised": ("revised-lifecycle-v1", "--basis-revised-lifecycle-probe"),
     }[variant]
     output = pathlib.Path(output).resolve()
@@ -81,6 +82,8 @@ def main(output, variant="foundation"):
         sources.extend(ROOT / name for name in ["scripts/evaluate_input_uncertainty.py", "scripts/test_input_uncertainty.py", "docs/benchmarks/input-uncertainty-fixtures-v1.json"])
     if variant == "witness":
         sources.extend(ROOT / name for name in ["scripts/evaluate_witness.py", "scripts/test_witness.py", "scripts/evaluate_readiness.py", "docs/benchmarks/subnormal-witness-fixtures-v1.json"])
+    if variant == "planning":
+        sources.extend(ROOT / name for name in ["scripts/evaluate_planning_readiness.py", "scripts/test_planning_readiness.py", "scripts/evaluate_revised_lifecycle.py", "scripts/test_revised_lifecycle.py", "scripts/evaluate_readiness.py", "scripts/evaluate_acceptance_challenge.py", "scripts/evaluate_fresh_acceptance.py", "scripts/test_fresh_acceptance.py", "docs/benchmarks/revised-lifecycle-fixtures-v1.json", "docs/benchmarks/fresh-acceptance-fixtures-v1.json", "docs/benchmarks/acceptance-challenge-fixtures-v1.json", "docs/benchmarks/planning-readiness-fixtures-v1.json"])
     if variant == "revised":
         sources.extend(ROOT / name for name in ["scripts/evaluate_revised_lifecycle.py", "scripts/test_revised_lifecycle.py", "scripts/evaluate_readiness.py", "docs/benchmarks/revised-lifecycle-fixtures-v1.json", "docs/benchmarks/fresh-acceptance-fixtures-v1.json", "docs/benchmarks/input-uncertainty-fixtures-v1.json", "docs/benchmarks/subnormal-witness-fixtures-v1.json"])
     metadata["source_sha256"] = {str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest() for path in sources}
@@ -118,7 +121,7 @@ def main(output, variant="foundation"):
 
 
 if __name__ == "__main__":
-    options = {"--acceptance-challenge": "acceptance", "--online-accuracy": "online", "--lifecycle": "lifecycle", "--conditioning-challenge": "challenge", "--readiness": "readiness", "--fresh-acceptance": "fresh", "--input-uncertainty": "input", "--witness": "witness", "--revised-lifecycle": "revised"}
+    options = {"--planning-readiness": "planning", "--acceptance-challenge": "acceptance", "--online-accuracy": "online", "--lifecycle": "lifecycle", "--conditioning-challenge": "challenge", "--readiness": "readiness", "--fresh-acceptance": "fresh", "--input-uncertainty": "input", "--witness": "witness", "--revised-lifecycle": "revised"}
     if len(sys.argv) not in (2, 3) or (len(sys.argv) == 3 and sys.argv[2] not in options):
-        raise SystemExit("usage: run_foundation_benchmark.py OUTPUT [--acceptance-challenge|--online-accuracy|--lifecycle|--conditioning-challenge|--readiness|--fresh-acceptance|--input-uncertainty|--witness|--revised-lifecycle]")
+        raise SystemExit("usage: run_foundation_benchmark.py OUTPUT [--planning-readiness|--acceptance-challenge|--online-accuracy|--lifecycle|--conditioning-challenge|--readiness|--fresh-acceptance|--input-uncertainty|--witness|--revised-lifecycle]")
     main(sys.argv[1], options[sys.argv[2]] if len(sys.argv) == 3 else "foundation")

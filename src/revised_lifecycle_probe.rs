@@ -33,7 +33,7 @@ fn entries(e: &Equations) -> String {
         .join(",")
 }
 
-struct Session {
+pub(crate) struct Session {
     name: String,
     actual: Equations,
     scaling: Scaling,
@@ -41,10 +41,11 @@ struct Session {
     basis: Option<BoundedBasis>,
     op: usize,
     revision: usize,
+    capture_storage: bool,
 }
 
 #[derive(Clone, Copy)]
-enum InputModel {
+pub(crate) enum InputModel {
     Unknown,
     Fixed,
     SmallBox,
@@ -64,7 +65,13 @@ impl InputModel {
 }
 
 impl Session {
-    fn new(name: String, actual: Equations, scaling: Scaling, policy: BoundedPolicy) -> Self {
+    pub(crate) fn with_storage(
+        name: String,
+        actual: Equations,
+        scaling: Scaling,
+        policy: BoundedPolicy,
+        capture_storage: bool,
+    ) -> Self {
         println!(
             "S_SESSION case={name} n={} cap={} budget={} forward_limit={:e} backward_limit={:e} broad={} zero={} rows={} columns={}",
             actual.n,
@@ -92,6 +99,7 @@ impl Session {
             basis: None,
             op: 0,
             revision: 0,
+            capture_storage,
         };
         session.matrix();
         // Move the accepted basis before recording its proof/state.
@@ -190,9 +198,28 @@ impl Session {
                 self.name, self.op, s.fresh, s.residual_inf, s.backward_error, s.forward_indicator
             );
         }
+        if self.capture_storage {
+            let stats = self.basis.as_ref().map(BoundedBasis::storage_stats);
+            println!(
+                "P_STORAGE case={} op={} stored={} original_bytes={} scaled_bytes={} nnz={} eta_entries={} eta_payload_bytes={} updates={}",
+                self.name,
+                self.op,
+                stats.is_some(),
+                stats
+                    .as_ref()
+                    .map_or(0, |s| s.original.reserved_basis_bytes),
+                stats.as_ref().map_or(0, |s| s.scaled.reserved_basis_bytes),
+                stats.as_ref().map_or(0, |s| s.original.nonzeros),
+                stats.as_ref().map_or(0, |s| s.scaled.eta_entries),
+                stats
+                    .as_ref()
+                    .map_or(0, |s| s.scaled.eta_entries * std::mem::size_of::<f64>()),
+                self.updates()
+            );
+        }
         self.op += 1;
     }
-    fn replace(&mut self, p: usize, rows: &[usize], values: &[f64]) {
+    pub(crate) fn replace(&mut self, p: usize, rows: &[usize], values: &[f64]) {
         println!(
             "S_COLUMN case={} op={} position={p} rows={} values={}",
             self.name,
@@ -236,7 +263,7 @@ impl Session {
             result.is_none(),
         );
     }
-    fn solve(
+    pub(crate) fn solve(
         &mut self,
         rhs: &Array1<f64>,
         known: Option<&Array1<f64>>,
@@ -341,20 +368,21 @@ impl Session {
         );
         op
     }
-    fn known(&mut self, known: &Array1<f64>, model: InputModel) -> [usize; 2] {
+    pub(crate) fn known(&mut self, known: &Array1<f64>, model: InputModel) -> [usize; 2] {
         [Direction::Normal, Direction::Transpose].map(|direction| {
             let rhs = self.actual.multiply(known, direction);
             self.solve(&rhs, Some(known), direction, model)
         })
     }
-    fn checkpoint(&mut self, known: &Array1<f64>, label: usize) {
+    pub(crate) fn checkpoint(&mut self, known: &Array1<f64>, label: usize) {
         let parent = self.known(known, InputModel::Fixed);
         let child_name = format!("{}/fresh-{label}", self.name);
-        let mut child = Session::new(
+        let mut child = Session::with_storage(
             child_name.clone(),
             self.actual.clone(),
             self.scaling.clone(),
             self.policy,
+            self.capture_storage,
         );
         let fresh = child.known(known, InputModel::Fixed);
         for (p, c) in parent.into_iter().zip(fresh) {
@@ -406,16 +434,16 @@ fn declaration(actual: &Equations, rhs: &Array1<f64>, model: InputModel) -> Inpu
     }
 }
 
-struct Case {
-    name: String,
-    initial: Equations,
-    scaling: Scaling,
-    known: Array1<f64>,
-    updates: Vec<(usize, Vec<usize>, Vec<f64>)>,
-    policy: BoundedPolicy,
-    requests: Vec<Array1<f64>>,
+pub(crate) struct Case {
+    pub name: String,
+    pub initial: Equations,
+    pub scaling: Scaling,
+    pub known: Array1<f64>,
+    pub updates: Vec<(usize, Vec<usize>, Vec<f64>)>,
+    pub policy: BoundedPolicy,
+    pub requests: Vec<Array1<f64>>,
 }
-fn case(name: &str, a: Array2<f64>) -> Case {
+pub(crate) fn case(name: &str, a: Array2<f64>) -> Case {
     let n = a.nrows();
     let input = equations(&a);
     Case {
@@ -428,7 +456,7 @@ fn case(name: &str, a: Array2<f64>) -> Case {
         requests: Vec::new(),
     }
 }
-fn corpus() -> Vec<Case> {
+pub(crate) fn corpus() -> Vec<Case> {
     let mut cases = Vec::new();
     let mut change = case("order-change", array![[1., 2.], [2., 1.]]);
     change.updates = vec![
@@ -618,34 +646,7 @@ pub(crate) fn run() -> bool {
                     c.name,
                     if revised { "Revised" } else { "Baseline" }
                 );
-                let mut session = Session::new(name, c.initial.clone(), c.scaling.clone(), policy);
-                session.known(&c.known, InputModel::Unknown);
-                for (step, (p, rows, values)) in c.updates.iter().enumerate() {
-                    session.replace(*p, rows, values);
-                    if !c.name.starts_with("eta-overflow") {
-                        session.known(&c.known, InputModel::Unknown);
-                    }
-                    if [1, 4, 8, c.updates.len()].contains(&(step + 1)) {
-                        session.checkpoint(&c.known, step + 1);
-                        session.known(&c.known, InputModel::SmallBox);
-                        session.known(&c.known, InputModel::Invalid);
-                    }
-                }
-                for rhs in &c.requests {
-                    for direction in [Direction::Normal, Direction::Transpose] {
-                        session.solve(rhs, None, direction, InputModel::Unknown);
-                        session.known(&c.known, InputModel::Fixed);
-                    }
-                }
-                for model in [
-                    InputModel::Fixed,
-                    InputModel::SmallBox,
-                    InputModel::LargeBox,
-                    InputModel::Invalid,
-                    InputModel::Unknown,
-                ] {
-                    session.known(&c.known, model);
-                }
+                replay(name, c, policy, false);
             }
         }
     }
@@ -657,7 +658,44 @@ pub(crate) fn run() -> bool {
     true
 }
 
-fn diagnostics() {
+pub(crate) fn replay(name: String, c: &Case, policy: BoundedPolicy, capture_storage: bool) {
+    let mut session = Session::with_storage(
+        name,
+        c.initial.clone(),
+        c.scaling.clone(),
+        policy,
+        capture_storage,
+    );
+    session.known(&c.known, InputModel::Unknown);
+    for (step, (p, rows, values)) in c.updates.iter().enumerate() {
+        session.replace(*p, rows, values);
+        if !c.name.starts_with("eta-overflow") {
+            session.known(&c.known, InputModel::Unknown);
+        }
+        if [1, 4, 8, c.updates.len()].contains(&(step + 1)) {
+            session.checkpoint(&c.known, step + 1);
+            session.known(&c.known, InputModel::SmallBox);
+            session.known(&c.known, InputModel::Invalid);
+        }
+    }
+    for rhs in &c.requests {
+        for direction in [Direction::Normal, Direction::Transpose] {
+            session.solve(rhs, None, direction, InputModel::Unknown);
+            session.known(&c.known, InputModel::Fixed);
+        }
+    }
+    for model in [
+        InputModel::Fixed,
+        InputModel::SmallBox,
+        InputModel::LargeBox,
+        InputModel::Invalid,
+        InputModel::Unknown,
+    ] {
+        session.known(&c.known, model);
+    }
+}
+
+pub(crate) fn diagnostics() {
     use crate::simplex::basis_probe::scaling::safeguards::recovery_study::refinement_trial;
     for c in crate::conditioning_challenge::corpus()
         .into_iter()

@@ -1,0 +1,85 @@
+{
+  "chunks": [
+    {
+      "bytes": 1048576,
+      "name": "raw.txt.xz.000",
+      "sha256": "72f25e08a1d3cde3ae0be0a3d39975a4ab3f4febbf6ec4ac27ed7d3bc43984c8"
+    },
+    {
+      "bytes": 1048576,
+      "name": "raw.txt.xz.001",
+      "sha256": "dd282f905dc9125769e9441c5dfcf97ec0e31b0294638641e7851ed4e20a2d51"
+    },
+    {
+      "bytes": 1048576,
+      "name": "raw.txt.xz.002",
+      "sha256": "25c32c88983455fb4557aabc5a1098a47d77c4f5d4eae47bdc4427775c1e2c93"
+    },
+    {
+      "bytes": 1048576,
+      "name": "raw.txt.xz.003",
+      "sha256": "ab7c005fcf10573606ba9e9af26467ccc9fcb4531980b0060f33d7b9a4bc459a"
+    },
+    {
+      "bytes": 1048576,
+      "name": "raw.txt.xz.004",
+      "sha256": "8b360ca79da3a5433e655e99f0b8168c0b5f1ad021dd56106cbbaacbdf6a06b3"
+    },
+    {
+      "bytes": 1048576,
+      "name": "raw.txt.xz.005",
+      "sha256": "c7c7ed2dc79ea9284dcbd53d5aadaa866439f557e33edb383b2eccf2e5072439"
+    },
+    {
+      "bytes": 1048576,
+      "name": "raw.txt.xz.006",
+      "sha256": "efce0ec2fdc909a4cb6b668abeb2503385a67ca0d78f23ae4f96f53794390867"
+    },
+    {
+      "bytes": 1048576,
+      "name": "raw.txt.xz.007",
+      "sha256": "6e4662d8592656402818b11331f502ba5e11e961c5b51c2a992395239b9168c3"
+    },
+    {
+      "bytes": 1048576,
+      "name": "raw.txt.xz.008",
+      "sha256": "6db9b805122a64b0411625fba599d9586813f4b33738e828d38adad763ed4ae5"
+    },
+    {
+      "bytes": 1048576,
+      "name": "raw.txt.xz.009",
+      "sha256": "d1b66b59f4c62928b2e4a78dfca99893e5bc06fa30ac1cdf1980778e0d487660"
+    },
+    {
+      "bytes": 1048576,
+      "name": "raw.txt.xz.010",
+      "sha256": "66b8573ad471a8215c3525bd9005f4b8b3e363dc3f9bb27cae51f05fc615bedc"
+    },
+    {
+      "bytes": 1048576,
+      "name": "raw.txt.xz.011",
+      "sha256": "0f1e18985db4a289dfa30efd247f6d183d782b7f922da6bb72de939b9817ef7b"
+    },
+    {
+      "bytes": 1048576,
+      "name": "raw.txt.xz.012",
+      "sha256": "b77d7b7aa1031ea9ed3bc94f35b4117ab37211914009283108305a15c1b4143e"
+    },
+    {
+      "bytes": 1048576,
+      "name": "raw.txt.xz.013",
+      "sha256": "f96d438fe892d69faed10928c31e44f6b70acaa990d9ae92d6ae1c163c43a82f"
+    },
+    {
+      "bytes": 802848,
+      "name": "raw.txt.xz.014",
+      "sha256": "737450eb7844f9baf9b05a4e7318948d42d1d55af1fa98cfa9563ae2e2fcd6fb"
+    }
+  ],
+  "compressed_bytes": 15482912,
+  "compressed_sha256": "97fa016cb09686c476b7654c4d8e00b304c854cbd60ba582e36201e102a99b6e",
+  "compression": "ordered chunks of one xz stream",
+  "decoded_bytes": 2562965189,
+  "decoded_sha256": "75773aa4ff2d7a1bbe27f463bbcdea796c345de29921c8223c269494519136e5",
+  "version": "planning-readiness-v1"
+}

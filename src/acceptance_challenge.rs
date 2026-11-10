@@ -15,7 +15,7 @@ fn case(name: String, matrix: Array2<f64>, rhs: Option<Array1<f64>>) -> Case {
     }
 }
 
-fn corpus() -> Vec<Case> {
+pub(crate) fn corpus() -> Vec<Case> {
     let mut cases = Vec::new();
     // Signed, cyclic sparse systems: closure is absent from triangular fixtures.
     for n in [7, 11, 19, 37] {

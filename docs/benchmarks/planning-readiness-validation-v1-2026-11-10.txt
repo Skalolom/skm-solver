@@ -1,0 +1,99 @@
+planning-readiness-v1 validation — 2026-11-10
+
+Starting/review fixed point: 41571759d06b6fa711a4b23c115f4b313b5b8a33
+Spec: .scratch/sparse-milp-solver/issues/23-reassess-readiness-for-lp-engine-planning.md
+User confirmed test seams and baseline: selected lifecycle factor/update/solve
+interface plus integrated emitted-capture/offline verifier; current HEAD.
+
+Selected policy: BoundedPolicy::revised(), ticket21-revised-at-4157175.
+All numerical sources beneath src/simplex/basis_probe, manifest and lockfile
+match the ticket-22 frozen numerical-source map. No numerical policy, limit,
+eta default, ADR or parent specification changed.
+
+Observed TDD red/green:
+- The new missing-evidence test first failed (1 failure: audit accepted []),
+  then passed after enforcing the integrated inventory and evidence contract.
+- New capture regressions exercise missing/duplicate sessions, matrices,
+  columns, requests, events, details, steps, pairs and storage; altered answers,
+  bounds, confidence, failed work and failure text; changed trial/cap order and
+  truncation. Mutations must actually change the source record.
+- Numerical lifecycle behavior is reused, so focused existing lifecycle API
+  regressions are retained instead of changing the evaluated policy.
+
+Commands and results:
+- cargo check --locked: PASS.
+- cargo test --locked test_revised_basis: 4 passed.
+- cargo test --locked: 96 passed, 0 failed, 13.93 seconds test time.
+- cargo fmt --check: PASS.
+- cargo clippy --all-targets --locked: PASS; only pre-existing unused Infeasible.
+- git diff --check: PASS.
+- python3 -B scripts/run_foundation_benchmark.py /tmp/revised-planning-compat.txt --revised-lifecycle: exit 0.
+- REVISED_EVIDENCE=/tmp/revised-planning-compat.txt python3 -B -m unittest discover -s scripts -p test_revised_lifecycle.py:
+  6 passed, no skips, 39.817 seconds. Original 10842-operation study and all
+  nominal/uncertainty corruption checks pass after shared recorder/evaluator
+  parameterization and streaming string interning.
+- Final integrated command/results and retained digests are appended below.
+
+Coverage and result inventory:
+37 lifecycle configurations, 25 cap trials, 5 separately framed replay rounds.
+2 warm-up and 3 measured rounds; rotating Full/Eta1/Eta4/Eta8/Eta16 order;
+odd rounds reverse case order. Full and Eta1 use the same fresh-factor branch
+at every accepted replacement; cap 1 stores no etas and issues no entering solve.
+47 independent-challenge and 29 development matrices replay exact matrix,
+scaling/RHS/direction/budget bits. All 1270 challenge and 940 development
+formerly supported requests remain supported, with no support gain/loss.
+4110 sessions: 925 parent lifecycle, 2425 fresh checkpoints, 760 replay sessions.
+80430 operational events, 63320 solve requests, 55235 verified returned answers.
+71815 accepted, 4635 numerical failures, 3980 unavailable operations.
+Accepted answers: 15245 exact point, 39990 sufficient original-equation bounds.
+No-answer categories: 3945 representable exact point, 190 outside f64, 900
+singular, 320 unavailable general sparse, 2730 basis proof but no returned answer.
+2 nonfinite import controls are separate; 6 diagnostic candidates remain
+explicitly non-operational and inaccurate despite small backward error.
+23 complete equivalent lifecycle sequences; 14 equivalent partial sequences.
+345 measured complete samples and 210 measured partial samples remain separate;
+230 complete / 140 partial warm-up samples; no actual-input divergence observed.
+4850 updated/fresh pairs checked on identical original equations/requests.
+1901 small-system perturbation corners checked; declared input assumptions remain
+separate from nominal solves. Maximum raw request work 7, corrections 3, retry 1;
+proof search 2 orderings / 66 checks / 64 passes observed; exhaustive probes 0.
+
+Evidence integrity:
+825 normalized full-session/diagnostic transcript hashes cover all non-timing
+records across repeats, including complete quoted failure text and storage.
+19502 actual-input hashes and 16086 operation-outcome entries are frozen.
+Global session-order SHA and explicit trial schedule pin execution order.
+The independent verifier also checks actual-column assembly, rollback, finite
+work, updated/fresh equivalence, exact point/bound error and uncertainty theorems.
+Source/dependency/toolchain/executable metadata are outside measured operations.
+The raw stream is retained losslessly as ordered compressed chunks; each chunk
+and the complete decoded payload are SHA-verified by the streaming reader.
+
+Decision: RetainFaerProvisionallyBlockLpPlanning.
+Breadth of sufficient support and general acceptance remain concrete blockers.
+No demonstrated backend limitation warrants replacement. Conditional imported-
+input semantics and retained zero-witness support do not imply universal input
+confidence or subnormal availability. Experimental cap 8 remains unchanged.
+No LP-engine breakdown or whole-solver performance claim is produced.
+
+Hardware: Apple M4 / 10 logical CPUs / 25769803776 bytes RAM;
+macOS 26.6.2 arm64; Rust/Cargo 1.99.1; Python 3.14.6; faer 0.24.4;
+locked default release profile; explicit faer sequential parallelism.
+Runner's combined sysctl read is sandbox-denied and preserved in metadata.
+Separate authorized sysctl read confirms the hardware values above.
+
+Final integrated run:
+- python3 -B scripts/run_foundation_benchmark.py /tmp/planning-retained.txt --planning-readiness: exit 0.
+- python3 -B scripts/evaluate_planning_readiness.py /tmp/planning-retained.txt: PASS; all 80430 events and 55235 returned answers verified; verdict retains faer provisionally and blocks LP planning.
+- PLANNING_EVIDENCE=/tmp/planning-retained.txt python3 -B -m unittest discover -s scripts -p test_planning_readiness.py: 5 passed, no skips, 65.303 seconds.
+- Streaming scan of retained XZ chunks against fixture: PASS; all chunks, decoded byte length/SHA, 825 transcript identities, 80430 storage events and 4920 replay requests verified.
+- All 51 source/fixture hashes and executable match retained metadata.
+Executable SHA-256: 15e91ca1bf39f51d17cf388bd504dfdc8d75bd21357209ff5de39d2acf91e063
+decoded_bytes: 2562965189
+decoded_sha256: 75773aa4ff2d7a1bbe27f463bbcdea796c345de29921c8223c269494519136e5
+compressed_bytes: 15482912
+compressed_sha256: 97fa016cb09686c476b7654c4d8e00b304c854cbd60ba582e36201e102a99b6e
+Compressed chunks: 15; ordered parts of one XZ stream.
+Analysis decoded bytes: 5566708
+Analysis decoded SHA-256: dedb705e6c160aaec7a650db351703761265a4bcf5020aea95a678752cfdfbcb
+Two-axis reviews are recorded after the implementation commit.

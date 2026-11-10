@@ -19,7 +19,7 @@ pub(crate) enum RhsPattern {
 }
 
 impl RhsPattern {
-    fn label(self) -> &'static str {
+    pub(crate) fn label(self) -> &'static str {
         match self {
             Self::Known => "Known",
             Self::Alternate => "Alternate",
@@ -54,7 +54,7 @@ fn stop(stop: &DiagnosticStop) -> &'static str {
     }
 }
 impl Case {
-    fn generating_vector(&self, pattern: RhsPattern) -> Option<Array1<f64>> {
+    pub(crate) fn generating_vector(&self, pattern: RhsPattern) -> Option<Array1<f64>> {
         if self.rhs.is_some() {
             return None;
         }
@@ -74,7 +74,7 @@ impl Case {
         }
     }
 
-    fn rhs(&self, direction: Direction, pattern: RhsPattern) -> Array1<f64> {
+    pub(crate) fn rhs(&self, direction: Direction, pattern: RhsPattern) -> Array1<f64> {
         self.rhs.clone().unwrap_or_else(|| {
             if let Some(known) = self.generating_vector(pattern) {
                 match direction {
