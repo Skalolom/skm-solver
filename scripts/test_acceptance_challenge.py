@@ -49,6 +49,15 @@ class EvidenceTests(unittest.TestCase):
         with self.assertRaises(AssertionError):
             audit(self.lines[:attempt]+[changed]+self.lines[attempt+1:])
 
+    def test_failure_text_cannot_hide_as_a_timing_field(self):
+        index = next(i for i,line in enumerate(self.lines) if line.startswith('F_ATTEMPT ') and 'stop=NumericalFailure ' in line)
+        # A timing-like token inside the quoted error is evidence, not timing.
+        head, tail = self.lines[index].split(" error=", 1)
+        first, rest = tail.split(" ", 1)
+        changed = head+" error="+first+" fabricated_ns=1 "+rest
+        with self.assertRaises(AssertionError):
+            audit(self.lines[:index]+[changed]+self.lines[index+1:])
+
     def test_changed_answer_bound_proof_and_failed_work_is_rejected(self):
         index = next(i for i,line in enumerate(self.lines) if line.startswith('F_RESULT ') and 'outcome=Supported' in line and 'case=signed-cycle-n7-g0.125-pfalse ' in line and 'pattern=Alternate ' in line)
         for change in ['candidate='+','.join(['0000000000000000']*7),

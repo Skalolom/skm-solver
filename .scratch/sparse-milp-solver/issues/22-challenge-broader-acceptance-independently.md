@@ -62,3 +62,8 @@ closed a reproduced evidence-verifier gap by freezing all intermediate answers
 and full failed-attempt messages. The new corruption regression was observed
 red, then green; all frozen numerical results and supplied inputs remain
 unchanged after the 3,008-trial replay. No numerical policy was corrected.
+
+Final validation: 96 Rust tests, six challenge-verifier tests and four original
+compatibility-verifier tests pass. Separate Standards and Spec follow-up
+reviews each report zero outstanding findings, including full transcript and
+quoted failure-text integrity. All 13,780 transcript signatures remain fixed.

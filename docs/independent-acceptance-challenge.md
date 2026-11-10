@@ -66,16 +66,16 @@ Measured phase times in microseconds (minimum / median / maximum):
 
 | Phase | Minimum | Median | Maximum |
 | --- | ---: | ---: | ---: |
-| Baseline plus proof search | 0.208 | 1.167 | 95.125 |
-| Initial import/scaling/factorization | 0.500 | 2.625 | 16.625 |
-| Numerical request including witness | 1.083 | 3.583 | 27.959 |
-| Witness portion of request | 0.000 | 0.709 | 6.000 |
-| Per-candidate enclosure | 0.000 | 0.042 | 17.500 |
-| Seam total | 2.042 | 12.355 | 134.750 |
+| Baseline plus proof search | 0.209 | 1.250 | 95.791 |
+| Initial import/scaling/factorization | 0.584 | 2.666 | 18.417 |
+| Numerical request including witness | 1.125 | 3.667 | 28.916 |
+| Witness portion of request | 0.000 | 0.709 | 7.916 |
+| Per-candidate enclosure | 0.000 | 0.042 | 14.542 |
+| Seam total | 2.292 | 12.750 | 131.667 |
 
-Unsupported/unavailable cases contribute short enclosure timings; the aggregate median is not a supported-request cost prediction. Full per-case/direction/pattern/budget spreads and all failed work remain in the analysis. Nested phase times must not be summed twice. Exact condition references took 0.127 seconds; answer-reference/bound auditing took 7.366 seconds; total evaluator time was 7.794 seconds. These are offline costs outside the child timings. The child took 0.482 seconds including fixture/report work, with wait4 peak RSS 9,043,968 bytes. RSS includes the harness/backend and is not owned sparse-basis storage. No whole-solver performance claim follows.
+Unsupported/unavailable cases contribute short enclosure timings; the aggregate median is not a supported-request cost prediction. Full per-case/direction/pattern/budget spreads and all failed work remain in the analysis. Nested phase times must not be summed twice. Exact condition references took 0.125 seconds; answer-reference/bound auditing took 7.290 seconds; total evaluator time was 7.711 seconds. These are offline costs outside the child timings. The child took 0.431 seconds including fixture/report work, with wait4 peak RSS 8,929,280 bytes. RSS includes the harness/backend and is not owned sparse-basis storage. No whole-solver performance claim follows.
 
-Host: Apple M4, 10 logical CPUs, 25,769,803,776 bytes memory, macOS 26.6.2 arm64; Rust/Cargo 1.99.1, faer 0.24.4, Python 3.14.6, locked default release profile, sequential faer. The runner's combined sysctl read was sandbox-denied and remains visible in metadata; the authorized separate read confirmed those hardware values. The refreshed capture records Git base `0f7d2702163a50dd38887b28c9ddf3a831007252` with subsequent recorder/verifier changes identified by hashes. Metadata records environment overrides, all 45 source/fixture hashes and executable SHA-256 `e97e308ad088250815c1d29572ca8e6b95077b70d3190e025588be33e0753f17`.
+Host: Apple M4, 10 logical CPUs, 25,769,803,776 bytes memory, macOS 26.6.2 arm64; Rust/Cargo 1.99.1, faer 0.24.4, Python 3.14.6, locked default release profile, sequential faer. The runner's combined sysctl read was sandbox-denied and remains visible in metadata; the authorized separate read confirmed those hardware values. The refreshed capture records Git base `a4e92bdb1e2a76c70abd27a1bd22794b09baaabe` with subsequent verifier changes identified by hashes. Metadata records environment overrides, all 45 source/fixture hashes and executable SHA-256 `e97e308ad088250815c1d29572ca8e6b95077b70d3190e025588be33e0753f17`.
 
 ## Reproduction, recommendation and remaining risks
 
@@ -104,3 +104,10 @@ and passes afterward. All numerical policy hashes, supplied matrix/RHS hashes
 and all 752 frozen result signatures are unchanged in the refreshed 3,008-trial
 replay. This is a correction to evidence verification, not to the evaluated
 numerical policy. The initial evidence remains in implementation commit `0f7d270`.
+
+A final regression also retains quoted failure text containing timing-like
+tokens: error text is preserved byte-for-byte and only named timing fields in
+the header are excluded. All 13,780 transcript signatures remain unchanged.
+Final separate reviews report **0 outstanding Standards findings** and
+**0 outstanding Spec findings**. Six challenge-verifier tests, four original
+compatibility-verifier tests and all 96 Rust tests pass.

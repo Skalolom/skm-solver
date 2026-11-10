@@ -30,13 +30,13 @@ Validation:
 - cargo fmt --check: PASS.
 - cargo clippy --all-targets --locked: PASS; existing unused Infeasible only.
 - git diff --check: PASS.
-- python3 -B scripts/run_foundation_benchmark.py /tmp/acceptance-reviewed.txt --acceptance-challenge: exit 0.
-- python3 -B scripts/evaluate_acceptance_challenge.py /tmp/acceptance-reviewed.txt:
+- python3 -B scripts/run_foundation_benchmark.py /tmp/acceptance-final-verified.txt --acceptance-challenge: exit 0.
+- python3 -B scripts/evaluate_acceptance_challenge.py /tmp/acceptance-final-verified.txt:
   CHALLENGE_VERIFIED trials=3008 false_acceptances=0 invalid_bounds=0 universal_guarantee=false.
   max_point_error=1.364268984e-11 max_backward=1.334077776e-15
   max_supplied_bound=1.364268984e-11 max_known_error=7.314801704e-6.
-- ACCEPTANCE_EVIDENCE=/tmp/acceptance-reviewed.txt python3 -B -m unittest discover -s scripts -p test_acceptance_challenge.py:
-  5 passed, no skips, 10.140 seconds.
+- ACCEPTANCE_EVIDENCE=/tmp/acceptance-final-verified.txt python3 -B -m unittest discover -s scripts -p test_acceptance_challenge.py:
+  6 passed, no skips, 9.994 seconds.
 - python3 -B scripts/run_foundation_benchmark.py /tmp/fresh-reviewed.txt --fresh-acceptance: exit 0.
 - FRESH_EVIDENCE=/tmp/fresh-reviewed.txt python3 -B -m unittest discover -s scripts -p test_fresh_acceptance.py:
   4 passed, no skips, 31.303 seconds. This rechecks all original 928 trials
@@ -53,10 +53,10 @@ No whole-solver or universal estimator conclusion is drawn.
 Capture provenance:
 All 45 captured source/fixture digests match the current checkout.
 Executable SHA-256: e97e308ad088250815c1d29572ca8e6b95077b70d3190e025588be33e0753f17
-Raw decoded bytes: 9011255
-Raw decoded SHA-256: 5abadc2053f58a21af3cf4edbc44012a82b6b757d49edc978161f250f2143892
-Analysis decoded bytes: 768364
-Analysis decoded SHA-256: 5b34ef6f89ca2ee4c9c18f864fc5327a100d9d96f494fdcf6a8e2829a7ca75f7
+Raw decoded bytes: 9011539
+Raw decoded SHA-256: acf778ab087035c4ac13c82d9daf4c394087054c7b38884475f73c08da212170
+Analysis decoded bytes: 768568
+Analysis decoded SHA-256: f4671e7ba01fc795ccb1c3a10f6cad669106a37bd592a7c4499dce915bb017b6
 Both gzip files decompress successfully and match the retained source data.
 The fixture and evaluator separately verify frozen policy/history hashes.
 
@@ -80,4 +80,37 @@ No numerical policy changes. All 752 old result signatures and all supplied
 matrix/RHS hashes match the refreshed replay. Initial capture remains in
 implementation commit 0f7d270. Refreshed capture Git base is that implementation
 commit plus explicitly captured recorder/verifier source hashes.
-Final follow-up review results are recorded below.
+Final follow-up review results:
+
+## Standards
+
+The earlier low-severity Primitive Obsession finding is resolved. RhsPattern
+represents the four supported patterns and generating_vector matches them
+exhaustively. Reviewed the combined change and corrections; no remaining
+documented-standard violations or additional baseline smell findings.
+The narrow final verifier correction adds no standards violations or smells.
+Total: 0 outstanding Standards findings, 0 hard violations.
+
+## Spec
+
+Previous P2 resolved. Complete non-timing results, iterates and attempts are
+frozen; missing/duplicate/corrupted evidence checks pass. Original-equation
+accuracy and bounds pass for all 1016 supported answers. Matrix/RHS hashes,
+752 result signatures, policy and history are unchanged. Corpus independence,
+reference classes, availability reporting, operational caps and restricted
+assessment satisfy ticket 22; no scope creep or remaining missing requirements.
+The final error-tail correction was independently checked against all 13780
+transcript records. A timing-like token inserted inside a quoted error now
+changes its signature. Numerical policy unchanged.
+Total: 0 outstanding Spec findings.
+
+Final additional red/green: the quoted-error timing-token corruption test
+failed before the correction (1 failure, 0.311 seconds), then passed with all
+six challenge-verifier tests. Only explicit header timing fields are ignored;
+the complete quoted error tail is preserved byte-for-byte.
+Final capture Git base: a4e92bdb1e2a76c70abd27a1bd22794b09baaabe, plus hashed
+verifier/test changes. Full source/fixture/executable and gzip digest checks
+pass after refreshing evidence; Rust sources did not change after the last
+96-test run and original four-test compatibility replay.
+
+Final summary: Standards 0 outstanding; Spec 0 outstanding.

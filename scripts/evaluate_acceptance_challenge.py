@@ -38,8 +38,11 @@ def transcript_record(line):
                     row.get('step', row.get('attempt', 'result'))])
     # Full text preserves quoted errors, which the field parser intentionally
     # omits. Only round and timing observations may vary across repetitions.
-    stable = ' '.join(word for word in line.split() if word.split('=', 1)[0] != 'round'
-                      and not word.split('=', 1)[0].endswith('_ns'))
+    header, separator, errors = line.rstrip('\r\n').partition(' error=')
+    volatile = {'round', 'proof_ns', 'checking_ns', 'initial_ns', 'request_ns',
+                'witness_ns', 'total_ns', 'wall_ns'}
+    stable = ' '.join(word for word in header.split() if word.split('=', 1)[0] not in volatile)
+    stable += separator + errors
     return key, int(row['round']), hashlib.sha256(stable.encode()).hexdigest()
 
 
