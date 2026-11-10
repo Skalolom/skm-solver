@@ -1,5 +1,5 @@
 //! Independent ticket-22 corpus. Only the recorder is shared with ticket 18.
-use crate::fresh_acceptance_probe::{Case, run_cases};
+use crate::fresh_acceptance_probe::{Case, RhsPattern, run_cases};
 use crate::readiness_probe::equations;
 use crate::simplex::basis_probe::scaling::Scaling;
 use ndarray::{Array1, Array2, array};
@@ -153,6 +153,11 @@ pub(crate) fn run() -> bool {
     run_cases(
         corpus(),
         "independent-acceptance-v1",
-        &["Known", "Alternate", "Cancellation", "Zero"],
+        &[
+            RhsPattern::Known,
+            RhsPattern::Alternate,
+            RhsPattern::Cancellation,
+            RhsPattern::Zero,
+        ],
     )
 }

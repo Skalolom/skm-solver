@@ -9,6 +9,26 @@ use crate::simplex::basis_probe::scaling::safeguards::recovery_study::{
 use ndarray::{Array1, Array2, array};
 use std::time::Instant;
 
+/// The evidence label and generated equations must describe the same request.
+#[derive(Clone, Copy)]
+pub(crate) enum RhsPattern {
+    Known,
+    Alternate,
+    Cancellation,
+    Zero,
+}
+
+impl RhsPattern {
+    fn label(self) -> &'static str {
+        match self {
+            Self::Known => "Known",
+            Self::Alternate => "Alternate",
+            Self::Cancellation => "Cancellation",
+            Self::Zero => "Zero",
+        }
+    }
+}
+
 pub(crate) struct Case {
     pub name: String,
     pub matrix: Array2<f64>,
@@ -34,25 +54,27 @@ fn stop(stop: &DiagnosticStop) -> &'static str {
     }
 }
 impl Case {
-    fn generating_vector(&self, pattern: &str) -> Option<Array1<f64>> {
+    fn generating_vector(&self, pattern: RhsPattern) -> Option<Array1<f64>> {
         if self.rhs.is_some() {
             return None;
         }
         match pattern {
-            "Known" => Some(self.known.clone()),
-            "Cancellation" => Some(Array1::from_iter((0..self.matrix.nrows()).map(|i| {
-                if i % 2 == 0 {
-                    1.
-                } else {
-                    -1. + 2_f64.powi(-40)
-                }
-            }))),
-            "Zero" => Some(Array1::zeros(self.matrix.nrows())),
-            _ => None,
+            RhsPattern::Known => Some(self.known.clone()),
+            RhsPattern::Cancellation => {
+                Some(Array1::from_iter((0..self.matrix.nrows()).map(|i| {
+                    if i % 2 == 0 {
+                        1.
+                    } else {
+                        -1. + 2_f64.powi(-40)
+                    }
+                })))
+            }
+            RhsPattern::Zero => Some(Array1::zeros(self.matrix.nrows())),
+            RhsPattern::Alternate => None,
         }
     }
 
-    fn rhs(&self, direction: Direction, pattern: &str) -> Array1<f64> {
+    fn rhs(&self, direction: Direction, pattern: RhsPattern) -> Array1<f64> {
         self.rhs.clone().unwrap_or_else(|| {
             if let Some(known) = self.generating_vector(pattern) {
                 match direction {
@@ -161,10 +183,14 @@ pub(crate) fn corpus() -> Vec<Case> {
 }
 
 pub(crate) fn run() -> bool {
-    run_cases(corpus(), "fresh-acceptance-v1", &["Known", "Alternate"])
+    run_cases(
+        corpus(),
+        "fresh-acceptance-v1",
+        &[RhsPattern::Known, RhsPattern::Alternate],
+    )
 }
 
-pub(crate) fn run_cases(cases: Vec<Case>, version: &str, patterns: &[&str]) -> bool {
+pub(crate) fn run_cases(cases: Vec<Case>, version: &str, patterns: &[RhsPattern]) -> bool {
     if cfg!(debug_assertions) {
         eprintln!("fresh acceptance study requires a release build");
         return false;
@@ -186,13 +212,14 @@ pub(crate) fn run_cases(cases: Vec<Case>, version: &str, patterns: &[&str]) -> b
             bits(columns.iter().copied())
         );
         for direction in [Direction::Normal, Direction::Transpose] {
-            for &pattern in patterns {
-                let rhs = c.rhs(direction, pattern);
+            for &rhs_pattern in patterns {
+                let pattern = rhs_pattern.label();
+                let rhs = c.rhs(direction, rhs_pattern);
                 println!(
                     "F_SYSTEM case={} direction={direction:?} pattern={pattern} rhs={} known={}",
                     c.name,
                     bits(rhs.iter().copied()),
-                    optional(c.generating_vector(pattern).as_ref())
+                    optional(c.generating_vector(rhs_pattern).as_ref())
                 );
             }
         }
@@ -201,8 +228,9 @@ pub(crate) fn run_cases(cases: Vec<Case>, version: &str, patterns: &[&str]) -> b
     for round in 0..4 {
         for c in &cases {
             for direction in [Direction::Normal, Direction::Transpose] {
-                for &pattern in patterns {
-                    let rhs = c.rhs(direction, pattern);
+                for &rhs_pattern in patterns {
+                    let pattern = rhs_pattern.label();
+                    let rhs = c.rhs(direction, rhs_pattern);
                     for budget in [0, 3] {
                         let total = Instant::now();
                         let trial = fresh_trial(

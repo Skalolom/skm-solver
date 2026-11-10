@@ -26,20 +26,20 @@ Validation:
 - cargo check --locked: PASS.
 - cargo test --locked test_acceptance_challenge -- --nocapture: 2 passed.
 - cargo test --locked test_fresh_acceptance: 3 passed.
-- cargo test --locked: 96 passed, 0 failed, 13.84 seconds test time.
+- cargo test --locked: 96 passed, 0 failed, 13.98 seconds test time.
 - cargo fmt --check: PASS.
 - cargo clippy --all-targets --locked: PASS; existing unused Infeasible only.
 - git diff --check: PASS.
-- python3 -B scripts/run_foundation_benchmark.py /tmp/acceptance-final.txt --acceptance-challenge: exit 0.
-- python3 -B scripts/evaluate_acceptance_challenge.py /tmp/acceptance-final.txt:
+- python3 -B scripts/run_foundation_benchmark.py /tmp/acceptance-reviewed.txt --acceptance-challenge: exit 0.
+- python3 -B scripts/evaluate_acceptance_challenge.py /tmp/acceptance-reviewed.txt:
   CHALLENGE_VERIFIED trials=3008 false_acceptances=0 invalid_bounds=0 universal_guarantee=false.
   max_point_error=1.364268984e-11 max_backward=1.334077776e-15
   max_supplied_bound=1.364268984e-11 max_known_error=7.314801704e-6.
-- ACCEPTANCE_EVIDENCE=/tmp/acceptance-final.txt python3 -B -m unittest discover -s scripts -p test_acceptance_challenge.py:
-  4 passed, no skips, 9.521 seconds.
-- python3 -B scripts/run_foundation_benchmark.py /tmp/fresh-compat.txt --fresh-acceptance: exit 0.
-- FRESH_EVIDENCE=/tmp/fresh-compat.txt python3 -B -m unittest discover -s scripts -p test_fresh_acceptance.py:
-  4 passed, no skips, 31.635 seconds. This rechecks all original 928 trials
+- ACCEPTANCE_EVIDENCE=/tmp/acceptance-reviewed.txt python3 -B -m unittest discover -s scripts -p test_acceptance_challenge.py:
+  5 passed, no skips, 10.140 seconds.
+- python3 -B scripts/run_foundation_benchmark.py /tmp/fresh-reviewed.txt --fresh-acceptance: exit 0.
+- FRESH_EVIDENCE=/tmp/fresh-reviewed.txt python3 -B -m unittest discover -s scripts -p test_fresh_acceptance.py:
+  4 passed, no skips, 31.303 seconds. This rechecks all original 928 trials
   with the shared recorder/evaluator after their parameterization.
 
 Counts (warm-up + measured): 1016 supported, 8 accuracy-bound rejected,
@@ -52,11 +52,11 @@ No whole-solver or universal estimator conclusion is drawn.
 
 Capture provenance:
 All 45 captured source/fixture digests match the current checkout.
-Executable SHA-256: 0353f4b6c2bb08f013afea2b8a8c498c07d0e109393cd1d7db6ef43fed56baf5
-Raw decoded bytes: 9011620
-Raw decoded SHA-256: a4cc260fcb17cd3c5346612477f9b186271f5c75913fa286658f2ec06f0b7bae
-Analysis decoded bytes: 768584
-Analysis decoded SHA-256: 7737a9f6bbf6245dc88275e3575d200259bb8931e394b7d2547c9cff9103c79b
+Executable SHA-256: e97e308ad088250815c1d29572ca8e6b95077b70d3190e025588be33e0753f17
+Raw decoded bytes: 9011255
+Raw decoded SHA-256: 5abadc2053f58a21af3cf4edbc44012a82b6b757d49edc978161f250f2143892
+Analysis decoded bytes: 768364
+Analysis decoded SHA-256: 5b34ef6f89ca2ee4c9c18f864fc5327a100d9d96f494fdcf6a8e2829a7ca75f7
 Both gzip files decompress successfully and match the retained source data.
 The fixture and evaluator separately verify frozen policy/history hashes.
 
@@ -68,4 +68,16 @@ Runner's combined sysctl command was sandbox-denied; metadata preserves it.
 A separate authorized sysctl -n machdep.cpu.brand_string hw.ncpu hw.memsize
 returned the hardware values above.
 
-Separate Standards and Spec reviews are recorded after the implementation commit.
+Initial reviews against 87b0427...0f7d270:
+Standards: 1 low judgement call, 0 hard violations. RHS strings silently fell
+back to alternate equations; corrected with an explicit RhsPattern enum.
+Spec: 1 medium gap. Full evaluate accepted a zeroed nonselected intermediate
+answer because only F_RESULT signatures were frozen. The new focused
+corruption test reproduced red (1 failure in 0.219 seconds). The verifier now
+pins all 3445 non-timing result/step/attempt records per round, including full
+failure messages; its five capture tests pass after correction.
+No numerical policy changes. All 752 old result signatures and all supplied
+matrix/RHS hashes match the refreshed replay. Initial capture remains in
+implementation commit 0f7d270. Refreshed capture Git base is that implementation
+commit plus explicitly captured recorder/verifier source hashes.
+Final follow-up review results are recorded below.

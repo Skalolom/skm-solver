@@ -36,6 +36,19 @@ class EvidenceTests(unittest.TestCase):
                 with self.assertRaises(AssertionError):
                     audit(self.lines+[self.lines[index]])
 
+    def test_changed_nonselected_iterate_and_failed_attempt_are_rejected(self):
+        step = next(i for i,line in enumerate(self.lines) if line.startswith('F_STEP ') and
+                    'case=signed-cycle-n7-g0.125-pfalse ' in line and 'direction=Normal ' in line and
+                    'pattern=Alternate ' in line and 'budget=3 ' in line and 'round=0 ' in line and 'step=0 ' in line)
+        changed = ' '.join('values='+','.join(['0000000000000000']*7) if word.startswith('values=') else word
+                           for word in self.lines[step].split())+'\n'
+        with self.assertRaises(AssertionError):
+            audit(self.lines[:step]+[changed]+self.lines[step+1:])
+        attempt = next(i for i,line in enumerate(self.lines) if line.startswith('F_ATTEMPT ') and 'stop=NumericalFailure ' in line)
+        changed = self.lines[attempt].split(' error=')[0]+' error=Some("fabricated failure")\n'
+        with self.assertRaises(AssertionError):
+            audit(self.lines[:attempt]+[changed]+self.lines[attempt+1:])
+
     def test_changed_answer_bound_proof_and_failed_work_is_rejected(self):
         index = next(i for i,line in enumerate(self.lines) if line.startswith('F_RESULT ') and 'outcome=Supported' in line and 'case=signed-cycle-n7-g0.125-pfalse ' in line and 'pattern=Alternate ' in line)
         for change in ['candidate='+','.join(['0000000000000000']*7),

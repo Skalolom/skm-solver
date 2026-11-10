@@ -33,7 +33,7 @@ The evaluator reconstructs exact rational values from emitted supplied bits, usi
 
 Every operational enclosure is audited using exact original-coordinate equations, actual proof order, positive weights and arbitrary witness, including both readiness directions. The evaluator verifies that the emitted contraction, absolute bounds, relative upper bound and backward upper bound dominate exact rational quantities. For point-referenced systems it also checks that the exact solution lies inside every returned component enclosure. For larger supported systems an independently verified sufficient bound is labeled `OriginalEquationBound`; this is not a point-error measurement. Larger declined cases retain `UnavailableGeneralSparse` rather than borrowing an f64 solve as truth. Generating-vector error, supplied-system error and RHS-generation error/bounds remain separate.
 
-The fixture freezes actual matrix/RHS hashes and every non-timing result field, including candidate/witness bits, proof, bounds, stop and failed-work counters. The verifier rejects altered answers even if another accurate answer could have been substituted. It rejects missing/duplicate matrices, RHSs, trials, iterates, attempts, metadata, invalid controls or summaries; invalid bounds; invalid ordering; missing provenance; changed historical evidence or policy sources; and exceeded work limits. Source/executable hashes identify the raw capture. Assertions must be enabled. A failed accuracy/bound assertion makes the audit fail; the original raw observations remain evidence and must not be relabeled as a passing policy.
+The fixture freezes actual matrix/RHS hashes and every non-timing result field, including candidate/witness bits, proof, bounds, stop and failed-work counters. It additionally freezes the complete non-timing result/iterate/attempt transcript (3,445 records per round), including nonselected intermediate values and full failure messages. An explicit RHS-pattern enum prevents unknown labels from silently selecting different equations. The verifier rejects altered answers even if another accurate answer could have been substituted. It rejects missing/duplicate matrices, RHSs, trials, iterates, attempts, metadata, invalid controls or summaries; invalid bounds; invalid ordering; missing provenance; changed historical evidence or policy sources; and exceeded work limits. Source/executable hashes identify the raw capture. Assertions must be enabled. A failed accuracy/bound assertion makes the audit fail; the original raw observations remain evidence and must not be relabeled as a passing policy.
 
 ## Accuracy and availability
 
@@ -51,7 +51,7 @@ Concrete availability counterexamples remain:
 
 1. Saddle blocks contain `[[3,1],[1,0]]`. Greedy matching takes row 0 for column 0 and leaves column 1 unmatched. Swapping rows would give `[[1,0],[3,1]]`, admitting normal weights `[1,4]` and transpose weights `[4,1]` (each contraction 3/4). The frozen policy declines accurate candidates. A focused regression retains this miss in both directions without expanding the search.
 2. Dense reflections and graded/permuted cycles retain accurate declined requests. Representation and numerical scaling seeds can affect proof availability even though all supplied equations are unchanged by the proof's exact row mapping.
-3. The one-ULP nonsingular block (`2^-52` gap) retains unsupported outcomes, including exact zero candidates. Outward rounding cannot establish the necessary strict margin. A second focused regression retains this boundary.
+3. The one-ULP nonsingular block (`2^-52` gap) retains unsupported outcomes, and a supplemental focused regression retains an exact zero candidate. Outward rounding cannot establish the necessary strict margin. A second focused regression retains this boundary.
 4. The 37-row gain-one cycle remains outside the proved domain with unavailable point references; small gain-one cycles in this corpus are singular. Absence of proof is not a singularity test.
 
 The signed-dense historical estimator miss now receives supported accurate fresh answers under this different per-request contract. Its historical missed condition gate remains a miss. The original counterexample and inaccurate exhaustive-diagnostic Vandermonde cases retain unsupported fresh outcomes. Their exact conditions and historical operational/exhaustive estimates are printed separately in the analysis. An exhaustive f64 inverse diagnostic is not used as a reference certificate.
@@ -66,16 +66,16 @@ Measured phase times in microseconds (minimum / median / maximum):
 
 | Phase | Minimum | Median | Maximum |
 | --- | ---: | ---: | ---: |
-| Baseline plus proof search | 0.250 | 1.250 | 102.208 |
-| Initial import/scaling/factorization | 0.583 | 2.709 | 24.417 |
-| Numerical request including witness | 1.166 | 3.750 | 28.083 |
-| Witness portion of request | 0.000 | 0.750 | 8.917 |
-| Per-candidate enclosure | 0.000 | 0.042 | 23.000 |
-| Seam total | 2.333 | 13.292 | 142.166 |
+| Baseline plus proof search | 0.208 | 1.167 | 95.125 |
+| Initial import/scaling/factorization | 0.500 | 2.625 | 16.625 |
+| Numerical request including witness | 1.083 | 3.583 | 27.959 |
+| Witness portion of request | 0.000 | 0.709 | 6.000 |
+| Per-candidate enclosure | 0.000 | 0.042 | 17.500 |
+| Seam total | 2.042 | 12.355 | 134.750 |
 
-Unsupported/unavailable cases contribute short enclosure timings; the aggregate median is not a supported-request cost prediction. Full per-case/direction/pattern/budget spreads and all failed work remain in the analysis. Nested phase times must not be summed twice. Exact condition references took 0.128 seconds; answer-reference/bound auditing took 7.545 seconds; total evaluator time was 7.888 seconds. These are offline costs outside the child timings. The child took 0.496 seconds including fixture/report work, with wait4 peak RSS 8,814,592 bytes. RSS includes the harness/backend and is not owned sparse-basis storage. No whole-solver performance claim follows.
+Unsupported/unavailable cases contribute short enclosure timings; the aggregate median is not a supported-request cost prediction. Full per-case/direction/pattern/budget spreads and all failed work remain in the analysis. Nested phase times must not be summed twice. Exact condition references took 0.127 seconds; answer-reference/bound auditing took 7.366 seconds; total evaluator time was 7.794 seconds. These are offline costs outside the child timings. The child took 0.482 seconds including fixture/report work, with wait4 peak RSS 9,043,968 bytes. RSS includes the harness/backend and is not owned sparse-basis storage. No whole-solver performance claim follows.
 
-Host: Apple M4, 10 logical CPUs, 25,769,803,776 bytes memory, macOS 26.6.2 arm64; Rust/Cargo 1.99.1, faer 0.24.4, Python 3.14.6, locked default release profile, sequential faer. The runner's combined sysctl read was sandbox-denied and remains visible in metadata; the authorized separate read confirmed those hardware values. Metadata records environment overrides, starting commit, all 45 source/fixture hashes and executable SHA-256 `0353f4b6c2bb08f013afea2b8a8c498c07d0e109393cd1d7db6ef43fed56baf5`.
+Host: Apple M4, 10 logical CPUs, 25,769,803,776 bytes memory, macOS 26.6.2 arm64; Rust/Cargo 1.99.1, faer 0.24.4, Python 3.14.6, locked default release profile, sequential faer. The runner's combined sysctl read was sandbox-denied and remains visible in metadata; the authorized separate read confirmed those hardware values. The refreshed capture records Git base `0f7d2702163a50dd38887b28c9ddf3a831007252` with subsequent recorder/verifier changes identified by hashes. Metadata records environment overrides, all 45 source/fixture hashes and executable SHA-256 `e97e308ad088250815c1d29572ca8e6b95077b70d3190e025588be33e0753f17`.
 
 ## Reproduction, recommendation and remaining risks
 
@@ -93,3 +93,14 @@ Retain this contract for its explicitly proved supported requests. General nonsi
 - [Independent accuracy, conditioning, availability and cost analysis](benchmarks/acceptance-challenge-reference-v1-2026-11-10.txt.gz).
 - [Frozen policy, history, inputs and result signatures](benchmarks/acceptance-challenge-fixtures-v1.json).
 - [Validation and review record](benchmarks/acceptance-challenge-validation-v1-2026-11-10.txt).
+
+
+Separate reviews of the initial implementation found one low Standards judgement
+(pattern strings could silently select alternate equations) and one medium Spec
+gap (nonselected iterates/failure text could be altered). The recorder now uses
+explicit patterns, and the verifier pins the complete non-timing transcript. A
+new corruption regression was observed failing before that verifier correction
+and passes afterward. All numerical policy hashes, supplied matrix/RHS hashes
+and all 752 frozen result signatures are unchanged in the refreshed 3,008-trial
+replay. This is a correction to evidence verification, not to the evaluated
+numerical policy. The initial evidence remains in implementation commit `0f7d270`.

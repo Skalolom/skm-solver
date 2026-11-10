@@ -56,3 +56,9 @@ altered answers/bounds/proofs and exceeded/invalid work. Work maxima remain
 six raw solves, three corrections, one retry and zero exhaustive probes.
 The report retains reference/operational costs and concrete limitations; ticket
 23 retains lifecycle compatibility and the LP-engine planning verdict.
+
+Review follow-up: replaced ambiguous RHS strings with explicit patterns and
+closed a reproduced evidence-verifier gap by freezing all intermediate answers
+and full failed-attempt messages. The new corruption regression was observed
+red, then green; all frozen numerical results and supplied inputs remain
+unchanged after the 3,008-trial replay. No numerical policy was corrected.

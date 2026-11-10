@@ -30,6 +30,19 @@ def signature(row):
     return digest({k: v for k, v in row.items() if k != 'round' and not k.endswith('_ns')})
 
 
+def transcript_record(line):
+    """Pin intermediate answers and complete failure messages as well as results."""
+    prefix = line.split(' ', 1)[0]
+    row = fields(line)
+    key = '|'.join([prefix, row['case'], row['direction'], row['pattern'], row['budget'],
+                    row.get('step', row.get('attempt', 'result'))])
+    # Full text preserves quoted errors, which the field parser intentionally
+    # omits. Only round and timing observations may vary across repetitions.
+    stable = ' '.join(word for word in line.split() if word.split('=', 1)[0] != 'round'
+                      and not word.split('=', 1)[0].endswith('_ns'))
+    return key, int(row['round']), hashlib.sha256(stable.encode()).hexdigest()
+
+
 def audit(lines):
     assert lines, 'missing challenge evidence'
     fixtures = json.loads((ROOT/FIXTURE).read_text())
@@ -41,6 +54,14 @@ def audit(lines):
     invalid = [fields(line) for line in lines if line.startswith('F_INVALID ')]
     assert invalid == fixtures['invalid'], 'missing/changed invalid-input controls'
     assert all(r['rejected']=='true' and r['raw']==r['exhaustive']=='0' for r in invalid)
+    transcript = set()
+    for line in lines:
+        if line.startswith(('F_RESULT ', 'F_STEP ', 'F_ATTEMPT ')):
+            key, round_, observed = transcript_record(line)
+            assert (key, round_) not in transcript, ('duplicate transcript record', key, round_)
+            transcript.add((key, round_))
+            assert fixtures['transcript'].get(key) == observed, ('changed transcript record', key, round_)
+    assert transcript == {(key, round_) for key in fixtures['transcript'] for round_ in range(4)}, 'incomplete transcript'
     records = audit_fresh(lines, version=VERSION, case_count=len(fixtures['cases']), fixture=FIXTURE,
                           patterns=PATTERNS, extra_sources=SOURCES)
     cases, systems, results, steps, attempts, summary, resource = records
