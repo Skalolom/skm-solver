@@ -30,7 +30,7 @@ def comparison(matrix, weights):
     return q
 
 
-def audit(lines):
+def audit(lines, *, version=VERSION, case_count=29, fixture="docs/benchmarks/fresh-acceptance-fixtures-v1.json", patterns=("Known", "Alternate"), extra_sources=()):
     single = {}; cases = {}; systems = {}; results = {}; steps = collections.defaultdict(list); attempts = collections.defaultdict(list)
     for line in lines:
         prefix = line.split(' ',1)[0]
@@ -49,22 +49,23 @@ def audit(lines):
             else: attempts[identity(row)].append(row)
     assert single.keys() == {'METADATA','PROCESS_RESOURCE','F_STUDY','F_SUMMARY'}, 'missing study evidence'
     metadata=single['METADATA']; study=single['F_STUDY']; summary=single['F_SUMMARY']; resource=single['PROCESS_RESOURCE']
-    expected={'version':VERSION,'threads':'1','precision':'f64','passes_per_direction':'32','orderings':'2','checks':'132','raw_bound':'6','corrections':'3','refactors':'1','backward_limit':'1e-12','supplied_limit':'1e-10','rounds':'4','warmups':'1','cases':'29','operational':'false'}
+    expected={'version':version,'threads':'1','precision':'f64','passes_per_direction':'32','orderings':'2','checks':'132','raw_bound':'6','corrections':'3','refactors':'1','backward_limit':'1e-12','supplied_limit':'1e-10','rounds':'4','warmups':'1','cases':str(case_count),'operational':'false'}
     assert study == expected, ('unexpected study contract',study)
-    assert metadata['study'] == summary['version'] == VERSION and summary['operational']=='false'
+    assert metadata['study'] == summary['version'] == version and summary['operational']=='false'
     assert resource['exit_code']==0
     required={str(p.relative_to(ROOT)) for p in ROOT.joinpath('src').rglob('*.rs')}
     required.update(['Cargo.toml','Cargo.lock','scripts/run_foundation_benchmark.py','scripts/evaluate_fresh_acceptance.py','scripts/test_fresh_acceptance.py','docs/benchmarks/fresh-acceptance-fixtures-v1.json','scripts/evaluate_online_accuracy.py','scripts/evaluate_basis_reliability.py','scripts/evaluate_sparse_safeguards.py'])
+    required.update(extra_sources)
     assert required <= metadata['source_sha256'].keys(), 'missing source provenance'
     for relative,digest in metadata['source_sha256'].items():
         assert hashlib.sha256((ROOT/relative).read_bytes()).hexdigest()==digest, ('source hash mismatch',relative)
     assert len(metadata['binary_sha256'])==64 and metadata['build_command']=='cargo build --locked --release'
-    fixtures=json.loads((ROOT/'docs/benchmarks/fresh-acceptance-fixtures-v1.json').read_text())
+    fixtures=json.loads((ROOT/fixture).read_text())
     digest=lambda row:hashlib.sha256(json.dumps(row,sort_keys=True).encode()).hexdigest()
     assert {name:digest(row) for name,row in cases.items()}==fixtures['cases'], 'missing or changed actual matrices'
     assert {'|'.join(key):digest(row) for key,row in systems.items()}==fixtures['systems'], 'missing or changed actual RHSs'
     assert len(cases)==int(study['cases'])
-    expected_keys={(name,direction,pattern,budget,round_) for name in cases for direction in ['Normal','Transpose'] for pattern in ['Known','Alternate'] for budget in [0,3] for round_ in range(4)}
+    expected_keys={(name,direction,pattern,budget,round_) for name in cases for direction in ['Normal','Transpose'] for pattern in patterns for budget in [0,3] for round_ in range(4)}
     assert results.keys()==expected_keys, 'incomplete result inventory'
     assert steps.keys() <= results.keys() and attempts.keys() <= results.keys()
     assert int(summary['trials'])==len(results)
@@ -94,8 +95,8 @@ def audit(lines):
     return cases,systems,results,steps,attempts,summary,resource
 
 
-def evaluate(lines, emit=False):
-    cases,systems,results,steps,attempts,summary,resource=audit(lines)
+def evaluate(lines, emit=False, *, auditor=audit, observe=None):
+    cases,systems,results,steps,attempts,summary,resource=auditor(lines)
     matrices={}; references={}; outcomes=collections.Counter(); readiness=collections.Counter(); costs=collections.defaultdict(list); max_error=max_backward=max_bound=max_known=0.; references_count=collections.Counter()
     for name,row in cases.items():
         n=int(row['n']); flat=vector(row['matrix']); assert len(flat)==n*n
@@ -160,6 +161,8 @@ def evaluate(lines, emit=False):
                     supplied=error(candidate,reference); assert supplied<=1e-10 and backward(matrix,rhs,candidate)<=1e-12; max_error=max(max_error,supplied)
                 if known is not None: max_known=max(max_known,error(candidate,known))
                 if reference is None: category='OriginalEquationBound'
+        if observe is not None:
+            observe(key, row, matrix, rhs, candidate, reference, category)
         if emit and round_==1:
             print(f"REFERENCE case={name} direction={direction} pattern={pattern} budget={budget} outcome={row['outcome']} reference={category} supplied_error={error(candidate,reference):.9e} supplied_upper={row['relative']} known_error={error(candidate,known):.9e} rhs_generation_error={error(reference,known):.9e} rhs_generation_upper={generation_upper:.9e}")
         phase='warmup' if round_==0 else 'measured'

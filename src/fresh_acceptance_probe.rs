@@ -9,12 +9,12 @@ use crate::simplex::basis_probe::scaling::safeguards::recovery_study::{
 use ndarray::{Array1, Array2, array};
 use std::time::Instant;
 
-struct Case {
-    name: String,
-    matrix: Array2<f64>,
-    known: Array1<f64>,
-    scaling: Scaling,
-    rhs: Option<Array1<f64>>,
+pub(crate) struct Case {
+    pub name: String,
+    pub matrix: Array2<f64>,
+    pub known: Array1<f64>,
+    pub scaling: Scaling,
+    pub rhs: Option<Array1<f64>>,
 }
 fn bits(v: impl IntoIterator<Item = f64>) -> String {
     v.into_iter()
@@ -34,12 +34,30 @@ fn stop(stop: &DiagnosticStop) -> &'static str {
     }
 }
 impl Case {
+    fn generating_vector(&self, pattern: &str) -> Option<Array1<f64>> {
+        if self.rhs.is_some() {
+            return None;
+        }
+        match pattern {
+            "Known" => Some(self.known.clone()),
+            "Cancellation" => Some(Array1::from_iter((0..self.matrix.nrows()).map(|i| {
+                if i % 2 == 0 {
+                    1.
+                } else {
+                    -1. + 2_f64.powi(-40)
+                }
+            }))),
+            "Zero" => Some(Array1::zeros(self.matrix.nrows())),
+            _ => None,
+        }
+    }
+
     fn rhs(&self, direction: Direction, pattern: &str) -> Array1<f64> {
         self.rhs.clone().unwrap_or_else(|| {
-            if pattern == "Known" {
+            if let Some(known) = self.generating_vector(pattern) {
                 match direction {
-                    Direction::Normal => self.matrix.dot(&self.known),
-                    Direction::Transpose => self.matrix.t().dot(&self.known),
+                    Direction::Normal => self.matrix.dot(&known),
+                    Direction::Transpose => self.matrix.t().dot(&known),
                 }
             } else {
                 Array1::from_iter(
@@ -57,7 +75,7 @@ fn stop_error(stop: &DiagnosticStop) -> Option<&str> {
     }
 }
 
-fn corpus() -> Vec<Case> {
+pub(crate) fn corpus() -> Vec<Case> {
     let mut cases = Vec::new();
     for case in crate::benchmark_workloads() {
         let scaling = binary_scaling(&equations(&case.initial).input().unwrap()).unwrap();
@@ -143,14 +161,17 @@ fn corpus() -> Vec<Case> {
 }
 
 pub(crate) fn run() -> bool {
+    run_cases(corpus(), "fresh-acceptance-v1", &["Known", "Alternate"])
+}
+
+pub(crate) fn run_cases(cases: Vec<Case>, version: &str, patterns: &[&str]) -> bool {
     if cfg!(debug_assertions) {
         eprintln!("fresh acceptance study requires a release build");
         return false;
     }
     faer::set_global_parallelism(faer::Par::Seq);
-    let cases = corpus();
     println!(
-        "F_STUDY version=fresh-acceptance-v1 threads=1 precision=f64 passes_per_direction=32 orderings=2 checks=132 raw_bound=6 corrections=3 refactors=1 backward_limit=1e-12 supplied_limit=1e-10 rounds=4 warmups=1 cases={} operational=false",
+        "F_STUDY version={version} threads=1 precision=f64 passes_per_direction=32 orderings=2 checks=132 raw_bound=6 corrections=3 refactors=1 backward_limit=1e-12 supplied_limit=1e-10 rounds=4 warmups=1 cases={} operational=false",
         cases.len()
     );
     for c in &cases {
@@ -165,17 +186,13 @@ pub(crate) fn run() -> bool {
             bits(columns.iter().copied())
         );
         for direction in [Direction::Normal, Direction::Transpose] {
-            for pattern in ["Known", "Alternate"] {
+            for &pattern in patterns {
                 let rhs = c.rhs(direction, pattern);
                 println!(
                     "F_SYSTEM case={} direction={direction:?} pattern={pattern} rhs={} known={}",
                     c.name,
                     bits(rhs.iter().copied()),
-                    if c.rhs.is_none() && pattern == "Known" {
-                        optional(Some(&c.known))
-                    } else {
-                        "none".into()
-                    }
+                    optional(c.generating_vector(pattern).as_ref())
                 );
             }
         }
@@ -184,7 +201,7 @@ pub(crate) fn run() -> bool {
     for round in 0..4 {
         for c in &cases {
             for direction in [Direction::Normal, Direction::Transpose] {
-                for pattern in ["Known", "Alternate"] {
+                for &pattern in patterns {
                     let rhs = c.rhs(direction, pattern);
                     for budget in [0, 3] {
                         let total = Instant::now();
@@ -283,7 +300,7 @@ pub(crate) fn run() -> bool {
         }
     }
     println!(
-        "F_SUMMARY version=fresh-acceptance-v1 trials={} supported={} rejected={} unsupported={} unavailable={} operational=false",
+        "F_SUMMARY version={version} trials={} supported={} rejected={} unsupported={} unavailable={} operational=false",
         counts.iter().sum::<usize>(),
         counts[0],
         counts[1],

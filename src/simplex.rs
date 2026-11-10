@@ -1777,6 +1777,58 @@ mod tests {
     }
 
     #[test]
+    fn test_acceptance_challenge_retains_accurate_saddle_ordering_miss() {
+        use basis_probe::Direction;
+        use basis_probe::scaling::Scaling;
+        use basis_probe::scaling::safeguards::fresh_acceptance::fresh_trial;
+        // The supplied greedy ordering keeps row 0 for column 0, then cannot
+        // match column 1. Swapping rows would permit a comparison proof.
+        let matrix = array![[3., 1.], [1., 0.]];
+        for direction in [Direction::Normal, Direction::Transpose] {
+            let trial = fresh_trial(
+                sparse_test_basis(&matrix),
+                Scaling::new(Array1::ones(2), Array1::ones(2)).unwrap(),
+                &array![1., 1.],
+                direction,
+                3,
+                None,
+            );
+            assert!(trial.proof.is_err());
+            assert!(trial.assessment.is_err());
+            let values = trial.refinement.candidate.unwrap();
+            for (actual, expected) in values.iter().zip([1., -2.]) {
+                assert!((actual - expected).abs() <= 1e-12);
+            }
+            assert!(trial.refinement.diagnostics.raw_solves <= 6);
+            assert_eq!(trial.refinement.diagnostics.exhaustive_solves, 0);
+        }
+    }
+
+    #[test]
+    fn test_acceptance_challenge_keeps_one_ulp_comparison_boundary_unsupported() {
+        use basis_probe::Direction;
+        use basis_probe::scaling::Scaling;
+        use basis_probe::scaling::safeguards::fresh_acceptance::fresh_trial;
+        // Nonsingular over the supplied bits; outward rounding cannot prove
+        // strict dominance this close to one. Accurate candidates stay declined.
+        let matrix = array![[1., -1.], [-1., 1. + 2_f64.powi(-52)]];
+        for direction in [Direction::Normal, Direction::Transpose] {
+            let trial = fresh_trial(
+                sparse_test_basis(&matrix),
+                Scaling::new(Array1::ones(2), Array1::ones(2)).unwrap(),
+                &array![0., 0.],
+                direction,
+                3,
+                None,
+            );
+            assert!(trial.proof.is_err());
+            assert!(trial.assessment.is_err());
+            assert_eq!(trial.refinement.candidate.unwrap(), array![0., 0.]);
+            assert!(trial.work.checks <= 132 && trial.work.passes <= 128);
+        }
+    }
+
+    #[test]
     fn test_input_uncertainty_encloses_joint_coefficient_and_rhs_changes() {
         use basis_probe::Direction;
         use basis_probe::scaling::Scaling;

@@ -1,3 +1,4 @@
+mod acceptance_challenge;
 mod conditioning_challenge;
 mod foundation_benchmark;
 mod fresh_acceptance_probe;
@@ -606,6 +607,12 @@ fn run_basis_benchmark() -> bool {
 }
 
 fn main() {
+    if std::env::args().nth(1).as_deref() == Some("--basis-acceptance-challenge") {
+        if !acceptance_challenge::run() {
+            std::process::exit(1);
+        }
+        return;
+    }
     if std::env::args().nth(1).as_deref() == Some("--basis-revised-lifecycle-probe") {
         if !revised_lifecycle_probe::run() {
             std::process::exit(1);

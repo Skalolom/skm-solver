@@ -32,6 +32,7 @@ def main(output, variant="foundation"):
         "lifecycle": ("bounded-lifecycle-v1", "--basis-lifecycle-probe"),
         "challenge": ("independent-conditioning-v1", "--basis-conditioning-challenge"),
         "readiness": ("numerical-readiness-v1", "--numerical-readiness-study"),
+        "acceptance": ("independent-acceptance-v1", "--basis-acceptance-challenge"),
         "fresh": ("fresh-acceptance-v1", "--basis-fresh-acceptance-probe"),
         "input": ("input-uncertainty-v1", "--basis-input-uncertainty-probe"),
         "witness": ("subnormal-witness-v1", "--basis-witness-probe"),
@@ -72,6 +73,8 @@ def main(output, variant="foundation"):
         sources.append(ROOT / "docs/benchmarks/independent-conditioning-fixtures-v1.json")
     if variant == "readiness":
         sources.extend(ROOT / name for name in ["scripts/evaluate_readiness.py", "scripts/test_readiness.py", "docs/benchmarks/independent-conditioning-fixtures-v1.json"])
+    if variant == "acceptance":
+        sources.extend(ROOT / name for name in ["scripts/evaluate_acceptance_challenge.py", "scripts/test_acceptance_challenge.py", "scripts/evaluate_fresh_acceptance.py", "scripts/test_fresh_acceptance.py", "docs/benchmarks/fresh-acceptance-fixtures-v1.json", "docs/benchmarks/acceptance-challenge-fixtures-v1.json", "docs/benchmarks/independent-conditioning-fixtures-v1.json"])
     if variant == "fresh":
         sources.extend(ROOT / name for name in ["scripts/evaluate_fresh_acceptance.py", "scripts/test_fresh_acceptance.py", "docs/benchmarks/fresh-acceptance-fixtures-v1.json"])
     if variant == "input":
@@ -115,7 +118,7 @@ def main(output, variant="foundation"):
 
 
 if __name__ == "__main__":
-    options = {"--online-accuracy": "online", "--lifecycle": "lifecycle", "--conditioning-challenge": "challenge", "--readiness": "readiness", "--fresh-acceptance": "fresh", "--input-uncertainty": "input", "--witness": "witness", "--revised-lifecycle": "revised"}
+    options = {"--acceptance-challenge": "acceptance", "--online-accuracy": "online", "--lifecycle": "lifecycle", "--conditioning-challenge": "challenge", "--readiness": "readiness", "--fresh-acceptance": "fresh", "--input-uncertainty": "input", "--witness": "witness", "--revised-lifecycle": "revised"}
     if len(sys.argv) not in (2, 3) or (len(sys.argv) == 3 and sys.argv[2] not in options):
-        raise SystemExit("usage: run_foundation_benchmark.py OUTPUT [--online-accuracy|--lifecycle|--conditioning-challenge|--readiness|--fresh-acceptance|--input-uncertainty|--witness|--revised-lifecycle]")
+        raise SystemExit("usage: run_foundation_benchmark.py OUTPUT [--acceptance-challenge|--online-accuracy|--lifecycle|--conditioning-challenge|--readiness|--fresh-acceptance|--input-uncertainty|--witness|--revised-lifecycle]")
     main(sys.argv[1], options[sys.argv[2]] if len(sys.argv) == 3 else "foundation")

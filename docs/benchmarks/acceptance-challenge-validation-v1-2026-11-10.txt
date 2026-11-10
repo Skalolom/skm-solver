@@ -1,0 +1,71 @@
+independent-acceptance-v1 validation — 2026-11-10
+
+Starting/review fixed point: 87b0427d5ab20de949cae70bb3d549baf7a547c9
+Spec: .scratch/sparse-milp-solver/issues/22-challenge-broader-acceptance-independently.md
+User confirmed seams and review baseline: frozen basis-request interface and
+emitted-capture/offline evidence verifier; current HEAD.
+
+Frozen numerical policy: ticket18-fresh-request-at-87b0427.
+No numerical sources beneath src/simplex/basis_probe changed.
+Manifest pins numerical sources, historical evidence, supplied matrix/RHS bits
+and every non-timing result signature. Subsequent policy changes require a
+separate identity and reevaluation; no correction is applied in this challenge.
+
+Observed red/green:
+- Missing-evidence test first failed because the new verifier accepted empty
+  input (1 failure), then passed after requiring complete evidence.
+- Rust regressions preserve existing frozen-policy behavior: accurate saddle
+  candidates declined by greedy matching, and a nonsingular one-ULP block's
+  zero candidate declined without strict comparison proof. These regressions
+  pass on the frozen implementation; no numerical change was made to turn
+  them green.
+- Evidence tests mutate missing/duplicate records, answers, zero bounds,
+  orderings, NaN reported limits, work caps, negative counts and timings.
+
+Validation:
+- cargo check --locked: PASS.
+- cargo test --locked test_acceptance_challenge -- --nocapture: 2 passed.
+- cargo test --locked test_fresh_acceptance: 3 passed.
+- cargo test --locked: 96 passed, 0 failed, 13.84 seconds test time.
+- cargo fmt --check: PASS.
+- cargo clippy --all-targets --locked: PASS; existing unused Infeasible only.
+- git diff --check: PASS.
+- python3 -B scripts/run_foundation_benchmark.py /tmp/acceptance-final.txt --acceptance-challenge: exit 0.
+- python3 -B scripts/evaluate_acceptance_challenge.py /tmp/acceptance-final.txt:
+  CHALLENGE_VERIFIED trials=3008 false_acceptances=0 invalid_bounds=0 universal_guarantee=false.
+  max_point_error=1.364268984e-11 max_backward=1.334077776e-15
+  max_supplied_bound=1.364268984e-11 max_known_error=7.314801704e-6.
+- ACCEPTANCE_EVIDENCE=/tmp/acceptance-final.txt python3 -B -m unittest discover -s scripts -p test_acceptance_challenge.py:
+  4 passed, no skips, 9.521 seconds.
+- python3 -B scripts/run_foundation_benchmark.py /tmp/fresh-compat.txt --fresh-acceptance: exit 0.
+- FRESH_EVIDENCE=/tmp/fresh-compat.txt python3 -B -m unittest discover -s scripts -p test_fresh_acceptance.py:
+  4 passed, no skips, 31.635 seconds. This rechecks all original 928 trials
+  with the shared recorder/evaluator after their parameterization.
+
+Counts (warm-up + measured): 1016 supported, 8 accuracy-bound rejected,
+1408 proof-unsupported, 576 candidate-unavailable; 2 nonfinite import controls.
+Unsupported: 840 accurate point candidates, 312 inaccurate point candidates,
+256 unavailable general sparse point references. Bound-rejected: 8 unavailable
+point references. Unavailable: 448 singular, 80 outside f64, 48 point-referenced.
+Supported: 704 exact point and 312 sufficient original-equation references.
+No whole-solver or universal estimator conclusion is drawn.
+
+Capture provenance:
+All 45 captured source/fixture digests match the current checkout.
+Executable SHA-256: 0353f4b6c2bb08f013afea2b8a8c498c07d0e109393cd1d7db6ef43fed56baf5
+Raw decoded bytes: 9011620
+Raw decoded SHA-256: a4cc260fcb17cd3c5346612477f9b186271f5c75913fa286658f2ec06f0b7bae
+Analysis decoded bytes: 768584
+Analysis decoded SHA-256: 7737a9f6bbf6245dc88275e3575d200259bb8931e394b7d2547c9cff9103c79b
+Both gzip files decompress successfully and match the retained source data.
+The fixture and evaluator separately verify frozen policy/history hashes.
+
+Hardware/toolchain:
+Apple M4 / 10 logical CPUs / 25769803776 bytes memory.
+macOS 26.6.2 arm64, Rust/Cargo 1.99.1, Python 3.14.6, faer 0.24.4.
+Locked default Cargo release profile, explicit sequential faer.
+Runner's combined sysctl command was sandbox-denied; metadata preserves it.
+A separate authorized sysctl -n machdep.cpu.brand_string hw.ncpu hw.memsize
+returned the hardware values above.
+
+Separate Standards and Spec reviews are recorded after the implementation commit.
