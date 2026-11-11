@@ -27,6 +27,7 @@ def capture(command):
 
 def main(output, variant="foundation"):
     study, flag = {
+        "signed": ("bounded-signed-v1", "--basis-signed-accuracy-probe"),
         "foundation": ("foundation-v3", "--basis-foundation-benchmark"),
         "online": ("online-accuracy-v1", "--basis-online-accuracy-probe"),
         "lifecycle": ("bounded-lifecycle-v1", "--basis-lifecycle-probe"),
@@ -76,6 +77,8 @@ def main(output, variant="foundation"):
         sources.extend(ROOT / name for name in ["scripts/evaluate_readiness.py", "scripts/test_readiness.py", "docs/benchmarks/independent-conditioning-fixtures-v1.json"])
     if variant == "acceptance":
         sources.extend(ROOT / name for name in ["scripts/evaluate_acceptance_challenge.py", "scripts/test_acceptance_challenge.py", "scripts/evaluate_fresh_acceptance.py", "scripts/test_fresh_acceptance.py", "docs/benchmarks/fresh-acceptance-fixtures-v1.json", "docs/benchmarks/acceptance-challenge-fixtures-v1.json", "docs/benchmarks/independent-conditioning-fixtures-v1.json"])
+    if variant == "signed":
+        sources.extend(ROOT / name for name in ["scripts/evaluate_signed_accuracy.py", "scripts/test_signed_accuracy.py", "scripts/evaluate_fresh_acceptance.py", "scripts/test_fresh_acceptance.py", "scripts/evaluate_acceptance_challenge.py", "docs/benchmarks/signed-accuracy-fixtures-v1.json", "docs/benchmarks/fresh-acceptance-fixtures-v1.json", "docs/benchmarks/acceptance-challenge-fixtures-v1.json", "docs/benchmarks/planning-readiness-fixtures-v1.json"])
     if variant == "fresh":
         sources.extend(ROOT / name for name in ["scripts/evaluate_fresh_acceptance.py", "scripts/test_fresh_acceptance.py", "docs/benchmarks/fresh-acceptance-fixtures-v1.json"])
     if variant == "input":
@@ -121,7 +124,7 @@ def main(output, variant="foundation"):
 
 
 if __name__ == "__main__":
-    options = {"--planning-readiness": "planning", "--acceptance-challenge": "acceptance", "--online-accuracy": "online", "--lifecycle": "lifecycle", "--conditioning-challenge": "challenge", "--readiness": "readiness", "--fresh-acceptance": "fresh", "--input-uncertainty": "input", "--witness": "witness", "--revised-lifecycle": "revised"}
+    options = {"--signed-accuracy": "signed", "--planning-readiness": "planning", "--acceptance-challenge": "acceptance", "--online-accuracy": "online", "--lifecycle": "lifecycle", "--conditioning-challenge": "challenge", "--readiness": "readiness", "--fresh-acceptance": "fresh", "--input-uncertainty": "input", "--witness": "witness", "--revised-lifecycle": "revised"}
     if len(sys.argv) not in (2, 3) or (len(sys.argv) == 3 and sys.argv[2] not in options):
-        raise SystemExit("usage: run_foundation_benchmark.py OUTPUT [--planning-readiness|--acceptance-challenge|--online-accuracy|--lifecycle|--conditioning-challenge|--readiness|--fresh-acceptance|--input-uncertainty|--witness|--revised-lifecycle]")
+        raise SystemExit("usage: run_foundation_benchmark.py OUTPUT [--signed-accuracy|--planning-readiness|--acceptance-challenge|--online-accuracy|--lifecycle|--conditioning-challenge|--readiness|--fresh-acceptance|--input-uncertainty|--witness|--revised-lifecycle]")
     main(sys.argv[1], options[sys.argv[2]] if len(sys.argv) == 3 else "foundation")

@@ -12,6 +12,7 @@ pub(crate) mod fresh_acceptance;
 pub(crate) mod input_uncertainty;
 pub(crate) mod online_study;
 pub(crate) mod recovery_study;
+pub(crate) mod signed_accuracy;
 
 /// Fixed multi-start search budget, independent of basis dimension.
 pub const ESTIMATOR_STARTS: usize = 4;

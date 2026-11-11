@@ -9,6 +9,7 @@ mod readiness_probe;
 mod reliability_probe;
 mod revised_lifecycle_probe;
 mod safeguards_probe;
+mod signed_accuracy_probe;
 mod simplex;
 mod sparse_probe;
 mod strong_scale_probe;
@@ -608,6 +609,12 @@ fn run_basis_benchmark() -> bool {
 }
 
 fn main() {
+    if std::env::args().nth(1).as_deref() == Some("--basis-signed-accuracy-probe") {
+        if !signed_accuracy_probe::run() {
+            std::process::exit(1);
+        }
+        return;
+    }
     if std::env::args().nth(1).as_deref() == Some("--planning-readiness-study") {
         if !planning_readiness_probe::run() {
             std::process::exit(1);

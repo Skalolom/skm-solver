@@ -142,6 +142,102 @@ impl SimplexSolver {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn test_signed_fresh_request_refuses_inaccurate_and_tight_answers() {
+        use basis_probe::Direction;
+        use basis_probe::scaling::safeguards::signed_accuracy::{SignedWork, certify};
+        for direction in [Direction::Normal, Direction::Transpose] {
+            let mut work = SignedWork::default();
+            let result = certify(
+                &array![[3.]],
+                &array![1.],
+                &array![1. / 3.],
+                direction,
+                0.,
+                0.,
+                &mut work,
+            )
+            .unwrap();
+            assert!(!result.supported);
+            let mut work = SignedWork::default();
+            let result = certify(
+                &array![[1., 1.], [-1., 1.]],
+                &array![3., 1.],
+                &array![1.01, 2.],
+                direction,
+                1e-10,
+                1e-12,
+                &mut work,
+            )
+            .unwrap();
+            assert!(!result.supported);
+            for matrix in [array![[1., 1.], [1., 1.]], array![[f64::NAN, 0.], [0., 1.]]] {
+                let mut work = SignedWork::default();
+                assert!(
+                    certify(
+                        &matrix,
+                        &array![1., 1.],
+                        &array![1., 1.],
+                        direction,
+                        1e-10,
+                        1e-12,
+                        &mut work
+                    )
+                    .is_err()
+                );
+                assert!(work.products <= 24 && work.checks <= 1);
+            }
+        }
+    }
+
+    #[test]
+    fn test_signed_fresh_request_never_accepts_inaccurate_small_residual() {
+        use basis_probe::Direction;
+        use basis_probe::scaling::safeguards::signed_accuracy::{SignedWork, certify};
+        let a = array![[1., -1.], [-1., 1. + 2_f64.powi(-48)]];
+        let rhs = array![0., 2_f64.powi(-48)];
+        let inaccurate = array![1.000001, 1.000001];
+        // The exact supplied-system solution is [1,1]. The candidate has a
+        // tiny residual but a forward error about 1e-6 in both directions.
+        for direction in [Direction::Normal, Direction::Transpose] {
+            let mut work = SignedWork::default();
+            let result = certify(&a, &rhs, &inaccurate, direction, 1e-10, 1e-12, &mut work);
+            assert!(result.is_err() || !result.unwrap().supported);
+        }
+    }
+
+    #[test]
+    fn test_signed_fresh_request_certifies_cancellation_in_both_directions() {
+        use basis_probe::Direction;
+        use basis_probe::scaling::Scaling;
+        use basis_probe::scaling::safeguards::fresh_acceptance::fresh_trial;
+        use basis_probe::scaling::safeguards::signed_accuracy::{SignedWork, certify};
+        let a = array![[1., 1.], [-1., 1.]];
+        for (direction, rhs) in [
+            (Direction::Normal, array![3., 1.]),
+            (Direction::Transpose, array![-1., 3.]),
+        ] {
+            let trial = fresh_trial(
+                crate::readiness_probe::equations(&a).input().unwrap(),
+                Scaling::new(array![1., 1.], array![1., 1.]).unwrap(),
+                &rhs,
+                direction,
+                3,
+                None,
+            );
+            assert!(trial.assessment.is_err());
+            let candidate = trial.refinement.candidate.as_ref().unwrap();
+            assert_eq!(candidate, &array![1., 2.]);
+            assert!(trial.refinement.diagnostics.raw_solves <= 6);
+            assert!(trial.refinement.diagnostics.refinements <= 3);
+            assert!(trial.refinement.diagnostics.refactor_attempts <= 1);
+            let mut work = SignedWork::default();
+            let proof = certify(&a, &rhs, candidate, direction, 1e-10, 1e-12, &mut work).unwrap();
+            assert!(proof.supported);
+            assert!(proof.relative <= 1e-10);
+            assert!(work.products <= 24 && work.checks == 1);
+        }
+    }
     use super::*;
     use ndarray::array;
 

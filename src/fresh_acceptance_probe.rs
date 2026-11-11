@@ -191,6 +191,23 @@ pub(crate) fn run() -> bool {
 }
 
 pub(crate) fn run_cases(cases: Vec<Case>, version: &str, patterns: &[RhsPattern]) -> bool {
+    run_cases_observed(cases, version, patterns, |_, _, _, _, _, _| {})
+}
+
+/// Observe the same trial without spending another correction/refactor budget.
+pub(crate) fn run_cases_observed(
+    cases: Vec<Case>,
+    version: &str,
+    patterns: &[RhsPattern],
+    observe: impl Fn(
+        &Case,
+        Direction,
+        RhsPattern,
+        usize,
+        usize,
+        &crate::simplex::basis_probe::scaling::safeguards::fresh_acceptance::FreshTrial,
+    ),
+) -> bool {
     if cfg!(debug_assertions) {
         eprintln!("fresh acceptance study requires a release build");
         return false;
@@ -241,6 +258,7 @@ pub(crate) fn run_cases(cases: Vec<Case>, version: &str, patterns: &[RhsPattern]
                             budget,
                             None,
                         );
+                        observe(c, direction, rhs_pattern, budget, round, &trial);
                         let r = &trial.refinement;
                         let d = &r.diagnostics;
                         let a = trial.assessment.as_ref().ok();
