@@ -55,3 +55,9 @@ reliability and the LP-engine planning gate remain separate and unproved.
 
 Validation: 99 Rust tests and five evidence tests pass; cargo check, rustfmt and
 Clippy pass (only the pre-existing unused Infeasible variant warning).
+
+Review against 9ccdd92: Standards has no material findings. Spec's P2 storage
+accounting finding is resolved by removing the fallible-map enum array, reusing
+the iterate buffer and copying only logical input elements. Full frozen
+transcript and exact-reference replay pass unchanged after this allocation-only
+correction. Final outstanding findings: Standards 0, Spec 0.

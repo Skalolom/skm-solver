@@ -94,10 +94,12 @@ fn propose(a: &Array2<f64>, work: &mut SignedWork) -> Result<Array2<f64>, String
             *v = finite(2. * *v - correction)?;
         }
     }
-    x.mapv(|v| finite(v / scale))
-        .into_iter()
-        .collect::<Result<Vec<_>, _>>()
-        .map(|v| Array2::from_shape_vec((n, n), v).unwrap())
+    // Reuse the f64 buffer: mapping to Result would allocate an enum array
+    // larger than the numeric payload accounted for by the proof's bound.
+    for value in &mut x {
+        *value = finite(*value / scale)?;
+    }
+    Ok(x)
 }
 
 /// For Q=I-M*A, ||Q||inf <= q < 1 proves nonsingularity and
@@ -132,7 +134,9 @@ pub(crate) fn certify(
         return Err("unsupported signed proof domain or limits".into());
     }
     let a = match direction {
-        Direction::Normal => matrix.clone(),
+        // Copy logical elements only: an owned sliced array can retain a much
+        // larger backing buffer, which clone() would also duplicate.
+        Direction::Normal => matrix.to_owned(),
         Direction::Transpose => matrix.t().to_owned(),
     };
     let m = propose(&a, work)?;
