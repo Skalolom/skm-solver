@@ -1,0 +1,30 @@
+declined-references-v1 validation — 2026-11-12
+
+Corpus: docs/benchmarks/declined-references-v1.json.gz
+Bytes: 8523441
+SHA-256: 847d6c7c468ec3b67db31e4741745babe0cea7a6241650960c161cafb11b703c
+Two independent builds from retained history: identical compressed bytes.
+
+python3 scripts/evaluate_declined_references.py verify docs/benchmarks/declined-references-v1.json.gz
+PASS: 3524 records, 41 matrices, 196 system identities.
+References by observation: ExactRational=3330, OutsideF64=96, Singular=96, NonfiniteInput=2.
+Candidate classifications: Accurate=200, Inaccurate=80, UnavailableAnswer=3242, NonfiniteInput=2.
+No unavailable references or indeterminate candidates in selected corpus.
+
+PYTHONDONTWRITEBYTECODE=1 DECLINED_REFERENCE_CORPUS=docs/benchmarks/declined-references-v1.json.gz python3 -m unittest discover -s scripts -p 'test_*.py'
+PASS: 70 discovered, 25 passed, 45 pre-existing opt-in historical evidence tests skipped.
+All 13 ticket-26 tests enabled, including complete corpus CLI verification.
+
+cargo check --locked: PASS.
+cargo test --locked: PASS, 100 tests.
+cargo fmt --check: PASS.
+cargo clippy --locked --all-targets: PASS.
+Existing warning only: SimplexResult::Infeasible is never constructed.
+
+Independent code-review skill, fixed point 78889f2066c946b3a3e405b8336087cb5082e3a1,
+scoped staged ticket-26 diff, before commit:
+Standards: zero findings.
+Spec: zero findings; independent published-corpus verification also passes.
+
+No operational Rust source or historical evidence changed.
+Offline build/verification costs are stored in separate source-hashed JSON files.

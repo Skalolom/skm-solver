@@ -1,0 +1,24 @@
+{
+  "command": "build",
+  "extraction_ns": 7716901708,
+  "limits": {
+    "max_dimension": 128,
+    "max_fraction_bits": 262144,
+    "max_updates": 2000000
+  },
+  "operational_work": 0,
+  "peak_rss_native": 630751232,
+  "peak_rss_units": "bytes",
+  "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "precision": "unbounded exact rationals within recorded finite limits",
+  "python": "3.14.6 (main, Jun 10 2026, 10:03:53) [Clang 21.0.0 (clang-2100.0.123.102)]",
+  "reference_and_corpus_ns": 4996684375,
+  "resource_boundary": "whole offline Python process, extraction, references, caches and corpus IO",
+  "source_sha256": {
+    "collect_declined_requests.py": "370b01cd4aa8031fbbafa223676481d22f419d360760766bacef74209af77552",
+    "evaluate_declined_references.py": "9f99fda99430883c6db909399cd4e1c78faee2bee204b9cc5e453d524f7be654",
+    "test_declined_references.py": "1897d1b5b47bdb28bcc9878dffcf1013e50c38d569197bcadc84b190ec10fd03"
+  },
+  "total_ns": 12713586083,
+  "version": "declined-references-v1"
+}
