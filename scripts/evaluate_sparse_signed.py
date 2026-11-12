@@ -20,6 +20,10 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 FIXTURE = ROOT/'docs/benchmarks/sparse-signed-fixtures-v1.json'
 BASELINE = 'docs/benchmarks/planning-gate-fixtures-v1.json'
 VERSION = 'sparse-signed-v1'
+BUILD_KEYS = ('binary_sha256','build_command','release_profile','environment','platform','machine','python')
+DEPENDENCIES = ('evaluate_revised_lifecycle.py','evaluate_adopted_lifecycle.py',
+                'evaluate_acceptance_challenge.py','evaluate_fresh_acceptance.py',
+                'evaluate_tiny_rhs.py','evaluate_readiness.py')
 STUDY = dict(version=VERSION, policy='combined-comparison-rounded-block32-v1',
              signed='sparse-block32-neumann-v1', baseline='combined-comparison-rounded-v1',
              block='32', rounds='3', warmups='1', raw_bound='7', corrections='3',
@@ -135,10 +139,20 @@ def audit_records(lines, *, freezing=False):
     assert data['K_STUDY'][''] == STUDY
     assert data['K_SUMMARY'][''] == dict(version=VERSION,rounds='3')
     assert data['PROCESS_RESOURCE']['']['exit_code'] == 0
+    resource = data['PROCESS_RESOURCE']['']
+    if resource['source'] == 'wait4 exact benchmark child':
+        assert resource.keys() == {'source','ru_maxrss','ru_maxrss_unit','peak_rss_bytes','user_seconds','system_seconds','minor_faults','major_faults','process_wall_ns','exit_code'}
+        assert all(resource[k]>=0 for k in ('ru_maxrss','user_seconds','system_seconds','minor_faults','major_faults','process_wall_ns'))
+        if resource['ru_maxrss_unit'] in ('bytes','KiB'):
+            assert resource['peak_rss_bytes'] == resource['ru_maxrss']*(1 if resource['ru_maxrss_unit']=='bytes' else 1024)
+        else: assert resource['ru_maxrss_unit']=='platform-dependent' and resource['peak_rss_bytes'] is None
+    else:
+        assert resource == dict(source='unavailable',peak_rss_bytes=None,process_wall_ns=resource['process_wall_ns'],exit_code=0)
     meta = data['METADATA']['']; assert meta['study'] == VERSION
     required = {str(p.relative_to(ROOT)) for p in (ROOT/'src').rglob('*.rs')}
     required |= {'Cargo.toml','Cargo.lock','scripts/run_foundation_benchmark.py',
         'scripts/evaluate_sparse_signed.py','scripts/test_sparse_signed.py','scripts/evaluate_declined_references.py',str(FIXTURE.relative_to(ROOT))}
+    required.update('scripts/'+p for p in DEPENDENCIES)
     assert required <= meta['source_sha256'].keys()
     for path,digest in meta['source_sha256'].items():
         if freezing and path == str(FIXTURE.relative_to(ROOT)): continue
@@ -147,6 +161,9 @@ def audit_records(lines, *, freezing=False):
     frozen = json.loads(FIXTURE.read_text())
     if not freezing:
         assert frozen['version'] == VERSION and frozen['transcript_sha256'] == transcript(lines), 'changed/incomplete evidence'
+        assert {k:meta[k] for k in BUILD_KEYS} == frozen['build_identity'], 'changed build identity'
+        assert meta['commands'][:2] == frozen['toolchain'], 'changed toolchain provenance'
+        assert {k:v for k,v in meta['source_sha256'].items() if k!=str(FIXTURE.relative_to(ROOT))} == frozen['source_sha256'], 'incomplete or altered source provenance'
         for path,digest in frozen['history_sha256'].items(): assert sha(path) == digest, ('history changed',path)
     old = json.loads((ROOT/BASELINE).read_text())
     for path,digest in old['policy_sha256'].items():
@@ -316,12 +333,15 @@ def evaluate(lines,emit=False):
 
 
 def freeze(lines):
-    audit(lines,freezing=True)
+    data = audit(lines,freezing=True)
+    meta = data['METADATA']['']
     history = [BASELINE,'docs/benchmarks/planning-gate-v1-2026-11-12/manifest.json',
         'docs/benchmarks/signed-accuracy-fixtures-v1.json','docs/bounded-signed-accuracy.md',
         'docs/benchmarks/signed-accuracy-v1-2026-11-11.txt.gz']
     history += [str(p.relative_to(ROOT)) for p in (ROOT/'docs/benchmarks/planning-gate-v1-2026-11-12').glob('raw.*')]
     fixture = dict(version=VERSION,transcript_sha256=transcript(lines),history_sha256={p:sha(p) for p in sorted(history)},
+                   build_identity={k:meta[k] for k in BUILD_KEYS},toolchain=meta['commands'][:2],
+                   source_sha256={k:v for k,v in meta['source_sha256'].items() if k!=str(FIXTURE.relative_to(ROOT))},
                    baseline_policy_identity='combined-comparison-rounded-v1',signed_identity='sparse-block32-neumann-v1',prior_signed_identity='signed-schulz-v1')
     FIXTURE.write_text(json.dumps(fixture,sort_keys=True,indent=2)+'\n')
 

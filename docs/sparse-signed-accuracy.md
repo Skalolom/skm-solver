@@ -183,18 +183,18 @@ The recorder separately retains complete baseline work (maximum six raw
 solves, two corrections, one retry, two orderings, 66 checks and 64 passes) and
 diagnostic failed work. These observed maxima do not replace declared budgets.
 
-Across the two measured rounds, baseline numerical totals are 82.691 ms,
-diagnostic generation is 56.172 ms, sparse checker construction 18.343 ms and
-interval checking 26.981 ms. Sparse input import is 30.659 ms and certificate
-formatting 51.207 ms. The enclosing signed `proof_ns` includes construction,
+Across the two measured rounds, baseline numerical totals are 112.831 ms,
+diagnostic generation is 88.185 ms, sparse checker construction 24.383 ms and
+interval checking 34.408 ms. Sparse input import is 41.213 ms and certificate
+formatting 66.767 ms. The enclosing signed `proof_ns` includes construction,
 checking and fixed wrapper overhead; those timings must not be added twice.
 Diagnostic generation includes its separately recorded transformation/numerical
 subphases and failure-record emission, so it is not an isolated kernel timing.
 Baseline nested proof/check/LU/mapping timings similarly overlap its total.
 The complete measured child, including warm-up, fixture construction and all
-record emission, takes **1.259 seconds**, with **12,369,920 bytes peak RSS**.
-Offline verification, run concurrently with the test suites, takes 39.157 s:
-22.470 s evidence/provenance auditing and 16.382 s original-bit reference and
+record emission, takes **1.716 seconds**, with **15,777,792 bytes peak RSS**.
+Offline verification, run concurrently with the test suites, takes 50.788 s:
+29.754 s evidence/provenance auditing and 20.632 s original-bit reference and
 certificate work. These are separate observations, not a backend speed claim.
 
 The Python verifier reconstructs exact rationals from every supplied f64 bit.
@@ -219,7 +219,10 @@ ApproximateRepresentabilityUnresolved, rather than being declared impossible.
 The versioned fixture pins all non-timing records, their order, full errors,
 actual inputs, candidates and certificates. Ordinary verification cannot
 regenerate it. Missing, duplicate, altered, truncated and orphan evidence is
-rejected; source, binary/build and child resource provenance is retained.
+rejected; the fixture separately pins the binary/build identity, toolchain and
+complete verifier dependency hashes. The capture also hashes the fixture
+itself, without a self-referential fixture hash. Child resource records require
+complete fields and consistent RSS units.
 Regressions independently test a mathematically false certificate and budget
 excesses with frozen-transcript comparison disabled. Historical artifacts are
 never overwritten. This is a finite corpus investigation, not a universal
@@ -244,3 +247,31 @@ Artifacts: [raw capture](benchmarks/sparse-signed-v1-2026-11-12.txt.gz),
 [independent references and costs](benchmarks/sparse-signed-reference-v1-2026-11-12.txt.gz),
 [fixture](benchmarks/sparse-signed-fixtures-v1.json) and
 [validation](benchmarks/sparse-signed-validation-v1-2026-11-12.txt).
+
+## Standards
+
+No actionable Standards findings. The proof logic remains under `simplex`;
+focused regressions use its existing test module. Numerical limits, interval
+arithmetic, refusal conditions and experimental scope are explained. The
+changes preserve the sparse direction and eta policy in ADRs 0003/0008 and
+use macOS ARM64 reference measurements consistently with ADR 0005. No
+meaningful new baseline smell warrants a finding.
+
+## Spec
+
+The initial review found incomplete provenance validation: a binary hash was
+checked only for length and some imported verifier source hashes were omitted.
+The corrected fixture pins build/toolchain identity and the complete verifier
+source map; valid-JSON metadata corruption and incomplete resource records
+have focused regressions. This is an evidence-checking correction, with no
+Rust numerical or frozen request-transcript changes. The reviewer confirmed
+the finding is resolved and found no remaining concrete Spec gap. The Neumann
+theorem, outward arithmetic, component-limited work/storage, candidate selection,
+baseline preservation and explicit negative adoption meet the ticket's scope.
+
+Final validation: all 104 Rust tests passed; the full Python suite passed 96
+tests (58 unrelated capture-dependent tests skipped), including the complete
+capture and provenance/budget/corruption regressions. Formatting and Clippy
+passed, with only the existing unused `Infeasible` warning.
+
+Final review: Standards 0 remaining findings; Spec 0 remaining findings.

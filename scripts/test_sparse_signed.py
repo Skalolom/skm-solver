@@ -1,5 +1,6 @@
 """Agreed original-bit certificate and complete-evidence boundaries."""
 import gzip
+import json
 import os
 import unittest
 from fractions import Fraction as Q
@@ -25,6 +26,17 @@ class EvidenceTests(unittest.TestCase):
         with (gzip.open if p.endswith('.gz') else open)(p, 'rt') as f: cls.lines = list(f)
 
     def test_complete_capture(self): evaluate(self.lines)
+
+    def test_valid_json_provenance_corruption(self):
+        for prefix,field,value in [('METADATA ','binary_sha256','0'*64),
+                                   ('METADATA ','source_sha256',{}),
+                                   ('PROCESS_RESOURCE ','minor_faults',None)]:
+            i = next(i for i,s in enumerate(self.lines) if s.startswith(prefix))
+            row = json.loads(self.lines[i].split(' ',1)[1])
+            if value is None: row.pop(field)
+            else: row[field] = value
+            changed = self.lines[:i]+[prefix+json.dumps(row)+'\n']+self.lines[i+1:]
+            with self.subTest(field=field), self.assertRaises(AssertionError): audit(changed)
 
     def test_missing_duplicate_and_corrupted_records(self):
         for prefix in ('METADATA ', 'S_SESSION ', 'S_MATRIX ', 'S_REQUEST ', 'S_EVENT ',

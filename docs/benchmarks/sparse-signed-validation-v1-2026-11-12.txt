@@ -4,6 +4,8 @@ cargo fmt --check: passed
 git diff --check: passed
 cargo clippy --all-targets --locked: passed; existing unused Infeasible warning
 python3 -B scripts/evaluate_sparse_signed.py CAPTURE: passed, 5502 requests + 2 inaccurate controls, false_acceptances=0
+Review: Standards 0 findings; Spec provenance finding resolved and recapture/revalidation passed.
+Retained gzip bytes independently decompressed and compared with verified originals.
 
 warning: variant `Infeasible` is never constructed
  --> src/simplex.rs:9:5
@@ -130,8 +132,8 @@ test simplex::tests::test_safeguarded_sparse_cyclic_subnormal_tails_preserve_ori
 test result: ok. 104 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 28.08s
 
 
-sssss.sssss...sssssss..s..........sss.sssss.sss..ssss.ssss.sssss...sss.....sssss..ssss....ssss.
+sssss.sssss...sssssss..s..........sss.sssss.sss..ssss.ssss.sssss...sss......sssss..ssss....ssss.
 ----------------------------------------------------------------------
-Ran 95 tests in 93.250s
+Ran 96 tests in 166.011s
 
 OK (skipped=58)

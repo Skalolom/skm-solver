@@ -84,6 +84,7 @@ def main(output, variant="foundation"):
         "scripts/evaluate_conditioning_challenge.py", "scripts/test_conditioning_challenge.py"]]
     if variant == "sparse-signed":
         sources.extend(ROOT / name for name in ["scripts/evaluate_sparse_signed.py", "scripts/test_sparse_signed.py", "scripts/evaluate_declined_references.py", "docs/benchmarks/sparse-signed-fixtures-v1.json"])
+        sources.extend(ROOT / ("scripts/"+name) for name in ["evaluate_revised_lifecycle.py", "evaluate_adopted_lifecycle.py", "evaluate_acceptance_challenge.py", "evaluate_fresh_acceptance.py", "evaluate_tiny_rhs.py", "evaluate_readiness.py"])
     if variant == "gate":
         sources.extend(ROOT / name for name in [
             "scripts/evaluate_planning_gate.py", "scripts/test_planning_gate.py",
