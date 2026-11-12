@@ -14,6 +14,7 @@ mod safeguards_probe;
 mod signed_accuracy_probe;
 mod simplex;
 mod sparse_probe;
+mod sparse_signed_probe;
 mod strong_scale_probe;
 mod tiny_rhs_probe;
 mod wider_acceptance_challenge;
@@ -613,6 +614,9 @@ fn run_basis_benchmark() -> bool {
 }
 
 fn main() {
+    if std::env::args().nth(1).as_deref() == Some("--basis-sparse-signed-probe") {
+        std::process::exit(if sparse_signed_probe::run() { 0 } else { 1 });
+    }
     if std::env::args().any(|arg| arg == "--planning-gate-study") {
         std::process::exit(if planning_gate_probe::run() { 0 } else { 1 });
     }

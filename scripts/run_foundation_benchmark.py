@@ -27,6 +27,7 @@ def capture(command):
 
 def main(output, variant="foundation"):
     study, flag = {
+        "sparse-signed": ("sparse-signed-v1", "--basis-sparse-signed-probe"),
         "gate": ("planning-gate-v1", "--planning-gate-study"),
         "adopted": ("adopted-lifecycle-v1", "--basis-adopted-lifecycle-probe"),
         "tiny": ("tiny-rhs-v1", "--basis-tiny-rhs-probe"),
@@ -81,6 +82,8 @@ def main(output, variant="foundation"):
         "scripts/evaluate_basis_reliability.py", "scripts/evaluate_conditioning.py",
         "scripts/evaluate_subnormal.py", "scripts/evaluate_strong_recovery.py", "scripts/evaluate_online_accuracy.py", "scripts/evaluate_lifecycle.py",
         "scripts/evaluate_conditioning_challenge.py", "scripts/test_conditioning_challenge.py"]]
+    if variant == "sparse-signed":
+        sources.extend(ROOT / name for name in ["scripts/evaluate_sparse_signed.py", "scripts/test_sparse_signed.py", "scripts/evaluate_declined_references.py", "docs/benchmarks/sparse-signed-fixtures-v1.json"])
     if variant == "gate":
         sources.extend(ROOT / name for name in [
             "scripts/evaluate_planning_gate.py", "scripts/test_planning_gate.py",
@@ -148,6 +151,7 @@ def main(output, variant="foundation"):
 
 if __name__ == "__main__":
     options = {"--planning-gate": "gate", "--adopted-lifecycle": "adopted", "--tiny-rhs": "tiny", "--signed-accuracy": "signed", "--planning-readiness": "planning", "--acceptance-challenge": "acceptance", "--online-accuracy": "online", "--lifecycle": "lifecycle", "--conditioning-challenge": "challenge", "--readiness": "readiness", "--fresh-acceptance": "fresh", "--input-uncertainty": "input", "--witness": "witness", "--revised-lifecycle": "revised"}
+    options["--sparse-signed"] = "sparse-signed"
     if len(sys.argv) not in (2, 3) or (len(sys.argv) == 3 and sys.argv[2] not in options):
         raise SystemExit("usage: run_foundation_benchmark.py OUTPUT [--planning-gate|--adopted-lifecycle|--tiny-rhs|--signed-accuracy|--planning-readiness|--acceptance-challenge|--online-accuracy|--lifecycle|--conditioning-challenge|--readiness|--fresh-acceptance|--input-uncertainty|--witness|--revised-lifecycle]")
     main(sys.argv[1], options[sys.argv[2]] if len(sys.argv) == 3 else "foundation")

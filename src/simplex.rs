@@ -143,6 +143,110 @@ impl SimplexSolver {
 #[cfg(test)]
 mod tests {
     #[test]
+    fn test_sparse_signed_fresh_request_refuses_fill_before_proposal() {
+        use basis_probe::Direction;
+        use basis_probe::scaling::safeguards::sparse_signed::{Work, certify};
+        let a = Array2::from_shape_fn((65, 65), |(i, j)| {
+            if i == j {
+                0.125
+            } else if j == i + 1 {
+                1.
+            } else if i == j + 1 {
+                -1.
+            } else {
+                0.
+            }
+        });
+        let input = crate::readiness_probe::equations(&a).input().unwrap();
+        let mut work = Work::default();
+        assert!(
+            certify(
+                &input,
+                &Array1::ones(65),
+                &Array1::ones(65),
+                Direction::Normal,
+                1e-10,
+                1e-12,
+                &mut work
+            )
+            .is_err()
+        );
+        assert!(work.inverse.is_none());
+        assert_eq!(work.proposal_terms, 0);
+        assert_eq!(work.check_terms, 0);
+    }
+
+    #[test]
+    fn test_sparse_signed_fresh_request_zero_and_tight_limits() {
+        use basis_probe::Direction;
+        use basis_probe::scaling::safeguards::sparse_signed::{Work, certify};
+        for direction in [Direction::Normal, Direction::Transpose] {
+            let input = crate::readiness_probe::equations(&array![[1., 1.], [-1., 1.]])
+                .input()
+                .unwrap();
+            let zero = array![0., 0.];
+            let a = certify(
+                &input,
+                &zero,
+                &zero,
+                direction,
+                0.,
+                0.,
+                &mut Work::default(),
+            )
+            .unwrap();
+            assert!(a.supported);
+            assert_eq!(a.absolute, 0.);
+            let input = crate::readiness_probe::equations(&array![[3.]])
+                .input()
+                .unwrap();
+            let a = certify(
+                &input,
+                &array![1.],
+                &array![1. / 3.],
+                direction,
+                0.,
+                0.,
+                &mut Work::default(),
+            )
+            .unwrap();
+            assert!(!a.supported);
+            assert!(a.absolute > 0.);
+        }
+    }
+
+    #[test]
+    fn test_sparse_signed_fresh_request_above_dimension_64() {
+        use basis_probe::Direction;
+        use basis_probe::scaling::safeguards::sparse_signed::{Work, certify};
+        let n = 128;
+        let a = Array2::from_shape_fn((n, n), |(i, j)| {
+            if i == j {
+                1.
+            } else if i / 2 == j / 2 {
+                if i % 2 == 0 { 1. } else { -1. }
+            } else {
+                0.
+            }
+        });
+        let input = crate::readiness_probe::equations(&a).input().unwrap();
+        for direction in [Direction::Normal, Direction::Transpose] {
+            let x = Array1::ones(n);
+            let rhs = match direction {
+                Direction::Normal => a.dot(&x),
+                Direction::Transpose => a.t().dot(&x),
+            };
+            let mut work = Work::default();
+            assert!(
+                certify(&input, &rhs, &x, direction, 1e-10, 1e-12, &mut work)
+                    .unwrap()
+                    .supported
+            );
+            assert!(work.entries <= 32 * n);
+            assert!(work.check_terms <= 32 * input.entries().count());
+        }
+    }
+    #[test]
     fn test_signed_fresh_request_refuses_inaccurate_and_tight_answers() {
         use basis_probe::Direction;
         use basis_probe::scaling::safeguards::signed_accuracy::{SignedWork, certify};

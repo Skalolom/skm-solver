@@ -1,0 +1,18 @@
+{
+  "baseline_policy_identity": "combined-comparison-rounded-v1",
+  "history_sha256": {
+    "docs/benchmarks/planning-gate-fixtures-v1.json": "e18b39eedfe05c96c2d7899a981a09890048fcd45665d50305649a836cd314ee",
+    "docs/benchmarks/planning-gate-v1-2026-11-12/manifest.json": "968f954969979544419223781449ef0c4aea183400273869e9a3b52fdb777233",
+    "docs/benchmarks/planning-gate-v1-2026-11-12/raw.txt.xz.000": "28f635ff80b2328188229ee17c50d481252b76951ad09ff242878e4ed193e25a",
+    "docs/benchmarks/planning-gate-v1-2026-11-12/raw.txt.xz.001": "eab4cf95fad726e0f91d9f8574fefa31b85b689baf30b7d232214aac6dfa1cd1",
+    "docs/benchmarks/planning-gate-v1-2026-11-12/raw.txt.xz.002": "f426cd71e7da12b88e54a6d6799035a10c231d214f9567f0b8c858852c689a83",
+    "docs/benchmarks/planning-gate-v1-2026-11-12/raw.txt.xz.003": "7ea98559b6d73ac230498f36c21be35b02c710a7f27df2e9f181cced86f5d58f",
+    "docs/benchmarks/signed-accuracy-fixtures-v1.json": "5b2d20d9882b07cfff6bdd636e644c3612084c9bcb57d7e67ccb3cff5cbaedb5",
+    "docs/benchmarks/signed-accuracy-v1-2026-11-11.txt.gz": "16e5149f0caa2b86e1893db852dcc26a9aa9a0c01fb27c5901165c6c9da063e9",
+    "docs/bounded-signed-accuracy.md": "59c2c04cf4fb9fb047904f813b0c51b08c7ea8d5b19af94c341e22fc2f1c298a"
+  },
+  "prior_signed_identity": "signed-schulz-v1",
+  "signed_identity": "sparse-block32-neumann-v1",
+  "transcript_sha256": "cc5d79c90226ce13eeb77e891e09d337d64697f2d9e75e9d4f75508e0b26910e",
+  "version": "sparse-signed-v1"
+}

@@ -271,6 +271,19 @@ impl Session {
         direction: Direction,
         model: InputModel,
     ) -> usize {
+        self.solve_observed(rhs, known, direction, model, |_, _, _| {})
+    }
+
+    /// Research observer sees only the already returned answer and availability.
+    /// It cannot change the selected policy, its candidate or its solve budget.
+    pub(crate) fn solve_observed(
+        &mut self,
+        rhs: &Array1<f64>,
+        known: Option<&Array1<f64>>,
+        direction: Direction,
+        model: InputModel,
+        observer: impl FnOnce(usize, bool, Option<&Array1<f64>>),
+    ) -> usize {
         let declaration = declaration(&self.actual, rhs, model);
         let model = model.label();
         let (kind, radius, delta) = match &declaration {
@@ -367,6 +380,7 @@ impl Session {
             wall,
             request.is_none(),
         );
+        observer(op, request.is_none(), returned.map(|r| &r.values));
         op
     }
     pub(crate) fn known(&mut self, known: &Array1<f64>, model: InputModel) -> [usize; 2] {
