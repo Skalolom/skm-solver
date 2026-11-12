@@ -1,0 +1,231 @@
+Ticket 25 validation — tiny-rhs-v1 / rounded-primary-v1
+Date: 2026-11-12
+Baseline: 875de41b3dc46de0e6408ce33bdc7305b132fff5
+Branch: integrate/ticket-06-reliability
+
+Validation commands and results:
+- cargo check: PASS.
+- cargo test: PASS, 100 tests; 0 failures (final run 13.72 seconds).
+- cargo fmt --check: PASS.
+- cargo clippy --all-targets: PASS. Only pre-existing unused Infeasible variant warning.
+- python3 -B scripts/run_foundation_benchmark.py /private/tmp/tiny-rhs-v1.txt --tiny-rhs: PASS, release capture exit 0; all successes, failures and unavailable operations recorded.
+- python3 -B scripts/evaluate_tiny_rhs.py /private/tmp/tiny-rhs-v1.txt: PASS; independent exact supplied-bit accuracy, original-equation enclosures, input boxes, completeness, mapping, budgets and historical cyclic identity.
+- TINY_RHS_EVIDENCE=/private/tmp/tiny-rhs-v1.txt python3 -B -m unittest discover -s scripts -p test_tiny_rhs.py: PASS, 7 tests; 0 skips (32.064 seconds).
+- git diff --check: PASS.
+
+TDD evidence:
+- Public bounded-basis normal/transpose seam confirmed by user.
+- Mixed tiny primary RHS regression failed before implementation (strict transform), then passed with original-system certification and isolated-request rejection.
+- Auditor missing-capture and outside-range/finite-candidate regressions failed before implementation, then passed.
+- Spec review residual-field deletion and alteration regressions both failed before correction on a source-matched capture, then passed after required schema and independent witness-RHS reconstruction.
+
+Code review of prepared work against starting HEAD (excluding unrelated pre-existing staged files):
+Standards: 0 hard violations; 1 optional duplicated serialization shape resolved by private vector_bits helper. Re-review: 0 remaining findings.
+Spec: 1 P2 incomplete residual-RHS evidence check. Resolved by mandatory trace schemas, dimension checks and separately implemented compensated/FMA residual reconstruction; added deletion/alteration regression. Independent re-review ran targeted tests and full exact evaluator against refreshed capture: 0 remaining findings.
+No operational numerical correctness, scope or budget finding remained.
+
+Evidence interpretation:
+- 96 sessions, 7,602 operations across three rounds (one warm-up).
+- 4,161 returned nominal answers independently verified; 3,138 intermediate enclosures; 2,106 exact input-box corners.
+- 210 additional measured answers (105 per round), with retained failures explicit.
+- Operational limits unchanged: forward <=1e-10, backward <=1e-12 or tighter configured limits; corrections <=3, one numerical fresh attempt, raw attempts <=7.
+- Observed request maximum raw attempts=4, corrections=0, numerical fresh attempts=1, mapping checks=2, enclosure results=2.
+- Source and executable hashes/toolchain/environment and process resources are retained in raw metadata. Offline exact references and checking costs do not enter operational decisions.
+- Opt-in recommendation for ticket 27; default revised policy and LP-engine planning gate unchanged.
+
+Final independent audit summary:
+{
+  "cached_answer_audits": 1092,
+  "checked_intermediate_enclosures": 3138,
+  "classifications": {
+    "measured|Rounded|Accepted|OriginalEquationBound|Unresolved": 272,
+    "measured|Rounded|Accepted|WithinF64|FiniteCandidateMeetsLimits": 1220,
+    "measured|Rounded|NumericalFailure|OutsideF64|FiniteCandidateMeetsLimits": 20,
+    "measured|Rounded|NumericalFailure|OutsideF64|NoF64CandidateForward": 20,
+    "measured|Rounded|NumericalFailure|WithinF64|FiniteCandidateMeetsLimits": 260,
+    "measured|Rounded|NumericalFailure|WithinF64|NoF64CandidateBackward": 360,
+    "measured|Rounded|Unavailable|Singular|Unresolved": 220,
+    "measured|Selected|Accepted|OriginalEquationBound|Unresolved": 272,
+    "measured|Selected|Accepted|WithinF64|FiniteCandidateMeetsLimits": 1010,
+    "measured|Selected|NumericalFailure|OutsideF64|FiniteCandidateMeetsLimits": 20,
+    "measured|Selected|NumericalFailure|OutsideF64|NoF64CandidateForward": 20,
+    "measured|Selected|NumericalFailure|WithinF64|FiniteCandidateMeetsLimits": 470,
+    "measured|Selected|NumericalFailure|WithinF64|NoF64CandidateBackward": 360,
+    "measured|Selected|Unavailable|Singular|Unresolved": 220,
+    "warmup|Rounded|Accepted|OriginalEquationBound|Unresolved": 136,
+    "warmup|Rounded|Accepted|WithinF64|FiniteCandidateMeetsLimits": 610,
+    "warmup|Rounded|NumericalFailure|OutsideF64|FiniteCandidateMeetsLimits": 10,
+    "warmup|Rounded|NumericalFailure|OutsideF64|NoF64CandidateForward": 10,
+    "warmup|Rounded|NumericalFailure|WithinF64|FiniteCandidateMeetsLimits": 130,
+    "warmup|Rounded|NumericalFailure|WithinF64|NoF64CandidateBackward": 180,
+    "warmup|Rounded|Unavailable|Singular|Unresolved": 110,
+    "warmup|Selected|Accepted|OriginalEquationBound|Unresolved": 136,
+    "warmup|Selected|Accepted|WithinF64|FiniteCandidateMeetsLimits": 505,
+    "warmup|Selected|NumericalFailure|OutsideF64|FiniteCandidateMeetsLimits": 10,
+    "warmup|Selected|NumericalFailure|OutsideF64|NoF64CandidateForward": 10,
+    "warmup|Selected|NumericalFailure|WithinF64|FiniteCandidateMeetsLimits": 235,
+    "warmup|Selected|NumericalFailure|WithinF64|NoF64CandidateBackward": 180,
+    "warmup|Selected|Unavailable|Singular|Unresolved": 110
+  },
+  "counts": {
+    "measured|Rounded|factor|Accepted": 30,
+    "measured|Rounded|factor|NumericalFailure": 2,
+    "measured|Rounded|replace|Accepted": 128,
+    "measured|Rounded|replace|NumericalFailure": 2,
+    "measured|Rounded|solve|Accepted": 1492,
+    "measured|Rounded|solve|NumericalFailure": 660,
+    "measured|Rounded|solve|Unavailable": 220,
+    "measured|Selected|factor|Accepted": 30,
+    "measured|Selected|factor|NumericalFailure": 2,
+    "measured|Selected|replace|Accepted": 128,
+    "measured|Selected|replace|NumericalFailure": 2,
+    "measured|Selected|solve|Accepted": 1282,
+    "measured|Selected|solve|NumericalFailure": 870,
+    "measured|Selected|solve|Unavailable": 220,
+    "warmup|Rounded|factor|Accepted": 15,
+    "warmup|Rounded|factor|NumericalFailure": 1,
+    "warmup|Rounded|replace|Accepted": 64,
+    "warmup|Rounded|replace|NumericalFailure": 1,
+    "warmup|Rounded|solve|Accepted": 746,
+    "warmup|Rounded|solve|NumericalFailure": 330,
+    "warmup|Rounded|solve|Unavailable": 110,
+    "warmup|Selected|factor|Accepted": 15,
+    "warmup|Selected|factor|NumericalFailure": 1,
+    "warmup|Selected|replace|Accepted": 64,
+    "warmup|Selected|replace|NumericalFailure": 1,
+    "warmup|Selected|solve|Accepted": 641,
+    "warmup|Selected|solve|NumericalFailure": 435,
+    "warmup|Selected|solve|Unavailable": 110
+  },
+  "evaluator_ns": 8335194666,
+  "exact_box_corners": 2106,
+  "input_confidence": {
+    "measured|Rounded|Box|Invalid": 424,
+    "measured|Rounded|Box|Supported": 240,
+    "measured|Rounded|Box|Unavailable": 348,
+    "measured|Rounded|Box|Unsupported": 248,
+    "measured|Rounded|Fixed|Supported": 244,
+    "measured|Rounded|Fixed|Unavailable": 176,
+    "measured|Rounded|Unknown|Unavailable": 692,
+    "measured|Selected|Box|Invalid": 424,
+    "measured|Selected|Box|Supported": 198,
+    "measured|Selected|Box|Unavailable": 432,
+    "measured|Selected|Box|Unsupported": 206,
+    "measured|Selected|Fixed|Supported": 202,
+    "measured|Selected|Fixed|Unavailable": 218,
+    "measured|Selected|Unknown|Unavailable": 692,
+    "warmup|Rounded|Box|Invalid": 212,
+    "warmup|Rounded|Box|Supported": 120,
+    "warmup|Rounded|Box|Unavailable": 174,
+    "warmup|Rounded|Box|Unsupported": 124,
+    "warmup|Rounded|Fixed|Supported": 122,
+    "warmup|Rounded|Fixed|Unavailable": 88,
+    "warmup|Rounded|Unknown|Unavailable": 346,
+    "warmup|Selected|Box|Invalid": 212,
+    "warmup|Selected|Box|Supported": 99,
+    "warmup|Selected|Box|Unavailable": 216,
+    "warmup|Selected|Box|Unsupported": 103,
+    "warmup|Selected|Fixed|Supported": 101,
+    "warmup|Selected|Fixed|Unavailable": 109,
+    "warmup|Selected|Unknown|Unavailable": 346
+  },
+  "maxima": {
+    "backward_error": 2.2204460492503126e-16,
+    "known_error": 1.1102230246251565e-16,
+    "rhs_generation_error": 0.0,
+    "rhs_generation_error_upper": 0.0,
+    "supplied_error": 1.1102230246251563e-16,
+    "supplied_error_upper": 1.3664283380001945e-16
+  },
+  "operational_process": {
+    "exit_code": 0,
+    "major_faults": 0,
+    "minor_faults": 556,
+    "peak_rss_bytes": 5799936,
+    "process_wall_ns": 1457555083,
+    "ru_maxrss": 5799936,
+    "ru_maxrss_unit": "bytes",
+    "source": "wait4 exact benchmark child",
+    "system_seconds": 0.138129,
+    "user_seconds": 0.871983
+  },
+  "reference_ns": 6098436583,
+  "stages": {
+    "measured|Rounded|factor|AccuracyEnclosure": 2,
+    "measured|Rounded|factor|Supported": 30,
+    "measured|Rounded|replace|CoefficientTransformation": 2,
+    "measured|Rounded|replace|Supported": 128,
+    "measured|Rounded|solve|AccuracyEnclosure": 410,
+    "measured|Rounded|solve|AnswerMapping": 150,
+    "measured|Rounded|solve|NoAcceptedBasis": 220,
+    "measured|Rounded|solve|NumericalSolve": 100,
+    "measured|Rounded|solve|Supported": 1492,
+    "measured|Selected|factor|AccuracyEnclosure": 2,
+    "measured|Selected|factor|Supported": 30,
+    "measured|Selected|replace|CoefficientTransformation": 2,
+    "measured|Selected|replace|Supported": 128,
+    "measured|Selected|solve|AccuracyEnclosure": 250,
+    "measured|Selected|solve|AnswerMapping": 110,
+    "measured|Selected|solve|NoAcceptedBasis": 220,
+    "measured|Selected|solve|NumericalSolve": 100,
+    "measured|Selected|solve|PrimaryRhsTransformation": 410,
+    "measured|Selected|solve|Supported": 1282,
+    "warmup|Rounded|factor|AccuracyEnclosure": 1,
+    "warmup|Rounded|factor|Supported": 15,
+    "warmup|Rounded|replace|CoefficientTransformation": 1,
+    "warmup|Rounded|replace|Supported": 64,
+    "warmup|Rounded|solve|AccuracyEnclosure": 205,
+    "warmup|Rounded|solve|AnswerMapping": 75,
+    "warmup|Rounded|solve|NoAcceptedBasis": 110,
+    "warmup|Rounded|solve|NumericalSolve": 50,
+    "warmup|Rounded|solve|Supported": 746,
+    "warmup|Selected|factor|AccuracyEnclosure": 1,
+    "warmup|Selected|factor|Supported": 15,
+    "warmup|Selected|replace|CoefficientTransformation": 1,
+    "warmup|Selected|replace|Supported": 64,
+    "warmup|Selected|solve|AccuracyEnclosure": 125,
+    "warmup|Selected|solve|AnswerMapping": 55,
+    "warmup|Selected|solve|NoAcceptedBasis": 110,
+    "warmup|Selected|solve|NumericalSolve": 50,
+    "warmup|Selected|solve|PrimaryRhsTransformation": 205,
+    "warmup|Selected|solve|Supported": 641
+  },
+  "version": "tiny-rhs-v1",
+  "work_maxima": {
+    "Rounded|factor|corrections": 0,
+    "Rounded|factor|mapping_checks": 0,
+    "Rounded|factor|raw": 0,
+    "Rounded|factor|refactors": 0,
+    "Rounded|factor|steps": 0,
+    "Rounded|replace|corrections": 0,
+    "Rounded|replace|mapping_checks": 0,
+    "Rounded|replace|raw": 1,
+    "Rounded|replace|refactors": 1,
+    "Rounded|replace|steps": 0,
+    "Rounded|solve|corrections": 0,
+    "Rounded|solve|mapping_checks": 2,
+    "Rounded|solve|raw": 4,
+    "Rounded|solve|refactors": 1,
+    "Rounded|solve|steps": 2,
+    "Selected|factor|corrections": 0,
+    "Selected|factor|mapping_checks": 0,
+    "Selected|factor|raw": 0,
+    "Selected|factor|refactors": 0,
+    "Selected|factor|steps": 0,
+    "Selected|replace|corrections": 0,
+    "Selected|replace|mapping_checks": 0,
+    "Selected|replace|raw": 1,
+    "Selected|replace|refactors": 1,
+    "Selected|replace|steps": 0,
+    "Selected|solve|corrections": 0,
+    "Selected|solve|mapping_checks": 2,
+    "Selected|solve|raw": 4,
+    "Selected|solve|refactors": 1,
+    "Selected|solve|steps": 2
+  }
+}
+
+Artifact SHA-256:
+7a5057971e8bdbc4afb57571d1c9f8d42d7cac23e5c877c3daacf57c34013eae  tiny-rhs-fixtures-v1.json
+4c2f031277e6c982baec5122676df9f5c80cb956103722e14187072707b4bcd0  tiny-rhs-v1-2026-11-12.txt.gz
+6f8b3daeec643a6fef14add0ec8324b999ccfd32cfd612035f8d496b79a23cd6  tiny-rhs-reference-v1-2026-11-12.txt.gz

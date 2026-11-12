@@ -13,6 +13,7 @@ mod signed_accuracy_probe;
 mod simplex;
 mod sparse_probe;
 mod strong_scale_probe;
+mod tiny_rhs_probe;
 mod witness_probe;
 
 use crate::simplex::basis_probe::scaling::{ScaledBasis, Scaling, ScalingMode};
@@ -632,6 +633,9 @@ fn main() {
             std::process::exit(1);
         }
         return;
+    }
+    if std::env::args().nth(1).as_deref() == Some("--basis-tiny-rhs-probe") {
+        std::process::exit(if tiny_rhs_probe::run() { 0 } else { 1 });
     }
     if std::env::args().nth(1).as_deref() == Some("--basis-witness-probe") {
         if !witness_probe::run() {

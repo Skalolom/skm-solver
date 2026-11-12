@@ -245,19 +245,51 @@ fn raw_solve(
     direction: Direction,
     d: &mut SafeguardDiagnostics,
 ) -> Result<Array1<f64>, String> {
+    raw_solve_with_rhs_rounding(basis, original, scaling, rhs, direction, false, d)
+}
+
+/// Rounding here changes only the computational RHS. Callers permitting it
+/// must enclose the complete defect against the original supplied equations.
+/// Coefficients and witness RHSs retain the historical strict transformations.
+fn raw_solve_with_rhs_rounding(
+    basis: &Basis<SparseColumns>,
+    original: &SparseColumns,
+    scaling: &Scaling,
+    rhs: &Array1<f64>,
+    direction: Direction,
+    permit_rounding: bool,
+    d: &mut SafeguardDiagnostics,
+) -> Result<Array1<f64>, String> {
     d.raw_solves += 1;
     let (r, c) = match direction {
         Direction::Normal => (&scaling.rows, &scaling.columns),
         Direction::Transpose => (&scaling.columns, &scaling.rows),
     };
     let start = Instant::now();
-    let scaled_rhs = scale_vector(rhs, r);
+    let scaled_rhs = if permit_rounding {
+        rhs.iter().zip(r).enumerate().map(|(i, (&value, &factor))| {
+            product(value, factor).or_else(|error| {
+                let mapped = value * factor;
+                if value.is_finite() && mapped.is_finite()
+                    && (mapped.is_subnormal() || (value != 0. && mapped == 0.))
+                {
+                    d.events.push(format!(
+                        "primary RHS rounded attempt={} component={i} input={:016x} factor={:016x} mapped={:016x}",
+                        d.raw_solves, value.to_bits(), factor.to_bits(), mapped.to_bits()
+                    ));
+                    Ok(mapped)
+                } else { Err(error) }
+            })
+        }).collect()
+    } else {
+        scale_vector(rhs, r)
+    };
     d.scaling_time += start.elapsed();
-    let scaled_rhs = scaled_rhs?;
+    let scaled_rhs = scaled_rhs.map_err(|e| format!("RHS transformation: {e}"))?;
     let start = Instant::now();
     let result = basis.solve(&scaled_rhs, direction);
     d.raw_wall_time += start.elapsed();
-    let report = result?;
+    let report = result.map_err(|e| format!("numerical solve: {e}"))?;
     d.kernel += report.phases;
     let start = Instant::now();
     let mut rounded = Vec::new();
@@ -275,10 +307,14 @@ fn raw_solve(
                         && (v * factor).is_finite()
                         && ((v * factor).is_subnormal() || (v != 0. && v * factor == 0.)) =>
                 {
-                    // Only answer quantization may use this path. Coefficients,
-                    // RHSs and incoming correction RHSs still use strict product.
+                    // The answer allowance is separate from the optional
+                    // primary RHS rounding. Witness RHSs remain strict.
                     rounded.push(i);
                     let value = v * factor;
+                    d.events.push(format!(
+                        "answer rounded attempt={} component={i} input={:016x} factor={:016x} mapped={:016x}",
+                        d.raw_solves, v.to_bits(), factor.to_bits(), value.to_bits()
+                    ));
                     zeros += usize::from(value == 0.);
                     if d.first_rounded_answer.is_none() {
                         d.first_rounded_answer = Some(RoundedAnswer {
@@ -300,7 +336,7 @@ fn raw_solve(
     d.scaling_time += elapsed;
     d.rounded_answer_components += rounded.len();
     d.rounded_answer_zeros += zeros;
-    let values = result?;
+    let values = result.map_err(|e| format!("answer mapping: {e}"))?;
     if !rounded.is_empty() {
         d.mapping_checks += 1;
         let start = Instant::now();
@@ -314,7 +350,7 @@ fn raw_solve(
             d,
         );
         d.mapping_check_time += start.elapsed();
-        check?;
+        check.map_err(|e| format!("answer mapping: {e}"))?;
     }
     Ok(values)
 }

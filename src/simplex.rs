@@ -1442,6 +1442,45 @@ mod tests {
     }
 
     #[test]
+    fn test_bounded_basis_certifies_rounded_primary_rhs_in_both_directions() {
+        use basis_probe::Direction;
+        use basis_probe::scaling::Scaling;
+        use basis_probe::scaling::safeguards::bounded_basis::{BoundedBasis, BoundedPolicy};
+        let tiny = f64::from_bits(1);
+        for direction in [Direction::Normal, Direction::Transpose] {
+            let scaling = match direction {
+                Direction::Normal => Scaling::new(array![0.5, 1.], array![1., 1.]),
+                Direction::Transpose => Scaling::new(array![1., 1.], array![0.5, 1.]),
+            }
+            .unwrap();
+            let mut basis = BoundedBasis::factor(
+                sparse_test_basis(&array![[3., 0.], [0., 1.]]),
+                scaling,
+                BoundedPolicy {
+                    rounded_primary_rhs: true,
+                    ..BoundedPolicy::revised()
+                },
+            )
+            .unwrap();
+            let answer = basis.solve(&array![tiny, 1.], direction, None).unwrap();
+            assert_eq!(answer.values, array![0., 1.]);
+            assert!(answer.assessment.relative_error_upper <= 1e-10);
+            assert!(answer.assessment.backward_upper <= 1e-12);
+            assert!(answer.diagnostics.raw_solves <= 7);
+            // Exact first component is tiny/3: zero is accurate in the mixed
+            // norm, but the isolated request has a backward error of one.
+            assert!(basis.solve(&array![tiny, 0.], direction, None).is_err());
+            assert_eq!(
+                basis
+                    .solve(&array![3., 1.], direction, None)
+                    .unwrap()
+                    .values,
+                array![1., 1.]
+            );
+        }
+    }
+
+    #[test]
     fn test_bounded_basis_witness_policy_keeps_strict_transformations_and_continuation() {
         use basis_probe::Direction;
         use basis_probe::scaling::Scaling;

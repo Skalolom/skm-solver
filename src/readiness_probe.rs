@@ -134,6 +134,7 @@ impl Session {
                         reliability: policy.reliability,
                         zero_witness_on_failure: matches!(mode, Policy::WitnessFallback),
                         broader_readiness: false,
+                        rounded_primary_rhs: false,
                     },
                 )
                 .map(NumericalBasis::Supported),

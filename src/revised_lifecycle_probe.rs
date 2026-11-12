@@ -73,7 +73,7 @@ impl Session {
         capture_storage: bool,
     ) -> Self {
         println!(
-            "S_SESSION case={name} n={} cap={} budget={} forward_limit={:e} backward_limit={:e} broad={} zero={} rows={} columns={}",
+            "S_SESSION case={name} n={} cap={} budget={} forward_limit={:e} backward_limit={:e} broad={} zero={} rounded_rhs={} rows={} columns={}",
             actual.n,
             policy.recovery.max_updates,
             policy.reliability.max_refinements,
@@ -81,6 +81,7 @@ impl Session {
             policy.recovery.backward_error_limit,
             policy.broader_readiness,
             policy.zero_witness_on_failure,
+            policy.rounded_primary_rhs,
             bits(scaling.factors().0.iter().copied()),
             bits(scaling.factors().1.iter().copied())
         );

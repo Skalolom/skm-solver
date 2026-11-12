@@ -15,6 +15,9 @@ pub(crate) struct BoundedPolicy {
     pub zero_witness_on_failure: bool,
     /// Cache ticket-18's bounded ordering/weight proof for each accepted basis.
     pub broader_readiness: bool,
+    /// Ticket-25 experiment: permit finite primary RHS underflow rounding;
+    /// the unchanged original-equation enclosure must account for all loss.
+    pub rounded_primary_rhs: bool,
 }
 
 impl BoundedPolicy {
@@ -80,6 +83,14 @@ fn failure(message: String, mut diagnostics: SafeguardDiagnostics) -> SafeguardF
         message,
         diagnostics: Box::new(diagnostics),
     }
+}
+
+fn vector_bits(values: &Array1<f64>) -> String {
+    values
+        .iter()
+        .map(|value| format!("{:016x}", value.to_bits()))
+        .collect::<Vec<_>>()
+        .join(",")
 }
 
 impl BoundedBasis {
@@ -256,8 +267,16 @@ impl BoundedBasis {
         delta: Option<&Array1<f64>>,
         d: &mut SafeguardDiagnostics,
     ) -> Result<BoundedSolveReport, String> {
-        let mut values = raw_solve(basis, &self.original, &self.scaling, rhs, direction, d)
-            .inspect_err(|e| d.events.push(format!("primary failed: {e}")))?;
+        let mut values = raw_solve_with_rhs_rounding(
+            basis,
+            &self.original,
+            &self.scaling,
+            rhs,
+            direction,
+            self.policy.rounded_primary_rhs,
+            d,
+        )
+        .inspect_err(|e| d.events.push(format!("primary failed: {e}")))?;
         d.events.push("primary succeeded".into());
         let mut previous = None;
         loop {
@@ -291,6 +310,14 @@ impl BoundedBasis {
                 }
             };
             let check_start = Instant::now();
+            if self.policy.rounded_primary_rhs {
+                d.events.push(format!(
+                    "enclosure candidate values={} witness={} residual={}",
+                    vector_bits(&values),
+                    vector_bits(&witness),
+                    vector_bits(&m.residual)
+                ));
+            }
             let assessment = if let Some(proof) = &self.proof {
                 proof.assess(rhs, &values, &witness, direction, delta)
             } else {
@@ -305,7 +332,16 @@ impl BoundedBasis {
                 )
             };
             d.original_check_time += check_start.elapsed();
-            let assessment = assessment?;
+            let assessment = assessment.map_err(|e| format!("accuracy enclosure: {e}"))?;
+            if self.policy.rounded_primary_rhs {
+                let bits = vector_bits(&assessment.absolute_error);
+                d.events.push(format!(
+                    "enclosure result bounds={bits} relative={:e} backward={:e} supported={}",
+                    assessment.relative_error_upper,
+                    assessment.backward_upper,
+                    assessment.supported
+                ));
+            }
             d.forward_indicator = Some(assessment.relative_error_upper);
             d.steps.push(SafeguardStep {
                 fresh: d.refactor_attempts != 0,
