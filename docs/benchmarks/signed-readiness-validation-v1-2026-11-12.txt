@@ -1,0 +1,66 @@
+signed-readiness-non-adoption-v1 — ticket 31 validation, 2026-11-12
+Review fixed point: e966bd17d66215f48c043555236f890b36112e4d
+Scope: negative-predecessor branch; documentation and ticket completion only.
+Selected session policy: combined-comparison-rounded-v1 (BoundedPolicy::adopted()).
+Signed readiness/input-confidence policy: not adopted.
+Operational support delta versus ticket 29: zero additions, zero losses.
+No Rust, Cargo, script, policy, fixture or historical evidence changes.
+
+Fresh execution reuses sparse-signed-v1, not a new signed-session policy:
+python3 -B scripts/run_foundation_benchmark.py /private/tmp/skm-ticket31-fresh.txt --sparse-signed
+python3 -B scripts/evaluate_sparse_signed.py /private/tmp/skm-ticket31-fresh.txt
+Both commands exited 0. Build used cargo build --locked --release.
+macOS 26.6.2 arm64; rustc 1.99.1 (58cf8f9c3), cargo 1.99.1 (5f94df478).
+Fresh capture UTC: 2026-11-12T12:32:15.123563+00:00.
+Executable SHA-256: 684bdad91b9fa4de1263093f52f3372bb0ba3d452c1c56131d5e1310eff51692
+Frozen fixture SHA-256: b3bf7e1751ddcbd7ced9c71ea966e24bb9a3fdc262862f11908c2bb6d5fea5b2
+Fresh non-timing transcript SHA-256: cc5d79c90226ce13eeb77e891e09d337d64697f2d9e75e9d4f75508e0b26910e
+The fresh transcript equals the frozen fixture. Full build/source provenance,
+historical artifacts, ticket-29 numerical-source map, actual inputs and baseline
+outcomes passed the independent evaluator. Complete non-timing inputs, errors,
+proofs and failed work remain in the unchanged historical raw archive:
+docs/benchmarks/sparse-signed-v1-2026-11-12.txt.gz
+New timing observations are below; no duplicate raw corpus is published.
+
+5,502 requests and 2 explicit inaccurate controls independently checked.
+Per round: 912 baseline successes, 730 signed diagnostic successes,
+1,242 research-union successes (330 added diagnostic answers).
+All baseline successes retained; zero inaccurate supported answers.
+No added diagnostic answer is promoted to an operational basis session.
+Unsupported connected/coordinate-sensitive families remain documented.
+Fresh child includes recorder/import/proposal/numerical work and warm-up;
+offline audit and exact-reference costs are separate. Nested timings overlap,
+so they must not be summed or treated as whole-solver performance.
+
+Focused retained regressions:
+cargo check --locked: passed.
+cargo test --locked test_bounded_basis_: 11 passed (3.04 s).
+cargo test --locked test_input_uncertainty_: 5 passed.
+SPARSE_SIGNED_EVIDENCE=docs/benchmarks/sparse-signed-v1-2026-11-12.txt.gz python3 -B -m unittest discover -s scripts -p test_sparse_signed.py
+6 passed (170.137 s): full archived evidence, original-bit reference/certificate
+checks, forged candidate/proof, invalid work/storage, altered/missing/duplicate/
+truncated records, malformed provenance and incomplete resource records.
+These are offline checks, not operational acceptance work.
+
+Final full suites/checks:
+cargo test --locked: 104 passed, 0 failed (28.33 s).
+python3 -B -m unittest discover -s scripts: 96 tests, OK, 62 skipped (0.867 s).
+The skipped tests require other capture environment variables; the applicable
+signed capture suite was run separately above with all 6 tests enabled.
+cargo fmt --check: passed.
+cargo clippy --all-targets --locked: passed.
+Only the pre-existing unused SimplexResult::Infeasible warning remains.
+git diff --exit-code HEAD -- src scripts Cargo.toml Cargo.lock: passed.
+git diff --cached --check: passed.
+
+Independent code review, separate fresh-context agents, scoped to these three
+files against the starting fixed point (staged diff, before commit):
+Standards: 0 documented-standard breaches or actionable heuristic smells;
+issue conventions, vocabulary, ADRs, local links and measurement boundaries checked.
+Spec: 0 findings; negative-predecessor scope and retained contracts checked
+against the implementation and predecessor reports. No unsupported adoption
+claim, missing negative-path requirement or scope creep identified.
+Final findings: Standards 0; Spec 0. No numerical changes resulted from review.
+
+Fresh independent verification summary (nanoseconds, bytes, original counts):
+VERIFIED {"audit_ns": 25170118458, "controls": 2, "costs": {"control|checking_ns": 1208, "control|construction_ns": 2334, "control|generation_ns": 83, "control|import_ns": 1042, "control|proof_ns": 3667, "control|recorder_ns": 2126, "measured|baseline_check_ns": 62407884, "measured|baseline_lu_ns": 11962764, "measured|baseline_mapping_ns": 0, "measured|baseline_proof_ns": 16005745, "measured|baseline_scaling_ns": 5811056, "measured|baseline_solve_ns": 4630640, "measured|baseline_total_ns": 119475313, "measured|checking_ns": 38496149, "measured|construction_ns": 26768051, "measured|generation_ns": 83921911, "measured|import_ns": 44458389, "measured|proof_ns": 65600895, "measured|recorder_ns": 73881744, "offline|reference_ns": 22514150065, "warmup|baseline_check_ns": 31059967, "warmup|baseline_lu_ns": 6087997, "warmup|baseline_mapping_ns": 0, "warmup|baseline_proof_ns": 8330699, "warmup|baseline_scaling_ns": 2940201, "warmup|baseline_solve_ns": 2267964, "warmup|baseline_total_ns": 59924976, "warmup|checking_ns": 18611155, "warmup|construction_ns": 13737909, "warmup|generation_ns": 41343437, "warmup|import_ns": 31418381, "warmup|proof_ns": 32509449, "warmup|recorder_ns": 36945097}, "counts": {"control|false|Rejected|Rejected|Inaccurate|Point": 2, "measured|ApproximateRepresentabilityUnresolved": 4, "measured|RepresentabilityImpossible": 72, "measured|false|Rejected|Rejected|Accurate|Point": 102, "measured|false|Rejected|Rejected|Inaccurate|Point": 62, "measured|false|Supported|Supported|Accurate|Point": 660, "measured|false|Unavailable|Unavailable|UnavailableAnswer|OutsideF64": 76, "measured|false|Unavailable|Unavailable|UnavailableAnswer|Point": 160, "measured|false|Unavailable|Unavailable|UnavailableAnswer|Singular": 256, "measured|false|Unsupported|Unsupported|Accurate|Point": 386, "measured|false|Unsupported|Unsupported|Inaccurate|Point": 142, "measured|true|Rejected|Supported|Accurate|Point": 314, "measured|true|Supported|Supported|Accurate|Point": 800, "measured|true|Unsupported|Supported|Accurate|Point": 710, "warmup|ApproximateRepresentabilityUnresolved": 2, "warmup|RepresentabilityImpossible": 36, "warmup|false|Rejected|Rejected|Accurate|Point": 51, "warmup|false|Rejected|Rejected|Inaccurate|Point": 31, "warmup|false|Supported|Supported|Accurate|Point": 330, "warmup|false|Unavailable|Unavailable|UnavailableAnswer|OutsideF64": 38, "warmup|false|Unavailable|Unavailable|UnavailableAnswer|Point": 80, "warmup|false|Unavailable|Unavailable|UnavailableAnswer|Singular": 128, "warmup|false|Unsupported|Unsupported|Accurate|Point": 193, "warmup|false|Unsupported|Unsupported|Inaccurate|Point": 71, "warmup|true|Rejected|Supported|Accurate|Point": 157, "warmup|true|Supported|Supported|Accurate|Point": 400, "warmup|true|Unsupported|Supported|Accurate|Point": 355}, "evaluator_ns": 48067286125, "false_acceptances": 0, "maxima": {"baseline_checks": 66, "baseline_corrections": 2, "baseline_orderings": 2, "baseline_passes": 64, "baseline_raw": 6, "baseline_refactors": 1, "check_terms": 8192, "entries": 1024, "heap_peak": 44032, "proposal_terms": 31250, "residual_terms": 1024, "supported_point_error": 9.536596676795298e-11}, "process": {"exit_code": 0, "major_faults": 0, "minor_faults": 979, "peak_rss_bytes": 12681216, "process_wall_ns": 2023125209, "ru_maxrss": 12681216, "ru_maxrss_unit": "bytes", "source": "wait4 exact benchmark child", "system_seconds": 0.313317, "user_seconds": 1.086477}, "requests": 5502, "version": "sparse-signed-v1"}
