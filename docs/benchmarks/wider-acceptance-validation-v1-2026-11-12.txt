@@ -1,0 +1,34 @@
+Ticket 28: wider-acceptance-v1
+Frozen policy: ticket24-retained-revised-at-875de41
+Frozen commit: 875de41b3dc46de0e6408ce33bdc7305b132fff5
+Starting branch commit: 950eda5b5e00a8c3c98867d5d2ce90d2c6e43594
+
+PASS python3 -B scripts/run_wider_acceptance.py /private/tmp/wider-acceptance-v1.txt
+  Builds archived policy with recorder-only overlay; process exit 0.
+PASS python3 -B scripts/evaluate_wider_acceptance.py /private/tmp/wider-acceptance-v1.txt
+  VERIFIED trials=4800 false_acceptances=0 invalid_bounds=0
+  75 matrices (28 independent plus 47 historical); four rounds.
+  2004 supported answers: 1300 exact-point checks, 704 rigorous original-equation bounds.
+  Historical ticket-22 matrix/RHS/result signatures replay unchanged.
+  Per-round categories: 501 supported, 353 accurate declined, 106 inaccurate,
+  96 indeterminate candidates, 144 unavailable answers. Repeats are not new equations.
+  Work maxima: raw=6 corrections=3 refactors=1 exhaustive=0 orderings=2 checks=66 passes=64.
+PASS WIDER_EVIDENCE=/private/tmp/wider-acceptance-v1.txt python3 -B -m unittest discover -s scripts -p test_wider_acceptance.py
+  8 tests, zero skips. Includes complete replay and missing/duplicate/truncated,
+  changed intermediate/final evidence, invalid mathematical certificate,
+  inaccurate supported answer, and exceeded-work regressions.
+PASS WIDER_EVIDENCE=/private/tmp/wider-acceptance-v1.txt python3 -B -m unittest discover -s scripts -p 'test_*.py'
+  85 tests, 51 skipped (other studies' optional external captures not selected),
+  34 executed successfully. This full run preceded a recorder-only rustfmt change;
+  the final refreshed capture and all 8 ticket-28 tests were replayed afterward.
+PASS cargo check --locked
+PASS cargo test --locked
+  101 passed, zero failed.
+PASS cargo fmt --check
+PASS rustfmt --edition 2024 --check src/wider_acceptance_challenge.rs
+PASS cargo clippy --all-targets --locked
+  Current crate: only the existing unused Infeasible variant warning.
+  Frozen release overlay also warns about the unused original challenge run entry.
+
+No numerical source or policy changed. No LP-engine planning approval.
+Signed-schulz-v1 non-adoption, original findings and eta cap 8 preserved.
