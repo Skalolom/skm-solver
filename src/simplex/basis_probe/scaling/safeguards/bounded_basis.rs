@@ -21,6 +21,16 @@ pub(crate) struct BoundedPolicy {
 }
 
 impl BoundedPolicy {
+    /// Ticket-27 combined-comparison-rounded-v1. Retain comparison readiness
+    /// and zero-witness checking; adopt rounded-primary-v1 only. The signed
+    /// fresh-request experiment supplies no lifecycle or input-box guarantee.
+    pub fn adopted() -> Self {
+        Self {
+            rounded_primary_rhs: true,
+            ..Self::revised()
+        }
+    }
+
     /// Selected ticket-21 contract; Default retains the historical policy.
     pub fn revised() -> Self {
         Self {

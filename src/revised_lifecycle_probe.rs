@@ -393,6 +393,27 @@ impl Session {
             );
         }
     }
+    /// Compare the identical caller RHS in both representations and directions.
+    pub(crate) fn checkpoint_rhs(&mut self, rhs: &Array1<f64>, label: usize) {
+        let parent = [Direction::Normal, Direction::Transpose]
+            .map(|d| self.solve(rhs, None, d, InputModel::Fixed));
+        let child_name = format!("{}/rhs-{label}", self.name);
+        let mut child = Session::with_storage(
+            child_name.clone(),
+            self.actual.clone(),
+            self.scaling.clone(),
+            self.policy,
+            self.capture_storage,
+        );
+        let fresh = [Direction::Normal, Direction::Transpose]
+            .map(|d| child.solve(rhs, None, d, InputModel::Fixed));
+        for (p, c) in parent.into_iter().zip(fresh) {
+            println!(
+                "S_PAIR case={} op={p} fresh={child_name} fresh_op={c}",
+                self.name
+            );
+        }
+    }
 }
 impl Drop for Session {
     fn drop(&mut self) {

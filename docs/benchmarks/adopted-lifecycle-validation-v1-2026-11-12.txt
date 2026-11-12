@@ -1,0 +1,126 @@
+Ticket 27: adopted-lifecycle-v1 / combined-comparison-rounded-v1
+Date: 2026-11-12
+Fixed review point: 5c5f2a7c90ee9966f3b9d1b404dbbbfac312fc32
+Review scope: ticket-27 changes in the staged working tree. No pre-existing
+.gitignore/.idea staging or unrelated untracked files included.
+
+Validation
+- TDD: new BoundedPolicy::adopted API regression failed before constructor;
+  passed after adding the constructor. Used tolerance for the nonexact 1.0 solve.
+- TDD: shared checking-bound regression failed before checking_bounds existed;
+  passed after implementing conservative accounting and excess-attempt refusal.
+- cargo test --locked: 101 passed, 0 failed.
+- cargo check --locked: passed.
+- cargo fmt --check: passed.
+- cargo clippy --locked --all-targets: passed.
+- git diff --check and git diff --cached --check: passed.
+- Existing warning only: unused SimplexResult::Infeasible.
+- Full Python suite with ADOPTED_EVIDENCE: 77 tests, 31 passed, 46 skipped,
+  0 failed (232.033 s). Skipped tests require other historical captures.
+  All seven ticket-27 regression/evidence tests ran and passed.
+- Independent final replay: original-bit nominal and input-box checks,
+  intermediate enclosures, actual-column assembly, transactional state,
+  proof mappings, identical-request fresh comparisons, work and storage pass.
+- Archived raw capture was decompressed and SHA-256 compared to the audited
+  raw source; identical. Decoded SHA-256:
+  22c75b091236cddea21a53556b151defb15cf1f88e9f2a5726350b44fa6a255f
+- Final numerical, evaluator and regression sources match retained provenance.
+
+Observed evidence
+{
+  "answers": 19353,
+  "availability_changes": {
+    "measured|Accepted|Accepted": 5994,
+    "measured|NumericalFailure|Accepted": 914,
+    "measured|NumericalFailure|NumericalFailure": 2340,
+    "measured|Unavailable|Unavailable": 144,
+    "warmup|Accepted|Accepted": 2997,
+    "warmup|NumericalFailure|Accepted": 457,
+    "warmup|NumericalFailure|NumericalFailure": 1170,
+    "warmup|Unavailable|Unavailable": 72
+  },
+  "charged_checking_pass_maxima": {
+    "coefficient_passes": 25,
+    "enclosure_comparisons": 5,
+    "enclosure_norms": 5,
+    "mapping_propagations": 4,
+    "ordinary_residuals": 6,
+    "residuals": 15,
+    "rigorous_defects": 10
+  },
+  "checked_intermediate_enclosures": 13620,
+  "classification_ns": 3549619583,
+  "corners": 8046,
+  "evaluator_ns": 46308498125,
+  "events": 31488,
+  "independent_audit_ns": 30432485708,
+  "maxima": {
+    "backward_error": 8.302537401544631e-16,
+    "known_error": 4.357351567311788e-06,
+    "rhs_generation_error": 5.4570907704354416e-08,
+    "rhs_generation_error_upper": 4.6968257642647466e-05,
+    "supplied_error": 3.552713678800501e-15,
+    "supplied_error_upper": 1.1324488387867411e-14
+  },
+  "operational_process": {
+    "exit_code": 0,
+    "major_faults": 0,
+    "minor_faults": 1056,
+    "peak_rss_bytes": 10518528,
+    "process_wall_ns": 4567103834,
+    "ru_maxrss": 10518528,
+    "ru_maxrss_unit": "bytes",
+    "source": "wait4 exact benchmark child",
+    "system_seconds": 1.109918,
+    "user_seconds": 2.54712
+  },
+  "owned_storage_max_bytes": {
+    "eta_payload_bytes": 57344,
+    "original_bytes": 90112,
+    "scaled_bytes": 57632
+  },
+  "reference_ns": 6517841787,
+  "sessions": 996,
+  "work_totals": {
+    "checks": 19626,
+    "corrections": 822,
+    "lu": 9777,
+    "mapping_checks": 4746,
+    "orderings": 3558,
+    "passes": 12852,
+    "raw": 65526,
+    "refactors": 8817,
+    "rounded": 4746,
+    "rounded_zeros": 3504
+  }
+}
+
+## Standards
+
+No substantive Standards findings. Changes follow the documented module
+boundaries, glossary vocabulary, focused regression requirements and ADR
+numerical-validation decisions. No substantive baseline smell identified.
+The explicit-RHS checkpoint is narrow enough that recorder refactoring is
+not justified. Final checking-bounds additions also have no findings.
+
+## Spec
+
+Initial P2: the report's twelve residual computations omitted rigorous
+residual/defect passes inside enclosures. Resolved by documenting twelve
+ordinary plus ten rigorous evaluations, and comparison, norm, mapping and
+input-confidence work. The evaluator now conservatively charges failed
+attempts and checks shared bounds of 22 residual/defect evaluations and
+39 checking coefficient sweeps (40 with input comparison), with separate
+radius visits and scaled numerical work. A focused bound regression and
+complete refreshed capture pass. Independent re-review: no remaining Spec
+findings, no substantive scope creep and no numerical acceptance defect.
+
+Final review totals: Standards 0 findings; Spec 0 findings.
+Adoption: opt-in rounded-primary-v1 with retained comparison readiness;
+non-adoption: signed-schulz-v1. Keep historical evidence, eta cap 8, faer
+and the blocked LP-engine planning gate; tickets 28/29 remain separate.
+
+Artifact SHA-256
+adopted-lifecycle-fixtures-v1.json 94b77e920e779ac7159f1479c61ed3e9bc17d3089c38d8468e970f52c75addf6
+adopted-lifecycle-v1-2026-11-12.txt.gz 35279367dd434a90c22f318dec9c7a35244d941f582a82399d3c3a5928415a45
+adopted-lifecycle-reference-v1-2026-11-12.txt.gz 25fe0dcbf69be076a56c2d875d66bae3a8743f3c939e9d5e38c535a7aa7dfe39

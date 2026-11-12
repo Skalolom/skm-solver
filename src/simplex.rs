@@ -1442,6 +1442,59 @@ mod tests {
     }
 
     #[test]
+    fn test_adopted_basis_tiny_requests_survive_updates_rollback_and_refactorization() {
+        use basis_probe::Direction;
+        use basis_probe::scaling::Scaling;
+        use basis_probe::scaling::safeguards::bounded_basis::{BoundedBasis, BoundedPolicy};
+        use basis_probe::scaling::safeguards::input_uncertainty::{
+            InputConfidence, InputUncertainty,
+        };
+        for cap in [1, 8] {
+            let mut policy = BoundedPolicy::adopted();
+            policy.recovery.max_updates = cap;
+            policy.reliability.max_refinements = 0;
+            let mut basis = BoundedBasis::factor(
+                sparse_test_basis(&array![[3., 0.], [0., 1.]]),
+                Scaling::new(array![0.5, 1.], array![0.5, 1.]).unwrap(),
+                policy,
+            )
+            .unwrap();
+            for step in 0..12 {
+                let diagonal = 3. + step as f64;
+                basis.replace_sparse_column(0, &[0], &[diagonal]).unwrap();
+                let before = basis.update_count();
+                assert!(basis.replace_sparse_column(0, &[1], &[1.]).is_err());
+                assert_eq!(basis.update_count(), before);
+                for direction in [Direction::Normal, Direction::Transpose] {
+                    let request = basis.solve_with_input(
+                        &array![f64::from_bits(1), 1.],
+                        direction,
+                        &InputUncertainty::Unknown,
+                    );
+                    assert!(matches!(
+                        request.confidence,
+                        InputConfidence::Unavailable(_)
+                    ));
+                    let answer = request.answer.unwrap();
+                    assert_eq!(answer.values, array![0., 1.]);
+                    assert!(answer.assessment.relative_error_upper <= 1e-10);
+                    assert!(answer.assessment.backward_upper <= 1e-12);
+                    assert_eq!(answer.diagnostics.refinements, 0);
+                    assert!(answer.diagnostics.raw_solves <= 4);
+                    assert!(
+                        basis
+                            .solve(&array![f64::from_bits(1), 0.], direction, None)
+                            .is_err()
+                    );
+                    assert_eq!(basis.update_count(), before);
+                    let answer = basis.solve(&array![diagonal, 1.], direction, None).unwrap();
+                    assert!(answer.values.iter().all(|v| (v - 1.).abs() < 1e-9));
+                }
+            }
+        }
+    }
+
+    #[test]
     fn test_bounded_basis_certifies_rounded_primary_rhs_in_both_directions() {
         use basis_probe::Direction;
         use basis_probe::scaling::Scaling;
