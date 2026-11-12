@@ -143,6 +143,145 @@ impl SimplexSolver {
 #[cfg(test)]
 mod tests {
     #[test]
+    fn test_connected_signed_fresh_request_zero_tight_and_inaccurate_controls() {
+        use basis_probe::Direction;
+        use basis_probe::scaling::safeguards::connected_signed::{Work, certify};
+        let matrix = crate::readiness_probe::equations(&array![[1., 1.], [-1., 1.]])
+            .input()
+            .unwrap();
+        for direction in [Direction::Normal, Direction::Transpose] {
+            let mut work = Work::default();
+            assert!(
+                certify(
+                    &matrix,
+                    &array![0., 0.],
+                    &array![0., 0.],
+                    direction,
+                    0.,
+                    0.,
+                    &mut work
+                )
+                .unwrap()
+                .supported
+            );
+            let matrix = crate::readiness_probe::equations(&array![[3.]])
+                .input()
+                .unwrap();
+            assert!(
+                !certify(
+                    &matrix,
+                    &array![1.],
+                    &array![1. / 3.],
+                    direction,
+                    0.,
+                    0.,
+                    &mut work
+                )
+                .unwrap()
+                .supported
+            );
+            let e = 2_f64.powi(-48);
+            let matrix = crate::readiness_probe::equations(&array![[1., -1.], [-1., 1. + e]])
+                .input()
+                .unwrap();
+            let result = certify(
+                &matrix,
+                &array![0., e],
+                &array![1.000001, 1.000001],
+                direction,
+                1e-10,
+                1e-12,
+                &mut work,
+            );
+            assert!(!result.is_ok_and(|c| c.supported));
+            let matrix = crate::readiness_probe::equations(&array![[0.]])
+                .input()
+                .unwrap();
+            assert!(
+                certify(
+                    &matrix,
+                    &array![0.],
+                    &array![0.],
+                    direction,
+                    0.,
+                    0.,
+                    &mut work
+                )
+                .is_err()
+            );
+        }
+    }
+
+    #[test]
+    fn test_connected_signed_fresh_request_fill_refusal_keeps_budget() {
+        use basis_probe::Direction;
+        use basis_probe::scaling::safeguards::connected_signed::{Work, certify};
+        let n = 128;
+        let a = Array2::from_shape_fn((n, n), |(i, j)| {
+            if i == 0 && j == 0 {
+                128.
+            } else if i == j {
+                4.
+            } else if i == 0 || j == 0 {
+                1.
+            } else {
+                0.
+            }
+        });
+        let matrix = crate::readiness_probe::equations(&a).input().unwrap();
+        let x = Array1::ones(n);
+        let rhs = a.dot(&x);
+        let mut work = Work::default();
+        let result = certify(
+            &matrix,
+            &rhs,
+            &x,
+            Direction::Normal,
+            1e-10,
+            1e-12,
+            &mut work,
+        );
+        assert_eq!(result.err().as_deref(), Some("interval proof fill limit"));
+        assert_eq!(work.fill_peak, work.fill_limit);
+        assert!(!work.complete);
+        assert!(work.terms <= work.term_limit);
+        assert!(work.heap_peak <= 24 * work.fill_limit + 96 * n);
+    }
+
+    #[test]
+    fn test_connected_signed_fresh_request_original_error_enclosure() {
+        use basis_probe::Direction;
+        use basis_probe::scaling::safeguards::connected_signed::{Work, certify};
+        let n = 96;
+        let a = Array2::from_shape_fn((n, n), |(i, j)| {
+            if i == j {
+                0.125
+            } else if j == i + 1 {
+                1.
+            } else if i == j + 1 {
+                -1.
+            } else {
+                0.
+            }
+        });
+        let matrix = crate::readiness_probe::equations(&a).input().unwrap();
+        let x = Array1::ones(n);
+        for direction in [Direction::Normal, Direction::Transpose] {
+            let rhs = match direction {
+                Direction::Normal => a.dot(&x),
+                Direction::Transpose => a.t().dot(&x),
+            };
+            let mut work = Work::default();
+            let certificate =
+                certify(&matrix, &rhs, &x, direction, 1e-10, 1e-12, &mut work).unwrap();
+            assert!(certificate.supported);
+            assert!(work.complete);
+            assert!(work.error.iter().all(|v| v.0 <= 0. && v.1 >= 0.));
+            assert!(work.fill_peak <= work.fill_limit && work.terms <= work.term_limit);
+        }
+    }
+
+    #[test]
     fn test_sparse_signed_fresh_request_refuses_fill_before_proposal() {
         use basis_probe::Direction;
         use basis_probe::scaling::safeguards::sparse_signed::{Work, certify};

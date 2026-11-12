@@ -1,0 +1,32 @@
+Ticket 35 validation — connected-signed-v1 — 2026-11-12
+Starting HEAD: 9cb13d9d034e614341ba15d8a509b039287be75c
+Selected outcome: NON-ADOPTION of connected-interval-lu-v1.
+Retained: combined-comparison-rounded-v1; faer 0.24.4 provisionally; eta cap 8 experimental.
+LP-engine planning, general signed readiness, lifecycle and input-confidence adoption remain blocked.
+
+Agreed seams: fresh-request signed certificate/support/refusal/work bounds;
+independent evidence evaluator, exact original-coordinate bounds, corruption and exceeded budgets.
+User confirmed both seams and starting-HEAD review base during implementation.
+
+Commands/results:
+- cargo check --locked: PASS.
+- Focused connected-signed Rust seam: 3 PASS.
+- Focused Python exact-certificate tests: 3 PASS; capture-dependent tests subsequently enabled.
+- cargo build --locked --release: PASS; pinned faer 0.24.4; sequential numerical execution.
+- python3 -B scripts/run_foundation_benchmark.py /private/tmp/connected-signed-v1-2026-11-12.txt --connected-signed: PASS.
+- python3 -B scripts/evaluate_connected_signed.py /private/tmp/connected-signed-v1-2026-11-12.txt: PASS.
+  8,094 actual supplied requests and 2 inaccurate diagnostic controls;
+  no inaccurate supported answers, invalid factors or error bounds;
+  every reference resolved to an exact point or exact null witness;
+  all supplied baseline inputs/outcomes and historical policy sources preserved;
+  all proof/numerical/correction/factorization/storage budgets respected.
+  Per round: 928 baseline supports; 1,796 signed supports; 1,992 union supports;
+  1,064 union additions; zero union baseline losses; 285 accurate declines;
+  175 inaccurate declines; 246 unavailable answers.
+  Independent evaluation: 246.621 s (18.259 s audit; 228.031 s exact checking/reference work).
+  Child: 2.964 s; peak RSS 47,710,208 bytes (wait4 exact child, macOS byte units).
+- cargo test --locked: PASS, 107 tests.
+- cargo fmt --check: PASS.
+- cargo clippy --all-targets --locked: PASS, only pre-existing unused Infeasible warning.
+
+Full Python suite, final artifact/link checks and two-axis review results follow.

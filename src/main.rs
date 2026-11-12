@@ -1,6 +1,7 @@
 mod acceptance_challenge;
 mod adopted_lifecycle_probe;
 mod conditioning_challenge;
+mod connected_signed_probe;
 mod foundation_benchmark;
 mod fresh_acceptance_probe;
 mod input_uncertainty_probe;
@@ -614,6 +615,9 @@ fn run_basis_benchmark() -> bool {
 }
 
 fn main() {
+    if std::env::args().nth(1).as_deref() == Some("--basis-connected-signed-probe") {
+        std::process::exit(if connected_signed_probe::run() { 0 } else { 1 });
+    }
     if std::env::args().nth(1).as_deref() == Some("--basis-sparse-signed-probe") {
         std::process::exit(if sparse_signed_probe::run() { 0 } else { 1 });
     }

@@ -10,7 +10,7 @@ use crate::simplex::basis_probe::scaling::safeguards::sparse_signed::{Work, cert
 use ndarray::{Array1, Array2, array};
 use std::time::Instant;
 
-fn bits(v: impl IntoIterator<Item = f64>) -> String {
+pub(crate) fn bits(v: impl IntoIterator<Item = f64>) -> String {
     v.into_iter()
         .map(|v| format!("{:016x}", v.to_bits()))
         .collect::<Vec<_>>()
@@ -20,7 +20,7 @@ fn optional(v: Option<&Array1<f64>>) -> String {
     v.map_or("none".into(), |x| bits(x.iter().copied()))
 }
 
-fn extensions() -> Vec<Case> {
+pub(crate) fn extensions() -> Vec<Case> {
     let mut cases = Vec::new();
     for n in [96, 128] {
         for family in [
@@ -110,45 +110,8 @@ fn observe(
     let start = Instant::now();
     let input = equations(&c.matrix).input().unwrap();
     let import_ns = start.elapsed().as_nanos();
-    let mut diagnostic = None;
     let generation_start = Instant::now();
-    if missing {
-        let t = refinement_trial(input.clone(), c.scaling.clone(), rhs, direction, budget);
-        let d = &t.diagnostics;
-        println!(
-            "K_WORK case={name} op={op} raw={} corrections={} refactors={} lu={} initial_lu={} exhaustive={} mapping_checks={} details={} transforms_ns={} numerical_ns={} attempts={} steps={} error={:?}",
-            d.raw_solves,
-            d.refinements,
-            d.refactor_attempts,
-            d.lu_factorizations,
-            t.initial.lu_factorizations,
-            d.exhaustive_solves,
-            d.mapping_checks,
-            t.initial.events.len() + d.events.len(),
-            (t.initial.scaling_time + d.scaling_time).as_nanos(),
-            (t.initial.total_time + d.total_time).as_nanos(),
-            t.attempt_stops.len(),
-            t.steps.len(),
-            t.stop
-        );
-        for (index, event) in t.initial.events.iter().chain(&d.events).enumerate() {
-            println!("K_DETAIL case={name} op={op} index={index} error={event:?}");
-        }
-        for (index, s) in t.steps.iter().enumerate() {
-            println!(
-                "K_STEP case={name} op={op} index={index} fresh={} corrections={} residual={:e} backward={:e} values={}",
-                s.fresh,
-                s.corrections,
-                s.residual_inf,
-                s.backward_error,
-                bits(s.values.iter().copied())
-            );
-        }
-        for (index, s) in t.attempt_stops.iter().enumerate() {
-            println!("K_ATTEMPT case={name} op={op} index={index} error={s:?}");
-        }
-        diagnostic = Some(t);
-    }
+    let diagnostic = generate(name, op, c, rhs, direction, budget, missing);
     let generation_ns = generation_start.elapsed().as_nanos();
     let candidate = returned.or_else(|| diagnostic.as_ref().and_then(|t| t.candidate.as_ref()));
     let mut work = Work::default();
@@ -208,6 +171,23 @@ fn observe(
 }
 
 pub(crate) fn run() -> bool {
+    run_experiment(
+        observe,
+        extensions,
+        "sparse-signed-v1",
+        "K_STUDY version=sparse-signed-v1 policy=combined-comparison-rounded-block32-v1 signed=sparse-block32-neumann-v1 baseline=combined-comparison-rounded-v1 block=32 rounds=3 warmups=1 raw_bound=7 corrections=3 refactors=1 proof_checks=132 proof_passes=128 proof_orderings=2 operational=false",
+    )
+}
+
+type Observer =
+    fn(&str, usize, &Case, &Array1<f64>, Direction, usize, bool, Option<&Array1<f64>>, (f64, f64));
+
+pub(crate) fn run_experiment(
+    observer: Observer,
+    extra: fn() -> Vec<Case>,
+    version: &str,
+    study: &str,
+) -> bool {
     if cfg!(debug_assertions) {
         return false;
     }
@@ -220,15 +200,13 @@ pub(crate) fn run() -> bool {
             equations(&a).input().is_err()
         );
     }
-    println!(
-        "K_STUDY version=sparse-signed-v1 policy=combined-comparison-rounded-block32-v1 signed=sparse-block32-neumann-v1 baseline=combined-comparison-rounded-v1 block=32 rounds=3 warmups=1 raw_bound=7 corrections=3 refactors=1 proof_checks=132 proof_passes=128 proof_orderings=2 operational=false"
-    );
+    println!("{study}");
     for round in 0..3 {
         for (dataset, corpus) in [
             ("development", crate::fresh_acceptance_probe::corpus()),
             ("development-extra", crate::fresh_acceptance_probe::corpus()),
             ("challenge", crate::wider_acceptance_challenge::corpus()),
-            ("extension", extensions()),
+            ("extension", extra()),
         ] {
             for c in corpus {
                 for budget in [0, 3] {
@@ -275,7 +253,7 @@ pub(crate) fn run() -> bool {
                                 direction,
                                 InputModel::Unknown,
                                 |op, missing, candidate| {
-                                    observe(
+                                    observer(
                                         &name,
                                         op,
                                         &c,
@@ -347,7 +325,7 @@ pub(crate) fn run() -> bool {
                     direction,
                     InputModel::Unknown,
                     |op, missing, candidate| {
-                        observe(
+                        observer(
                             &name, op, &c, &rhs, direction, 0, missing, candidate, limits,
                         )
                     },
@@ -372,7 +350,7 @@ pub(crate) fn run() -> bool {
             bits(c.matrix.iter().copied()),
             bits(rhs.iter().copied())
         );
-        observe(
+        observer(
             &name,
             0,
             &c,
@@ -384,6 +362,58 @@ pub(crate) fn run() -> bool {
             (1e-10, 1e-12),
         );
     }
-    println!("K_SUMMARY version=sparse-signed-v1 rounds=3");
+    println!("K_SUMMARY version={version} rounds=3");
     true
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn generate(
+    name: &str,
+    op: usize,
+    c: &Case,
+    rhs: &Array1<f64>,
+    direction: Direction,
+    budget: usize,
+    missing: bool,
+) -> Option<crate::simplex::basis_probe::scaling::safeguards::recovery_study::DiagnosticTrial> {
+    let input = equations(&c.matrix).input().unwrap();
+    let mut diagnostic = None;
+    if missing {
+        let t = refinement_trial(input.clone(), c.scaling.clone(), rhs, direction, budget);
+        let d = &t.diagnostics;
+        println!(
+            "K_WORK case={name} op={op} raw={} corrections={} refactors={} lu={} initial_lu={} exhaustive={} mapping_checks={} details={} transforms_ns={} numerical_ns={} attempts={} steps={} error={:?}",
+            d.raw_solves,
+            d.refinements,
+            d.refactor_attempts,
+            d.lu_factorizations,
+            t.initial.lu_factorizations,
+            d.exhaustive_solves,
+            d.mapping_checks,
+            t.initial.events.len() + d.events.len(),
+            (t.initial.scaling_time + d.scaling_time).as_nanos(),
+            (t.initial.total_time + d.total_time).as_nanos(),
+            t.attempt_stops.len(),
+            t.steps.len(),
+            t.stop
+        );
+        for (index, event) in t.initial.events.iter().chain(&d.events).enumerate() {
+            println!("K_DETAIL case={name} op={op} index={index} error={event:?}");
+        }
+        for (index, s) in t.steps.iter().enumerate() {
+            println!(
+                "K_STEP case={name} op={op} index={index} fresh={} corrections={} residual={:e} backward={:e} values={}",
+                s.fresh,
+                s.corrections,
+                s.residual_inf,
+                s.backward_error,
+                bits(s.values.iter().copied())
+            );
+        }
+        for (index, s) in t.attempt_stops.iter().enumerate() {
+            println!("K_ATTEMPT case={name} op={op} index={index} error={s:?}");
+        }
+        diagnostic = Some(t);
+    }
+    diagnostic
 }
