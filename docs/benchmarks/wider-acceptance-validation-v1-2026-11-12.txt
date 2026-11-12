@@ -32,3 +32,10 @@ PASS cargo clippy --all-targets --locked
 
 No numerical source or policy changed. No LP-engine planning approval.
 Signed-schulz-v1 non-adoption, original findings and eta cap 8 preserved.
+
+Independent review against 950eda5...6765fe7:
+  Standards: no documented-standard breaches; one nonblocking positional-tuple readability note.
+  Spec: zero material findings; frozen policy, historical controls, exact references,
+  sufficient original-equation bounds and all operational work caps inspected.
+  Spec reviewer independently replayed all eight focused evidence tests against
+  the committed compressed raw capture: PASS, 108.016 seconds, zero skips.

@@ -86,3 +86,13 @@ The fixture freezes actual matrix/RHS hashes and the ordered non-timing result/i
 Artifacts: [complete raw capture](benchmarks/wider-acceptance-v1-2026-11-12.txt.gz), [exact references, conditioning, findings and costs](benchmarks/wider-acceptance-reference-v1-2026-11-12.txt.gz), [versioned fixture](benchmarks/wider-acceptance-fixtures-v1.json), and [validation](benchmarks/wider-acceptance-validation-v1-2026-11-12.txt).
 
 Retain the policy only for its explicitly proved requests. Benign signed cancellation, finite weight search, greedy matching, ordering sensitivity, strong grading, tiny transformations and incomplete references for larger declined systems remain concrete limitations. Preserve the original ticket-24 non-adoption finding. Any later numerical correction needs a distinct identity and replay on this same corpus before claiming to pass. Ticket 29 must reconcile this frozen assessment with later lifecycle/tiny-RHS choices; this challenge supplies no LP-engine planning approval.
+
+## Standards review
+
+Reviewed `950eda5...6765fe7` independently against AGENTS.md, domain guidance and ADRs 0003/0008. No documented-standard breaches were found. The reviewer noted one nonblocking judgment-call smell: positional request/count tuples (`key[:3]`, `key[4]` and composite counter keys) extend an existing evaluator pattern. Named records could reduce coupling if these tools grow; no extra abstraction was introduced for this bounded challenge.
+
+## Spec review
+
+The independent review found no missing or partial ticket-28 requirement, scope creep, mathematical discrepancy or incorrect implementation behavior. It checked the frozen-source isolation, all 47 historical controls, original-bit point references and sufficient bounds, full-work caps and absence of an operational known-answer/unit-RHS oracle.
+
+Final review findings: Standards has one minor, nonblocking readability note and no documented-standard breaches; Spec has zero material findings. No policy correction or new adoption claim results from either review.

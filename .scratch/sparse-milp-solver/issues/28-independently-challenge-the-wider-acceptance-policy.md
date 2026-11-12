@@ -38,3 +38,5 @@ Ticket 24 recommended non-adoption of signed-schulz-v1. This study therefore fre
 Original historical outcomes and the signed experiment's negative finding are preserved. This does not repair conditioning-estimator reliability or approve LP-engine planning. Ticket 29 must reconcile later lifecycle choices and replay affected challenges. No numerical correction or wider policy is introduced.
 
 Validation: 101 Rust tests, all eight ticket-28 evidence tests and 34 executed Python tests pass (51 optional-capture tests skipped). Cargo check, rustfmt and Clippy pass with the documented existing warning. Full exact replay preserves all 4,800 requests and historical outcomes.
+
+Independent two-axis review against 950eda5: Standards found no documented-standard breaches and one nonblocking tuple-key readability note; Spec found no material omissions, scope creep, mathematical discrepancies or incorrect behavior. No numerical correction was requested.
