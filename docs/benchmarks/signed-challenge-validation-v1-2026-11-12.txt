@@ -1,0 +1,623 @@
+signed-challenge-non-adoption-v1 — ticket 33 validation, 2026-11-12
+Review fixed point: 260b47c436c6ac943178e04c1b711ad7b1e799cd
+Scope: selected baseline after signed non-adoption; no numerical/source/fixture changes.
+Selected policy: combined-comparison-rounded-v1, BoundedPolicy::adopted().
+New check: independent supplied-bit exact tridiagonal references and coercivity bounds
+for retained n96/n128 skew paths; successful initialization proofs and storage/work.
+No new operational support, signed readiness/input-confidence/lifecycle adoption,
+backend defect, universal availability or whole-solver performance claim.
+
+Commands (all exited 0):
+cargo check --locked
+cargo test --locked test_bounded_basis_: 11 passed, 1.27 s.
+python3 -B scripts/run_foundation_benchmark.py /private/tmp/skm-ticket33-fresh.txt --sparse-signed
+python3 -B scripts/evaluate_signed_challenge.py /private/tmp/skm-ticket33-fresh.txt
+SIGNED_CHALLENGE_EVIDENCE=/private/tmp/skm-ticket33-fresh.txt python3 -B -m unittest discover -s scripts -p test_signed_challenge.py
+  6 passed, 1.489 s.
+SPARSE_SIGNED_EVIDENCE=docs/benchmarks/sparse-signed-v1-2026-11-12.txt.gz python3 -B -m unittest discover -s scripts -p test_sparse_signed.py
+  6 passed, 66.872 s; all archive/certificate/provenance/budget corruption tests enabled.
+cargo test --locked: 104 passed, 0 failed, 13.85 s.
+SIGNED_CHALLENGE_EVIDENCE=/private/tmp/skm-ticket33-fresh.txt python3 -B -m unittest discover -s scripts
+  102 tests, OK, 62 skipped, 2.035 s. Unrelated capture-dependent suites skipped;
+  all 6 new challenge tests enabled; all 6 applicable archived-evidence tests
+  were separately enabled above. No test failure is hidden as a skip.
+cargo fmt --check: passed.
+cargo clippy --all-targets --locked: passed, only pre-existing unused Infeasible warning.
+git diff --exit-code HEAD -- src Cargo.toml Cargo.lock: passed.
+TDD: reference-interface import failed before implementation; missing-blocker
+interface and initialization-audit import failed before their implementation.
+Hand-solved normal/transpose references, forged answer, invalid symmetric part,
+false readiness and exceeded initialization work all have focused regressions.
+Mathematical regressions bypass transcript hashes.
+
+The release capture explicitly uses faer::Par::Seq and a build without rayon;
+one warm-up plus two repeated measured rounds execute in sequence. Complete
+source/dependency/build/toolchain identities remain pinned to ticket 30's fixture.
+No historical evidence was overwritten. The fresh raw and reference files are
+retained below. The reference's capture_sha256 hashes the uncompressed input
+file used for this run; gzip bytes have a separate archive hash below.
+New evaluator/test hashes occur in CHALLENGE_PROVENANCE in the reference output.
+Full evaluator timing includes audit/reference/blocker/storage work; child
+wall/RSS include warm-up, dense fixtures, recorder and diagnostics. Nested
+phase totals overlap. Owned-column capacities exclude backend LU/proof storage,
+transient work and allocator bookkeeping. Backend LU fill is unavailable here.
+These observations do not establish portable or whole-solver performance.
+
+Fresh capture identity:
+{
+  "binary_sha256": "684bdad91b9fa4de1263093f52f3372bb0ba3d452c1c56131d5e1310eff51692",
+  "build_command": "cargo build --locked --release",
+  "environment": {
+    "CARGO_BUILD_TARGET": null,
+    "CARGO_ENCODED_RUSTFLAGS": null,
+    "CARGO_PROFILE_RELEASE_CODEGEN_UNITS": null,
+    "CARGO_PROFILE_RELEASE_DEBUG": null,
+    "CARGO_PROFILE_RELEASE_LTO": null,
+    "CARGO_PROFILE_RELEASE_OPT_LEVEL": null,
+    "CARGO_TARGET_DIR": null,
+    "RUSTFLAGS": null
+  },
+  "machine": "arm64",
+  "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "python": "3.14.6",
+  "timestamp_utc": "2026-11-12T14:29:53.660487+00:00"
+}
+
+Retained artifacts:
+{
+  "signed-challenge-reference-v1-2026-11-12.txt.gz": {
+    "sha256": "c07c3ee86063d67b3ed38e8bbb7486039fc14c50a34c0a8b697650d7038e318f",
+    "uncompressed_sha256": "572651fe54ad2bae5cec020f51ab197efcb452ddde458e5f47c6afedce25aa7a"
+  },
+  "signed-challenge-v1-2026-11-12.txt.gz": {
+    "sha256": "1281ebcaeb6bac2faa31d7304fad8a4e47eccd54dbf33579e85d999bdc7f6c4b",
+    "uncompressed_sha256": "9adf1181101b8c5838bd92b7c195875a203b449ad939cc9a59b95555e44c3983"
+  }
+}
+
+Complete challenge summary (exact per-request blockers are in reference archive):
+{
+  "adoption": "retained baseline after non-adoption",
+  "baseline_counts": {
+    "control|Declined|Inaccurate|Point": 2,
+    "measured|Declined|Accurate|Point": 1148,
+    "measured|Declined|Inaccurate|Point": 204,
+    "measured|Declined|UnavailableAnswer|OutsideF64": 76,
+    "measured|Declined|UnavailableAnswer|Point": 160,
+    "measured|Declined|UnavailableAnswer|Singular": 256,
+    "measured|Supported|Accurate|Point": 1824,
+    "warmup|Declined|Accurate|Point": 574,
+    "warmup|Declined|Inaccurate|Point": 102,
+    "warmup|Declined|UnavailableAnswer|OutsideF64": 38,
+    "warmup|Declined|UnavailableAnswer|Point": 80,
+    "warmup|Declined|UnavailableAnswer|Singular": 128,
+    "warmup|Supported|Accurate|Point": 912
+  },
+  "blocker_reference_ns": 222179000,
+  "blockers": 96,
+  "evaluator_ns": 20484485458,
+  "frozen": {
+    "audit_ns": 8444303292,
+    "controls": 2,
+    "costs": {
+      "control|checking_ns": 625,
+      "control|construction_ns": 958,
+      "control|generation_ns": 84,
+      "control|import_ns": 458,
+      "control|proof_ns": 1666,
+      "control|recorder_ns": 1042,
+      "measured|baseline_check_ns": 26794900,
+      "measured|baseline_lu_ns": 4936017,
+      "measured|baseline_mapping_ns": 0,
+      "measured|baseline_proof_ns": 6821931,
+      "measured|baseline_scaling_ns": 2157388,
+      "measured|baseline_solve_ns": 1827689,
+      "measured|baseline_total_ns": 50170877,
+      "measured|checking_ns": 16842882,
+      "measured|construction_ns": 11299020,
+      "measured|generation_ns": 34538443,
+      "measured|import_ns": 18646552,
+      "measured|proof_ns": 28279834,
+      "measured|recorder_ns": 31569214,
+      "offline|reference_ns": 8597177832,
+      "warmup|baseline_check_ns": 13734274,
+      "warmup|baseline_lu_ns": 2840458,
+      "warmup|baseline_mapping_ns": 0,
+      "warmup|baseline_proof_ns": 3600785,
+      "warmup|baseline_scaling_ns": 1214828,
+      "warmup|baseline_solve_ns": 958923,
+      "warmup|baseline_total_ns": 26409100,
+      "warmup|checking_ns": 8460496,
+      "warmup|construction_ns": 5897979,
+      "warmup|generation_ns": 17431721,
+      "warmup|import_ns": 9830724,
+      "warmup|proof_ns": 14427320,
+      "warmup|recorder_ns": 16332489
+    },
+    "counts": {
+      "control|false|Rejected|Rejected|Inaccurate|Point": 2,
+      "measured|ApproximateRepresentabilityUnresolved": 4,
+      "measured|RepresentabilityImpossible": 72,
+      "measured|false|Rejected|Rejected|Accurate|Point": 102,
+      "measured|false|Rejected|Rejected|Inaccurate|Point": 62,
+      "measured|false|Supported|Supported|Accurate|Point": 660,
+      "measured|false|Unavailable|Unavailable|UnavailableAnswer|OutsideF64": 76,
+      "measured|false|Unavailable|Unavailable|UnavailableAnswer|Point": 160,
+      "measured|false|Unavailable|Unavailable|UnavailableAnswer|Singular": 256,
+      "measured|false|Unsupported|Unsupported|Accurate|Point": 386,
+      "measured|false|Unsupported|Unsupported|Inaccurate|Point": 142,
+      "measured|true|Rejected|Supported|Accurate|Point": 314,
+      "measured|true|Supported|Supported|Accurate|Point": 800,
+      "measured|true|Unsupported|Supported|Accurate|Point": 710,
+      "warmup|ApproximateRepresentabilityUnresolved": 2,
+      "warmup|RepresentabilityImpossible": 36,
+      "warmup|false|Rejected|Rejected|Accurate|Point": 51,
+      "warmup|false|Rejected|Rejected|Inaccurate|Point": 31,
+      "warmup|false|Supported|Supported|Accurate|Point": 330,
+      "warmup|false|Unavailable|Unavailable|UnavailableAnswer|OutsideF64": 38,
+      "warmup|false|Unavailable|Unavailable|UnavailableAnswer|Point": 80,
+      "warmup|false|Unavailable|Unavailable|UnavailableAnswer|Singular": 128,
+      "warmup|false|Unsupported|Unsupported|Accurate|Point": 193,
+      "warmup|false|Unsupported|Unsupported|Inaccurate|Point": 71,
+      "warmup|true|Rejected|Supported|Accurate|Point": 157,
+      "warmup|true|Supported|Supported|Accurate|Point": 400,
+      "warmup|true|Unsupported|Supported|Accurate|Point": 355
+    },
+    "evaluator_ns": 17169500834,
+    "false_acceptances": 0,
+    "maxima": {
+      "baseline_checks": 66,
+      "baseline_corrections": 2,
+      "baseline_orderings": 2,
+      "baseline_passes": 64,
+      "baseline_raw": 6,
+      "baseline_refactors": 1,
+      "check_terms": 8192,
+      "entries": 1024,
+      "heap_peak": 44032,
+      "proposal_terms": 31250,
+      "residual_terms": 1024,
+      "supported_point_error": 9.536596676795298e-11
+    },
+    "process": {
+      "exit_code": 0,
+      "major_faults": 0,
+      "minor_faults": 1178,
+      "peak_rss_bytes": 16007168,
+      "process_wall_ns": 1173494583,
+      "ru_maxrss": 16007168,
+      "ru_maxrss_unit": "bytes",
+      "source": "wait4 exact benchmark child",
+      "system_seconds": 0.154328,
+      "user_seconds": 0.483631
+    },
+    "requests": 5502,
+    "version": "sparse-signed-v1"
+  },
+  "operation": {
+    "initializations": {
+      "r0|Accepted": 181,
+      "r0|NumericalFailure": 110,
+      "r1|Accepted": 181,
+      "r1|NumericalFailure": 110,
+      "r2|Accepted": 181,
+      "r2|NumericalFailure": 110
+    },
+    "round_totals_ns": {
+      "r0": {
+        "baseline_check_ns": 13734274,
+        "baseline_lu_ns": 2840458,
+        "baseline_proof_ns": 3600785,
+        "baseline_scaling_ns": 1214828,
+        "baseline_solve_ns": 958923,
+        "baseline_total_ns": 26409100,
+        "checking_ns": 8460496,
+        "construction_ns": 5897979,
+        "generation_ns": 17431721,
+        "import_ns": 9830724,
+        "recorder_ns": 16332489
+      },
+      "r1": {
+        "baseline_check_ns": 13383845,
+        "baseline_lu_ns": 2491709,
+        "baseline_proof_ns": 3405840,
+        "baseline_scaling_ns": 1093175,
+        "baseline_solve_ns": 905478,
+        "baseline_total_ns": 25099878,
+        "checking_ns": 8312820,
+        "construction_ns": 5637508,
+        "generation_ns": 16992287,
+        "import_ns": 9341178,
+        "recorder_ns": 15851952
+      },
+      "r2": {
+        "baseline_check_ns": 13411055,
+        "baseline_lu_ns": 2444308,
+        "baseline_proof_ns": 3416091,
+        "baseline_scaling_ns": 1064213,
+        "baseline_solve_ns": 922211,
+        "baseline_total_ns": 25070999,
+        "checking_ns": 8530062,
+        "construction_ns": 5661512,
+        "generation_ns": 17546156,
+        "import_ns": 9305374,
+        "recorder_ns": 15717262
+      }
+    }
+  },
+  "operational_additions": 0,
+  "operational_losses": 0,
+  "owned_baseline_storage_by_n": {
+    "1": {
+      "eta_payload_bytes": [
+        0,
+        0
+      ],
+      "nnz": [
+        1,
+        1
+      ],
+      "original_bytes": [
+        88,
+        88
+      ],
+      "scaled_bytes": [
+        40,
+        40
+      ]
+    },
+    "10": {
+      "eta_payload_bytes": [
+        0,
+        0
+      ],
+      "nnz": [
+        28,
+        28
+      ],
+      "original_bytes": [
+        880,
+        880
+      ],
+      "scaled_bytes": [
+        688,
+        688
+      ]
+    },
+    "11": {
+      "eta_payload_bytes": [
+        0,
+        0
+      ],
+      "nnz": [
+        22,
+        22
+      ],
+      "original_bytes": [
+        968,
+        968
+      ],
+      "scaled_bytes": [
+        616,
+        616
+      ]
+    },
+    "12": {
+      "eta_payload_bytes": [
+        0,
+        0
+      ],
+      "nnz": [
+        117,
+        117
+      ],
+      "original_bytes": [
+        2976,
+        2976
+      ],
+      "scaled_bytes": [
+        2160,
+        2160
+      ]
+    },
+    "128": {
+      "eta_payload_bytes": [
+        0,
+        0
+      ],
+      "nnz": [
+        256,
+        384
+      ],
+      "original_bytes": [
+        11264,
+        11264
+      ],
+      "scaled_bytes": [
+        7168,
+        9216
+      ]
+    },
+    "16": {
+      "eta_payload_bytes": [
+        0,
+        0
+      ],
+      "nnz": [
+        48,
+        136
+      ],
+      "original_bytes": [
+        1408,
+        3200
+      ],
+      "scaled_bytes": [
+        1152,
+        2560
+      ]
+    },
+    "17": {
+      "eta_payload_bytes": [
+        0,
+        0
+      ],
+      "nnz": [
+        49,
+        49
+      ],
+      "original_bytes": [
+        1496,
+        1496
+      ],
+      "scaled_bytes": [
+        1192,
+        1192
+      ]
+    },
+    "19": {
+      "eta_payload_bytes": [
+        0,
+        0
+      ],
+      "nnz": [
+        38,
+        38
+      ],
+      "original_bytes": [
+        1672,
+        1672
+      ],
+      "scaled_bytes": [
+        1064,
+        1064
+      ]
+    },
+    "2": {
+      "eta_payload_bytes": [
+        0,
+        0
+      ],
+      "nnz": [
+        2,
+        4
+      ],
+      "original_bytes": [
+        176,
+        176
+      ],
+      "scaled_bytes": [
+        80,
+        112
+      ]
+    },
+    "20": {
+      "eta_payload_bytes": [
+        0,
+        0
+      ],
+      "nnz": [
+        210,
+        210
+      ],
+      "original_bytes": [
+        5344,
+        5344
+      ],
+      "scaled_bytes": [
+        3840,
+        3840
+      ]
+    },
+    "25": {
+      "eta_payload_bytes": [
+        0,
+        0
+      ],
+      "nnz": [
+        105,
+        105
+      ],
+      "original_bytes": [
+        2776,
+        2776
+      ],
+      "scaled_bytes": [
+        2280,
+        2280
+      ]
+    },
+    "3": {
+      "eta_payload_bytes": [
+        0,
+        0
+      ],
+      "nnz": [
+        5,
+        6
+      ],
+      "original_bytes": [
+        264,
+        264
+      ],
+      "scaled_bytes": [
+        152,
+        168
+      ]
+    },
+    "37": {
+      "eta_payload_bytes": [
+        0,
+        0
+      ],
+      "nnz": [
+        74,
+        109
+      ],
+      "original_bytes": [
+        3256,
+        4216
+      ],
+      "scaled_bytes": [
+        2072,
+        2632
+      ]
+    },
+    "5": {
+      "eta_payload_bytes": [
+        0,
+        0
+      ],
+      "nnz": [
+        13,
+        13
+      ],
+      "original_bytes": [
+        440,
+        440
+      ],
+      "scaled_bytes": [
+        328,
+        328
+      ]
+    },
+    "64": {
+      "eta_payload_bytes": [
+        0,
+        0
+      ],
+      "nnz": [
+        190,
+        576
+      ],
+      "original_bytes": [
+        5632,
+        17920
+      ],
+      "scaled_bytes": [
+        4576,
+        10752
+      ]
+    },
+    "7": {
+      "eta_payload_bytes": [
+        0,
+        0
+      ],
+      "nnz": [
+        14,
+        14
+      ],
+      "original_bytes": [
+        616,
+        616
+      ],
+      "scaled_bytes": [
+        392,
+        392
+      ]
+    },
+    "8": {
+      "eta_payload_bytes": [
+        0,
+        0
+      ],
+      "nnz": [
+        36,
+        36
+      ],
+      "original_bytes": [
+        960,
+        960
+      ],
+      "scaled_bytes": [
+        768,
+        768
+      ]
+    },
+    "81": {
+      "eta_payload_bytes": [
+        0,
+        0
+      ],
+      "nnz": [
+        369,
+        369
+      ],
+      "original_bytes": [
+        10264,
+        10264
+      ],
+      "scaled_bytes": [
+        7848,
+        7848
+      ]
+    },
+    "9": {
+      "eta_payload_bytes": [
+        0,
+        0
+      ],
+      "nnz": [
+        33,
+        33
+      ],
+      "original_bytes": [
+        856,
+        856
+      ],
+      "scaled_bytes": [
+        744,
+        744
+      ]
+    },
+    "96": {
+      "eta_payload_bytes": [
+        0,
+        0
+      ],
+      "nnz": [
+        192,
+        192
+      ],
+      "original_bytes": [
+        8448,
+        8448
+      ],
+      "scaled_bytes": [
+        5376,
+        5376
+      ]
+    }
+  },
+  "selected_policy": "combined-comparison-rounded-v1",
+  "version": "signed-challenge-non-adoption-v1"
+}
+
+Independent code review (two fresh-context agents, staged seven-file scope):
+Standards: no documented-standard violations or actionable baseline smells.
+Spec: no missing/partial requirements, scope creep or incorrect implementation.
+Spec reviewer independently replayed full archived evaluator and all six focused
+regressions; all passed. Both reviewers checked archive/source provenance.
+Final findings: Standards 0; Spec 0. No numerical changes resulted from review.
+Archive round-trip, capture digest, new source identities and local links: passed.
+git diff --cached --check: passed.
