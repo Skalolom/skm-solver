@@ -1,0 +1,237 @@
+Ticket 36 validation — connected-signed-readiness-non-adoption-v1 — 2026-11-12
+Review fixed point/task-start HEAD: 650cc368bb2ed634634dc39224ef05bf10628b68
+Scope: negative-predecessor branch; report, validation record and ticket only.
+Selected: combined-comparison-rounded-v1 (BoundedPolicy::adopted()).
+Non-adoption: connected-interval-lu-v1; no signed session/cache/box guarantees.
+Operational support delta versus ticket 34: zero additions, zero losses.
+Retain faer provisionally, experimental eta cap 8 and blocked LP-engine planning.
+No Rust, Cargo, script, fixture, historical evidence, ADR or parent-spec changes.
+No new behavioral seam/test: existing public API/evidence regressions are reused.
+
+COMPLETED FOCUSED VALIDATION
+cargo check --locked: PASS.
+cargo test --locked test_bounded_basis_: PASS, 11 tests.
+cargo test --locked test_input_uncertainty_: PASS, 5 tests.
+Existing unused SimplexResult::Infeasible warning only.
+
+Archived evidence decoded without alteration or fixture regeneration:
+xz -dc docs/benchmarks/connected-signed-v1-2026-11-12.txt.xz > /private/tmp/skm-ticket36-connected.txt
+
+Additional readiness audit using existing independent mathematical checker:
+PYTHONPATH=scripts python3 -B -c 'import json,time; from evaluate_connected_signed import inventory; from evaluate_signed_challenge import audit_retained_operation; start=time.perf_counter_ns(); data=inventory(open("/private/tmp/skm-ticket36-connected.txt").readlines()); result=audit_retained_operation(data); result["audit_ns"]=time.perf_counter_ns()-start; result["evidence"]="connected-signed-v1"; result["cost_boundary"]="offline existing initialization/storage audit; no signed construction/reuse measurement"; print(json.dumps(result,sort_keys=True))'
+PASS, 6.473 s including decode/inventory (6472929167 ns).
+Each of r0/r1/r2: 183 accepted initializations, 216 numerical refusals.
+Totals: 549 accepted and 648 refused initializations.
+Every accepted claim has both exact supplied-bit comparison proofs, even if
+all later requests fail. Zero initialization raw solves; initialization proof
+search, per-request shared budgets and owned sparse storage all satisfy caps.
+Failed initialization leaves no usable state and later events are unavailable.
+This helper uses S_EVENT/P_STORAGE; its K_RESULT diagnostic-timing loop is empty
+on the connected C_RESULT capture. Only initialization/storage/numerical checks
+and baseline phase sums are used here, not signed construction/reuse timings.
+
+Fresh retained-baseline execution:
+python3 -B scripts/run_foundation_benchmark.py /private/tmp/skm-ticket36-lifecycle.txt --adopted-lifecycle
+PASS, cargo build --locked --release and child exit 0.
+Child wall 3155647875 ns; peak RSS 10797056 bytes (macOS wait4 byte units).
+Includes recorder/import/generation and warm-up; no isolated kernel measurement.
+The non-timing inventory is checked against the unchanged adopted-lifecycle-v1
+fixture. Numerical selected policy is unchanged; this is validation only.
+
+FINAL RUST CHECKS AND RETAINED BASELINE REGRESSIONS
+cargo test --locked: PASS, 107 tests, 0 failures, 23.87 s.
+cargo fmt --check: PASS.
+cargo clippy --all-targets --locked: PASS, existing unused Infeasible warning only.
+ADOPTED_EVIDENCE=/private/tmp/skm-ticket36-lifecycle.txt python3 -B -m unittest discover -s scripts -p test_adopted_lifecycle.py -v
+PASS, all 7 tests, 155.490 s under concurrent exact-reference validation load.
+Complete fresh replay matches every frozen non-timing inventory record. Actual
+basis/state/direction/proof maps, nominal enclosures, intermediate enclosures,
+rounded-primary mappings, coefficient/RHS boxes, whole-request budgets and
+failed-request continuation pass. Wrong-basis proofs, invalid mathematical
+bounds, missing/duplicate/truncated evidence and corrupt work/state are rejected.
+These are offline verification costs, not operational reuse measurements.
+
+INDEPENDENT REVIEW (separate fresh-context agents)
+Standards: 0 documented violations; 0 actionable heuristic smells. Repository
+issue conventions, glossary/ADR vocabulary, local links and cost boundaries checked.
+Spec: 0 actionable findings. Negative-predecessor scope, exact selected policy,
+readiness/blocker, original-coordinate contracts and retained evidence boundary
+checked against source and predecessor reports. Conditional signed integration
+is inapplicable. Validation completion is checked separately before commit.
+Review fixed point is task-start HEAD above; staged review of only these three
+files before commit. Pre-existing staged/unstaged user files are excluded.
+Final review findings: Standards 0; Spec 0.
+
+FRESH RETAINED-BASELINE BUILD/SOURCE/PLATFORM PROVENANCE
+{
+  "binary_sha256": "eb17028ea4087aa1c46842d6054fb3842a5daf5fd17c180617748ac7ab14f8cc",
+  "build_command": "cargo build --locked --release",
+  "build_ns": 90704250,
+  "commands": [
+    {
+      "command": [
+        "rustc",
+        "--version",
+        "--verbose"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "rustc 1.99.1 (58cf8f9c3 2026-10-13)\nbinary: rustc\ncommit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67\ncommit-date: 2026-10-13\nhost: aarch64-apple-darwin\nrelease: 1.99.1\nLLVM version: 23.1.1"
+    },
+    {
+      "command": [
+        "cargo",
+        "--version"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "cargo 1.99.1 (5f94df478 2026-08-27)"
+    },
+    {
+      "command": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "650cc368bb2ed634634dc39224ef05bf10628b68"
+    },
+    {
+      "command": [
+        "sw_vers"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "ProductName:\t\tmacOS\nProductVersion:\t\t26.6.2\nBuildVersion:\t\t25G83"
+    },
+    {
+      "command": [
+        "sysctl",
+        "-n",
+        "machdep.cpu.brand_string",
+        "hw.ncpu",
+        "hw.memsize"
+      ],
+      "exit": 1,
+      "stderr": "sysctl: sysctl fmt -1 1024 1: Operation not permitted",
+      "stdout": ""
+    }
+  ],
+  "environment": {
+    "CARGO_BUILD_TARGET": null,
+    "CARGO_ENCODED_RUSTFLAGS": null,
+    "CARGO_PROFILE_RELEASE_CODEGEN_UNITS": null,
+    "CARGO_PROFILE_RELEASE_DEBUG": null,
+    "CARGO_PROFILE_RELEASE_LTO": null,
+    "CARGO_PROFILE_RELEASE_OPT_LEVEL": null,
+    "CARGO_TARGET_DIR": null,
+    "RUSTFLAGS": null
+  },
+  "machine": "arm64",
+  "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "python": "3.14.6",
+  "release_profile": "Cargo default release profile; see retained manifest and explicit environment",
+  "source_sha256": {
+    "Cargo.lock": "f6ee55b6de3d4b8091df5feba408b23f2698285f35d8712431d11985f0227aeb",
+    "Cargo.toml": "91b2e1cd0781063edcb4b89edda51974cb1884a4eeadf70ec985583ece265078",
+    "docs/benchmarks/adopted-lifecycle-fixtures-v1.json": "94b77e920e779ac7159f1479c61ed3e9bc17d3089c38d8468e970f52c75addf6",
+    "docs/benchmarks/revised-lifecycle-fixtures-v1.json": "3e370b8bb5f72f005410a426653ed424f6d68eb2342690abb5cbdf72e02fdab4",
+    "scripts/evaluate_adopted_lifecycle.py": "68d000fff84f9f55e0e741ae1fd28dd39b0a7a8dd3331cbf0b7954e8eb52d990",
+    "scripts/evaluate_basis_reliability.py": "9ddd65e66091d22478a88f1fa25beda02c4cc8202e8750dae414f7880f4dd16e",
+    "scripts/evaluate_conditioning.py": "f28a629c4d44b52eb64d7648f092b5dd69c714a799584ad88805b319afc7c6f9",
+    "scripts/evaluate_conditioning_challenge.py": "e48d67d9b9a833826e175453e8cc37680bc834b808b2b07a73b4e3a07f5f8f75",
+    "scripts/evaluate_foundation_benchmark.py": "e9198b5229ca11df1e08f08c78b5781299fd74ca72355ae6242ce43e4ab479e1",
+    "scripts/evaluate_lifecycle.py": "db9ce7dfd8f2cd3718562284320133b2313f82ee02b1bdce3415a5aa8528cadf",
+    "scripts/evaluate_online_accuracy.py": "bb8cd87135f9a7c28dcc7e248a35403e38b76d2f65e95507bd3cd6e73e5694bd",
+    "scripts/evaluate_readiness.py": "4afc5420e47e0c4f13b2c83bb248428d41857606a1628fbfa659116e8eeff6b5",
+    "scripts/evaluate_revised_lifecycle.py": "cbdf1d2b55ed0ddce13e5eecc2db864ade0783a8ab955b17c8727ccab2284c9f",
+    "scripts/evaluate_sparse_safeguards.py": "b8247a8ae55cd17d487fbf54bba58538c42e366d8ead9aeb65d26d1fe48137ce",
+    "scripts/evaluate_strong_recovery.py": "7b008ea082166b5ebfdae17eb4ce40846aa123f43888877d731353d6ae896149",
+    "scripts/evaluate_subnormal.py": "a1c8ed32006bc14a6d8a772d38c66db611e0245b7ad3af2991aac078d4d1604e",
+    "scripts/evaluate_tiny_rhs.py": "477a94895d152088398b386928ace2e8971952aca06280dc252fd6d09c590194",
+    "scripts/run_foundation_benchmark.py": "6d4c2598c0d71e3ff8c224ce6f877cb5e77eda50918a22487f9b301acdae2522",
+    "scripts/test_adopted_lifecycle.py": "15f79be014d435669cb102b30ef79e064194836937dd8047e051c38399ac773d",
+    "scripts/test_conditioning_challenge.py": "39dce75b256414f223242ebbc9700ec9323ff0503ddf12b04a9bd806bd37863f",
+    "scripts/test_revised_lifecycle.py": "aa19353f724b92ae42f18f33d6a167f79f9a120a027b15daffa463a6daa3a956",
+    "src/acceptance_challenge.rs": "a09d3f5dbbf9594362d7a3afd2657d485ba1056f1a1191c6311d72afba54e004",
+    "src/adopted_lifecycle_probe.rs": "554d78e654ed6b7b973c066dddbe1a94d55dcf68d1022a8ada68596725c3d2af",
+    "src/conditioning_challenge.rs": "9bec9f46f9da057119b6d5d03f00b6d4e4e51d64e0b52c89f1fb475711292fff",
+    "src/connected_signed_probe.rs": "fe6fada20120437bea60fc423a36ddb01dc464a5fb62b5ef6c6060afe11ecace",
+    "src/foundation_benchmark.rs": "70bacad2dc474e3af39232a8abd9444ab549cb43d3b29c97c118eb55178c82d6",
+    "src/fresh_acceptance_probe.rs": "e793237391093c8d6a0ca5764f6f8f68b4fc1e5e924aa6a3f2168a053d6e2262",
+    "src/input_uncertainty_probe.rs": "bb162e08d82f3f4001acfed9b734f99990f4855da3ff464a20de79bd7e976cb4",
+    "src/lifecycle_probe.rs": "a8c989e7f6f2f7c93868f8381085cf0a567ccfa4dacb2496bcdbd906f4f012f1",
+    "src/main.rs": "92d319376cef9a6cbb65c71e66d8c58d3dc957e8bb2dda9085773900d0fdd47f",
+    "src/planning_gate_probe.rs": "fb01c8e67a00fae38b7bf879a6b3cc9d010a40fd94c3b8dba414bb3ced1334ef",
+    "src/planning_readiness_probe.rs": "38a1117dc23142e3198ed29d0f75216e08d80cb63a756336d1b228c5f3dc5b05",
+    "src/readiness_probe.rs": "1e372c93970e1b436234312c4d53d276d3069bc89584d91011e8f2dba7787ec7",
+    "src/reliability_probe.rs": "de20c00783177d9222c3b03f2c4740b8ab0877a0991723a550fb963c89729210",
+    "src/revised_lifecycle_probe.rs": "94a518a9e85844e35dfb2933e1cf6679d2b62a86853de1c95fbd352ea3f61a86",
+    "src/safeguards_probe.rs": "8e2a0ecb0e0bcfd52a3a8d9572771c5a626aabb5634958bead4ed5f5e1e7589e",
+    "src/signed_accuracy_probe.rs": "01f70df0928e7d4a4b85f9f000c917d56f43c56bcd94b08cdd003fa0f04679af",
+    "src/simplex.rs": "7bb0510fdbf008915645ca1a37c2d451c943399fe5767e3aca74997afad1529b",
+    "src/simplex/basis_probe.rs": "baa4dbd84191cf06fc5601f4578caaca82e60caa0d91157fab797abf8888e4a0",
+    "src/simplex/basis_probe/scaling.rs": "5faf9ea21fa403a25f90af40eb71549585c2a304ddb98cd59d24cb863200dd18",
+    "src/simplex/basis_probe/scaling/reliability.rs": "abddabae8e98aaa194dde1fc7b013aa7342640d9e0924d9ee107abf8ea1f727e",
+    "src/simplex/basis_probe/scaling/safeguards.rs": "ee26932561790b936bda345d95c74dade8aae862d95d8ab46bc7552c2f4f12b6",
+    "src/simplex/basis_probe/scaling/safeguards/bounded_basis.rs": "dcc4336fa8b01a10ae5fa14b2848d63aae2cdcbc7b6eadd83fc27f7fb8e1ccc4",
+    "src/simplex/basis_probe/scaling/safeguards/connected_signed.rs": "f4a0603e28ce9b85752d3cf1bc9454fa818949492f51ae2cabb98736a0f48e4a",
+    "src/simplex/basis_probe/scaling/safeguards/fresh_acceptance.rs": "87bb80fae13ffca8d519d5fb2a09bf4ec93fe23fdd6e5f26ca3d56238f68b6bb",
+    "src/simplex/basis_probe/scaling/safeguards/input_uncertainty.rs": "3146e40956ee0b6158a71a9a92c29ecd1dc43552bdba81763a9ea1f8c3a81a49",
+    "src/simplex/basis_probe/scaling/safeguards/online_study.rs": "55ade7cf113f78df98960b5aa5c311a81d606527f00a9160cccfacf00780fc2e",
+    "src/simplex/basis_probe/scaling/safeguards/recovery_study.rs": "7574b8802ba034eb6a3890004a45edada63fd647e4b887ff2974a6a85c5c4c20",
+    "src/simplex/basis_probe/scaling/safeguards/signed_accuracy.rs": "c54dc701058e6c8a89daede3744c2d0c75b464b5609306f0131fc37395755550",
+    "src/simplex/basis_probe/scaling/safeguards/sparse_signed.rs": "889eec56b09dd9cd37f4e43ac4b45ca3a2ff6b9765252dcc84ee885fe9ed053e",
+    "src/simplex/basis_probe/storage.rs": "f1d24fd088158c98c54e1b44ec2ef0f86dbe9548d068381e7c91d05e53d042ee",
+    "src/sparse_probe.rs": "59e33196f46f76bc5c4138b9a3b4cfeb0dbad36a01721af062529cbaa6e2e733",
+    "src/sparse_signed_probe.rs": "37487ce5003ef5c3ba6b1618350f4f2d8fd60d0855ebb03547c82103c766b977",
+    "src/strong_scale_probe.rs": "1787b86ff448164b5de63ffe112685bf1a7ffd48f87830a81bcad687940d750e",
+    "src/tiny_rhs_probe.rs": "15f3eecd22efe8b36a0b64cc4d87811cdd9046ea06f0e19ab1667a3b7f21618b",
+    "src/wider_acceptance_challenge.rs": "e6833974bef66ffe80bf8edb822ff61fe0cf87f653d5b6979e78b7b589fa4daf",
+    "src/witness_probe.rs": "0e30c03cd7033da0a2c9313215900ee3e90e04bf0c7c3243df941b63577a42d5"
+  },
+  "study": "adopted-lifecycle-v1",
+  "timestamp_utc": "2026-11-12T17:51:21.008347+00:00"
+}
+PROCESS_RESOURCE {"exit_code": 0, "major_faults": 16, "minor_faults": 850, "peak_rss_bytes": 10797056, "process_wall_ns": 3155647875, "ru_maxrss": 10797056, "ru_maxrss_unit": "bytes", "source": "wait4 exact benchmark child", "system_seconds": 0.8033009999999999, "user_seconds": 1.876056}
+
+RETAINED ARTIFACT SHA-256
+dcc4336fa8b01a10ae5fa14b2848d63aae2cdcbc7b6eadd83fc27f7fb8e1ccc4  src/simplex/basis_probe/scaling/safeguards/bounded_basis.rs
+87bb80fae13ffca8d519d5fb2a09bf4ec93fe23fdd6e5f26ca3d56238f68b6bb  src/simplex/basis_probe/scaling/safeguards/fresh_acceptance.rs
+3146e40956ee0b6158a71a9a92c29ecd1dc43552bdba81763a9ea1f8c3a81a49  src/simplex/basis_probe/scaling/safeguards/input_uncertainty.rs
+681746363f708fcfabc704bad9e5b727f6c012be52ffa59f1fb90ed8110eb911  docs/benchmarks/connected-signed-v1-2026-11-12.txt.xz
+83343de87911067a76bd18ec96f8c037e328e9d93428f8ffa12b52e0ff573074  docs/benchmarks/connected-signed-fixtures-v1.json
+94b77e920e779ac7159f1479c61ed3e9bc17d3089c38d8468e970f52c75addf6  docs/benchmarks/adopted-lifecycle-fixtures-v1.json
+0082cf696aaeef0e70bd3393e4a5c15bdd98b23da4c65183d697681564329e7b  decoded connected-signed-v1 raw stream
+Fresh raw timings are local validation observations; the independently
+checked non-timing inventory/actual bits remain published in unchanged
+adopted-lifecycle-v1 archives and fixture. No duplicate corpus is introduced.
+
+Frozen connected non-timing transcript SHA-256: cf92bfaa672733b270346513168833c8da5c2ccbe389ee063613bbce396ee03a
+Fresh retained replay contains 19353 returned answers and 13620 intermediate enclosures, across both historical Selected and current Combined modes.
+
+FINAL CONNECTED/FULL PYTHON EVIDENCE SUITE
+CONNECTED_SIGNED_EVIDENCE=/private/tmp/skm-ticket36-connected.txt SIGNED_CHALLENGE_EVIDENCE=docs/benchmarks/signed-challenge-v1-2026-11-12.txt.gz python3 -B -m unittest discover -s scripts -v
+PASS: 109 discovered, 47 executed/passed, 62 unrelated historical-capture skips;
+481.406 s, exit 0. All 7 connected-signed tests executed. The complete exact
+supplied-bit replay verifies 8,094 requests and two inaccurate controls, factor
+and original-coordinate error enclosures, selected baseline preservation,
+complete source/build/platform provenance and frozen actual non-timing inputs.
+No inaccurate supported answer or invalid bound. Mathematical-invalidity,
+missing/duplicate/truncated/corrupt records, provenance corruption and exceeded
+numerical/proof/storage budgets are rejected. Three additionally enabled
+historical signed-challenge tests independently verify its 96 accurate declined
+skew-path witnesses and reject mathematical/readiness/initialization corruption;
+these historical block32 refusals are not attributed to the new interval proof.
+All skipped tests require unrelated historical evidence variables; the separate
+fresh adopted-lifecycle suite above enables all seven applicable baseline tests.
+
+No checker/provenance checks were disabled and no fixture was regenerated.
+Archive decode, source/solver/script non-change, local links and diff checks PASS.
+Signed-session integration/readiness/input-confidence remains NON-ADOPTED.
+Final review: Standards 0; Spec 0. Final validation completed before commit.
+Validation elapsed times include concurrent offline audit load; recorder/reference
+and operational costs remain separate. No performance adoption claim follows.
+1281ebcaeb6bac2faa31d7304fad8a4e47eccd54dbf33579e85d999bdc7f6c4b  docs/benchmarks/signed-challenge-v1-2026-11-12.txt.gz
+f42fddb5e25e295e5795e41a0b4ef84de76ca9ec0264f70c6d56873dd5c4f226  scripts/evaluate_signed_challenge.py
