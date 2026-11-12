@@ -5,6 +5,7 @@ mod foundation_benchmark;
 mod fresh_acceptance_probe;
 mod input_uncertainty_probe;
 mod lifecycle_probe;
+mod planning_gate_probe;
 mod planning_readiness_probe;
 mod readiness_probe;
 mod reliability_probe;
@@ -15,6 +16,7 @@ mod simplex;
 mod sparse_probe;
 mod strong_scale_probe;
 mod tiny_rhs_probe;
+mod wider_acceptance_challenge;
 mod witness_probe;
 
 use crate::simplex::basis_probe::scaling::{ScaledBasis, Scaling, ScalingMode};
@@ -611,6 +613,10 @@ fn run_basis_benchmark() -> bool {
 }
 
 fn main() {
+    if std::env::args().any(|arg| arg == "--planning-gate-study") {
+        std::process::exit(if planning_gate_probe::run() { 0 } else { 1 });
+    }
+
     if std::env::args().nth(1).as_deref() == Some("--basis-adopted-lifecycle-probe") {
         if !adopted_lifecycle_probe::run() {
             std::process::exit(1);

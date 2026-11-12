@@ -1,0 +1,28 @@
+{
+  "chunks": [
+    {
+      "bytes": 8388608,
+      "name": "raw.txt.xz.000",
+      "sha256": "28f635ff80b2328188229ee17c50d481252b76951ad09ff242878e4ed193e25a"
+    },
+    {
+      "bytes": 8388608,
+      "name": "raw.txt.xz.001",
+      "sha256": "eab4cf95fad726e0f91d9f8574fefa31b85b689baf30b7d232214aac6dfa1cd1"
+    },
+    {
+      "bytes": 8388608,
+      "name": "raw.txt.xz.002",
+      "sha256": "f426cd71e7da12b88e54a6d6799035a10c231d214f9567f0b8c858852c689a83"
+    },
+    {
+      "bytes": 2439500,
+      "name": "raw.txt.xz.003",
+      "sha256": "7ea98559b6d73ac230498f36c21be35b02c710a7f27df2e9f181cced86f5d58f"
+    }
+  ],
+  "compression": "ordered chunks of one xz stream",
+  "decoded_bytes": 3673189345,
+  "decoded_sha256": "7c204d9f8c08cfcfa1d5d1956be16cadccc71048f99d6782d533601015a2d879",
+  "packaging_source_sha256": "2cd27c630b2e8acb10e3a8091040416649931df203426c407c108982434e6985"
+}

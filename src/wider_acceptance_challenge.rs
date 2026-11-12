@@ -16,7 +16,7 @@ fn case(name: String, matrix: Array2<f64>) -> Case {
     }
 }
 
-fn corpus() -> Vec<Case> {
+pub(crate) fn corpus() -> Vec<Case> {
     let mut cases = Vec::new();
     // Sylvester sign characters: dense cancellation, with exact dyadic entries.
     // These are neither the development reflections nor their permutations.
@@ -97,6 +97,8 @@ fn corpus() -> Vec<Case> {
     cases
 }
 
+// The frozen ticket-28 overlay uses this entry point; ticket 29 reuses only its corpus.
+#[allow(dead_code)]
 pub(crate) fn run() -> bool {
     if cfg!(debug_assertions) {
         return false;

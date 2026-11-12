@@ -17,7 +17,7 @@ const MODES: [(&str, usize); 5] = [
     ("Eta16", 16),
 ];
 
-fn corpus() -> Vec<Case> {
+pub(crate) fn corpus() -> Vec<Case> {
     let mut cases = crate::revised_lifecycle_probe::corpus();
     for source in crate::benchmark_workloads() {
         let mut c = case(&format!("base-{}", source.name), source.initial);

@@ -266,7 +266,7 @@ def compare_replays(records,replays,emit):
     return {'|'.join(k):v for k,v in sorted(counts.items())}
 
 
-def sequence_samples(records,storage):
+def sequence_samples(records,storage, *, case_inventory=None):
     singles,sessions,matrices,events,requests,*_=records
     grouped=collections.defaultdict(list)
     for key,event in events.items():
@@ -295,7 +295,7 @@ def sequence_samples(records,storage):
         full=next((s,signature) for s,signature in group if s['mode']=='Full')
         eta1=next((s,signature) for s,signature in group if s['mode']=='Eta1')
         assert full[1]==eta1[1] and all(full[0][k]==eta1[0][k] for k in ['complete','accepted','failed','unavailable']),'Full and cap-1 scheduling differ'
-    eligible={base for base in cases() if all(s['cohort']=='CompleteEquivalent' for s in samples if s['case']==base and s['phase']=='measured')}
+    eligible={base for base in (cases() if case_inventory is None else case_inventory) if all(s['cohort']=='CompleteEquivalent' for s in samples if s['case']==base and s['phase']=='measured')}
     totals={}
     for mode,_ in MODES:
         rounds=[]

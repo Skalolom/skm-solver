@@ -189,6 +189,11 @@ def audit(lines):
         sources=['scripts/evaluate_adopted_lifecycle.py','scripts/test_adopted_lifecycle.py',
                  'scripts/evaluate_tiny_rhs.py',FIXTURE])
     data = lifecycle_audit(lines,contract=contract)
+    return audit_work(data,storage,details)
+
+
+def audit_work(data,storage,details):
+    """Shared actual-basis, transform, enclosure and combined-work checks."""
     _,sessions,matrices,events,requests,pairs,_,_ = data
     assert storage.keys() == events.keys(), 'missing storage evidence'
     proofs = {}

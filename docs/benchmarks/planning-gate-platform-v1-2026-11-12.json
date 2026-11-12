@@ -1,0 +1,7 @@
+{
+  "command": ["sysctl", "-n", "machdep.cpu.brand_string", "hw.ncpu", "hw.memsize"],
+  "exit": 0,
+  "stdout": "Apple M4\n10\n25769803776\n",
+  "boundary": "Supplemental read outside the filesystem sandbox; the captured runner retains its original denied sysctl observation. This is host metadata, not numerical work or per-mode memory.",
+  "physical_memory_unit": "bytes"
+}
