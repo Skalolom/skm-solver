@@ -1,0 +1,468 @@
+signed-lifecycle-non-adoption-v1 — ticket 32 validation, 2026-11-12
+Review fixed point: 50cdcb7cf31a65e0379acabdd6ab96f61b2f1f8b
+Scope: negative-predecessor branch; report, validation and ticket only.
+Selected operational policy: combined-comparison-rounded-v1 (BoundedPolicy::adopted()).
+Signed readiness, lifecycle and input-confidence adoption: blocked/not adopted.
+Operational support delta versus tickets 29/31: zero additions, zero losses.
+No numerical, representation, recorder, evaluator, fixture or historical changes.
+Conditional signed integration is inapplicable; this is retained-baseline validation.
+
+Reproduction (no fixture regeneration):
+cargo check --locked
+cargo test --locked test_adopted_basis_
+cargo test --locked test_bounded_basis_
+cargo test --locked test_input_uncertainty_
+python3 -B scripts/run_foundation_benchmark.py /private/tmp/skm-ticket32-fresh.txt --adopted-lifecycle
+python3 -B scripts/evaluate_adopted_lifecycle.py /private/tmp/skm-ticket32-fresh.txt
+ADOPTED_EVIDENCE=/private/tmp/skm-ticket32-fresh.txt python3 -B -m unittest discover -s scripts
+cargo test --locked
+cargo fmt --check
+cargo clippy --all-targets --locked
+
+Fresh capture/evaluation: both exited 0; cargo build --locked --release.
+macOS 26.6.2 arm64 (25G83), Apple M4, 10 logical CPUs, 25,769,803,776 bytes RAM.
+rustc 1.99.1 (58cf8f9c3), cargo 1.99.1 (5f94df478).
+Numerical execution: single-threaded faer::Par::Seq; rayon feature disabled.
+Embedded sysctl query was sandbox-denied; a separate authorized query supplied
+CPU/count/RAM above. The denied metadata is preserved in the temporary capture.
+Fresh capture UTC: 2026-11-12T14:21:14.849253+00:00
+Executable SHA-256: 684bdad91b9fa4de1263093f52f3372bb0ba3d452c1c56131d5e1310eff51692
+Fixture SHA-256: 94b77e920e779ac7159f1479c61ed3e9bc17d3089c38d8468e970f52c75addf6
+Canonical non-timing fixture SHA-256 (sorted compact JSON):
+819b826380b5d7953251c754de6476c9004ac578b298c63ed7f313c27d92f14b
+The fresh non-timing input/outcome/transcript inventory equals the frozen
+adopted-lifecycle-v1 fixture. Source/build provenance and historical artifact
+hashes passed the independent evaluator. The unchanged historical raw archive
+is docs/benchmarks/adopted-lifecycle-v1-2026-11-12.txt.gz; no duplicate raw corpus
+or regenerated fixture is published. The fresh executable identity also equals
+ticket 31's frozen fresh-policy executable. Actual columns/RHSs, state, proof
+mappings and failed work are retained in the historical archive.
+
+31,488 operations, 996 sessions, 19,353 returned answers, 13,620 intermediate
+enclosures, 1,536 equivalent updated/fresh pairs and 8,046 box corners verified.
+These are historical retained-study totals, not added signed support. The
+historical 914 measured rounded-primary gains versus the older Selected mode
+are unchanged; Combined is already the ticket-29/31 operational baseline.
+
+Focused retained API regressions: 1 adopted lifecycle + 11 bounded basis +
+5 input-uncertainty tests passed. No new seam or solver behavior is introduced;
+no new tests or speculative integration are needed on the negative branch.
+Full Rust suite: 104 passed, 0 failed (14.17 s).
+Full Python suite with fresh ADOPTED_EVIDENCE: 96 tests, OK, 57 skipped
+(114.449 s): 39 passed, including all seven adopted-lifecycle tests. Skips
+require other historical-capture environment variables. Enabled checks cover
+complete evidence, wrong-basis certificates, invalid enclosures/mappings,
+exceeded shared budgets and missing/duplicate/truncated/corrupted records.
+Typechecking, rustfmt and Clippy passed. Existing unused Infeasible warning only.
+Numerical/script source diff versus the fixed point is empty.
+
+Costs below are fresh validation observations; nested phases overlap and must
+not be summed or treated as whole-solver performance. Operational phase costs
+include failed work; owned sparse and eta bytes are separate from backend LU,
+trace/recording and offline exact-reference work. Reference/audit times are
+strictly offline; the child process wall time includes recorder overhead.
+
+Independent audit summary (nanoseconds, bytes and counts):
+{
+  "answers": 19353,
+  "checked_intermediate_enclosures": 13620,
+  "classification_ns": 1722678708,
+  "corners": 8046,
+  "evaluator_ns": 22728138292,
+  "events": 31488,
+  "independent_audit_ns": 14891098334,
+  "maxima": {
+    "backward_error": 8.302537401544631e-16,
+    "known_error": 4.357351567311788e-06,
+    "rhs_generation_error": 5.4570907704354416e-08,
+    "rhs_generation_error_upper": 4.6968257642647466e-05,
+    "supplied_error": 3.552713678800501e-15,
+    "supplied_error_upper": 1.1324488387867411e-14
+  },
+  "operational_process": {
+    "exit_code": 0,
+    "major_faults": 0,
+    "minor_faults": 1038,
+    "peak_rss_bytes": 13746176,
+    "process_wall_ns": 2475360708,
+    "ru_maxrss": 13746176,
+    "ru_maxrss_unit": "bytes",
+    "source": "wait4 exact benchmark child",
+    "system_seconds": 0.538642,
+    "user_seconds": 1.325414
+  },
+  "owned_storage_max_bytes": {
+    "eta_payload_bytes": 57344,
+    "original_bytes": 90112,
+    "scaled_bytes": 57632
+  },
+  "paired": {
+    "Revised|Accepted|Accepted": 1269,
+    "Revised|NumericalFailure|NumericalFailure": 267
+  },
+  "reference_ns": 3299263379,
+  "sessions": 996,
+  "version": "adopted-lifecycle-v1",
+  "work": {
+    "Combined|factor|checks": 66,
+    "Combined|factor|corrections": 0,
+    "Combined|factor|orderings": 2,
+    "Combined|factor|passes": 64,
+    "Combined|factor|raw": 0,
+    "Combined|factor|refactors": 0,
+    "Combined|input|comparisons": 1,
+    "Combined|input|inverse_bounds": 2,
+    "Combined|input|visits": 4114,
+    "Combined|replace|checks": 66,
+    "Combined|replace|corrections": 0,
+    "Combined|replace|orderings": 2,
+    "Combined|replace|passes": 64,
+    "Combined|replace|raw": 1,
+    "Combined|replace|refactors": 1,
+    "Combined|solve|checks": 0,
+    "Combined|solve|corrections": 3,
+    "Combined|solve|orderings": 0,
+    "Combined|solve|passes": 0,
+    "Combined|solve|raw": 7,
+    "Combined|solve|refactors": 1,
+    "Selected|factor|checks": 66,
+    "Selected|factor|corrections": 0,
+    "Selected|factor|orderings": 2,
+    "Selected|factor|passes": 64,
+    "Selected|factor|raw": 0,
+    "Selected|factor|refactors": 0,
+    "Selected|input|comparisons": 1,
+    "Selected|input|inverse_bounds": 2,
+    "Selected|input|visits": 4114,
+    "Selected|replace|checks": 66,
+    "Selected|replace|corrections": 0,
+    "Selected|replace|orderings": 2,
+    "Selected|replace|passes": 64,
+    "Selected|replace|raw": 1,
+    "Selected|replace|refactors": 1,
+    "Selected|solve|checks": 0,
+    "Selected|solve|corrections": 3,
+    "Selected|solve|orderings": 0,
+    "Selected|solve|passes": 0,
+    "Selected|solve|raw": 7,
+    "Selected|solve|refactors": 1
+  },
+  "work_totals": {
+    "checks": 19626,
+    "corrections": 822,
+    "lu": 9777,
+    "mapping_checks": 4746,
+    "orderings": 3558,
+    "passes": 12852,
+    "raw": 65526,
+    "refactors": 8817,
+    "rounded": 4746,
+    "rounded_zeros": 3504
+  }
+}
+
+Measured retained Combined phase costs (nanoseconds; min/median/max and samples):
+S_COST group=measured|Combined|cancellation|factor|Accepted samples=10 median_ns=1666.5 min_ns=1458 max_ns=3750
+S_COST group=measured|Combined|cancellation|replace|Accepted samples=20 median_ns=1208.0 min_ns=1041 max_ns=4500
+S_COST group=measured|Combined|cancellation|solve|Accepted samples=128 median_ns=2750.0 min_ns=2500 max_ns=29750
+S_COST group=measured|Combined|cyclic-64-width3-steps32-scale-power0-Binary-b3|factor|Accepted samples=10 median_ns=16625.5 min_ns=15750 max_ns=20459
+S_COST group=measured|Combined|cyclic-64-width3-steps32-scale-power0-Binary-b3|replace|Accepted samples=64 median_ns=9271.0 min_ns=8709 max_ns=28125
+S_COST group=measured|Combined|cyclic-64-width3-steps32-scale-power0-Binary-b3|solve|Accepted samples=216 median_ns=26000.0 min_ns=24208 max_ns=32334
+S_COST group=measured|Combined|cyclic-64-width3-steps32-scale-power0-MaxNorm-b3|factor|Accepted samples=10 median_ns=17750.0 min_ns=16208 max_ns=25416
+S_COST group=measured|Combined|cyclic-64-width3-steps32-scale-power0-MaxNorm-b3|replace|Accepted samples=64 median_ns=9437.5 min_ns=8750 max_ns=26042
+S_COST group=measured|Combined|cyclic-64-width3-steps32-scale-power0-MaxNorm-b3|solve|Accepted samples=216 median_ns=26292.0 min_ns=22458 max_ns=54500
+S_COST group=measured|Combined|cyclic-64-width3-steps32-scale-power2-Binary-b0|factor|Accepted samples=10 median_ns=15667.0 min_ns=15250 max_ns=17208
+S_COST group=measured|Combined|cyclic-64-width3-steps32-scale-power2-Binary-b0|replace|Accepted samples=64 median_ns=9458.0 min_ns=9000 max_ns=19916
+S_COST group=measured|Combined|cyclic-64-width3-steps32-scale-power2-Binary-b0|solve|Accepted samples=108 median_ns=26541.5 min_ns=25375 max_ns=27917
+S_COST group=measured|Combined|cyclic-64-width3-steps32-scale-power2-Binary-b0|solve|NumericalFailure samples=108 median_ns=67166.5 min_ns=65542 max_ns=69584
+S_COST group=measured|Combined|cyclic-64-width3-steps32-scale-power2-Binary-b3|factor|Accepted samples=10 median_ns=16750.0 min_ns=15833 max_ns=18875
+S_COST group=measured|Combined|cyclic-64-width3-steps32-scale-power2-Binary-b3|replace|Accepted samples=64 median_ns=9417.0 min_ns=8791 max_ns=26584
+S_COST group=measured|Combined|cyclic-64-width3-steps32-scale-power2-Binary-b3|solve|Accepted samples=216 median_ns=40458.5 min_ns=24667 max_ns=60708
+S_COST group=measured|Combined|cyclic-64-width3-steps32-scale-power2-MaxNorm-b0|factor|Accepted samples=10 median_ns=15541.5 min_ns=14875 max_ns=18000
+S_COST group=measured|Combined|cyclic-64-width3-steps32-scale-power2-MaxNorm-b0|replace|Accepted samples=64 median_ns=9250.0 min_ns=8750 max_ns=19625
+S_COST group=measured|Combined|cyclic-64-width3-steps32-scale-power2-MaxNorm-b0|solve|Accepted samples=108 median_ns=26229.5 min_ns=24917 max_ns=27625
+S_COST group=measured|Combined|cyclic-64-width3-steps32-scale-power2-MaxNorm-b0|solve|NumericalFailure samples=108 median_ns=67000.0 min_ns=64916 max_ns=72291
+S_COST group=measured|Combined|cyclic-64-width3-steps32-scale-power2-MaxNorm-b3|factor|Accepted samples=10 median_ns=16416.5 min_ns=15792 max_ns=17625
+S_COST group=measured|Combined|cyclic-64-width3-steps32-scale-power2-MaxNorm-b3|replace|Accepted samples=64 median_ns=9375.0 min_ns=8083 max_ns=20791
+S_COST group=measured|Combined|cyclic-64-width3-steps32-scale-power2-MaxNorm-b3|solve|Accepted samples=216 median_ns=39750.0 min_ns=24875 max_ns=56958
+S_COST group=measured|Combined|eta-overflow-normal|factor|Accepted samples=6 median_ns=1104.5 min_ns=1041 max_ns=1125
+S_COST group=measured|Combined|eta-overflow-normal|replace|Accepted samples=4 median_ns=1000.0 min_ns=916 max_ns=1000
+S_COST group=measured|Combined|eta-overflow-normal|solve|Accepted samples=68 median_ns=2250.0 min_ns=1958 max_ns=4041
+S_COST group=measured|Combined|eta-overflow-transpose|factor|Accepted samples=6 median_ns=1084.0 min_ns=1000 max_ns=1166
+S_COST group=measured|Combined|eta-overflow-transpose|replace|Accepted samples=4 median_ns=916.5 min_ns=875 max_ns=958
+S_COST group=measured|Combined|eta-overflow-transpose|solve|Accepted samples=68 median_ns=2125.0 min_ns=1875 max_ns=3917
+S_COST group=measured|Combined|grcar-n5-p3-s0|factor|NumericalFailure samples=2 median_ns=11333.5 min_ns=10792 max_ns=11875
+S_COST group=measured|Combined|grcar-n5-p3-s0|solve|Unavailable samples=24 median_ns=0.0 min_ns=0 max_ns=0
+S_COST group=measured|Combined|hilbert-n8-p0-s0|factor|NumericalFailure samples=2 median_ns=19979.0 min_ns=19250 max_ns=20708
+S_COST group=measured|Combined|hilbert-n8-p0-s0|solve|Unavailable samples=24 median_ns=0.0 min_ns=0 max_ns=0
+S_COST group=measured|Combined|nearby|factor|Accepted samples=2 median_ns=1042.0 min_ns=1000 max_ns=1084
+S_COST group=measured|Combined|nearby|solve|Accepted samples=72 median_ns=2208.0 min_ns=1875 max_ns=3625
+S_COST group=measured|Combined|nearby|solve|NumericalFailure samples=12 median_ns=3333.5 min_ns=1875 max_ns=5625
+S_COST group=measured|Combined|off-diagonal|factor|Accepted samples=10 median_ns=4062.5 min_ns=3750 max_ns=4375
+S_COST group=measured|Combined|off-diagonal|replace|Accepted samples=20 median_ns=3792.0 min_ns=3584 max_ns=4750
+S_COST group=measured|Combined|off-diagonal|solve|Accepted samples=128 median_ns=2333.0 min_ns=2042 max_ns=2709
+S_COST group=measured|Combined|order-change|factor|Accepted samples=6 median_ns=4000.0 min_ns=1500 max_ns=4417
+S_COST group=measured|Combined|order-change|replace|Accepted samples=8 median_ns=2646.0 min_ns=1042 max_ns=4125
+S_COST group=measured|Combined|order-change|solve|Accepted samples=72 median_ns=2375.0 min_ns=2083 max_ns=4458
+S_COST group=measured|Combined|ordered-3|factor|Accepted samples=10 median_ns=2166.5 min_ns=1917 max_ns=3791
+S_COST group=measured|Combined|ordered-3|replace|Accepted samples=20 median_ns=1709.0 min_ns=1625 max_ns=2833
+S_COST group=measured|Combined|ordered-3|solve|Accepted samples=128 median_ns=2834.0 min_ns=2500 max_ns=3542
+S_COST group=measured|Combined|pivot-recovery|factor|Accepted samples=4 median_ns=1270.5 min_ns=1167 max_ns=2167
+S_COST group=measured|Combined|pivot-recovery|replace|Accepted samples=2 median_ns=2854.0 min_ns=2375 max_ns=3333
+S_COST group=measured|Combined|pivot-recovery|solve|Accepted samples=44 median_ns=2209.0 min_ns=2083 max_ns=2500
+S_COST group=measured|Combined|poisson-n64-p0-s0|factor|Accepted samples=10 median_ns=66542.0 min_ns=59916 max_ns=75500
+S_COST group=measured|Combined|poisson-n64-p0-s0|replace|Accepted samples=20 median_ns=58771.0 min_ns=51541 max_ns=65875
+S_COST group=measured|Combined|poisson-n64-p0-s0|solve|Accepted samples=128 median_ns=25896.0 min_ns=20958 max_ns=33166
+S_COST group=measured|Combined|retained-cyclic-cap1|factor|Accepted samples=10 median_ns=167312.5 min_ns=161625 max_ns=195125
+S_COST group=measured|Combined|retained-cyclic-cap1|replace|Accepted samples=32 median_ns=207625.0 min_ns=198875 max_ns=256459
+S_COST group=measured|Combined|retained-cyclic-cap1|solve|Accepted samples=152 median_ns=360583.0 min_ns=285584 max_ns=499875
+S_COST group=measured|Combined|retained-cyclic-cap8|factor|Accepted samples=10 median_ns=165916.5 min_ns=161500 max_ns=182125
+S_COST group=measured|Combined|retained-cyclic-cap8|replace|Accepted samples=32 median_ns=110854.5 min_ns=98250 max_ns=213417
+S_COST group=measured|Combined|retained-cyclic-cap8|solve|Accepted samples=152 median_ns=355458.5 min_ns=294458 max_ns=380625
+S_COST group=measured|Combined|retained-reflection|factor|Accepted samples=2 median_ns=5645.5 min_ns=4083 max_ns=7208
+S_COST group=measured|Combined|retained-reflection|solve|Accepted samples=24 median_ns=2250.0 min_ns=2125 max_ns=5667
+S_COST group=measured|Combined|retained-saddle|factor|NumericalFailure samples=2 median_ns=6500.5 min_ns=4834 max_ns=8167
+S_COST group=measured|Combined|retained-saddle|solve|Unavailable samples=24 median_ns=0.0 min_ns=0 max_ns=0
+S_COST group=measured|Combined|rollback|factor|Accepted samples=8 median_ns=1416.5 min_ns=1292 max_ns=2833
+S_COST group=measured|Combined|rollback|replace|Accepted samples=8 median_ns=1042.0 min_ns=958 max_ns=1584
+S_COST group=measured|Combined|rollback|replace|NumericalFailure samples=2 median_ns=6083.0 min_ns=5791 max_ns=6375
+S_COST group=measured|Combined|rollback|solve|Accepted samples=92 median_ns=2334.0 min_ns=2167 max_ns=3750
+S_COST group=measured|Combined|singular|factor|NumericalFailure samples=2 median_ns=5354.5 min_ns=5334 max_ns=5375
+S_COST group=measured|Combined|singular|solve|Unavailable samples=24 median_ns=0.0 min_ns=0 max_ns=0
+S_COST group=measured|Combined|stagnation|factor|Accepted samples=2 median_ns=1708.5 min_ns=1375 max_ns=2042
+S_COST group=measured|Combined|stagnation|solve|Accepted samples=24 median_ns=4000.0 min_ns=3542 max_ns=4791
+S_COST group=measured|Combined|stagnation|solve|NumericalFailure samples=12 median_ns=10041.5 min_ns=7708 max_ns=10917
+S_COST group=measured|Combined|tight|factor|Accepted samples=2 median_ns=1062.5 min_ns=1000 max_ns=1125
+S_COST group=measured|Combined|tight|solve|Accepted samples=12 median_ns=2146.0 min_ns=2042 max_ns=2375
+S_COST group=measured|Combined|tight|solve|NumericalFailure samples=72 median_ns=5125.0 min_ns=2125 max_ns=5959
+S_COST group=measured|Combined|tiny-cap1|factor|Accepted samples=18 median_ns=1062.5 min_ns=959 max_ns=4833
+S_COST group=measured|Combined|tiny-cap1|replace|Accepted samples=22 median_ns=1375.5 min_ns=1209 max_ns=3417
+S_COST group=measured|Combined|tiny-cap1|replace|NumericalFailure samples=2 median_ns=1437.5 min_ns=458 max_ns=2417
+S_COST group=measured|Combined|tiny-cap1|solve|Accepted samples=636 median_ns=2208.0 min_ns=1750 max_ns=33084
+S_COST group=measured|Combined|tiny-cap1|solve|NumericalFailure samples=156 median_ns=4229.5 min_ns=1875 max_ns=66167
+S_COST group=measured|Combined|tiny-columns|factor|Accepted samples=18 median_ns=1042.0 min_ns=1000 max_ns=1125
+S_COST group=measured|Combined|tiny-columns|replace|Accepted samples=22 median_ns=917.0 min_ns=833 max_ns=1500
+S_COST group=measured|Combined|tiny-columns|replace|NumericalFailure samples=2 median_ns=437.0 min_ns=416 max_ns=458
+S_COST group=measured|Combined|tiny-columns|solve|Accepted samples=636 median_ns=2250.0 min_ns=1917 max_ns=3375
+S_COST group=measured|Combined|tiny-columns|solve|NumericalFailure samples=156 median_ns=3729.5 min_ns=2042 max_ns=6209
+S_COST group=measured|Combined|tiny-forward|factor|Accepted samples=18 median_ns=1042.0 min_ns=958 max_ns=1125
+S_COST group=measured|Combined|tiny-forward|replace|Accepted samples=22 median_ns=979.5 min_ns=875 max_ns=1500
+S_COST group=measured|Combined|tiny-forward|replace|NumericalFailure samples=2 median_ns=604.5 min_ns=417 max_ns=792
+S_COST group=measured|Combined|tiny-forward|solve|Accepted samples=348 median_ns=2333.0 min_ns=1958 max_ns=6125
+S_COST group=measured|Combined|tiny-forward|solve|NumericalFailure samples=444 median_ns=5208.0 min_ns=2000 max_ns=10416
+S_COST group=measured|Combined|tiny-nonbinary|factor|Accepted samples=18 median_ns=1083.0 min_ns=1000 max_ns=1125
+S_COST group=measured|Combined|tiny-nonbinary|replace|Accepted samples=22 median_ns=917.0 min_ns=833 max_ns=1458
+S_COST group=measured|Combined|tiny-nonbinary|replace|NumericalFailure samples=2 median_ns=458.5 min_ns=417 max_ns=500
+S_COST group=measured|Combined|tiny-nonbinary|solve|Accepted samples=636 median_ns=2250.0 min_ns=2042 max_ns=3334
+S_COST group=measured|Combined|tiny-nonbinary|solve|NumericalFailure samples=156 median_ns=4750.0 min_ns=4541 max_ns=5333
+S_COST group=measured|Combined|tiny-rows-b0|factor|Accepted samples=18 median_ns=1083.0 min_ns=958 max_ns=1209
+S_COST group=measured|Combined|tiny-rows-b0|replace|Accepted samples=22 median_ns=979.5 min_ns=875 max_ns=1541
+S_COST group=measured|Combined|tiny-rows-b0|replace|NumericalFailure samples=2 median_ns=604.0 min_ns=542 max_ns=666
+S_COST group=measured|Combined|tiny-rows-b0|solve|Accepted samples=636 median_ns=2250.0 min_ns=1875 max_ns=3334
+S_COST group=measured|Combined|tiny-rows-b0|solve|NumericalFailure samples=156 median_ns=3353.5 min_ns=1917 max_ns=5208
+S_COST group=measured|Combined|tiny-rows-b3|factor|Accepted samples=18 median_ns=1062.5 min_ns=1041 max_ns=1125
+S_COST group=measured|Combined|tiny-rows-b3|replace|Accepted samples=22 median_ns=958.5 min_ns=875 max_ns=1459
+S_COST group=measured|Combined|tiny-rows-b3|replace|NumericalFailure samples=2 median_ns=417.0 min_ns=417 max_ns=417
+S_COST group=measured|Combined|tiny-rows-b3|solve|Accepted samples=636 median_ns=2250.0 min_ns=1916 max_ns=3375
+S_COST group=measured|Combined|tiny-rows-b3|solve|NumericalFailure samples=156 median_ns=3375.5 min_ns=1875 max_ns=5250
+S_COST group=measured|Combined|tiny-strong|factor|Accepted samples=18 median_ns=1041.5 min_ns=1000 max_ns=1167
+S_COST group=measured|Combined|tiny-strong|replace|Accepted samples=22 median_ns=958.0 min_ns=833 max_ns=1666
+S_COST group=measured|Combined|tiny-strong|replace|NumericalFailure samples=2 median_ns=458.0 min_ns=416 max_ns=500
+S_COST group=measured|Combined|tiny-strong|solve|Accepted samples=636 median_ns=2270.5 min_ns=2042 max_ns=10375
+S_COST group=measured|Combined|tiny-strong|solve|NumericalFailure samples=156 median_ns=3458.0 min_ns=1958 max_ns=5250
+S_COST group=measured|Combined|tiny-tight|factor|Accepted samples=18 median_ns=1041.5 min_ns=958 max_ns=1250
+S_COST group=measured|Combined|tiny-tight|replace|Accepted samples=22 median_ns=1104.5 min_ns=834 max_ns=4209
+S_COST group=measured|Combined|tiny-tight|replace|NumericalFailure samples=2 median_ns=728.5 min_ns=416 max_ns=1041
+S_COST group=measured|Combined|tiny-tight|solve|Accepted samples=156 median_ns=2250.0 min_ns=2000 max_ns=4167
+S_COST group=measured|Combined|tiny-tight|solve|NumericalFailure samples=636 median_ns=5125.0 min_ns=1958 max_ns=53542
+S_COST group=measured|Combined|triangular-n8-p0-s0|factor|Accepted samples=10 median_ns=5646.0 min_ns=5125 max_ns=10542
+S_COST group=measured|Combined|triangular-n8-p0-s0|replace|Accepted samples=20 median_ns=4333.5 min_ns=3625 max_ns=6125
+S_COST group=measured|Combined|triangular-n8-p0-s0|solve|Accepted samples=128 median_ns=5917.0 min_ns=5083 max_ns=8083
+S_COST group=measured|Combined|unrepresentable|factor|Accepted samples=4 median_ns=1145.5 min_ns=1125 max_ns=1167
+S_COST group=measured|Combined|unrepresentable|replace|Accepted samples=2 median_ns=1104.0 min_ns=1042 max_ns=1166
+S_COST group=measured|Combined|unrepresentable|solve|Accepted samples=44 median_ns=2250.0 min_ns=2125 max_ns=2500
+S_COST group=measured|Combined|unrepresentable|solve|NumericalFailure samples=12 median_ns=1917.0 min_ns=1833 max_ns=2459
+S_COST group=measured|Combined|unsafe-coefficient|factor|Accepted samples=4 median_ns=1125.0 min_ns=1125 max_ns=1209
+S_COST group=measured|Combined|unsafe-coefficient|replace|NumericalFailure samples=2 median_ns=375.5 min_ns=334 max_ns=417
+S_COST group=measured|Combined|unsafe-coefficient|solve|Accepted samples=44 median_ns=2167.0 min_ns=2083 max_ns=2542
+S_COST group=measured|Combined|unsupported-rotation|factor|NumericalFailure samples=2 median_ns=9229.0 min_ns=5083 max_ns=13375
+S_COST group=measured|Combined|unsupported-rotation|solve|Unavailable samples=24 median_ns=0.0 min_ns=0 max_ns=0
+S_COST group=measured|Combined|vandermonde-n8-p4-s0|factor|NumericalFailure samples=2 median_ns=19625.0 min_ns=19250 max_ns=20000
+S_COST group=measured|Combined|vandermonde-n8-p4-s0|solve|Unavailable samples=24 median_ns=0.0 min_ns=0 max_ns=0
+
+Measured retained checking/input costs (nanoseconds):
+{
+  "measured|Combined|factor|Accepted|check_ns": {
+    "max_ns": 0,
+    "median_ns": 0.0,
+    "min_ns": 0,
+    "samples": 320
+  },
+  "measured|Combined|factor|Accepted|proof_ns": {
+    "max_ns": 58250,
+    "median_ns": 250.0,
+    "min_ns": 166,
+    "samples": 320
+  },
+  "measured|Combined|factor|Accepted|total_ns": {
+    "max_ns": 195125,
+    "median_ns": 1167.0,
+    "min_ns": 958,
+    "samples": 320
+  },
+  "measured|Combined|factor|NumericalFailure|check_ns": {
+    "max_ns": 0,
+    "median_ns": 0.0,
+    "min_ns": 0,
+    "samples": 12
+  },
+  "measured|Combined|factor|NumericalFailure|proof_ns": {
+    "max_ns": 20083,
+    "median_ns": 11021.0,
+    "min_ns": 4708,
+    "samples": 12
+  },
+  "measured|Combined|factor|NumericalFailure|total_ns": {
+    "max_ns": 20708,
+    "median_ns": 11333.5,
+    "min_ns": 4834,
+    "samples": 12
+  },
+  "measured|Combined|input|Invalid|input_ns": {
+    "max_ns": 1708,
+    "median_ns": 42.0,
+    "min_ns": 0,
+    "samples": 536
+  },
+  "measured|Combined|input|Supported|input_ns": {
+    "max_ns": 39292,
+    "median_ns": 42.0,
+    "min_ns": 0,
+    "samples": 3612
+  },
+  "measured|Combined|input|Unavailable|input_ns": {
+    "max_ns": 1875,
+    "median_ns": 41.0,
+    "min_ns": 0,
+    "samples": 5084
+  },
+  "measured|Combined|input|Unsupported|input_ns": {
+    "max_ns": 32167,
+    "median_ns": 292.0,
+    "min_ns": 167,
+    "samples": 160
+  },
+  "measured|Combined|replace|Accepted|check_ns": {
+    "max_ns": 0,
+    "median_ns": 0.0,
+    "min_ns": 0,
+    "samples": 752
+  },
+  "measured|Combined|replace|Accepted|proof_ns": {
+    "max_ns": 66958,
+    "median_ns": 5042.5,
+    "min_ns": 166,
+    "samples": 752
+  },
+  "measured|Combined|replace|Accepted|total_ns": {
+    "max_ns": 256459,
+    "median_ns": 9125.0,
+    "min_ns": 833,
+    "samples": 752
+  },
+  "measured|Combined|replace|NumericalFailure|check_ns": {
+    "max_ns": 0,
+    "median_ns": 0.0,
+    "min_ns": 0,
+    "samples": 20
+  },
+  "measured|Combined|replace|NumericalFailure|proof_ns": {
+    "max_ns": 6041,
+    "median_ns": 250.0,
+    "min_ns": 0,
+    "samples": 20
+  },
+  "measured|Combined|replace|NumericalFailure|total_ns": {
+    "max_ns": 6375,
+    "median_ns": 458.0,
+    "min_ns": 334,
+    "samples": 20
+  },
+  "measured|Combined|solve|Accepted|check_ns": {
+    "max_ns": 366167,
+    "median_ns": 1042.0,
+    "min_ns": 792,
+    "samples": 6908
+  },
+  "measured|Combined|solve|Accepted|proof_ns": {
+    "max_ns": 0,
+    "median_ns": 0.0,
+    "min_ns": 0,
+    "samples": 6908
+  },
+  "measured|Combined|solve|Accepted|total_ns": {
+    "max_ns": 499875,
+    "median_ns": 2333.0,
+    "min_ns": 1750,
+    "samples": 6908
+  },
+  "measured|Combined|solve|NumericalFailure|check_ns": {
+    "max_ns": 46750,
+    "median_ns": 1917.0,
+    "min_ns": 0,
+    "samples": 2340
+  },
+  "measured|Combined|solve|NumericalFailure|proof_ns": {
+    "max_ns": 0,
+    "median_ns": 0.0,
+    "min_ns": 0,
+    "samples": 2340
+  },
+  "measured|Combined|solve|NumericalFailure|total_ns": {
+    "max_ns": 72291,
+    "median_ns": 4875.0,
+    "min_ns": 1833,
+    "samples": 2340
+  },
+  "measured|Combined|solve|Unavailable|check_ns": {
+    "max_ns": 0,
+    "median_ns": 0.0,
+    "min_ns": 0,
+    "samples": 144
+  },
+  "measured|Combined|solve|Unavailable|proof_ns": {
+    "max_ns": 0,
+    "median_ns": 0.0,
+    "min_ns": 0,
+    "samples": 144
+  },
+  "measured|Combined|solve|Unavailable|total_ns": {
+    "max_ns": 0,
+    "median_ns": 0.0,
+    "min_ns": 0,
+    "samples": 144
+  }
+}
+
+Independent code review — fresh-context parallel agents, scoped to the three
+ticket-32 files against starting HEAD (staged WIP; no intervening commits):
+
+## Standards
+
+No documented-standard breaches or actionable heuristic smells. Checked
+issue/status conventions, glossary vocabulary, ADR boundaries, retained
+contracts, evidence/cost separation and local links. Numerical validation was
+separate; Python historical-capture skips remain explicit.
+
+## Spec
+
+No actionable findings. Explicit negative-predecessor branch, concrete
+readiness blocker, zero support delta, retained lifecycle/input/budget
+contracts and historical evidence agree with the spec and predecessors.
+Counts/bounds and independent corruption tests were cross-checked. No
+speculative signed support or scope creep.
+
+Final findings: Standards 0; Spec 0. No numerical changes resulted from review.
+git diff --cached --check and git diff --check passed before publication.
+Commit scope is these three ticket-32 files only; unrelated pre-existing
+.gitignore/.idea staging and other untracked files are excluded.
