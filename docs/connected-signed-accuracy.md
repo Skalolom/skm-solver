@@ -296,3 +296,51 @@ Artifacts: [complete raw capture](benchmarks/connected-signed-v1-2026-11-12.txt.
 The raw capture uses XZ to retain the complete 366 MiB transcript compactly;
 use `xz -dc docs/benchmarks/connected-signed-v1-2026-11-12.txt.xz > /tmp/connected-signed.txt`
 before evaluating the archived capture.
+
+## Standards review
+
+The independent Standards reviewer found no documented-rule violations against
+AGENTS.md, the domain instructions/glossary or ADRs 0001, 0003, 0005 and 0008.
+Proof logic stays under `simplex`; tolerances, refusals, original-coordinate
+validation and the existing sparse/eta direction remain explicit.
+
+Two nonblocking heuristic suggestions were reported, separately from hard rules:
+
+- **Duplicated Code:** interval multiplication and division repeat finite-endpoint
+  checks and outward minimum/maximum expansion. A private endpoint-enclosure
+  helper could centralize that contract while retaining each operation's zero
+  and denominator rules.
+- **Data Clumps:** the shared recorder's nine-argument observer signature carries
+  request/case metadata, direction, budget, availability, candidate and two limits.
+  A named observation struct could make future recorder extensions easier to audit.
+
+Neither suggestion identifies incorrect behavior or a repository breach. The
+explicit arithmetic and existing observer signature are retained for this frozen
+experiment; broader recorder/API refactoring is not needed for its conclusion.
+
+## Spec review
+
+The independent Spec reviewer found no missing/partial requirements, scope creep
+or implemented-but-incorrect requirements. Recorder extraction supports replay
+and independent verification while preserving the historical policy. The interval
+LU proof and outward arithmetic support sufficient original-coordinate bounds;
+numerical fallback shares its correction/refactorization budget and proof
+fill/work/storage have separately enforced limits. The evaluator checks exact
+supplied-bit factors, points, error enclosures and acceptance limits. Baseline
+preservation, controls and frozen history are covered. The connected-band,
+ordering and grading exclusions justify the permitted non-adoption outcome.
+
+The Spec reviewer ran the three focused Python certificate tests; the root
+agent separately ran the archived full evaluation and complete enabled suite.
+
+Review summary: Standards **2 nonblocking heuristic suggestions**, no documented
+violations (numerically significant endpoint duplication is the main suggested
+refactoring); Spec **0 findings**. The two review axes are kept separate.
+
+
+Final validation: **107 Rust tests pass**. The full Python suite discovers 109
+tests, executes/passes 44 and skips 65 unrelated historical-capture tests; all
+seven connected-signed tests run, including complete exact replay, malformed
+records, provenance corruption and exceeded-budget checks. Typechecking,
+rustfmt, Clippy, archive byte-for-byte round trips, local links and diff checks
+pass. Clippy reports only the pre-existing unused `Infeasible` warning.

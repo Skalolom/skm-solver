@@ -29,4 +29,22 @@ Commands/results:
 - cargo fmt --check: PASS.
 - cargo clippy --all-targets --locked: PASS, only pre-existing unused Infeasible warning.
 
-Full Python suite, final artifact/link checks and two-axis review results follow.
+Final artifact/link checks and two-axis review:
+- Archive round-trip verification: PASS for XZ raw capture and GZ exact-reference output;
+  decompressed SHA256 equals each verified original file.
+- Report/ticket local links and git diff --check: PASS.
+- Independent Standards review against confirmed starting HEAD: no documented violations;
+  2 nonblocking heuristic suggestions (repeated interval endpoint expansion;
+  positional observer request bundle). Frozen implementation retained.
+- Independent Spec review against confirmed starting HEAD: 0 findings.
+  No missing/partial requirement, scope creep or incorrect requirement implementation found.
+
+- CONNECTED_SIGNED_EVIDENCE=/private/tmp/connected-signed-v1-2026-11-12.txt python3 -B -m unittest discover -s scripts:
+  PASS, 109 discovered tests, 44 executed/passed, 65 unrelated historical-capture tests skipped;
+  468.928 seconds. All 7 connected-signed tests executed, including the complete exact
+  replay and corruption/budget regressions. No errors or failures.
+
+Final review: Standards 2 nonblocking heuristic suggestions, zero documented violations;
+Spec 0 findings. No functional fixes required. Implementation source and frozen evidence
+remain unchanged after review. Final changes only record review and completed validation.
+User's pre-existing staged/unstaged files are excluded from ticket commits.
