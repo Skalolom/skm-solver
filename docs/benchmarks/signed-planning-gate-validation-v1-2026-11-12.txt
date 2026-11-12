@@ -1,0 +1,311 @@
+signed-planning-gate-non-adoption-v1 — ticket 34 validation, 2026-11-12
+Review fixed point/current source revision: b57d46553d3a7410b41495cea196e52acb2ee6d2
+Scope: negative gate reassessment; report, validation and ticket only.
+Selected operational policy: combined-comparison-rounded-v1 (BoundedPolicy::adopted()).
+Signed adoption/readiness/lifecycle/input-confidence: not adopted; LP planning blocked.
+Operational support delta versus ticket 29: zero additions, zero losses.
+No solver, recorder, evaluator, fixture, historical report or ADR changes.
+No justified new candidate: no new integrated benchmark or speculative signed sessions.
+No new behavioral seam/test is introduced; existing API/evidence regressions are reused.
+
+PROVENANCE AND HISTORICAL VALIDATION BOUNDARY
+Ticket-29 evidence is checked in a detached worktree at its exact committed revision:
+e01ca8ab77b79843291a09b70c4a0bc2eb9acf0f.
+Its complete immutable source/build/dependency/platform identity stays in the raw
+bundle/fixture; checking against a later diagnostic-instrumented checkout would
+violate source provenance. No checks are disabled and no fixture is regenerated.
+Operational safeguards diff e01ca8a..b57d465 is only the sparse_signed module
+declaration; bounded_basis.rs is unchanged. The signed evaluator verifies the
+baseline source map with that explicit permitted declaration, and all historical
+actual input/outcome maps. No numerical/recorder change exists after e966bd1.
+
+Ticket-33 retained capture: full independent evaluator PASS, exit 0.
+5,502 requests; 543 successful readiness claims; 96 independently exact accurate
+declined skew-path requests; condition upper bounds 1632/2176; no false support.
+Current source/build hashes, frozen transcript, complete failed work, proof and
+storage caps all pass. Historical ticket-24/29 evidence retains its identity.
+
+Fresh retained-lifecycle capture and independent evaluator: PASS, both exit 0.
+Frozen non-timing actual-input/decision inventory equals adopted-lifecycle-v1.
+Actual inputs, state/mappings, all returned/intermediate enclosures, input boxes
+and updated/fresh comparisons pass; no added signed support is claimed.
+Build/source/platform provenance follows; complete dependency package identities
+are retained in the frozen studies and fresh local capture. This validation adds
+no new performance study. Numerical code explicitly uses faer::Par::Seq with
+faer rayon disabled; source identity is verified rather than inferred from timing.
+
+{
+  "binary_sha256": "684bdad91b9fa4de1263093f52f3372bb0ba3d452c1c56131d5e1310eff51692",
+  "build_command": "cargo build --locked --release",
+  "commands": [
+    {
+      "command": [
+        "rustc",
+        "--version",
+        "--verbose"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "rustc 1.99.1 (58cf8f9c3 2026-10-13)\nbinary: rustc\ncommit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67\ncommit-date: 2026-10-13\nhost: aarch64-apple-darwin\nrelease: 1.99.1\nLLVM version: 23.1.1"
+    },
+    {
+      "command": [
+        "cargo",
+        "--version"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "cargo 1.99.1 (5f94df478 2026-08-27)"
+    },
+    {
+      "command": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "b57d46553d3a7410b41495cea196e52acb2ee6d2"
+    },
+    {
+      "command": [
+        "sw_vers"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "ProductName:\t\tmacOS\nProductVersion:\t\t26.6.2\nBuildVersion:\t\t25G83"
+    },
+    {
+      "command": [
+        "sysctl",
+        "-n",
+        "machdep.cpu.brand_string",
+        "hw.ncpu",
+        "hw.memsize"
+      ],
+      "exit": 1,
+      "stderr": "sysctl: sysctl fmt -1 1024 1: Operation not permitted",
+      "stdout": ""
+    }
+  ],
+  "environment": {
+    "CARGO_BUILD_TARGET": null,
+    "CARGO_ENCODED_RUSTFLAGS": null,
+    "CARGO_PROFILE_RELEASE_CODEGEN_UNITS": null,
+    "CARGO_PROFILE_RELEASE_DEBUG": null,
+    "CARGO_PROFILE_RELEASE_LTO": null,
+    "CARGO_PROFILE_RELEASE_OPT_LEVEL": null,
+    "CARGO_TARGET_DIR": null,
+    "RUSTFLAGS": null
+  },
+  "machine": "arm64",
+  "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "python": "3.14.6",
+  "release_profile": "Cargo default release profile; see retained manifest and explicit environment",
+  "source_sha256": {
+    "Cargo.lock": "f6ee55b6de3d4b8091df5feba408b23f2698285f35d8712431d11985f0227aeb",
+    "Cargo.toml": "91b2e1cd0781063edcb4b89edda51974cb1884a4eeadf70ec985583ece265078",
+    "docs/benchmarks/adopted-lifecycle-fixtures-v1.json": "94b77e920e779ac7159f1479c61ed3e9bc17d3089c38d8468e970f52c75addf6",
+    "docs/benchmarks/revised-lifecycle-fixtures-v1.json": "3e370b8bb5f72f005410a426653ed424f6d68eb2342690abb5cbdf72e02fdab4",
+    "scripts/evaluate_adopted_lifecycle.py": "68d000fff84f9f55e0e741ae1fd28dd39b0a7a8dd3331cbf0b7954e8eb52d990",
+    "scripts/evaluate_basis_reliability.py": "9ddd65e66091d22478a88f1fa25beda02c4cc8202e8750dae414f7880f4dd16e",
+    "scripts/evaluate_conditioning.py": "f28a629c4d44b52eb64d7648f092b5dd69c714a799584ad88805b319afc7c6f9",
+    "scripts/evaluate_conditioning_challenge.py": "e48d67d9b9a833826e175453e8cc37680bc834b808b2b07a73b4e3a07f5f8f75",
+    "scripts/evaluate_foundation_benchmark.py": "e9198b5229ca11df1e08f08c78b5781299fd74ca72355ae6242ce43e4ab479e1",
+    "scripts/evaluate_lifecycle.py": "db9ce7dfd8f2cd3718562284320133b2313f82ee02b1bdce3415a5aa8528cadf",
+    "scripts/evaluate_online_accuracy.py": "bb8cd87135f9a7c28dcc7e248a35403e38b76d2f65e95507bd3cd6e73e5694bd",
+    "scripts/evaluate_readiness.py": "4afc5420e47e0c4f13b2c83bb248428d41857606a1628fbfa659116e8eeff6b5",
+    "scripts/evaluate_revised_lifecycle.py": "cbdf1d2b55ed0ddce13e5eecc2db864ade0783a8ab955b17c8727ccab2284c9f",
+    "scripts/evaluate_sparse_safeguards.py": "b8247a8ae55cd17d487fbf54bba58538c42e366d8ead9aeb65d26d1fe48137ce",
+    "scripts/evaluate_strong_recovery.py": "7b008ea082166b5ebfdae17eb4ce40846aa123f43888877d731353d6ae896149",
+    "scripts/evaluate_subnormal.py": "a1c8ed32006bc14a6d8a772d38c66db611e0245b7ad3af2991aac078d4d1604e",
+    "scripts/evaluate_tiny_rhs.py": "477a94895d152088398b386928ace2e8971952aca06280dc252fd6d09c590194",
+    "scripts/run_foundation_benchmark.py": "d7f778a67c9ae8082c61d6e598e94b20b5ed62627b2d78b6e4861d8183e58d1c",
+    "scripts/test_adopted_lifecycle.py": "15f79be014d435669cb102b30ef79e064194836937dd8047e051c38399ac773d",
+    "scripts/test_conditioning_challenge.py": "39dce75b256414f223242ebbc9700ec9323ff0503ddf12b04a9bd806bd37863f",
+    "scripts/test_revised_lifecycle.py": "aa19353f724b92ae42f18f33d6a167f79f9a120a027b15daffa463a6daa3a956",
+    "src/acceptance_challenge.rs": "a09d3f5dbbf9594362d7a3afd2657d485ba1056f1a1191c6311d72afba54e004",
+    "src/adopted_lifecycle_probe.rs": "554d78e654ed6b7b973c066dddbe1a94d55dcf68d1022a8ada68596725c3d2af",
+    "src/conditioning_challenge.rs": "9bec9f46f9da057119b6d5d03f00b6d4e4e51d64e0b52c89f1fb475711292fff",
+    "src/foundation_benchmark.rs": "70bacad2dc474e3af39232a8abd9444ab549cb43d3b29c97c118eb55178c82d6",
+    "src/fresh_acceptance_probe.rs": "e793237391093c8d6a0ca5764f6f8f68b4fc1e5e924aa6a3f2168a053d6e2262",
+    "src/input_uncertainty_probe.rs": "bb162e08d82f3f4001acfed9b734f99990f4855da3ff464a20de79bd7e976cb4",
+    "src/lifecycle_probe.rs": "a8c989e7f6f2f7c93868f8381085cf0a567ccfa4dacb2496bcdbd906f4f012f1",
+    "src/main.rs": "b1c0e6cac3e409845c5039e0b65563dd18c0e4a25e763e8aa611945422310ba4",
+    "src/planning_gate_probe.rs": "fb01c8e67a00fae38b7bf879a6b3cc9d010a40fd94c3b8dba414bb3ced1334ef",
+    "src/planning_readiness_probe.rs": "38a1117dc23142e3198ed29d0f75216e08d80cb63a756336d1b228c5f3dc5b05",
+    "src/readiness_probe.rs": "1e372c93970e1b436234312c4d53d276d3069bc89584d91011e8f2dba7787ec7",
+    "src/reliability_probe.rs": "de20c00783177d9222c3b03f2c4740b8ab0877a0991723a550fb963c89729210",
+    "src/revised_lifecycle_probe.rs": "94a518a9e85844e35dfb2933e1cf6679d2b62a86853de1c95fbd352ea3f61a86",
+    "src/safeguards_probe.rs": "8e2a0ecb0e0bcfd52a3a8d9572771c5a626aabb5634958bead4ed5f5e1e7589e",
+    "src/signed_accuracy_probe.rs": "01f70df0928e7d4a4b85f9f000c917d56f43c56bcd94b08cdd003fa0f04679af",
+    "src/simplex.rs": "99d8c839d6615ef8c10da94b55ba03bc0eb78d659b5e933f072a57a02f8b5fb1",
+    "src/simplex/basis_probe.rs": "baa4dbd84191cf06fc5601f4578caaca82e60caa0d91157fab797abf8888e4a0",
+    "src/simplex/basis_probe/scaling.rs": "5faf9ea21fa403a25f90af40eb71549585c2a304ddb98cd59d24cb863200dd18",
+    "src/simplex/basis_probe/scaling/reliability.rs": "abddabae8e98aaa194dde1fc7b013aa7342640d9e0924d9ee107abf8ea1f727e",
+    "src/simplex/basis_probe/scaling/safeguards.rs": "351472f3831daa1f3c3f4d25fe4acd6350bdc20e37d282b51de49b87a718545f",
+    "src/simplex/basis_probe/scaling/safeguards/bounded_basis.rs": "dcc4336fa8b01a10ae5fa14b2848d63aae2cdcbc7b6eadd83fc27f7fb8e1ccc4",
+    "src/simplex/basis_probe/scaling/safeguards/fresh_acceptance.rs": "87bb80fae13ffca8d519d5fb2a09bf4ec93fe23fdd6e5f26ca3d56238f68b6bb",
+    "src/simplex/basis_probe/scaling/safeguards/input_uncertainty.rs": "3146e40956ee0b6158a71a9a92c29ecd1dc43552bdba81763a9ea1f8c3a81a49",
+    "src/simplex/basis_probe/scaling/safeguards/online_study.rs": "55ade7cf113f78df98960b5aa5c311a81d606527f00a9160cccfacf00780fc2e",
+    "src/simplex/basis_probe/scaling/safeguards/recovery_study.rs": "7574b8802ba034eb6a3890004a45edada63fd647e4b887ff2974a6a85c5c4c20",
+    "src/simplex/basis_probe/scaling/safeguards/signed_accuracy.rs": "c54dc701058e6c8a89daede3744c2d0c75b464b5609306f0131fc37395755550",
+    "src/simplex/basis_probe/scaling/safeguards/sparse_signed.rs": "889eec56b09dd9cd37f4e43ac4b45ca3a2ff6b9765252dcc84ee885fe9ed053e",
+    "src/simplex/basis_probe/storage.rs": "f1d24fd088158c98c54e1b44ec2ef0f86dbe9548d068381e7c91d05e53d042ee",
+    "src/sparse_probe.rs": "59e33196f46f76bc5c4138b9a3b4cfeb0dbad36a01721af062529cbaa6e2e733",
+    "src/sparse_signed_probe.rs": "94317ed0b256198fd76f20a21535603128b46a45ed12d9c0e20c5496dca64a38",
+    "src/strong_scale_probe.rs": "1787b86ff448164b5de63ffe112685bf1a7ffd48f87830a81bcad687940d750e",
+    "src/tiny_rhs_probe.rs": "15f3eecd22efe8b36a0b64cc4d87811cdd9046ea06f0e19ab1667a3b7f21618b",
+    "src/wider_acceptance_challenge.rs": "e6833974bef66ffe80bf8edb822ff61fe0cf87f653d5b6979e78b7b589fa4daf",
+    "src/witness_probe.rs": "0e30c03cd7033da0a2c9313215900ee3e90e04bf0c7c3243df941b63577a42d5"
+  }
+}
+
+Fresh lifecycle audit results (both historical Selected and retained Combined
+modes; Combined is the current policy, Selected is the older comparator):
+{
+  "answers": 19353,
+  "charged_checking_pass_maxima": {
+    "coefficient_passes": 25,
+    "enclosure_comparisons": 5,
+    "enclosure_norms": 5,
+    "mapping_propagations": 4,
+    "ordinary_residuals": 6,
+    "residuals": 15,
+    "rigorous_defects": 10
+  },
+  "checked_intermediate_enclosures": 13620,
+  "corners": 8046,
+  "counts": {
+    "measured|Combined|factor|Accepted": 320,
+    "measured|Combined|factor|NumericalFailure": 12,
+    "measured|Combined|replace|Accepted": 752,
+    "measured|Combined|replace|NumericalFailure": 20,
+    "measured|Combined|solve|Accepted": 6908,
+    "measured|Combined|solve|NumericalFailure": 2340,
+    "measured|Combined|solve|Unavailable": 144,
+    "measured|Selected|factor|Accepted": 320,
+    "measured|Selected|factor|NumericalFailure": 12,
+    "measured|Selected|replace|Accepted": 752,
+    "measured|Selected|replace|NumericalFailure": 20,
+    "measured|Selected|solve|Accepted": 5994,
+    "measured|Selected|solve|NumericalFailure": 3254,
+    "measured|Selected|solve|Unavailable": 144,
+    "warmup|Combined|factor|Accepted": 160,
+    "warmup|Combined|factor|NumericalFailure": 6,
+    "warmup|Combined|replace|Accepted": 376,
+    "warmup|Combined|replace|NumericalFailure": 10,
+    "warmup|Combined|solve|Accepted": 3454,
+    "warmup|Combined|solve|NumericalFailure": 1170,
+    "warmup|Combined|solve|Unavailable": 72,
+    "warmup|Selected|factor|Accepted": 160,
+    "warmup|Selected|factor|NumericalFailure": 6,
+    "warmup|Selected|replace|Accepted": 376,
+    "warmup|Selected|replace|NumericalFailure": 10,
+    "warmup|Selected|solve|Accepted": 2997,
+    "warmup|Selected|solve|NumericalFailure": 1627,
+    "warmup|Selected|solve|Unavailable": 72
+  },
+  "evaluator_ns": 29353181708,
+  "events": 31488,
+  "independent_audit_ns": 18646798417,
+  "maxima": {
+    "backward_error": 8.302537401544631e-16,
+    "known_error": 4.357351567311788e-06,
+    "rhs_generation_error": 5.4570907704354416e-08,
+    "rhs_generation_error_upper": 4.6968257642647466e-05,
+    "supplied_error": 3.552713678800501e-15,
+    "supplied_error_upper": 1.1324488387867411e-14
+  },
+  "operational_process": {
+    "exit_code": 0,
+    "major_faults": 0,
+    "minor_faults": 1033,
+    "peak_rss_bytes": 13647872,
+    "process_wall_ns": 2332880959,
+    "ru_maxrss": 13647872,
+    "ru_maxrss_unit": "bytes",
+    "source": "wait4 exact benchmark child",
+    "system_seconds": 0.5431549999999999,
+    "user_seconds": 1.285479
+  },
+  "owned_storage_max_bytes": {
+    "eta_payload_bytes": 57344,
+    "original_bytes": 90112,
+    "scaled_bytes": 57632
+  },
+  "paired": {
+    "Revised|Accepted|Accepted": 1269,
+    "Revised|NumericalFailure|NumericalFailure": 267
+  },
+  "reference_ns": 4566480058,
+  "sessions": 996,
+  "version": "adopted-lifecycle-v1",
+  "work_totals": {
+    "checks": 19626,
+    "corrections": 822,
+    "lu": 9777,
+    "mapping_checks": 4746,
+    "orderings": 3558,
+    "passes": 12852,
+    "raw": 65526,
+    "refactors": 8817,
+    "rounded": 4746,
+    "rounded_zeros": 3504
+  }
+}
+
+Challenge validation offline ns: 20710326709; additional exact
+skew-path reference ns: 221908709 (nested).
+Validation costs are not integrated performance comparisons. Nested offline
+timings overlap and include independent references; child wall/RSS include
+generation and recording. Concurrent audit/test load affects validation walls.
+Published operational variation remains the historical ticket-29/33 observations.
+No signed proof-reuse measurement exists; backend-only memory/LU fill and pure
+recorder/trace overhead remain unavailable.
+
+ARTIFACT SHA-256 (retained artifacts unchanged):
+91b2e1cd0781063edcb4b89edda51974cb1884a4eeadf70ec985583ece265078  Cargo.toml
+f6ee55b6de3d4b8091df5feba408b23f2698285f35d8712431d11985f0227aeb  Cargo.lock
+f42fddb5e25e295e5795e41a0b4ef84de76ca9ec0264f70c6d56873dd5c4f226  scripts/evaluate_signed_challenge.py
+ff3862526a50df994a9c2c401577260af3265ff808523287b46dc07eb2df0e37  scripts/test_signed_challenge.py
+b3bf7e1751ddcbd7ced9c71ea966e24bb9a3fdc262862f11908c2bb6d5fea5b2  docs/benchmarks/sparse-signed-fixtures-v1.json
+94b77e920e779ac7159f1479c61ed3e9bc17d3089c38d8468e970f52c75addf6  docs/benchmarks/adopted-lifecycle-fixtures-v1.json
+e18b39eedfe05c96c2d7899a981a09890048fcd45665d50305649a836cd314ee  docs/benchmarks/planning-gate-fixtures-v1.json
+1281ebcaeb6bac2faa31d7304fad8a4e47eccd54dbf33579e85d999bdc7f6c4b  docs/benchmarks/signed-challenge-v1-2026-11-12.txt.gz
+c07c3ee86063d67b3ed38e8bbb7486039fc14c50a34c0a8b697650d7038e318f  docs/benchmarks/signed-challenge-reference-v1-2026-11-12.txt.gz
+70ac78cd98a8efdc4f31522a9eb1d9f4ade1108b01985e1bb161e00745bb3e14  docs/benchmarks/planning-gate-reference-v1-2026-11-12.txt.gz
+968f954969979544419223781449ef0c4aea183400273869e9a3b52fdb777233  docs/benchmarks/planning-gate-v1-2026-11-12/manifest.json
+28f635ff80b2328188229ee17c50d481252b76951ad09ff242878e4ed193e25a  docs/benchmarks/planning-gate-v1-2026-11-12/raw.txt.xz.000
+eab4cf95fad726e0f91d9f8574fefa31b85b689baf30b7d232214aac6dfa1cd1  docs/benchmarks/planning-gate-v1-2026-11-12/raw.txt.xz.001
+f426cd71e7da12b88e54a6d6799035a10c231d214f9567f0b8c858852c689a83  docs/benchmarks/planning-gate-v1-2026-11-12/raw.txt.xz.002
+7ea98559b6d73ac230498f36c21be35b02c710a7f27df2e9f181cced86f5d58f  docs/benchmarks/planning-gate-v1-2026-11-12/raw.txt.xz.003
+
+Reproduction commands: see docs/signed-planning-gate.md.
+
+FINAL CHECKS
+cargo check --locked: PASS
+cargo test --locked test_bounded_basis_: PASS, 11 tests
+cargo test --locked: PASS, 104 tests, 18.47 s
+Independent historical gate regression suite: PASS, 5 tests, 743.950 s.
+GATE_EVIDENCE=docs/benchmarks/planning-gate-v1-2026-11-12 python3 -B -m unittest discover -s scripts -p test_planning_gate.py
+Run in exact e01ca8a historical checkout. Complete integrated answer/state/budget/
+reference audit, source/build identity, all compressed chunks and decoded stream
+integrity pass. Missing/duplicate/truncated records, altered inputs/work/storage
+and binary provenance are rejected; optimized Python is rejected. Verdict:
+RetainFaerProvisionallyBlockLpPlanning. This is archived evidence validation,
+not a new benchmark or changed-policy replay.
+Full current Python suite with retained challenge + fresh lifecycle evidence:
+102 tests, OK, 53 skipped, 49 passed; 288.115 s. Skips require unrelated
+historical evidence environment variables. Enabled adopted-lifecycle, sparse-signed
+and signed-challenge regressions include complete capture and independent
+mathematical/provenance/corruption/shared-budget checks.
+Formatting, Clippy, local links and staged diff checks: PASS.
+Independent Standards review: 0 documented violations, 0 heuristic findings.
+Independent Spec review: 0 findings.
+Review covers the three staged ticket-34 files versus task-start b57d465;
+implementation workflow reviews before commit. Test results are checked separately.
+Existing unused Infeasible warning only.
+
+Current target/release/skm-solver SHA-256 equals the frozen challenged executable:
+684bdad91b9fa4de1263093f52f3372bb0ba3d452c1c56131d5e1310eff51692
