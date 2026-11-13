@@ -1,0 +1,188 @@
+Ticket 43 — selected-lifecycle-retained-v1 — 2026-11-13
+Task-start/review base: 6e57149728a5e696380696f1f88baf32cd80b515
+Branch: integrate/ticket-06-reliability
+Scope: negative-predecessor lifecycle contract, fresh retained evidence and handoff.
+No Rust, Python, dependency, parent-spec, ADR or historical artifact changes.
+Selected: explicit opt-in BoundedPolicy::adopted(), combined-comparison-rounded-v1.
+Tickets 40/41/42: non-adoption. Operational delta vs ticket 39/42: 0 / 0.
+No energy/signed session, cache or new input-box guarantee. Planning remains blocked.
+Retain provisional faer 0.24.4 and experimental eta cap 8.
+
+COMPLETED REPRODUCTION AND FOCUSED CHECKS
+cargo check --locked: PASS.
+cargo test --locked test_adopted_basis_: PASS, 1 test.
+cargo test --locked test_bounded_basis_: PASS, 11 tests.
+cargo test --locked test_input_uncertainty_: PASS, 5 tests.
+python3 -B scripts/run_foundation_benchmark.py /private/tmp/skm-ticket43-lifecycle.txt --adopted-lifecycle
+  PASS: cargo build --locked --release; numerical child exit 0; faer Par::Seq.
+  Sequential one warm-up and two measured rounds; historical mode order reverses
+  in the middle round. No speculative new signed lifecycle or cap study.
+python3 -B scripts/evaluate_adopted_lifecycle.py /private/tmp/skm-ticket43-lifecycle.txt
+  PASS: every frozen actual input/outcome/non-timing transcript record matches
+  the immutable adopted-lifecycle fixture; no fixture regeneration.
+  Actual bases reconstructed from accepted supplied replacement columns. Both
+  readiness proofs checked for every usable basis, including those with no
+  returned answer. Rejected replacements and failed requests preserve state;
+  continuation, scheduled refactorization and bounded recovery remain valid.
+  All returned/intermediate original-coordinate bounds and mappings pass exact
+  rational or independent original-equation checks from supplied binary64 bits.
+ADOPTED_EVIDENCE=/private/tmp/skm-ticket43-lifecycle.txt python3 -B -m unittest discover -s scripts -p test_adopted_lifecycle.py -v
+  PASS: all 7 tests, 0 skips, 112.712 seconds. Existing agreed emitted-evidence
+  seam; no new behavioral seam or TDD test required on this evidence-only branch.
+  Includes direct mathematical false-bound/wrong-basis/mapping regressions,
+  altered work/state/storage and missing/duplicate/truncated evidence. Direct
+  mathematical checks do not rely on frozen transcript identities alone.
+
+FULL VALIDATION
+cargo test --locked: PASS, 113 tests, 0 failures, 14.19 seconds.
+cargo fmt --check: PASS.
+cargo clippy --all-targets --locked: PASS; existing unused Infeasible warning only.
+ADOPTED_EVIDENCE=/private/tmp/skm-ticket43-lifecycle.txt python3 -B -m unittest discover -s scripts -v
+  PASS: 132 total; 59 passed, 73 unrelated historical-capture-dependent tests
+  explicitly skipped, 0 failures, 137.889 seconds. All 7 adopted-lifecycle
+  regressions and all 7 ticket-41 regressions run without skips.
+Final artifact integrity: PASS, 115 current source/history/artifact SHA256
+entries, both archive decoded hashes, executable identity, all empty difference
+lists and 13 report/ticket local links. The separate predecessor verification
+checks all 120 frozen source/history/policy/capture entries. All source and
+dependency identities remain unchanged; complete pinned provenance is preserved.
+git diff --check and git diff --cached --check: PASS.
+
+COMPLETE RETAINED COUNTS AND LIMITS
+31,488 operations; 996 sessions; 19,353 returned answers across both historical
+modes and all three rounds. 13,620 intermediate enclosures independently checked.
+1,536 identical actual-input updated/fresh pairs: 1,269 jointly accepted and
+267 jointly failed. Both directions, same basis/RHS bits, configuration and
+declarations; no disjoint returned error enclosures. Maximum pair disagreement
+9.54791801177629e-15. Whole-box contraction/variation theorem checks pass;
+8,046 exact small-system box corners are supplementary rather than the proof.
+
+Per round Combined (current operational policy):
+  factor 160 Accepted / 6 NumericalFailure;
+  replace 376 Accepted / 10 NumericalFailure;
+  solve 3,454 Accepted / 1,170 NumericalFailure / 72 Unavailable.
+Per round Selected (historical strict-primary comparison policy):
+  same factor/replace counts;
+  solve 2,997 Accepted / 1,627 NumericalFailure / 72 Unavailable.
+Historical rounded-primary gain 457 answers/round is already in the retained
+baseline; it is not an operational addition from ticket 43.
+
+Per round input confidence Combined: 1,806 Supported / 2,542 Unavailable /
+268 Invalid / 80 Unsupported. Selected: 1,482 / 2,866 / 268 / 80.
+Unknown remains Unavailable; Fixed is a caller assertion; invalid/unsupported
+boxes and valid declarations without a nominal answer retain their statuses.
+Coefficient radii stay in original coordinates, transpose radii are transposed,
+and supported boxes independently prove whole-box nonsingularity and bounds.
+No new signed uncertainty-box claim follows from nominal research support.
+
+Maximum supplied-system point error 3.552713678800501e-15;
+independent large-system forward bound 1.1324488387867411e-14;
+backward error 8.302537401544631e-16.
+Generating-vector discrepancy 4.357351567311788e-6 and RHS-generation point error
+5.4570907704354416e-8 remain separate from nominal accuracy and source uncertainty.
+No inaccurate supported answer or invalid bound. Six separately declined
+inaccurate-small-residual diagnostic controls remain outside operational support.
+Full refusal/reference/representability partitions, including unresolved
+approximate representability, are in A_AUDIT and the machine-readable inventory.
+
+Complete-operation maxima attain seven raw requests and three shared corrections,
+with at most one fresh numerical attempt. Initialization raw solves are zero;
+replacement raw solves <=1. No request repeats readiness construction. Proof
+orderings/checks/passes remain <=2/132/128, including discarded candidate work.
+The complete request checking bound is 22 residual/defect evaluations and 39
+coefficient sweeps, 40 with optional input comparison. Source confidence adds
+at most two inverse bounds and two visits per supplied radius entry, no solves.
+No fallback, certificate reconstruction or retry resets a numerical budget.
+The distinct diagnostic <=5 path requires initialization refusal with zero
+initial LU/raw work and is never appended to an operational request budget.
+
+Observed totals including failed work: 65,526 raw attempts, 822 corrections,
+8,817 refactor attempts, 9,777 LU attempts (including initialization), 19,626
+proof checks, 12,852 weight passes, 3,558 orderings and 4,746 guarded mapping checks.
+Observed original/scaled sparse maxima: 90,112 / 57,632 bytes.
+Maximum eta payload: 57,344 bytes. Proof matrix/weights/order add O(n+m) payload;
+no isolated proof-capacity measurement. Finite derived bounds are not a new
+configurable byte cap. Candidate copies are charged as O(n+m) live storage.
+Backend LU fill may be quadratic, factorization cubic; isolated backend fill,
+backend-only memory and allocator metadata remain unavailable.
+
+FROZEN IDENTITY AND TICKET 44/45 HANDOFF
+All six operational difference lists (acceptance, arithmetic, representation,
+mapping/ordering, transformations and work limits) relative to ticket 42 are [].
+Integration-affected actual-input inventory: []. Numerical corrections: [].
+selected-lifecycle-retained-v1 identifies this evidence, not a new solver policy.
+The selected-lifecycle inventory pins the immutable fixture's 11,589 normalized
+input records, 335 transcript identities (332 session paths plus 3 diagnostic
+cases), complete fresh archives, actual source/executable/build/platform and
+predecessor hashes. The fixture and trace are normative, not regenerated family
+labels. All 120 predecessor source/history/policy/capture digest entries pass;
+historical policy normalization removes only the two explicitly documented
+module declarations. Actual current source digests require no normalization.
+The actual release executable equals ticket 42's frozen binary identity.
+Every stable lifecycle count/classification equals the ticket-42 handoff summary.
+
+No integration change triggers ticket-44 replay; its independent challenge still
+must be completed. Ticket 45 must reconcile the exact frozen challenge, retained
+lifecycle and readiness inventories. Later numerical/acceptance/arithmetic/
+representation/mapping/transform/work changes require distinct identities and
+all affected actual-input replays, both directions, identical configurations
+and declarations, checking readiness, returned/intermediate bounds, transactions,
+confidence and complete failed work. Policy names alone are insufficient.
+LP planning stays blocked by ordinary signed permutation/grading/original-bound
+exclusions. Experimental cap 8 stays; equivalent full/eta-1/4/8/16 cost/planning
+decisions belong to ticket 45, without a speculative benchmark after non-adoption.
+
+MEASUREMENT BOUNDARIES
+The inventory reports every numerical/proof/transform/check/recovery phase summed
+per round, historical mode and operation kind, including failed work. Input
+confidence is timed separately. Nested phases overlap and must not be added.
+Proof construction occurs on initialization/replacement; request comparison work
+is checking, with zero request proof-search time. No new signed/energy retained
+storage or operational reuse metric exists under non-adoption.
+Exact-child process wall/RSS include generation, recorder, serialization,
+diagnostics, backend and temporaries. Pure recorder/serialization time cannot
+be isolated by subtracting nested operational sums. Offline evaluator times
+include exact references, parsing and caches; focused tests overlapped the
+evaluator, so these are validation observations, not isolated kernel timings.
+No whole-solver competitiveness or new cap-comparison claim is made.
+
+FRESH BUILD AND PROCESS PROVENANCE
+BUILD {"binary_sha256": "42fabb8209cc9f1f0374715592f2334ff3a23cc133e6fc76bcc6c2122e149fcb", "build_command": "cargo build --locked --release", "build_ns": 80259833, "commands": [{"command": ["rustc", "--version", "--verbose"], "exit": 0, "stderr": "", "stdout": "rustc 1.99.1 (58cf8f9c3 2026-10-13)\nbinary: rustc\ncommit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67\ncommit-date: 2026-10-13\nhost: aarch64-apple-darwin\nrelease: 1.99.1\nLLVM version: 23.1.1"}, {"command": ["cargo", "--version"], "exit": 0, "stderr": "", "stdout": "cargo 1.99.1 (5f94df478 2026-08-27)"}, {"command": ["git", "rev-parse", "HEAD"], "exit": 0, "stderr": "", "stdout": "6e57149728a5e696380696f1f88baf32cd80b515"}, {"command": ["sw_vers"], "exit": 0, "stderr": "", "stdout": "ProductName:\t\tmacOS\nProductVersion:\t\t26.6.2\nBuildVersion:\t\t25G83"}, {"command": ["sysctl", "-n", "machdep.cpu.brand_string", "hw.ncpu", "hw.memsize"], "exit": 1, "stderr": "sysctl: sysctl fmt -1 1024 1: Operation not permitted", "stdout": ""}], "environment": {"CARGO_BUILD_TARGET": null, "CARGO_ENCODED_RUSTFLAGS": null, "CARGO_PROFILE_RELEASE_CODEGEN_UNITS": null, "CARGO_PROFILE_RELEASE_DEBUG": null, "CARGO_PROFILE_RELEASE_LTO": null, "CARGO_PROFILE_RELEASE_OPT_LEVEL": null, "CARGO_TARGET_DIR": null, "RUSTFLAGS": null}, "machine": "arm64", "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O", "python": "3.14.6", "release_profile": "Cargo default release profile; see retained manifest and explicit environment", "study": "adopted-lifecycle-v1", "timestamp_utc": "2026-11-13T08:22:03.400513+00:00"}
+PROCESS {"exit_code": 0, "major_faults": 0, "minor_faults": 861, "peak_rss_bytes": 10764288, "process_wall_ns": 2343520833, "ru_maxrss": 10764288, "ru_maxrss_unit": "bytes", "source": "wait4 exact benchmark child", "system_seconds": 0.586979, "user_seconds": 1.280715}
+HOST_MEMORY {"HOST_MEMORY_AFTER": {"command": ["vm_stat"], "exit": 0, "stderr": "", "stdout": "Mach Virtual Memory Statistics: (page size of 16384 bytes)\nPages free:                                    57780.\nPages active:                                 583954.\nPages inactive:                               561186.\nPages speculative:                             36070.\nPages throttled:                                   0.\nPages wired down:                             168477.\nPages purgeable:                               14358.\n\"Translation faults\":                    11998515215.\nPages copy-on-write:                       208799646.\nPages zero filled:                        9384816347.\nPages reactivated:                        1746116343.\nPages purged:                              101632940.\nFile-backed pages:                            439873.\nAnonymous pages:                              741337.\nPages stored in compressor:                  1239048.\nPages occupied by compressor:                 124452.\nDecompressions:                           1724298388.\nCompressions:                             2414667550.\nPageins:                                   237076603.\nPageouts:                                    6396850.\nSwapins:                                     1784324.\nSwapouts:                                    2614647."}, "HOST_MEMORY_BEFORE": {"command": ["vm_stat"], "exit": 0, "stderr": "", "stdout": "Mach Virtual Memory Statistics: (page size of 16384 bytes)\nPages free:                                    79464.\nPages active:                                 582559.\nPages inactive:                               567214.\nPages speculative:                             14825.\nPages throttled:                                   0.\nPages wired down:                             163384.\nPages purgeable:                               19921.\n\"Translation faults\":                    11998505543.\nPages copy-on-write:                       208798975.\nPages zero filled:                        9384808554.\nPages reactivated:                        1746116343.\nPages purged:                              101632940.\nFile-backed pages:                            418559.\nAnonymous pages:                              746039.\nPages stored in compressor:                  1239054.\nPages occupied by compressor:                 124452.\nDecompressions:                           1724298382.\nCompressions:                             2414667550.\nPageins:                                   237076498.\nPageouts:                                    6396850.\nSwapins:                                     1784324.\nSwapouts:                                    2614647."}}
+CAPTURES {"lifecycle": {"decoded_sha256": "416f41b108e5108cfcfc3c4e8d9f377bf296ad4a3ffb6035545f9b694f8b29a6", "path": "docs/benchmarks/selected-lifecycle-v1-2026-11-13.txt.xz", "sha256": "0a27d57c5d3ec309a672d0d4118fc83831f4139ba787f05100e21f647e43668a"}, "reference": {"decoded_sha256": "bc810feae8d990d830e5fd0fad2e7978ff2ccc65333f586af5aa88bc79b72a87", "path": "docs/benchmarks/selected-lifecycle-reference-v1-2026-11-13.txt.gz", "sha256": "9fee6a02cb20b4f98c09a442197026874b26906c3e6f792edfb5ac5c20baf9ec"}}
+AUDIT_TIMING_NS {"classification_ns": 1763315417, "evaluator_ns": 22651857917, "independent_audit_ns": 14750222875, "lifecycle_evaluator_ns": 3882053667, "reference_ns": 3271082074}
+OPERATIONAL_PHASE_SUMS_NS {"r0|Combined|factor": {"check_ns": 0, "eta_ns": 0, "factor_wall_ns": 1806838, "import_ns": 270037, "lu_ns": 1523336, "mapping_ns": 0, "operations": 166, "proof_ns": 709710, "raw_wall_ns": 0, "recovery_ns": 0, "refinement_ns": 0, "scaling_ns": 175128, "solve_ns": 0, "total_ns": 2709618, "unscaling_ns": 0, "wall_ns": 3239622}, "r0|Combined|input": {"input_ns": 1523357}, "r0|Combined|replace": {"check_ns": 0, "eta_ns": 68999, "factor_wall_ns": 2583704, "import_ns": 377709, "lu_ns": 2199338, "mapping_ns": 0, "operations": 386, "proof_ns": 2848626, "raw_wall_ns": 0, "recovery_ns": 3182336, "refinement_ns": 0, "scaling_ns": 625293, "solve_ns": 242874, "total_ns": 7972715, "unscaling_ns": 0, "wall_ns": 8041600}, "r0|Combined|solve": {"check_ns": 61547605, "eta_ns": 439065, "factor_wall_ns": 2065351, "import_ns": 326326, "lu_ns": 1651319, "mapping_ns": 122000, "operations": 4696, "proof_ns": 0, "raw_wall_ns": 7203017, "recovery_ns": 6971366, "refinement_ns": 3296, "scaling_ns": 3897386, "solve_ns": 3495117, "total_ns": 88493963, "unscaling_ns": 1801700, "wall_ns": 92189213}, "r0|Selected|factor": {"check_ns": 0, "eta_ns": 0, "factor_wall_ns": 1938129, "import_ns": 288583, "lu_ns": 1625337, "mapping_ns": 0, "operations": 166, "proof_ns": 752496, "raw_wall_ns": 0, "recovery_ns": 0, "refinement_ns": 0, "scaling_ns": 184540, "solve_ns": 0, "total_ns": 2901368, "unscaling_ns": 0, "wall_ns": 3461505}, "r0|Selected|input": {"input_ns": 1482008}, "r0|Selected|replace": {"check_ns": 0, "eta_ns": 68633, "factor_wall_ns": 2641212, "import_ns": 370296, "lu_ns": 2264412, "mapping_ns": 0, "operations": 386, "proof_ns": 2915860, "raw_wall_ns": 0, "recovery_ns": 3242537, "refinement_ns": 0, "scaling_ns": 638181, "solve_ns": 244374, "total_ns": 8121330, "unscaling_ns": 0, "wall_ns": 8177925}, "r0|Selected|solve": {"check_ns": 27413692, "eta_ns": 421362, "factor_wall_ns": 2380960, "import_ns": 379308, "lu_ns": 1880323, "mapping_ns": 116660, "operations": 4696, "proof_ns": 0, "raw_wall_ns": 6836597, "recovery_ns": 5541257, "refinement_ns": 2668, "scaling_ns": 3279251, "solve_ns": 3378120, "total_ns": 42501012, "unscaling_ns": 1748577, "wall_ns": 45513304}, "r1|Combined|factor": {"check_ns": 0, "eta_ns": 0, "factor_wall_ns": 1816836, "import_ns": 273213, "lu_ns": 1529997, "mapping_ns": 0, "operations": 166, "proof_ns": 701172, "raw_wall_ns": 0, "recovery_ns": 0, "refinement_ns": 0, "scaling_ns": 170997, "solve_ns": 0, "total_ns": 2706714, "unscaling_ns": 0, "wall_ns": 3241504}, "r1|Combined|input": {"input_ns": 1464468}, "r1|Combined|replace": {"check_ns": 0, "eta_ns": 68540, "factor_wall_ns": 2607915, "import_ns": 373290, "lu_ns": 2228626, "mapping_ns": 0, "operations": 386, "proof_ns": 2832244, "raw_wall_ns": 0, "recovery_ns": 3177835, "refinement_ns": 0, "scaling_ns": 616180, "solve_ns": 243733, "total_ns": 7940218, "unscaling_ns": 0, "wall_ns": 8008332}, "r1|Combined|solve": {"check_ns": 60742157, "eta_ns": 436209, "factor_wall_ns": 2089697, "import_ns": 322251, "lu_ns": 1677533, "mapping_ns": 131726, "operations": 4696, "proof_ns": 0, "raw_wall_ns": 7117416, "recovery_ns": 6984496, "refinement_ns": 3037, "scaling_ns": 3792994, "solve_ns": 3444896, "total_ns": 87451907, "unscaling_ns": 1745873, "wall_ns": 91012823}, "r1|Selected|factor": {"check_ns": 0, "eta_ns": 0, "factor_wall_ns": 1814873, "import_ns": 259873, "lu_ns": 1541292, "mapping_ns": 0, "operations": 166, "proof_ns": 690206, "raw_wall_ns": 0, "recovery_ns": 0, "refinement_ns": 0, "scaling_ns": 171910, "solve_ns": 0, "total_ns": 2693796, "unscaling_ns": 0, "wall_ns": 3206832}, "r1|Selected|input": {"input_ns": 1416655}, "r1|Selected|replace": {"check_ns": 0, "eta_ns": 67919, "factor_wall_ns": 2621790, "import_ns": 374705, "lu_ns": 2240877, "mapping_ns": 0, "operations": 386, "proof_ns": 2786445, "raw_wall_ns": 0, "recovery_ns": 3202959, "refinement_ns": 0, "scaling_ns": 610870, "solve_ns": 241424, "total_ns": 7890888, "unscaling_ns": 0, "wall_ns": 7944866}, "r1|Selected|solve": {"check_ns": 26756788, "eta_ns": 414192, "factor_wall_ns": 2329872, "import_ns": 364004, "lu_ns": 1845093, "mapping_ns": 125009, "operations": 4696, "proof_ns": 0, "raw_wall_ns": 6704194, "recovery_ns": 5455999, "refinement_ns": 3133, "scaling_ns": 3144630, "solve_ns": 3315854, "total_ns": 41445898, "unscaling_ns": 1686356, "wall_ns": 44321833}, "r2|Combined|factor": {"check_ns": 0, "eta_ns": 0, "factor_wall_ns": 1746840, "import_ns": 254416, "lu_ns": 1479001, "mapping_ns": 0, "operations": 166, "proof_ns": 682905, "raw_wall_ns": 0, "recovery_ns": 0, "refinement_ns": 0, "scaling_ns": 172873, "solve_ns": 0, "total_ns": 2619239, "unscaling_ns": 0, "wall_ns": 3124129}, "r2|Combined|input": {"input_ns": 1439698}, "r2|Combined|replace": {"check_ns": 0, "eta_ns": 72588, "factor_wall_ns": 2585877, "import_ns": 374918, "lu_ns": 2204793, "mapping_ns": 0, "operations": 386, "proof_ns": 2803547, "raw_wall_ns": 0, "recovery_ns": 3190497, "refinement_ns": 0, "scaling_ns": 620000, "solve_ns": 239253, "total_ns": 7921468, "unscaling_ns": 0, "wall_ns": 7987956}, "r2|Combined|solve": {"check_ns": 59888856, "eta_ns": 426612, "factor_wall_ns": 2005747, "import_ns": 311469, "lu_ns": 1605162, "mapping_ns": 114170, "operations": 4696, "proof_ns": 0, "raw_wall_ns": 7033346, "recovery_ns": 6753063, "refinement_ns": 3629, "scaling_ns": 3724670, "solve_ns": 3410920, "total_ns": 86193073, "unscaling_ns": 1720170, "wall_ns": 89656743}, "r2|Selected|factor": {"check_ns": 0, "eta_ns": 0, "factor_wall_ns": 1787745, "import_ns": 261495, "lu_ns": 1512298, "mapping_ns": 0, "operations": 166, "proof_ns": 694676, "raw_wall_ns": 0, "recovery_ns": 0, "refinement_ns": 0, "scaling_ns": 169464, "solve_ns": 0, "total_ns": 2668842, "unscaling_ns": 0, "wall_ns": 3177758}, "r2|Selected|input": {"input_ns": 1404255}, "r2|Selected|replace": {"check_ns": 0, "eta_ns": 67871, "factor_wall_ns": 2589457, "import_ns": 375335, "lu_ns": 2207627, "mapping_ns": 0, "operations": 386, "proof_ns": 2808250, "raw_wall_ns": 0, "recovery_ns": 3169834, "refinement_ns": 0, "scaling_ns": 608784, "solve_ns": 239213, "total_ns": 7865882, "unscaling_ns": 0, "wall_ns": 7919788}, "r2|Selected|solve": {"check_ns": 26552177, "eta_ns": 412734, "factor_wall_ns": 2278537, "import_ns": 353309, "lu_ns": 1803530, "mapping_ns": 108915, "operations": 4696, "proof_ns": 0, "raw_wall_ns": 6690790, "recovery_ns": 5318716, "refinement_ns": 3292, "scaling_ns": 3134327, "solve_ns": 3309902, "total_ns": 41093896, "unscaling_ns": 1675915, "wall_ns": 43946457}}
+
+Complete per-source/dependency SHA256 maps and actual metadata are in the
+raw capture and inventory. Sandbox-denied sysctl/host-memory observations are
+retained verbatim as unavailable; toolchain/platform/build remain recorded.
+Actual Git revision is recorded; no source/executable/transcript identity waiver.
+
+STANDARDS REVIEW
+No documented-standard breaches or applicable baseline smells in the six scoped
+files. The reviewer checked tracker/triage conventions, glossary/ADR vocabulary,
+operational/offline/diagnostic measurement boundaries and unavailable metrics.
+All local links and source/history/fixture/predecessor/archive/decoded hashes
+pass. Reinspection of the final full-suite additions confirms 0 hard violations
+and 0 heuristic smells; the pending-suite caveat is resolved.
+
+SPEC REVIEW
+No findings: no missing/partial requirements, scope creep or incorrect
+implementation. This satisfies ticket 43's permitted non-adoption branch,
+preserving the selected policy and concrete predecessor blocker, validating the
+retained lifecycle, and supplying the exact empty integration-difference inventory
+and ticket-44/45 replay handoff. Independently reran the full lifecycle evaluator
+against the archived capture's identical decoded bytes; every stable audit field
+matches the inventory, including actual-basis reconstruction, directional proofs,
+mappings, rollback/continuation, bounds and combined work. Current source/history
+hashes, archive digests, fixture counts, predecessor identity and executable
+equality with ticket 42 pass.
+
+Review method: two independent fresh-context agents, Standards and Spec axes.
+Fixed point: 6e57149728a5e696380696f1f88baf32cd80b515; scoped staged precommit
+review, no implementation commits since fixed point. Unrelated user work excluded.
+Diff command: git diff --cached 6e57149728a5e696380696f1f88baf32cd80b515 --
+ .scratch/sparse-milp-solver/issues/43-validate-the-selected-policy-through-basis-changes.md
+ docs/selected-policy-basis-lifecycle.md 'docs/benchmarks/selected-lifecycle*'
+Final review totals: Standards 0 findings; Spec 0 findings.
