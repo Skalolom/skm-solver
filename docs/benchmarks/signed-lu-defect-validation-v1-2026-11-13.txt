@@ -1,0 +1,111 @@
+Ticket 46 — sparse-lu-defect-componentwise-v1 — 2026-11-13
+Task-start/review base: 494278c79cd15ad8dd8af1407cb73deef8417106
+Branch: integrate/ticket-06-reliability
+Scope: bounded Python binary64 research proof, supplied-bit replay, independent
+rational proof/point evaluator, report, evidence and ticket. No operational
+Rust, dependency, parent-specification or ADR changes.
+
+Verdict: distinct candidate suitable for ticket 47's independent challenge.
+Research union: combined-comparison-rounded-energy-ordered-lu-defect-v1.
+Operational selection: combined-comparison-rounded-v1, additions/losses 0/0.
+Retain provisional faer and experimental eta cap 8. General LP planning blocked;
+no readiness, changing-basis integration, domain narrowing or adopted revision.
+
+VALIDATION COMMANDS AND OBSERVED RESULTS
+cargo check --locked: PASS; pre-existing unused Infeasible warning.
+cargo build --locked --release: PASS; same pre-existing warning.
+cargo fmt --check: PASS.
+cargo clippy --locked --all-targets: PASS; same pre-existing warning.
+cargo test --locked: PASS, 113 tests, 20.05 s.
+
+python3 -B scripts/run_signed_lu_defect.py docs/benchmarks/signed-lu-defect-v1-2026-11-13.jsonl.xz
+PASS, all 2,908 records: 425 actual round-1 sessions / 2,906 original requests
+plus two inaccurate-small-residual controls. No regenerated family, numerical
+answer, correction, exact operational arithmetic, inverse or unit-RHS probing.
+The input authority is ticket 45's pinned immutable ticket-41 archive.
+
+python3 -B scripts/evaluate_signed_lu_defect.py docs/benchmarks/signed-lu-defect-v1-2026-11-13.jsonl.xz
+PASS, 99.466202541 s offline (including proposal replay and reference work).
+All 2,908 complete proposals reproduced; all 2,514 completed bound vectors
+independently valid; 2,047 supported accurate candidates, 0 inaccurate support,
+0 invalid bounds, 0 indeterminate references. Exact supplied-bit LU-defect and triangular
+inequalities, both mappings, componentwise enclosures, forward/backward bounds
+and separate original-system rational point references. Strict deterministic
+replay of complete proof/refusal/work records is a separate reproducibility
+check; it never supplies truth for exact proof/point validation.
+
+python3 -B scripts/evaluate_signed_lu_defect.py docs/benchmarks/signed-lu-defect-v1-2026-11-13.jsonl.xz --controls
+PASS, 40 probes, both directions, zero undetected corruption. False
+factor/defect/order/weights/image/action/contraction/error bounds/normalizations
+and altered resource ceilings fail independent inequalities. Complete-operation
+term exhaustion at 0/100/10000 refuses within the allowance; tighter forward
+and zero backward decline, invalid zero forward refuses. Final-source check
+controls rerun is recorded below.
+
+python3 -B scripts/run_signed_lu_defect.py /private/tmp/signed-lu-defect-repeat-final.xz
+PASS. Independent repeat metadata equal, all 2,908 complete records exactly
+equal after removing only elapsed_ns. Stable record digest (JSON sort_keys):
+9c042cfd51fd36e0d075b1e798c1e7e20a81bae75178a1d3533ca979b0ce2fbd
+No arithmetic, factors, bound, work counter or failure field is normalized.
+
+All 100 ticket-45 source identities preserved. All 101 current source hashes
+match final capture. The locked-release executable remains identical to ticket
+45: 42fabb8209cc9f1f0374715592f2334ff3a23cc133e6fc76bcc6c2122e149fcb.
+Historical signed-Schulz/block32/connected-interval/energy/ordering evidence is
+unchanged; the pinned predecessor inventory retains those unsuccessful paths.
+
+FULL EXISTING PYTHON SUITE
+Source of lifecycle input:
+ docs/benchmarks/selected-lifecycle-v1-2026-11-13.txt.xz
+Decoded byte-for-byte to /private/tmp/signed-lu-defect-lifecycle.txt.
+ADOPTED_EVIDENCE=/private/tmp/signed-lu-defect-lifecycle.txt python3 -B -m unittest discover -s scripts -v
+PASS, 138 total / 65 passed / 73 explicit skips / 0 failures, 249.031 s.
+All applicable frozen-policy, ordering/equilibration and adopted-lifecycle
+regressions execute. Historical source/capture-dependent tests retain
+their explicit skips, not weakened source guards or regenerated authority.
+No full/eta historical rebenchmark is needed for this research-only proof.
+
+INDEPENDENT TWO-AXIS REVIEW
+The implement skill requests code-review; that skill explicitly requires two
+fresh-context review agents. Used starting HEAD as the fixed point for this
+implementation and reviewed only task paths, excluding unrelated user staging.
+No task commit yet at review. Scoped staged equivalent of review diff:
+ git diff --cached 494278c79cd15ad8dd8af1407cb73deef8417106 --
+ scripts/signed_lu_defect.py scripts/run_signed_lu_defect.py
+ scripts/evaluate_signed_lu_defect.py docs/signed-lu-defect-certification.md
+ .scratch/sparse-milp-solver/issues/46-evaluate-a-broader-signed-certification-approach.md
+ docs/benchmarks/signed-lu-defect-v1-2026-11-13.jsonl.xz
+
+Standards: No findings. Hard violations: none against AGENTS.md, domain
+vocabulary, issue conventions or cited ADRs. Research scope preserves adopted
+sparse revised simplex direction/operational policy. No actionable heuristic
+smell. Mathematical names match theorem; exact validation remains separate.
+Arithmetic, directional permutation mappings, contraction and normalization
+appear sound. The parent covers the full exact replay.
+
+Spec: 0 findings: no missing/partial requirements, scope creep or incorrect
+behavior in scoped changes. Theorem, mappings, original-coordinate bounds,
+limits/confidence, complete round-1 selection, independent exact validation and
+complete-operation budgets checked. Standalone losses and union preservation
+remain explicit; blocked planning/adoption boundary preserved. Reviewer also
+ran all 40 probes successfully.
+
+Follow-up review of strict deterministic replay delta: Standards 0 new findings;
+Spec 0 new findings. It checks counter/refusal reproducibility independently of
+the rational proof/point authority; round/warmup assertions and proposal count
+strengthen the evidence contract. Final inventory/link/whitespace checks below.
+
+FINAL INTEGRITY AND PUBLICATION
+Final-source --controls: PASS, all 40 probes, zero undetected corruption.
+Research union: 789 additions over energy/ordering; 1,159 over operational
+baseline; 0 union losses. Standalone declines 232 predecessor successes.
+Failures include 128 contraction / 16 fill / 4 invalid-limit / 246 absent-candidate
+refusals. Every declined/failed record and full prior evidence remains explicit.
+New inventory: 4 artifact pins match actual files. All 94 historical artifact
+pins and 100 predecessor source identities remain unchanged. All 101 current
+source hashes match the capture; executable remains identical to ticket 45.
+Final metadata/complete records reproduce exactly except elapsed_ns.
+All 8 local publication/ticket links and scoped whitespace checks pass.
+Only nine task files are committed; pre-existing staged/untracked user work
+is preserved. Full Rust/Python suites passed; no operational adoption occurred.
+Review totals: Standards 0 findings; Spec 0 findings.
