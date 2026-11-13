@@ -1,0 +1,152 @@
+Ticket 44 — frozen-policy-challenge-non-adoption-v1 — 2026-11-13
+Task-start/review base: 19303d3b6fee4cc25b9324cb8d1fcf6ff260e9ac
+Current branch: integrate/ticket-06-reliability
+Selected target: retained combined-comparison-rounded-v1, explicit opt-in.
+Exact frozen binary: 42fabb8209cc9f1f0374715592f2334ff3a23cc133e6fc76bcc6c2122e149fcb
+No Rust/dependency/historical-fixture/parent-spec/ADR changes.
+No adopted successor. Operational additions/losses: 0/0. Planning blocked.
+
+COMPLETED REPRODUCTION
+python3 -B scripts/run_ordering_equilibration.py /private/tmp/skm-ticket44-ordering.txt
+PASS: cargo build --locked --release; sequential numerical child exit 0;
+one warm-up and two measured rounds; full source/executable/lock/dependency/
+platform/environment/replay provenance. Frozen binary hash matches ticket 42.
+python3 -B scripts/evaluate_frozen_policy_challenge.py /private/tmp/skm-ticket44-ordering.txt --inventory
+PASS: explicit offline inventory publication after provenance/full replay audit.
+python3 -B scripts/evaluate_frozen_policy_challenge.py /private/tmp/skm-ticket44-ordering.txt
+PASS: complete evidence, exact handoff reconstruction, all initialized proofs,
+supplied-bit points, returned bounds, energy certificates and proof mappings.
+References do not use numerical LU, generating vectors or proposed factors.
+Additional reference: 144 decisive cases across directions, RHSs, budgets and
+rounds. Graded n256/n512: 72 accurate / 24 inaccurate candidates, all declined.
+Natural width-3 n128: 48 rigorous accurate enclosures, research support only;
+retained baseline refuses initialization with zero numerical work.
+Evaluator elapsed 100.508146250 s, including repeated full inventory checks;
+separate blocker reference 1.086242625 s. These are offline observations.
+python3 -B scripts/run_foundation_benchmark.py /private/tmp/skm-ticket44-lifecycle.txt --adopted-lifecycle
+PASS: locked-release numerical child exit 0, started after ordering child ended.
+python3 -B scripts/evaluate_adopted_lifecycle.py /private/tmp/skm-ticket44-lifecycle.txt
+PASS: exact nominal/whole-box/intermediate enclosures, original-coordinate
+transpose mappings, confidence statuses, failed-request continuation, strict/
+rounded transformations, raw/correction/refactorization/checking budgets.
+Offline evaluator elapsed 23.061213292 s.
+
+COMPLETE COUNTS
+1,275 initializations: 621 Accepted, 654 NumericalFailure; no session after refusal.
+30 accepted initializations return no answers; both direction proofs checked.
+8,718 requests, plus two inaccurate-small-residual controls. Per round:
+  operational: 1,120 Accepted, 118 NumericalFailure, 1,668 Unavailable.
+  retained 2,698: 928 supported accurate; 1,349 accurate diagnostic declines;
+    175 inaccurate diagnostic declines; 80 absent candidate/representable point;
+    38 absent candidate/out-of-range exact point; 128 exactly singular.
+  additional 208: 192 supported accurate, 16 accurate diagnostic declines.
+  no inaccurate supported answers, invalid bounds or indeterminate references.
+  36 approximately impossible out-of-range points; 2 unresolved at given limit.
+All 2,906 nominal ordering declarations per round: Unknown/Unavailable.
+Research statuses preserve Unsupported domains versus completed Rejected bounds.
+Energy/ordered research union: +370/-0 versus baseline, +0/-0 versus ticket 40,
+and +66/-760 versus historical connected-interval research union, per round.
+All historical identities, actual-input counterexamples and failure strings retained.
+
+Fresh lifecycle Combined per round: factor 160 Accepted / 6 failures;
+replacement 376 Accepted / 10 failures; solve 3,454 Accepted / 1,170 failures /
+72 Unavailable. Confidence: 1,806 Supported / 2,542 Unavailable / 268 Invalid /
+80 Unsupported. Selected denotes the older non-rounded-primary comparison mode,
+not the selected combined policy. Its complete counts and classifications are
+preserved separately in lifecycle reference output and the evidence manifest.
+
+RESOURCE AND IDENTITY AUDIT
+Initialization: zero raw solves, <=1 LU; <=2 orderings, <=132 comparison checks,
+<=128 passes. No per-request initialization search. Requests share <=3
+corrections, <=1 fresh attempt and <=budget+4<=7 raw solves. Separate diagnostic
+branch only after zero-work initialization refusal, <=budget+2<=5 raw solves.
+Operational exhaustive probing excluded. Failed work remains charged.
+Source inspection: checked ordering work/fill/storage reservations precede
+proposal scans/allocations; each unsuccessful proposal consumes its reservation.
+Exact whole-box validation has no operational numerical solves.
+Full finite work/storage derivations and unavailable backend metrics are in report.
+Stored original/scaled sparse maxima 35,072 / 25,120 bytes, nnz 1,378, eta zero.
+Additional proof payload O(n+m), no isolated capacity measurement. Research
+supplied nnz/proposal fill <=1,534, reservation <=289,172, heap ceiling <=458,560.
+Backend fill/storage, allocator metadata and pure serialization unavailable.
+Numerical process observations (wait4 exact child):
+  ordering 1,788,310,042 ns, 9,928,704 peak RSS bytes, exit 0.
+  lifecycle 2,087,360,125 ns, 13,434,880 peak RSS bytes, exit 0.
+RSS includes backend/recorder/temporaries; offline tests/references overlapped.
+Complete phase costs, provenance commands (including unavailable combined sysctl),
+compiler/environment/dependency identity and process observations stay in captures.
+No whole-solver competitiveness claim.
+
+CONFIRMED SEAM AND FOCUSED VALIDATION
+User confirmed: use the existing supplied-bit certificate/readiness/evidence seam.
+New reference tracer: initial failing import, then hand-worked normal/transpose
+points and invalid path/grading/direction regressions pass.
+Full original graded corpus initially rejected a natural-order path assumption;
+the corrected OFFLINE reference reconstructs independent row/column order from
+actual coefficients and verifies exact original equations. No frozen operational
+source, input or algorithm was repaired. No failed evidence is promoted to support.
+python3 -B -m unittest discover -s scripts -p test_frozen_policy_challenge.py -v
+PASS: 6 tests, 40.436 s; altered bits/inventory, false readiness, false blocker
+support/candidate and hand-worked mappings are checked without transcript guards.
+ADOPTED_EVIDENCE=/private/tmp/skm-ticket44-lifecycle.txt python3 -B -m unittest discover -s scripts -p test_adopted_lifecycle.py -v
+PASS: 7 tests, 115.265 s; bounds/boxes/mappings, completeness, provenance and budgets.
+cargo check --locked: PASS (during implementation and after reference changes).
+cargo test --locked test_bounded_basis_: PASS, 11 tests.
+cargo test --locked: PASS, 113 tests, 18.76 s.
+cargo fmt --check: PASS.
+cargo clippy --all-targets --locked: PASS; pre-existing unused Infeasible warning.
+
+HISTORICAL EVIDENCE LIMITATION
+An optional full-suite run enabled DEPENDENCY_EVIDENCE against ticket 40's archive.
+Its integrity guard correctly rejects changed source scripts/run_foundation_benchmark.py:
+ticket 41 had extended that recorder before this task. The archive remains intact;
+this task does not waive its source identity or regenerate the historical fixture.
+The current frozen ticket-41 checker verifies all retained ticket-40 non-timing
+records, energy mathematics and budgets. Historical ticket-40 evidence tests stay
+explicitly skipped in the final current-source suite; current ordering and
+adopted-lifecycle regressions execute without skips. Final suite results follow.
+Optional historical-enabled run: 138 total, 69 passed, 2 source-identity failures,
+67 skipped, 334.617 s. Both failures name the preexisting recorder source mismatch;
+all four additional historical corruption/mathematics/budget tests passed.
+
+
+INDEPENDENT CODE REVIEW
+Fixed point: 19303d3b6fee4cc25b9324cb8d1fcf6ff260e9ac; no task commits at review.
+Method: independent fresh-context Standards and Spec agents, as code-review skill
+requires. Scoped staged diff excludes all preexisting staged/untracked user work.
+Diff: git diff --cached 19303d3b6fee4cc25b9324cb8d1fcf6ff260e9ac --
+ .scratch/sparse-milp-solver/issues/44-independently-challenge-the-frozen-policy.md
+ scripts/evaluate_frozen_policy_challenge.py scripts/test_frozen_policy_challenge.py
+ docs/frozen-policy-independent-challenge.md 'docs/benchmarks/frozen-policy-challenge*'
+
+Standards: No hard documented-standard violations or material code smells.
+The offline evaluator preserves frozen identity and explicit exact references;
+regressions use the confirmed seam. No ADR conflicts. One reproduction-command
+note was corrected: removed incompatible historical DEPENDENCY_EVIDENCE assignment
+and explained the preserved source mismatch. Reviewer verified closure.
+Residual Standards findings: 0.
+
+Spec: No findings. Non-adoption branch is satisfied without speculative corpus,
+runtime changes or planning permission. Reviewer independently verified four
+compressed/decoded capture hashes, challenger sources and inventory hash, full
+425-configuration/8,718-request handoff, all 621 successful initialized proofs,
+654 refusals and all 144 decisive blocker references. Both graded inverse mappings,
+generic supplied-bit checking, complete classifications, confidence separation
+and resource/corruption regressions match scope. Historical ticket-40 recorder
+identity incompatibility remains a preexisting explicit limitation.
+Residual Spec findings: 0.
+
+
+FINAL VALIDATION
+ADOPTED_EVIDENCE=/private/tmp/skm-ticket44-lifecycle.txt python3 -B -m unittest discover -s scripts -v
+PASS: 138 total, 65 passed, 73 explicitly skipped historical-capture tests,
+0 failures, 175.444 s. All six new challenge, all seven ticket-41 ordering and
+all seven adopted-lifecycle evidence regressions run without skips.
+The earlier historical-enabled run also passed the four ticket-40 independent
+corruption, mathematical-invalidity, false-bound and work/fill/storage/raw/
+correction/refactorization budget tests; only its two current-source identity
+checks fail for the preserved pre-ticket41 recorder source.
+Final capture compressed/decoded hashes, challenger sources, inventory digest,
+actual target executable hash, report/ticket links and scoped diff checks: PASS.
+All earlier operational/historical source and actual-input identities are unchanged.
+Final review totals: Standards 0 residual findings; Spec 0 findings.
