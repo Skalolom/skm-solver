@@ -27,6 +27,7 @@ def capture(command):
 
 def main(output, variant="foundation"):
     study, flag = {
+        "dependency-controlled": ("dependency-controlled-v1", "--basis-dependency-controlled-probe"),
         "connected-signed": ("connected-signed-v1", "--basis-connected-signed-probe"),
         "sparse-signed": ("sparse-signed-v1", "--basis-sparse-signed-probe"),
         "gate": ("planning-gate-v1", "--planning-gate-study"),
@@ -70,7 +71,7 @@ def main(output, variant="foundation"):
         "commands": [capture(command) for command in commands],
         "binary_sha256": hashlib.sha256(binary.read_bytes()).hexdigest(),
     }
-    if variant == "gate":
+    if variant in {"gate", "dependency-controlled"}:
         metadata["dependency_packages"] = sorted(
             ({key: package[key] for key in ["name", "version", "source"]}
              for package in json.loads(cargo.stdout)["packages"]),
@@ -83,6 +84,12 @@ def main(output, variant="foundation"):
         "scripts/evaluate_basis_reliability.py", "scripts/evaluate_conditioning.py",
         "scripts/evaluate_subnormal.py", "scripts/evaluate_strong_recovery.py", "scripts/evaluate_online_accuracy.py", "scripts/evaluate_lifecycle.py",
         "scripts/evaluate_conditioning_challenge.py", "scripts/test_conditioning_challenge.py"]]
+    replay = None
+    if variant == "dependency-controlled":
+        replay = pathlib.Path(os.environ["DEPENDENCY_REPLAY"])
+        metadata["replay_sha256"] = hashlib.sha256(replay.read_bytes()).hexdigest()
+        metadata["retained_archive_sha256"] = hashlib.sha256((ROOT / "docs/benchmarks/connected-signed-v1-2026-11-12.txt.xz").read_bytes()).hexdigest()
+        sources.extend(sorted(ROOT.joinpath("scripts").glob("*.py")))
     if variant == "connected-signed":
         sources.extend(ROOT / name for name in ["scripts/evaluate_connected_signed.py", "scripts/test_connected_signed.py", "scripts/evaluate_declined_references.py", "docs/benchmarks/connected-signed-fixtures-v1.json"])
         sources.extend(ROOT / ("scripts/"+name) for name in ["evaluate_revised_lifecycle.py", "evaluate_adopted_lifecycle.py", "evaluate_acceptance_challenge.py", "evaluate_fresh_acceptance.py", "evaluate_tiny_rhs.py", "evaluate_readiness.py"])
@@ -130,8 +137,9 @@ def main(output, variant="foundation"):
             print("HOST_MEMORY_BEFORE " + json.dumps(capture(["vm_stat"]), sort_keys=True), file=log)
         log.flush()
         start = time.perf_counter_ns()
-        process = subprocess.Popen([str(binary), flag], cwd=ROOT,
-                                   stdout=log, stderr=errors)
+        with (replay.open("r") if replay else open(os.devnull)) as input_file:
+            process = subprocess.Popen([str(binary), flag], cwd=ROOT,
+                                       stdin=input_file, stdout=log, stderr=errors)
         if hasattr(os, "wait4"):
             _, status, usage = os.wait4(process.pid, 0)
             process.returncode = os.waitstatus_to_exitcode(status)

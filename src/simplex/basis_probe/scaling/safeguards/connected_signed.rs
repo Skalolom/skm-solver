@@ -1,5 +1,8 @@
 //! connected-interval-lu-v1: sparse signed elimination as a sufficient proof.
 //! No inverse, numerical candidate generation, unit RHS probes or component cap.
+#[path = "dependency_controlled.rs"]
+pub(crate) mod dependency_controlled;
+
 use super::online_study::{div_up, finite};
 use super::*;
 

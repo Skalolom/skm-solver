@@ -143,6 +143,129 @@ impl SimplexSolver {
 #[cfg(test)]
 mod tests {
     #[test]
+    fn test_energy_certification_charges_invalid_vector_validation() {
+        use basis_probe::Direction;
+        use basis_probe::scaling::safeguards::connected_signed::dependency_controlled::{
+            Work, certify,
+        };
+        let input = crate::readiness_probe::equations(&array![[2., 0.], [0., 1.]])
+            .input()
+            .unwrap();
+        let mut work = Work::default();
+        assert!(
+            certify(
+                &input,
+                &array![1., f64::NAN],
+                &array![1., 1.],
+                Direction::Normal,
+                (1e-10, 1e-12),
+                &mut work
+            )
+            .is_err()
+        );
+        assert!(work.terms > 0 && work.terms <= work.term_limit);
+        assert_eq!(work.fill, 0);
+        assert_eq!(work.heap_peak, 0);
+    }
+
+    #[test]
+    fn test_energy_certification_preserves_supplied_direction_and_tight_limits() {
+        use basis_probe::Direction;
+        use basis_probe::scaling::safeguards::connected_signed::dependency_controlled::{
+            Work, certify,
+        };
+        let input = crate::readiness_probe::equations(&array![[2., 1.], [-1., 1.]])
+            .input()
+            .unwrap();
+        // Hand-checked exact solution is [1,2], with unequal positive diagonals.
+        for (direction, rhs) in [
+            (Direction::Normal, array![4., 1.]),
+            (Direction::Transpose, array![0., 3.]),
+        ] {
+            let mut work = Work::default();
+            assert!(
+                certify(
+                    &input,
+                    &rhs,
+                    &array![1., 2.],
+                    direction,
+                    (1e-10, 1e-12),
+                    &mut work
+                )
+                .unwrap()
+                .supported
+            );
+            assert_eq!(work.alpha, 1.);
+            assert!(work.terms <= work.term_limit && work.heap_peak <= work.heap_limit);
+            assert!(
+                !certify(
+                    &input,
+                    &rhs,
+                    &array![1.000001, 2.],
+                    direction,
+                    (1e-10, 1e-12),
+                    &mut work
+                )
+                .unwrap()
+                .supported
+            );
+            let thirds = crate::readiness_probe::equations(&array![[3.]])
+                .input()
+                .unwrap();
+            assert!(
+                !certify(
+                    &thirds,
+                    &array![1.],
+                    &array![1. / 3.],
+                    direction,
+                    (0., 0.),
+                    &mut work
+                )
+                .unwrap()
+                .supported
+            );
+            assert!(
+                certify(
+                    &input,
+                    &array![0., 0.],
+                    &array![0., 0.],
+                    direction,
+                    (0., 0.),
+                    &mut work
+                )
+                .unwrap()
+                .supported
+            );
+        }
+    }
+
+    #[test]
+    fn test_energy_certification_refuses_nonpositive_margin_and_keeps_failed_work() {
+        use basis_probe::Direction;
+        use basis_probe::scaling::safeguards::connected_signed::dependency_controlled::{
+            Work, certify,
+        };
+        // Nonsingular, but the symmetric part cannot prove an energy bound.
+        let input = crate::readiness_probe::equations(&array![[0.125, 1.], [-2., 0.125]])
+            .input()
+            .unwrap();
+        let mut work = Work::default();
+        assert!(
+            certify(
+                &input,
+                &array![1., 1.],
+                &array![1., 1.],
+                Direction::Normal,
+                (1e-10, 1e-12),
+                &mut work
+            )
+            .is_err()
+        );
+        assert!(!work.complete && work.terms > 0 && work.fill == 4);
+        assert!(work.terms <= work.term_limit && work.heap_peak <= work.heap_limit);
+    }
+
+    #[test]
     fn test_connected_signed_fresh_request_zero_tight_and_inaccurate_controls() {
         use basis_probe::Direction;
         use basis_probe::scaling::safeguards::connected_signed::{Work, certify};

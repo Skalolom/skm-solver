@@ -1,0 +1,556 @@
+{
+  "history_sha256": {
+    "docs/benchmarks/connected-challenge-inventory-v1.json": "1d4654a56ae28620278cef9d51821f31895c1edb0342588685d325ed62d5109b",
+    "docs/benchmarks/connected-signed-fixtures-v1.json": "83343de87911067a76bd18ec96f8c037e328e9d93428f8ffa12b52e0ff573074",
+    "docs/benchmarks/connected-signed-v1-2026-11-12.txt.xz": "681746363f708fcfabc704bad9e5b727f6c012be52ffa59f1fb90ed8110eb911",
+    "docs/benchmarks/planning-gate-fixtures-v1.json": "e18b39eedfe05c96c2d7899a981a09890048fcd45665d50305649a836cd314ee",
+    "docs/benchmarks/signed-accuracy-v1-2026-11-11.txt.gz": "16e5149f0caa2b86e1893db852dcc26a9aa9a0c01fb27c5901165c6c9da063e9",
+    "docs/benchmarks/sparse-signed-v1-2026-11-12.txt.gz": "cd7920084130e1345521e275d1c7d26ba65dacde94c93e79d5fbe97acf052230",
+    "docs/bounded-signed-accuracy.md": "59c2c04cf4fb9fb047904f813b0c51b08c7ea8d5b19af94c341e22fc2f1c298a",
+    "docs/connected-signed-accuracy.md": "1781f4b6cc4bf509667c63626f49641dfa99aa3c69efc9bc7d314123c0f8952f",
+    "docs/connected-signed-planning-gate.md": "b6b93378ba583961e6b21b8fcd649d1f85dba707926ddffce1949e3f8b8ab07f",
+    "docs/sparse-signed-accuracy.md": "cc129b517929391591164ca6ff7154f7523c6da2230b6505dffeab75f80fdfac"
+  },
+  "metadata": {
+    "binary_sha256": "e0a65cc7462b64574df7fbc96255445ec793adaf7ad479bf145ca7d16122a01c",
+    "build_command": "cargo build --locked --release",
+    "commands": [
+      {
+        "command": [
+          "rustc",
+          "--version",
+          "--verbose"
+        ],
+        "exit": 0,
+        "stderr": "",
+        "stdout": "rustc 1.99.1 (58cf8f9c3 2026-10-13)\nbinary: rustc\ncommit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67\ncommit-date: 2026-10-13\nhost: aarch64-apple-darwin\nrelease: 1.99.1\nLLVM version: 23.1.1"
+      },
+      {
+        "command": [
+          "cargo",
+          "--version"
+        ],
+        "exit": 0,
+        "stderr": "",
+        "stdout": "cargo 1.99.1 (5f94df478 2026-08-27)"
+      },
+      {
+        "command": [
+          "git",
+          "rev-parse",
+          "HEAD"
+        ],
+        "exit": 0,
+        "stderr": "",
+        "stdout": "ca79973cb12735f61221341980033dc8eb9cb5d1"
+      },
+      {
+        "command": [
+          "sw_vers"
+        ],
+        "exit": 0,
+        "stderr": "",
+        "stdout": "ProductName:\t\tmacOS\nProductVersion:\t\t26.6.2\nBuildVersion:\t\t25G83"
+      },
+      {
+        "command": [
+          "sysctl",
+          "-n",
+          "machdep.cpu.brand_string",
+          "hw.ncpu",
+          "hw.memsize"
+        ],
+        "exit": 1,
+        "stderr": "sysctl: sysctl fmt -1 1024 1: Operation not permitted",
+        "stdout": ""
+      }
+    ],
+    "dependency_packages": [
+      {
+        "name": "autocfg",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "1.5.0"
+      },
+      {
+        "name": "bitflags",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "2.13.2"
+      },
+      {
+        "name": "bytemuck",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "1.25.2"
+      },
+      {
+        "name": "bytemuck_derive",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "1.12.1"
+      },
+      {
+        "name": "byteorder",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "1.5.0"
+      },
+      {
+        "name": "cfg-if",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "1.0.5"
+      },
+      {
+        "name": "crunchy",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "0.2.4"
+      },
+      {
+        "name": "defer",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "0.2.1"
+      },
+      {
+        "name": "dyn-stack",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "0.13.2"
+      },
+      {
+        "name": "dyn-stack-macros",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "0.1.3"
+      },
+      {
+        "name": "enum-as-inner",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "0.6.1"
+      },
+      {
+        "name": "equator",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "0.2.2"
+      },
+      {
+        "name": "equator",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "0.6.0"
+      },
+      {
+        "name": "equator-macro",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "0.2.1"
+      },
+      {
+        "name": "equator-macro",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "0.6.0"
+      },
+      {
+        "name": "faer",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "0.24.4"
+      },
+      {
+        "name": "faer-traits",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "0.24.0"
+      },
+      {
+        "name": "gemm",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "0.19.0"
+      },
+      {
+        "name": "gemm-c32",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "0.19.0"
+      },
+      {
+        "name": "gemm-c64",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "0.19.0"
+      },
+      {
+        "name": "gemm-common",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "0.19.0"
+      },
+      {
+        "name": "gemm-f16",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "0.19.0"
+      },
+      {
+        "name": "gemm-f32",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "0.19.0"
+      },
+      {
+        "name": "gemm-f64",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "0.19.0"
+      },
+      {
+        "name": "generativity",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "1.2.1"
+      },
+      {
+        "name": "half",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "2.7.1"
+      },
+      {
+        "name": "heck",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "0.5.0"
+      },
+      {
+        "name": "hermit-abi",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "0.5.3"
+      },
+      {
+        "name": "interpol",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "0.2.1"
+      },
+      {
+        "name": "libc",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "0.2.191"
+      },
+      {
+        "name": "libm",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "0.2.16"
+      },
+      {
+        "name": "matrixmultiply",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "0.3.10"
+      },
+      {
+        "name": "nano-gemm",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "0.2.2"
+      },
+      {
+        "name": "nano-gemm-c32",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "0.2.1"
+      },
+      {
+        "name": "nano-gemm-c64",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "0.2.1"
+      },
+      {
+        "name": "nano-gemm-codegen",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "0.2.1"
+      },
+      {
+        "name": "nano-gemm-core",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "0.2.1"
+      },
+      {
+        "name": "nano-gemm-f32",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "0.2.1"
+      },
+      {
+        "name": "nano-gemm-f64",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "0.2.1"
+      },
+      {
+        "name": "ndarray",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "0.16.1"
+      },
+      {
+        "name": "num-complex",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "0.4.6"
+      },
+      {
+        "name": "num-integer",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "0.1.46"
+      },
+      {
+        "name": "num-traits",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "0.2.19"
+      },
+      {
+        "name": "num_cpus",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "1.17.0"
+      },
+      {
+        "name": "once_cell",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "1.21.4"
+      },
+      {
+        "name": "paste",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "1.0.15"
+      },
+      {
+        "name": "portable-atomic",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "1.13.1"
+      },
+      {
+        "name": "portable-atomic-util",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "0.2.6"
+      },
+      {
+        "name": "private-gemm-x86",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "0.1.22"
+      },
+      {
+        "name": "proc-macro2",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "1.0.107"
+      },
+      {
+        "name": "pulp",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "0.22.3"
+      },
+      {
+        "name": "pulp-wasm-simd-flag",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "0.1.1"
+      },
+      {
+        "name": "qd",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "0.8.0"
+      },
+      {
+        "name": "quote",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "1.0.47"
+      },
+      {
+        "name": "raw-cpuid",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "11.6.0"
+      },
+      {
+        "name": "rawpointer",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "0.2.1"
+      },
+      {
+        "name": "reborrow",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "0.5.5"
+      },
+      {
+        "name": "same-file",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "1.0.6"
+      },
+      {
+        "name": "seq-macro",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "0.3.6"
+      },
+      {
+        "name": "skm-solver",
+        "source": null,
+        "version": "0.1.0"
+      },
+      {
+        "name": "syn",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "1.0.109"
+      },
+      {
+        "name": "syn",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "2.0.119"
+      },
+      {
+        "name": "syn",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "3.0.9"
+      },
+      {
+        "name": "sysctl",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "0.6.0"
+      },
+      {
+        "name": "thiserror",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "1.0.69"
+      },
+      {
+        "name": "thiserror-impl",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "1.0.69"
+      },
+      {
+        "name": "unicode-ident",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "1.0.27"
+      },
+      {
+        "name": "version_check",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "0.9.5"
+      },
+      {
+        "name": "walkdir",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "2.5.0"
+      },
+      {
+        "name": "winapi-util",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "0.1.11"
+      },
+      {
+        "name": "windows-link",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "0.2.1"
+      },
+      {
+        "name": "windows-sys",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "0.61.2"
+      },
+      {
+        "name": "zerocopy",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "0.8.63"
+      },
+      {
+        "name": "zerocopy-derive",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "version": "0.8.63"
+      }
+    ],
+    "environment": {
+      "CARGO_BUILD_TARGET": null,
+      "CARGO_ENCODED_RUSTFLAGS": null,
+      "CARGO_PROFILE_RELEASE_CODEGEN_UNITS": null,
+      "CARGO_PROFILE_RELEASE_DEBUG": null,
+      "CARGO_PROFILE_RELEASE_LTO": null,
+      "CARGO_PROFILE_RELEASE_OPT_LEVEL": null,
+      "CARGO_TARGET_DIR": null,
+      "RUSTFLAGS": null
+    },
+    "machine": "arm64",
+    "numerical_threads": 1,
+    "parallelism": "faer::Par::Seq; faer rayon feature disabled",
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "python": "3.14.6",
+    "release_profile": "Cargo default release profile; see retained manifest and explicit environment",
+    "replay_sha256": "f8083a758785685e9d40419a8abbc982ed149111e4580c49795c40e534b24ccc",
+    "retained_archive_sha256": "681746363f708fcfabc704bad9e5b727f6c012be52ffa59f1fb90ed8110eb911",
+    "source_sha256": {
+      "Cargo.lock": "f6ee55b6de3d4b8091df5feba408b23f2698285f35d8712431d11985f0227aeb",
+      "Cargo.toml": "91b2e1cd0781063edcb4b89edda51974cb1884a4eeadf70ec985583ece265078",
+      "scripts/collect_declined_requests.py": "370b01cd4aa8031fbbafa223676481d22f419d360760766bacef74209af77552",
+      "scripts/evaluate_acceptance_challenge.py": "ab56b26fb37a328d75b6ae85944de35a0971a0649a7424acc82d09bbf401bd25",
+      "scripts/evaluate_adopted_lifecycle.py": "68d000fff84f9f55e0e741ae1fd28dd39b0a7a8dd3331cbf0b7954e8eb52d990",
+      "scripts/evaluate_basis_reliability.py": "9ddd65e66091d22478a88f1fa25beda02c4cc8202e8750dae414f7880f4dd16e",
+      "scripts/evaluate_conditioning.py": "f28a629c4d44b52eb64d7648f092b5dd69c714a799584ad88805b319afc7c6f9",
+      "scripts/evaluate_conditioning_challenge.py": "e48d67d9b9a833826e175453e8cc37680bc834b808b2b07a73b4e3a07f5f8f75",
+      "scripts/evaluate_connected_challenge.py": "da9626964d53c41e2af9e61c00ae12d7ab5353a151c2c52b51abda9537358377",
+      "scripts/evaluate_connected_signed.py": "1df3326a508f13ef9e5aa08c703e64a1154ff9eeef0a41714d9375283ef8c7cd",
+      "scripts/evaluate_declined_references.py": "9f99fda99430883c6db909399cd4e1c78faee2bee204b9cc5e453d524f7be654",
+      "scripts/evaluate_dependency_controlled.py": "65f9942db8b904180e7bcb74863e84fa3062771f8a8942b00eec35b4252419b5",
+      "scripts/evaluate_foundation_benchmark.py": "e9198b5229ca11df1e08f08c78b5781299fd74ca72355ae6242ce43e4ab479e1",
+      "scripts/evaluate_fresh_acceptance.py": "044920fc797c66a7be9c780a9c0517e2f407fd3f69a50794998ed0ea682d74b4",
+      "scripts/evaluate_input_uncertainty.py": "df9fb9a09c9286926d4f47a1f528344d609508bd9090af5c06acd4a8a60e1ae6",
+      "scripts/evaluate_lifecycle.py": "db9ce7dfd8f2cd3718562284320133b2313f82ee02b1bdce3415a5aa8528cadf",
+      "scripts/evaluate_online_accuracy.py": "bb8cd87135f9a7c28dcc7e248a35403e38b76d2f65e95507bd3cd6e73e5694bd",
+      "scripts/evaluate_planning_gate.py": "30137dbfd3cad0ecac8a68fa1ebc62ae9242716e0d2b975d8fb5bcd5f3da0224",
+      "scripts/evaluate_planning_readiness.py": "e3137326da11d11fa94e70e0d8369634c8515ec51638f0863229ced951fda779",
+      "scripts/evaluate_readiness.py": "4afc5420e47e0c4f13b2c83bb248428d41857606a1628fbfa659116e8eeff6b5",
+      "scripts/evaluate_revised_lifecycle.py": "cbdf1d2b55ed0ddce13e5eecc2db864ade0783a8ab955b17c8727ccab2284c9f",
+      "scripts/evaluate_signed_accuracy.py": "f29f7660a9e61253a0bef0cbaaa82db54bffc3d6124708d28ac275402eb82787",
+      "scripts/evaluate_signed_challenge.py": "f42fddb5e25e295e5795e41a0b4ef84de76ca9ec0264f70c6d56873dd5c4f226",
+      "scripts/evaluate_sparse_safeguards.py": "b8247a8ae55cd17d487fbf54bba58538c42e366d8ead9aeb65d26d1fe48137ce",
+      "scripts/evaluate_sparse_signed.py": "41bb44deeea9fa7f9db5df9ac6c43edfdf61a96f8f56aa9562b461cf83849072",
+      "scripts/evaluate_strong_recovery.py": "7b008ea082166b5ebfdae17eb4ce40846aa123f43888877d731353d6ae896149",
+      "scripts/evaluate_subnormal.py": "a1c8ed32006bc14a6d8a772d38c66db611e0245b7ad3af2991aac078d4d1604e",
+      "scripts/evaluate_tiny_rhs.py": "477a94895d152088398b386928ace2e8971952aca06280dc252fd6d09c590194",
+      "scripts/evaluate_wider_acceptance.py": "a20c0dd52ad734bfb1b393205b0ef39908d6a77d293a2a5fb2e95d3d05cebf0d",
+      "scripts/evaluate_witness.py": "1e7d115303bf366ea7e1dab3cd668b826e8480d449cc2216d4501dbf3b43e825",
+      "scripts/frozen_wider_policy.py": "a016cd5aa16dace5939280348a0e58b6113456a576f776256d9db7772d882add",
+      "scripts/package_planning_capture.py": "2cd27c630b2e8acb10e3a8091040416649931df203426c407c108982434e6985",
+      "scripts/run_dependency_controlled.py": "90c7afb3a92f954188e0fe6ffb665287762acc165627cf6b1720eae6499077ce",
+      "scripts/run_foundation_benchmark.py": "682d83c1560dc7b3366f621aa8ff0d5c9c881b807ff7e8db816d4050d0dd624e",
+      "scripts/run_wider_acceptance.py": "007b4efc0aa5971044490582ea1bed7189d1b2fc849c68be620ea98186ac08dd",
+      "scripts/test_acceptance_challenge.py": "1320ce6a66bf74cab2d20ea662b36b08e00a538687208a065212944c0e76ad0b",
+      "scripts/test_adopted_lifecycle.py": "15f79be014d435669cb102b30ef79e064194836937dd8047e051c38399ac773d",
+      "scripts/test_conditioning_challenge.py": "39dce75b256414f223242ebbc9700ec9323ff0503ddf12b04a9bd806bd37863f",
+      "scripts/test_connected_challenge.py": "b913fd27173820d9296e2e0edf8074772d4ee76421e1f99cf5c79c07ad4c1109",
+      "scripts/test_connected_signed.py": "6ef35caa7834b05cbdb999a617324e886d93c22be50af6384e60f347806bd8dd",
+      "scripts/test_declined_references.py": "1897d1b5b47bdb28bcc9878dffcf1013e50c38d569197bcadc84b190ec10fd03",
+      "scripts/test_dependency_controlled.py": "9a92cb7270561b81f3e4a869feaadec75652e4e9a475e9b8f6f9fe0d3399c66c",
+      "scripts/test_fresh_acceptance.py": "d8d5398981cf9c7e3016e13e6c2932d0aa61db773af8382ff65931c9ad3c589b",
+      "scripts/test_input_uncertainty.py": "2c1d352be26d8251768d9a882310bee2a5285b769799effbf73df01d42b37a03",
+      "scripts/test_planning_gate.py": "ce95b0542888f260426bff20bcbfa965eeb3c5c258b7110bb86c2a9801fecc6b",
+      "scripts/test_planning_readiness.py": "53842e6fb223929630f39ddcdd2f55dffa583836362d2648f7211c4b38e46ccf",
+      "scripts/test_readiness.py": "487d6558c79320a50a8c18f213e4c909522ee8fdf37c6c70328f0dbbe3cad87b",
+      "scripts/test_revised_lifecycle.py": "aa19353f724b92ae42f18f33d6a167f79f9a120a027b15daffa463a6daa3a956",
+      "scripts/test_signed_accuracy.py": "39f12df7bda09efe6f20d76dd739a989c5c539bc8c8c7810a00294c10812d65d",
+      "scripts/test_signed_challenge.py": "ff3862526a50df994a9c2c401577260af3265ff808523287b46dc07eb2df0e37",
+      "scripts/test_sparse_signed.py": "1fb771a11ef4b61147b149f908bf5e3bc60a1044574db48082c3bf7695ce39a9",
+      "scripts/test_tiny_rhs.py": "702270bbe83594be997fcdfa6143610ec60d2426d6ed25fc736031c7233a8bfa",
+      "scripts/test_wider_acceptance.py": "889c50dd1f48b624185a68a9efa95500108a3daab83ede8260752929b7e2fff6",
+      "scripts/test_witness.py": "3d10f50af01d3b51283f446adcf81694ed0968ea12f88dd0a944aef64b1a0df1",
+      "src/acceptance_challenge.rs": "a09d3f5dbbf9594362d7a3afd2657d485ba1056f1a1191c6311d72afba54e004",
+      "src/adopted_lifecycle_probe.rs": "554d78e654ed6b7b973c066dddbe1a94d55dcf68d1022a8ada68596725c3d2af",
+      "src/conditioning_challenge.rs": "9bec9f46f9da057119b6d5d03f00b6d4e4e51d64e0b52c89f1fb475711292fff",
+      "src/connected_signed_probe.rs": "fe6fada20120437bea60fc423a36ddb01dc464a5fb62b5ef6c6060afe11ecace",
+      "src/dependency_controlled_probe.rs": "6a68528c7c91bf3e158ff701085bb0d821bb95074b18f1ccd276e2c418e34794",
+      "src/foundation_benchmark.rs": "70bacad2dc474e3af39232a8abd9444ab549cb43d3b29c97c118eb55178c82d6",
+      "src/fresh_acceptance_probe.rs": "e793237391093c8d6a0ca5764f6f8f68b4fc1e5e924aa6a3f2168a053d6e2262",
+      "src/input_uncertainty_probe.rs": "bb162e08d82f3f4001acfed9b734f99990f4855da3ff464a20de79bd7e976cb4",
+      "src/lifecycle_probe.rs": "a8c989e7f6f2f7c93868f8381085cf0a567ccfa4dacb2496bcdbd906f4f012f1",
+      "src/main.rs": "cc35c5066861443b271ace62f2340ff369901a744245370082ca31edd81909e5",
+      "src/planning_gate_probe.rs": "fb01c8e67a00fae38b7bf879a6b3cc9d010a40fd94c3b8dba414bb3ced1334ef",
+      "src/planning_readiness_probe.rs": "38a1117dc23142e3198ed29d0f75216e08d80cb63a756336d1b228c5f3dc5b05",
+      "src/readiness_probe.rs": "1e372c93970e1b436234312c4d53d276d3069bc89584d91011e8f2dba7787ec7",
+      "src/reliability_probe.rs": "de20c00783177d9222c3b03f2c4740b8ab0877a0991723a550fb963c89729210",
+      "src/revised_lifecycle_probe.rs": "94a518a9e85844e35dfb2933e1cf6679d2b62a86853de1c95fbd352ea3f61a86",
+      "src/safeguards_probe.rs": "8e2a0ecb0e0bcfd52a3a8d9572771c5a626aabb5634958bead4ed5f5e1e7589e",
+      "src/signed_accuracy_probe.rs": "01f70df0928e7d4a4b85f9f000c917d56f43c56bcd94b08cdd003fa0f04679af",
+      "src/simplex.rs": "e37f1bf343b38f02fa356243afc838e9a029630d58ac779e3cd324778f55e97c",
+      "src/simplex/basis_probe.rs": "baa4dbd84191cf06fc5601f4578caaca82e60caa0d91157fab797abf8888e4a0",
+      "src/simplex/basis_probe/scaling.rs": "5faf9ea21fa403a25f90af40eb71549585c2a304ddb98cd59d24cb863200dd18",
+      "src/simplex/basis_probe/scaling/reliability.rs": "abddabae8e98aaa194dde1fc7b013aa7342640d9e0924d9ee107abf8ea1f727e",
+      "src/simplex/basis_probe/scaling/safeguards.rs": "ee26932561790b936bda345d95c74dade8aae862d95d8ab46bc7552c2f4f12b6",
+      "src/simplex/basis_probe/scaling/safeguards/bounded_basis.rs": "dcc4336fa8b01a10ae5fa14b2848d63aae2cdcbc7b6eadd83fc27f7fb8e1ccc4",
+      "src/simplex/basis_probe/scaling/safeguards/connected_signed.rs": "7d5483edd57434b704a5ade1960d8433483071928b7e782c13baf627c79686fa",
+      "src/simplex/basis_probe/scaling/safeguards/dependency_controlled.rs": "0e9742c7cea46c90858571a13b3496ac356642bb465445c92236cccf5932c032",
+      "src/simplex/basis_probe/scaling/safeguards/fresh_acceptance.rs": "87bb80fae13ffca8d519d5fb2a09bf4ec93fe23fdd6e5f26ca3d56238f68b6bb",
+      "src/simplex/basis_probe/scaling/safeguards/input_uncertainty.rs": "3146e40956ee0b6158a71a9a92c29ecd1dc43552bdba81763a9ea1f8c3a81a49",
+      "src/simplex/basis_probe/scaling/safeguards/online_study.rs": "55ade7cf113f78df98960b5aa5c311a81d606527f00a9160cccfacf00780fc2e",
+      "src/simplex/basis_probe/scaling/safeguards/recovery_study.rs": "7574b8802ba034eb6a3890004a45edada63fd647e4b887ff2974a6a85c5c4c20",
+      "src/simplex/basis_probe/scaling/safeguards/signed_accuracy.rs": "c54dc701058e6c8a89daede3744c2d0c75b464b5609306f0131fc37395755550",
+      "src/simplex/basis_probe/scaling/safeguards/sparse_signed.rs": "889eec56b09dd9cd37f4e43ac4b45ca3a2ff6b9765252dcc84ee885fe9ed053e",
+      "src/simplex/basis_probe/storage.rs": "f1d24fd088158c98c54e1b44ec2ef0f86dbe9548d068381e7c91d05e53d042ee",
+      "src/sparse_probe.rs": "59e33196f46f76bc5c4138b9a3b4cfeb0dbad36a01721af062529cbaa6e2e733",
+      "src/sparse_signed_probe.rs": "37487ce5003ef5c3ba6b1618350f4f2d8fd60d0855ebb03547c82103c766b977",
+      "src/strong_scale_probe.rs": "1787b86ff448164b5de63ffe112685bf1a7ffd48f87830a81bcad687940d750e",
+      "src/tiny_rhs_probe.rs": "15f3eecd22efe8b36a0b64cc4d87811cdd9046ea06f0e19ab1667a3b7f21618b",
+      "src/wider_acceptance_challenge.rs": "e6833974bef66ffe80bf8edb822ff61fe0cf87f653d5b6979e78b7b589fa4daf",
+      "src/witness_probe.rs": "0e30c03cd7033da0a2c9313215900ee3e90e04bf0c7c3243df941b63577a42d5"
+    },
+    "study": "dependency-controlled-v1"
+  },
+  "transcript_sha256": "81c232ad831bae4866245e3236af4d07e35eb9357013d170b4049afe82cd580f",
+  "version": "dependency-controlled-v1"
+}

@@ -1,0 +1,209 @@
+Ticket 40: controlled-dependency sparse fresh-request certification
+Final capture and validation date: 2026-11-13 (initial experiment filenames retain 2026-11-12).
+Task-start fixed point: ca79973cb12735f61221341980033dc8eb9cb5d1.
+Branch: integrate/ticket-06-reliability.
+Selected operational policy: combined-comparison-rounded-v1; unchanged numerical source identity.
+Research checker: sparse-energy-gershgorin-v1.
+Research union: combined-comparison-rounded-energy-v1.
+Verdict: non-adoption as the general sparse policy; bounded research only.
+Retain faer provisionally, experimental eta cap 8, parent specification/ADRs and blocked LP-engine planning.
+
+FINAL CAPTURE AND INDEPENDENT EVALUATION
+python3 -B scripts/run_dependency_controlled.py /private/tmp/ticket40-final.txt: PASS.
+Build: cargo build --locked --release; faer::Par::Seq, no rayon feature.
+One warm-up and two measured rounds, sequential in the exact benchmark child.
+1,275 sessions; 8,718 requests; 2 explicit inaccurate controls.
+python3 -B scripts/evaluate_dependency_controlled.py /private/tmp/ticket40-final.txt --development: PASS.
+Independent exact-rational reference evaluation preceded freezing; no operational exact references.
+All references resolve; zero indeterminate references, inaccurate supported answers or invalid bounds.
+Every energy certificate and every returned baseline componentwise/relative/backward bound checked.
+Historical actual matrix/RHS/scaling bits, candidates, outcomes and unsuccessful-work inventories match.
+All 48 retained natural width-3 n128 requests certified and independently accurate.
+Retained research delta per round: 370 additions, zero losses; operational delta: 0 additions, 0 losses.
+Previous interval research union comparison: 1,232 retained successes, 66 additions, 760 losses.
+Ordinary independently permuted width-3 n128 and additional nonnormal n96 remain accurate Unsupported.
+Per-round exact-outside-f64 points: 38; approximate impossibility proved for 36, unresolved for 2.
+Total captured child wall time: 2.327275500 s; peak process RSS: 11,943,936 bytes.
+Proof maximum copied entries: 1,534; conservative live payload: 61,392 bytes; charged terms: 32,660.
+Backend LU fill/storage and backend-only RSS: unavailable; proof payload is not process RSS.
+Complete phase costs and non-additive timing boundaries are in the report and independent evaluation.
+
+PROVENANCE AND INTEGRITY
+Final executable SHA-256: e0a65cc7462b64574df7fbc96255445ec793adaf7ad479bf145ca7d16122a01c
+Frozen non-timing transcript SHA-256: 81c232ad831bae4866245e3236af4d07e35eb9357013d170b4049afe82cd580f
+All 92 captured source digests and 10 historical digests match.
+Complete locked dependency/toolchain/platform/build environment and executable identity are in the fixture.
+No fixture or historical-policy identity substitution; original unsuccessful policies/evidence preserved.
+Final artifact freeze occurred only after successful independent mathematical evaluation.
+Actual Git revision remains recorded and validated; only its observational value is normalized for source-equivalent replay.
+All source, executable, dependency, build/environment, transcript and history checks remain mandatory.
+
+REGRESSION DEVELOPMENT AND VALIDATION
+Invalid-vector accounting regression: observed FAIL before fix (zero charged work), then PASS.
+Additional baseline-enclosure corruption regression: observed FAIL before fix (false zero bounds passed), then PASS.
+Source-equivalent Git revision regression: observed FAIL before fix, then PASS in final suite; malformed revisions remain rejected.
+cargo check --locked: PASS.
+cargo test --locked test_energy: PASS, all 3 focused Rust tests.
+cargo test --locked: PASS, all 110 Rust tests (22.62 s).
+cargo fmt --check: PASS.
+cargo clippy --all-targets --locked: PASS.
+Existing unused Infeasible variant warning remains; no new Clippy warning.
+git diff --check: PASS.
+
+## Standards
+No documented-standard breach remains. Resource-accounting concern fixed and re-reviewed.
+One nonblocking possible Duplicated Code smell in the research observer is retained deliberately:
+preserving historical recorders and avoiding unrelated recorder refactoring are ticket requirements.
+
+## Spec
+Two P2 findings fixed: charge invalid-domain scans before work; independently validate every baseline enclosure.
+Re-review found no remaining issue in these fixes. No scope creep found.
+Final provenance comparison was also reviewed: only observational Git stdout is normalized; malformed/failed revisions and changed build identities remain rejected.
+Remaining actionable findings: Standards 0; Spec 0.
+
+ARTIFACT SHA-256
+b3bc6ff5ae456a8726aa3d91ea2a1467b267730a5c660f572675b7fc51fd7436  docs/dependency-controlled-certification.md
+09d7408acb889a3d3a43d658882d2e7158adac9fb45b95090d3d472d8d8888ed  docs/benchmarks/dependency-controlled-fixtures-v1.json
+ef14480b3bcb8af0a414e0367e367d67a071ecfdb7c6fdfad7e39524f202a1e4  docs/benchmarks/dependency-controlled-v1-2026-11-12.txt.xz
+5da5f5086cc6e4a25c808450f70d854445ef5e1bd2278b8c1ab50fa19d464093  docs/benchmarks/dependency-controlled-reference-v1-2026-11-12.txt.gz
+
+FINAL FULL PYTHON SUITE
+DEPENDENCY_EVIDENCE=docs/benchmarks/dependency-controlled-v1-2026-11-12.txt.xz python3 -B -m unittest discover -s scripts -v
+PASS: 125 tests, 53 passed and 72 capture-dependent historical skips, 220.538 s.
+All 10 ticket-40 tests execute without skips, including exact references, baseline/energy mathematical invalidity, evidence corruption, exceeded budgets and source-equivalent/malformed revisions.
+Historical capture-dependent skips remain explicit; this ticket changes no selected numerical policy.
+All 92 final source digests, 10 historical artifact digests, executable identity and 9 local links verified.
+Final actionable review findings: Standards 0; Spec 0. One nonblocking recorder-duplication note retained within the documented scope.
+Only the 15 ticket-40 files are included in the task commit; original unrelated staging/work is preserved.
+
+FULL PYTHON OUTPUT
+test_changed_answer_bound_proof_and_failed_work_is_rejected (test_acceptance_challenge.EvidenceTests.test_changed_answer_bound_proof_and_failed_work_is_rejected) ... skipped 'provide ACCEPTANCE_EVIDENCE capture'
+test_changed_nonselected_iterate_and_failed_attempt_are_rejected (test_acceptance_challenge.EvidenceTests.test_changed_nonselected_iterate_and_failed_attempt_are_rejected) ... skipped 'provide ACCEPTANCE_EVIDENCE capture'
+test_complete_capture_is_verified (test_acceptance_challenge.EvidenceTests.test_complete_capture_is_verified) ... skipped 'provide ACCEPTANCE_EVIDENCE capture'
+test_failure_text_cannot_hide_as_a_timing_field (test_acceptance_challenge.EvidenceTests.test_failure_text_cannot_hide_as_a_timing_field) ... skipped 'provide ACCEPTANCE_EVIDENCE capture'
+test_missing_and_duplicate_evidence_is_rejected (test_acceptance_challenge.EvidenceTests.test_missing_and_duplicate_evidence_is_rejected) ... skipped 'provide ACCEPTANCE_EVIDENCE capture'
+test_missing_challenge_evidence_is_rejected (test_acceptance_challenge.InventoryTests.test_missing_challenge_evidence_is_rejected) ... ok
+test_complete_capture (test_adopted_lifecycle.EvidenceTests.test_complete_capture) ... skipped 'provide ADOPTED_EVIDENCE'
+test_corrupted_work_state_certificates_and_enclosures (test_adopted_lifecycle.EvidenceTests.test_corrupted_work_state_certificates_and_enclosures) ... skipped 'provide ADOPTED_EVIDENCE'
+test_invalid_enclosures_fail_independent_mathematics (test_adopted_lifecycle.EvidenceTests.test_invalid_enclosures_fail_independent_mathematics) ... skipped 'provide ADOPTED_EVIDENCE'
+test_missing_duplicate_and_truncated_evidence (test_adopted_lifecycle.EvidenceTests.test_missing_duplicate_and_truncated_evidence) ... skipped 'provide ADOPTED_EVIDENCE'
+test_wrong_basis_certificate_fails_independent_mathematics (test_adopted_lifecycle.EvidenceTests.test_wrong_basis_certificate_fails_independent_mathematics) ... skipped 'provide ADOPTED_EVIDENCE'
+test_missing_capture_is_rejected (test_adopted_lifecycle.InventoryTests.test_missing_capture_is_rejected) ... ok
+test_shared_checking_budget_includes_rigorous_defects_and_failed_work (test_adopted_lifecycle.InventoryTests.test_shared_checking_budget_includes_rigorous_defects_and_failed_work) ... ok
+test_accurate_answer_does_not_erase_missed_conditioning_gate (test_conditioning_challenge.ConditioningEvaluationTests.test_accurate_answer_does_not_erase_missed_conditioning_gate) ... ok
+test_complete_corpus_preserves_findings_and_zero_categories (test_conditioning_challenge.CorpusEvidenceTests.test_complete_corpus_preserves_findings_and_zero_categories) ... skipped 'provide CONDITIONING_EVIDENCE raw capture'
+test_inaccurate_returned_answer_remains_a_finding (test_conditioning_challenge.CorpusEvidenceTests.test_inaccurate_returned_answer_remains_a_finding) ... skipped 'provide CONDITIONING_EVIDENCE raw capture'
+test_incomplete_source_provenance_is_rejected (test_conditioning_challenge.CorpusEvidenceTests.test_incomplete_source_provenance_is_rejected) ... skipped 'provide CONDITIONING_EVIDENCE raw capture'
+test_missing_evidence_is_rejected (test_conditioning_challenge.CorpusEvidenceTests.test_missing_evidence_is_rejected) ... skipped 'provide CONDITIONING_EVIDENCE raw capture'
+test_missing_family_and_duplicate_operation_are_rejected (test_conditioning_challenge.CorpusEvidenceTests.test_missing_family_and_duplicate_operation_are_rejected) ... skipped 'provide CONDITIONING_EVIDENCE raw capture'
+test_unresolved_fixtures_preserve_the_exposing_families (test_conditioning_challenge.CorpusEvidenceTests.test_unresolved_fixtures_preserve_the_exposing_families) ... skipped 'provide CONDITIONING_EVIDENCE raw capture'
+test_work_and_policy_changes_are_rejected (test_conditioning_challenge.CorpusEvidenceTests.test_work_and_policy_changes_are_rejected) ... skipped 'provide CONDITIONING_EVIDENCE raw capture'
+test_decisive_exclusions_and_every_readiness_claim (test_connected_challenge.EvidenceTests.test_decisive_exclusions_and_every_readiness_claim) ... skipped 'provide CONNECTED_CHALLENGE_EVIDENCE'
+test_invalid_initialization_fails_without_transcript_check (test_connected_challenge.EvidenceTests.test_invalid_initialization_fails_without_transcript_check) ... skipped 'provide CONNECTED_CHALLENGE_EVIDENCE'
+test_invalid_mathematics_fails_without_transcript_check (test_connected_challenge.EvidenceTests.test_invalid_mathematics_fails_without_transcript_check) ... skipped 'provide CONNECTED_CHALLENGE_EVIDENCE'
+test_missing_challenge_evidence_is_rejected (test_connected_challenge.InventoryTests.test_missing_challenge_evidence_is_rejected) ... ok
+test_inaccurate_candidate_cannot_be_promoted_to_accuracy (test_connected_challenge.ReferenceTests.test_inaccurate_candidate_cannot_be_promoted_to_accuracy) ... ok
+test_supplied_bit_coercivity_in_both_directions (test_connected_challenge.ReferenceTests.test_supplied_bit_coercivity_in_both_directions) ... ok
+test_false_original_coordinate_bound (test_connected_signed.CertificateTests.test_false_original_coordinate_bound) ... ok
+test_false_signed_factor_enclosure (test_connected_signed.CertificateTests.test_false_signed_factor_enclosure) ... ok
+test_missing_capture (test_connected_signed.CertificateTests.test_missing_capture) ... ok
+test_complete_capture (test_connected_signed.EvidenceTests.test_complete_capture) ... skipped 'provide CONNECTED_SIGNED_EVIDENCE'
+test_exceeded_budget_without_transcript (test_connected_signed.EvidenceTests.test_exceeded_budget_without_transcript) ... skipped 'provide CONNECTED_SIGNED_EVIDENCE'
+test_missing_duplicate_and_corrupted_records (test_connected_signed.EvidenceTests.test_missing_duplicate_and_corrupted_records) ... skipped 'provide CONNECTED_SIGNED_EVIDENCE'
+test_provenance_corruption (test_connected_signed.EvidenceTests.test_provenance_corruption) ... skipped 'provide CONNECTED_SIGNED_EVIDENCE'
+test_cli_exposes_build_and_verify (test_declined_references.CorpusTests.test_cli_exposes_build_and_verify) ... ok
+test_cli_rejects_disabled_evidence_checks (test_declined_references.CorpusTests.test_cli_rejects_disabled_evidence_checks) ... ok
+test_cli_verifies_the_published_corpus_against_retained_captures (test_declined_references.CorpusTests.test_cli_verifies_the_published_corpus_against_retained_captures) ... skipped 'provide DECLINED_REFERENCE_CORPUS for full retained-capture CLI verification'
+test_complete_corpus_rejects_missing_entries_and_altered_results (test_declined_references.CorpusTests.test_complete_corpus_rejects_missing_entries_and_altered_results) ... ok
+test_altered_point_and_invalid_enclosure_are_rejected (test_declined_references.ReferenceTests.test_altered_point_and_invalid_enclosure_are_rejected) ... ok
+test_declined_candidate_is_checked_against_exact_supplied_system (test_declined_references.ReferenceTests.test_declined_candidate_is_checked_against_exact_supplied_system) ... ok
+test_no_candidate_stays_an_unavailable_answer (test_declined_references.ReferenceTests.test_no_candidate_stays_an_unavailable_answer) ... ok
+test_nonfinite_candidate_has_its_own_category (test_declined_references.ReferenceTests.test_nonfinite_candidate_has_its_own_category) ... ok
+test_reference_cache_rejects_wrong_bits_direction_and_context (test_declined_references.ReferenceTests.test_reference_cache_rejects_wrong_bits_direction_and_context) ... ok
+test_resource_limited_reference_is_indeterminate (test_declined_references.ReferenceTests.test_resource_limited_reference_is_indeterminate) ... ok
+test_singular_outside_f64_and_nonfinite_remain_distinct (test_declined_references.ReferenceTests.test_singular_outside_f64_and_nonfinite_remain_distinct) ... ok
+test_supplied_error_and_rhs_generation_error_use_different_references (test_declined_references.ReferenceTests.test_supplied_error_and_rhs_generation_error_use_different_references) ... ok
+test_transpose_uses_the_transposed_original_equations (test_declined_references.ReferenceTests.test_transpose_uses_the_transposed_original_equations) ... ok
+test_false_energy_margin (test_dependency_controlled.CertificateTests.test_false_energy_margin) ... ok
+test_missing_evidence (test_dependency_controlled.CertificateTests.test_missing_evidence) ... ok
+test_signed_pairing_in_both_directions (test_dependency_controlled.CertificateTests.test_signed_pairing_in_both_directions) ... ok
+test_small_residual_cannot_authorize_false_bound (test_dependency_controlled.CertificateTests.test_small_residual_cannot_authorize_false_bound) ... ok
+test_complete_actual_input_replay (test_dependency_controlled.EvidenceTests.test_complete_actual_input_replay) ... ok
+test_corruption_and_exceeded_budgets (test_dependency_controlled.EvidenceTests.test_corruption_and_exceeded_budgets) ... ok
+test_false_baseline_bounds_without_integrity_check (test_dependency_controlled.EvidenceTests.test_false_baseline_bounds_without_integrity_check) ... ok
+test_mathematical_corruption_without_integrity_check (test_dependency_controlled.EvidenceTests.test_mathematical_corruption_without_integrity_check) ... ok
+test_provenance_corruption (test_dependency_controlled.EvidenceTests.test_provenance_corruption) ... ok
+test_source_equivalent_revision_and_malformed_revision (test_dependency_controlled.EvidenceTests.test_source_equivalent_revision_and_malformed_revision) ... ok
+test_capture_is_verified (test_fresh_acceptance.FreshEvidenceTests.test_capture_is_verified) ... skipped 'provide FRESH_EVIDENCE capture'
+test_corrupted_answer_bound_order_and_work_are_rejected (test_fresh_acceptance.FreshEvidenceTests.test_corrupted_answer_bound_order_and_work_are_rejected) ... skipped 'provide FRESH_EVIDENCE capture'
+test_missing_and_duplicate_records_are_rejected (test_fresh_acceptance.FreshEvidenceTests.test_missing_and_duplicate_records_are_rejected) ... skipped 'provide FRESH_EVIDENCE capture'
+test_missing_evidence_is_rejected (test_fresh_acceptance.FreshInventoryTests.test_missing_evidence_is_rejected) ... ok
+test_absent_fixed_invalid_and_unproved_declarations_remain_distinct (test_input_uncertainty.InputEvidenceTests.test_absent_fixed_invalid_and_unproved_declarations_remain_distinct) ... skipped 'provide INPUT_EVIDENCE capture'
+test_excess_work_and_changed_nominal_answers_are_rejected (test_input_uncertainty.InputEvidenceTests.test_excess_work_and_changed_nominal_answers_are_rejected) ... skipped 'provide INPUT_EVIDENCE capture'
+test_invalid_whole_box_enclosures_are_rejected (test_input_uncertainty.InputEvidenceTests.test_invalid_whole_box_enclosures_are_rejected) ... skipped 'provide INPUT_EVIDENCE capture'
+test_missing_and_duplicate_evidence_is_rejected (test_input_uncertainty.InputEvidenceTests.test_missing_and_duplicate_evidence_is_rejected) ... skipped 'provide INPUT_EVIDENCE capture'
+test_whole_capture_is_verified (test_input_uncertainty.InputEvidenceTests.test_whole_capture_is_verified) ... skipped 'provide INPUT_EVIDENCE capture'
+test_missing_evidence_is_rejected (test_input_uncertainty.InputInventoryTests.test_missing_evidence_is_rejected) ... ok
+test_altered_work_bounds_inputs_and_order_are_rejected (test_planning_gate.EvidenceTests.test_altered_work_bounds_inputs_and_order_are_rejected) ... skipped 'provide GATE_EVIDENCE'
+test_complete_study (test_planning_gate.EvidenceTests.test_complete_study) ... skipped 'provide GATE_EVIDENCE'
+test_missing_duplicate_and_truncated_records_are_rejected (test_planning_gate.EvidenceTests.test_missing_duplicate_and_truncated_records_are_rejected) ... skipped 'provide GATE_EVIDENCE'
+test_missing_evidence_is_rejected (test_planning_gate.InventoryTests.test_missing_evidence_is_rejected) ... ok
+test_optimized_python_is_rejected_before_reading_evidence (test_planning_gate.InventoryTests.test_optimized_python_is_rejected_before_reading_evidence) ... ok
+test_altered_answers_bounds_input_diagnostics_and_work_are_rejected (test_planning_readiness.EvidenceTests.test_altered_answers_bounds_input_diagnostics_and_work_are_rejected) ... skipped 'provide PLANNING_EVIDENCE capture'
+test_complete_capture_and_gate_are_verified (test_planning_readiness.EvidenceTests.test_complete_capture_and_gate_are_verified) ... skipped 'provide PLANNING_EVIDENCE capture'
+test_missing_and_duplicated_evidence_is_rejected (test_planning_readiness.EvidenceTests.test_missing_and_duplicated_evidence_is_rejected) ... skipped 'provide PLANNING_EVIDENCE capture'
+test_trial_order_and_truncation_are_rejected (test_planning_readiness.EvidenceTests.test_trial_order_and_truncation_are_rejected) ... skipped 'provide PLANNING_EVIDENCE capture'
+test_missing_integrated_evidence_is_rejected (test_planning_readiness.InventoryTests.test_missing_integrated_evidence_is_rejected) ... ok
+test_corrupted_answer_and_sensitivity_are_rejected (test_readiness.ReadinessEvidenceTests.test_corrupted_answer_and_sensitivity_are_rejected) ... skipped 'provide READINESS_EVIDENCE capture'
+test_exhaustive_operational_probe_and_excess_work_are_rejected (test_readiness.ReadinessEvidenceTests.test_exhaustive_operational_probe_and_excess_work_are_rejected) ... skipped 'provide READINESS_EVIDENCE capture'
+test_missing_actual_matrix_is_rejected (test_readiness.ReadinessEvidenceTests.test_missing_actual_matrix_is_rejected) ... skipped 'provide READINESS_EVIDENCE capture'
+test_missing_diagnostics_and_outcomes_are_rejected (test_readiness.ReadinessEvidenceTests.test_missing_diagnostics_and_outcomes_are_rejected) ... skipped 'provide READINESS_EVIDENCE capture'
+test_missing_and_duplicated_repeated_trials_are_rejected (test_readiness.ReadinessInventoryTests.test_missing_and_duplicated_repeated_trials_are_rejected) ... ok
+test_complete_capture_is_verified (test_revised_lifecycle.EvidenceTests.test_complete_capture_is_verified) ... skipped 'provide REVISED_EVIDENCE capture'
+test_corrupted_nominal_and_input_enclosures_are_rejected (test_revised_lifecycle.EvidenceTests.test_corrupted_nominal_and_input_enclosures_are_rejected) ... skipped 'provide REVISED_EVIDENCE capture'
+test_corrupted_valid_permutation_is_rejected (test_revised_lifecycle.EvidenceTests.test_corrupted_valid_permutation_is_rejected) ... skipped 'provide REVISED_EVIDENCE capture'
+test_excess_work_and_changed_state_are_rejected (test_revised_lifecycle.EvidenceTests.test_excess_work_and_changed_state_are_rejected) ... skipped 'provide REVISED_EVIDENCE capture'
+test_missing_and_duplicate_lifecycle_evidence_is_rejected (test_revised_lifecycle.EvidenceTests.test_missing_and_duplicate_lifecycle_evidence_is_rejected) ... skipped 'provide REVISED_EVIDENCE capture'
+test_missing_capture_is_rejected (test_revised_lifecycle.InventoryTests.test_missing_capture_is_rejected) ... ok
+test_mathematically_invalid_certificate (test_signed_accuracy.SignedCertificateTests.test_mathematically_invalid_certificate) ... ok
+test_missing_evidence (test_signed_accuracy.SignedCertificateTests.test_missing_evidence) ... ok
+test_altered_certificate_answer_and_failed_work (test_signed_accuracy.SignedEvidenceTests.test_altered_certificate_answer_and_failed_work) ... skipped 'provide SIGNED_EVIDENCE'
+test_complete_capture (test_signed_accuracy.SignedEvidenceTests.test_complete_capture) ... skipped 'provide SIGNED_EVIDENCE'
+test_missing_duplicate_and_truncated_evidence (test_signed_accuracy.SignedEvidenceTests.test_missing_duplicate_and_truncated_evidence) ... skipped 'provide SIGNED_EVIDENCE'
+test_invalid_readiness_and_exceeded_initialization_work_fail (test_signed_challenge.BlockerTests.test_invalid_readiness_and_exceeded_initialization_work_fail) ... skipped 'provide SIGNED_CHALLENGE_EVIDENCE'
+test_mathematical_corruption_fails_without_transcript_hash (test_signed_challenge.BlockerTests.test_mathematical_corruption_fails_without_transcript_hash) ... skipped 'provide SIGNED_CHALLENGE_EVIDENCE'
+test_retained_blockers_have_independent_exact_references (test_signed_challenge.BlockerTests.test_retained_blockers_have_independent_exact_references) ... skipped 'provide SIGNED_CHALLENGE_EVIDENCE'
+test_exact_signed_reference_in_both_directions (test_signed_challenge.ReferenceTests.test_exact_signed_reference_in_both_directions) ... ok
+test_inaccurate_candidate_is_not_recoverable_accuracy (test_signed_challenge.ReferenceTests.test_inaccurate_candidate_is_not_recoverable_accuracy) ... ok
+test_missing_blocker_evidence_fails (test_signed_challenge.ReferenceTests.test_missing_blocker_evidence_fails) ... ok
+test_invalid_signed_certificate (test_sparse_signed.CertificateTests.test_invalid_signed_certificate) ... ok
+test_missing_capture (test_sparse_signed.CertificateTests.test_missing_capture) ... ok
+test_complete_capture (test_sparse_signed.EvidenceTests.test_complete_capture) ... skipped 'provide SPARSE_SIGNED_EVIDENCE'
+test_exceeded_work_and_forged_answer (test_sparse_signed.EvidenceTests.test_exceeded_work_and_forged_answer) ... skipped 'provide SPARSE_SIGNED_EVIDENCE'
+test_missing_duplicate_and_corrupted_records (test_sparse_signed.EvidenceTests.test_missing_duplicate_and_corrupted_records) ... skipped 'provide SPARSE_SIGNED_EVIDENCE'
+test_valid_json_provenance_corruption (test_sparse_signed.EvidenceTests.test_valid_json_provenance_corruption) ... skipped 'provide SPARSE_SIGNED_EVIDENCE'
+test_complete_capture (test_tiny_rhs.TinyEvidenceTests.test_complete_capture) ... skipped 'provide TINY_RHS_EVIDENCE'
+test_false_answers_and_enclosures (test_tiny_rhs.TinyEvidenceTests.test_false_answers_and_enclosures) ... skipped 'provide TINY_RHS_EVIDENCE'
+test_missing_duplicate_and_truncated_records (test_tiny_rhs.TinyEvidenceTests.test_missing_duplicate_and_truncated_records) ... skipped 'provide TINY_RHS_EVIDENCE'
+test_missing_or_altered_witness_rhs_is_rejected (test_tiny_rhs.TinyEvidenceTests.test_missing_or_altered_witness_rhs_is_rejected) ... skipped 'provide TINY_RHS_EVIDENCE'
+test_work_and_mapping_tampering (test_tiny_rhs.TinyEvidenceTests.test_work_and_mapping_tampering) ... skipped 'provide TINY_RHS_EVIDENCE'
+test_missing_capture (test_tiny_rhs.TinyReferenceTests.test_missing_capture) ... ok
+test_out_of_range_reference_is_not_impossibility (test_tiny_rhs.TinyReferenceTests.test_out_of_range_reference_is_not_impossibility) ... ok
+test_altered_answers_certificates_and_work_are_rejected (test_wider_acceptance.EvidenceTests.test_altered_answers_certificates_and_work_are_rejected) ... skipped 'provide WIDER_EVIDENCE capture'
+test_altered_intermediate_values_and_failure_text_are_rejected (test_wider_acceptance.EvidenceTests.test_altered_intermediate_values_and_failure_text_are_rejected) ... skipped 'provide WIDER_EVIDENCE capture'
+test_complete_capture_preserves_accuracy_and_availability_findings (test_wider_acceptance.EvidenceTests.test_complete_capture_preserves_accuracy_and_availability_findings) ... skipped 'provide WIDER_EVIDENCE capture'
+test_missing_duplicate_and_truncated_records_are_rejected (test_wider_acceptance.EvidenceTests.test_missing_duplicate_and_truncated_records_are_rejected) ... skipped 'provide WIDER_EVIDENCE capture'
+test_missing_evidence_is_rejected (test_wider_acceptance.InventoryTests.test_missing_evidence_is_rejected) ... ok
+test_accurate_declined_candidate_stays_distinct_from_inaccuracy (test_wider_acceptance.OriginalEquationTests.test_accurate_declined_candidate_stays_distinct_from_inaccuracy) ... ok
+test_false_certificate_for_wrong_answer_is_rejected_without_hashes (test_wider_acceptance.OriginalEquationTests.test_false_certificate_for_wrong_answer_is_rejected_without_hashes) ... ok
+test_inaccurate_supported_answer_fails_the_gate (test_wider_acceptance.OriginalEquationTests.test_inaccurate_supported_answer_fails_the_gate) ... ok
+test_capture_is_independently_verified (test_witness.WitnessEvidenceTests.test_capture_is_independently_verified) ... skipped 'provide WITNESS_EVIDENCE capture'
+test_changed_work_and_state_are_rejected (test_witness.WitnessEvidenceTests.test_changed_work_and_state_are_rejected) ... skipped 'provide WITNESS_EVIDENCE capture'
+test_corrupted_returned_enclosure_is_rejected (test_witness.WitnessEvidenceTests.test_corrupted_returned_enclosure_is_rejected) ... skipped 'provide WITNESS_EVIDENCE capture'
+test_missing_or_duplicate_evidence_is_rejected (test_witness.WitnessEvidenceTests.test_missing_or_duplicate_evidence_is_rejected) ... skipped 'provide WITNESS_EVIDENCE capture'
+test_missing_capture_is_rejected (test_witness.WitnessInventoryTests.test_missing_capture_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 125 tests in 220.538s
+
+OK (skipped=72)
