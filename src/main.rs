@@ -616,7 +616,10 @@ fn run_basis_benchmark() -> bool {
 }
 
 fn main() {
-    if std::env::args().nth(1).as_deref() == Some("--basis-dependency-controlled-probe") {
+    if matches!(
+        std::env::args().nth(1).as_deref(),
+        Some("--basis-dependency-controlled-probe" | "--basis-ordering-equilibration-probe")
+    ) {
         std::process::exit(if dependency_controlled_probe::run() {
             0
         } else {

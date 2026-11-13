@@ -1,0 +1,222 @@
+Ticket 41: bounded ordering and equilibration
+Date: 2026-11-13
+Review base: 4b7afbd7df398791760979b400e43b445e79f1bc (user-selected starting commit)
+
+Commands and results
+- cargo test --locked test_ordered_equilibrated_certificate: 3 passed
+- cargo check --locked: PASS
+- cargo test --locked: 113 passed, 0 failed
+- cargo fmt --check: PASS
+- cargo clippy --all-targets --locked: PASS; pre-existing unused Infeasible warning
+- python3 -B scripts/run_ordering_equilibration.py /private/tmp/ordering-equilibration-final.txt:
+  cargo build --locked --release PASS; numerical child exit 0; sequential faer
+- python3 -B scripts/evaluate_ordering_equilibration.py RAW --freeze:
+  offline fixture created after exact protocol/predecessor replay audit
+- python3 -B scripts/evaluate_ordering_equilibration.py ARCHIVE:
+  PASS; source/build/history/transcript integrity and exact reference checks
+- python3 -B -m unittest discover -s scripts -v:
+  132 total; 54 passed, 78 historical capture-dependent tests skipped, 0 failed
+  all 7 ticket-41 tests executed without skips
+- git diff --check and git diff --cached --check: PASS
+
+Observed red/green and regressions
+- Initial certificate mapping test failed on missing API, passed after implementation.
+- Independent mapping/certificate test failed on missing evaluator, then passed.
+- Fill-budget regression failed: changing the cap consumed a proposal before refusal.
+  Required fill is now immutable and checked against the configured cap before work/allocation.
+- Normal/transpose exact worked example, wrong direction, zero limits, lossy coefficient
+  underflow, failed-work preservation, third-attempt refusal, work/fill/storage limits pass.
+- Independent exact supplied-bit checks reject false margin, false original bound, false
+  mapping and wrong direction; captured coefficient and answer checks do not use generating vectors.
+- Complete capture regressions reject missing/duplicate/truncated proposals, invalid work,
+  fill/storage/attempt counters, wrong directions, false actual supplied-bit bounds/scales,
+  altered transcript, source/executable and dependency provenance.
+- An initial Python suite started while the archive was still being compressed and failed
+  with incomplete-file EOF. The completed archive was independently evaluated and the full
+  Python suite rerun successfully. No numerical outcome changed.
+- Development evaluator summary bookkeeping (counter unpacking, error parsing, duplicate
+  counter update) was corrected before final capture. All mathematical checks in the final
+  evaluator complete with the recorded source identity.
+
+Policy decision
+- operational: combined-comparison-rounded-v1, unchanged
+- experimental candidate: ordered-equilibrated-energy-v1, NOT adopted
+- research union: combined-comparison-rounded-energy-ordered-v1
+- operational delta: 0 additions, 0 losses
+- research union vs ticket 40: 0 additions, 0 losses per round
+- retained research union vs baseline: 370 additions, 0 losses per round
+- retained research union vs ticket 39 interval union: 66 additions, 760 losses per round
+- zero inaccurate supported answers, invalid bounds or indeterminate references
+- no candidate reusable-readiness integration, LP planning, or general sparse breadth claim
+
+Standards review
+No documented-standard breaches or actionable numerical defects found. One optional
+Duplicated Code smell: original residual/downward denominator/backward/relative rules
+repeat predecessor arithmetic. Kept as a scoped experiment to preserve frozen predecessor
+source; new arithmetic independently checked against exact supplied-bit references.
+
+Spec review
+No actionable findings: no missing substantive requirements, scope creep or incorrect
+implementation identified. Both mappings, conservative original bounds, exact transforms,
+failed-work reservations, unchanged numerical limits and predecessor identities verified.
+Publication/outcome tables were completed by the parent and reconciled with evaluator output.
+
+Review totals: Standards 0 hard / 1 optional maintainability note; Spec 0 findings.
+
+Capture build identity
+{
+  "binary_sha256": "42fabb8209cc9f1f0374715592f2334ff3a23cc133e6fc76bcc6c2122e149fcb",
+  "build_command": "cargo build --locked --release",
+  "commands": [
+    {
+      "command": [
+        "rustc",
+        "--version",
+        "--verbose"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "rustc 1.99.1 (58cf8f9c3 2026-10-13)\nbinary: rustc\ncommit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67\ncommit-date: 2026-10-13\nhost: aarch64-apple-darwin\nrelease: 1.99.1\nLLVM version: 23.1.1"
+    },
+    {
+      "command": [
+        "cargo",
+        "--version"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "cargo 1.99.1 (5f94df478 2026-08-27)"
+    },
+    {
+      "command": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "4b7afbd7df398791760979b400e43b445e79f1bc"
+    },
+    {
+      "command": [
+        "sw_vers"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "ProductName:\t\tmacOS\nProductVersion:\t\t26.6.2\nBuildVersion:\t\t25G83"
+    },
+    {
+      "command": [
+        "sysctl",
+        "-n",
+        "machdep.cpu.brand_string",
+        "hw.ncpu",
+        "hw.memsize"
+      ],
+      "exit": 1,
+      "stderr": "sysctl: sysctl fmt -1 1024 1: Operation not permitted",
+      "stdout": ""
+    }
+  ],
+  "machine": "arm64",
+  "numerical_threads": 1,
+  "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "python": "3.14.6",
+  "replay_sha256": "f8083a758785685e9d40419a8abbc982ed149111e4580c49795c40e534b24ccc"
+}
+
+Final independent summary (full classifications in linked .gz)
+{
+  "audit_ns": 52544703584,
+  "controls": 2,
+  "counts": {
+    "control|retained|false|Unsupported|false|false|Inaccurate|Point": 2,
+    "measured|ApproximateRepresentabilityUnresolved": 4,
+    "measured|RepresentabilityImpossible": 72,
+    "measured|additional|false|Unsupported|false|false|Accurate|Point": 32,
+    "measured|additional|true|Supported|true|true|Accurate|Point": 384,
+    "measured|retained|false|Rejected|false|false|Inaccurate|Point": 4,
+    "measured|retained|false|Supported|false|true|Accurate|Point": 96,
+    "measured|retained|false|Supported|true|true|Accurate|Point": 644,
+    "measured|retained|false|Unavailable|false|false|UnavailableAnswer|OutsideF64": 76,
+    "measured|retained|false|Unavailable|false|false|UnavailableAnswer|Point": 160,
+    "measured|retained|false|Unavailable|false|false|UnavailableAnswer|Singular": 256,
+    "measured|retained|false|Unsupported|false|false|Accurate|Point": 1958,
+    "measured|retained|false|Unsupported|false|false|Inaccurate|Point": 346,
+    "measured|retained|true|Supported|false|true|Accurate|Point": 982,
+    "measured|retained|true|Supported|true|true|Accurate|Point": 874,
+    "warmup|ApproximateRepresentabilityUnresolved": 2,
+    "warmup|RepresentabilityImpossible": 36,
+    "warmup|additional|false|Unsupported|false|false|Accurate|Point": 16,
+    "warmup|additional|true|Supported|true|true|Accurate|Point": 192,
+    "warmup|retained|false|Rejected|false|false|Inaccurate|Point": 2,
+    "warmup|retained|false|Supported|false|true|Accurate|Point": 48,
+    "warmup|retained|false|Supported|true|true|Accurate|Point": 322,
+    "warmup|retained|false|Unavailable|false|false|UnavailableAnswer|OutsideF64": 38,
+    "warmup|retained|false|Unavailable|false|false|UnavailableAnswer|Point": 80,
+    "warmup|retained|false|Unavailable|false|false|UnavailableAnswer|Singular": 128,
+    "warmup|retained|false|Unsupported|false|false|Accurate|Point": 979,
+    "warmup|retained|false|Unsupported|false|false|Inaccurate|Point": 173,
+    "warmup|retained|true|Supported|false|true|Accurate|Point": 491,
+    "warmup|retained|true|Supported|true|true|Accurate|Point": 437
+  },
+  "evaluator_ns": 122497392167,
+  "failures": {
+    "control|symmetric part has no positive Gershgorin margin": 4,
+    "measured|row-maximum ordering is not bijective": 3062,
+    "measured|symmetric part has no positive Gershgorin margin": 4238,
+    "measured|unsafe/lossy proof transformation": 4,
+    "warmup|row-maximum ordering is not bijective": 1531,
+    "warmup|symmetric part has no positive Gershgorin margin": 2119,
+    "warmup|unsafe/lossy proof transformation": 2
+  },
+  "input_confidence": {
+    "measured|Unavailable": 5812,
+    "warmup|Unavailable": 2906
+  },
+  "maxima": {
+    "fill_limit": 1534,
+    "heap_limit": 458560,
+    "term_limit": 289172,
+    "terms": 289172,
+    "union_relative_point_error": 9.536596676795298e-11
+  },
+  "process": {
+    "exit_code": 0,
+    "major_faults": 0,
+    "minor_faults": 1000,
+    "peak_rss_bytes": 12140544,
+    "process_wall_ns": 2304445167,
+    "ru_maxrss": 12140544,
+    "ru_maxrss_unit": "bytes",
+    "source": "wait4 exact benchmark child",
+    "system_seconds": 0.370463,
+    "user_seconds": 1.499223
+  },
+  "proposal_statuses": {
+    "control|0|Unsupported": 2,
+    "control|1|Unsupported": 2,
+    "measured|0|Rejected": 136,
+    "measured|0|Supported": 1838,
+    "measured|0|Unsupported": 3346,
+    "measured|1|Rejected": 136,
+    "measured|1|Supported": 1226,
+    "measured|1|Unsupported": 3958,
+    "warmup|0|Rejected": 68,
+    "warmup|0|Supported": 919,
+    "warmup|0|Unsupported": 1673,
+    "warmup|1|Rejected": 68,
+    "warmup|1|Supported": 613,
+    "warmup|1|Unsupported": 1979
+  },
+  "requests": 8718,
+  "research_delta_round1": {
+    "baseline_additions": 370,
+    "baseline_losses": 0,
+    "previous_additions": 0,
+    "previous_losses": 0,
+    "ticket39_research_additions": 66,
+    "ticket39_research_losses": 760
+  },
+  "sessions": 1275
+}

@@ -143,6 +143,152 @@ impl SimplexSolver {
 #[cfg(test)]
 mod tests {
     #[test]
+    fn test_ordered_equilibrated_certificate_maps_both_directions() {
+        use basis_probe::Direction;
+        use basis_probe::scaling::safeguards::connected_signed::ordering_equilibration::{
+            Budget, certify,
+        };
+        use basis_probe::storage::SparseColumns;
+        use ndarray::array;
+        // Independent exact answers: A=[[0,8],[1/2,0]], x=[1,2].
+        let a = SparseColumns::from_csc(2, &[0, 1, 2], &[1, 0], &[0.5, 8.]).unwrap();
+        for (direction, rhs) in [
+            (Direction::Normal, array![16., 0.5]),
+            (Direction::Transpose, array![1., 8.]),
+        ] {
+            let mut budget = Budget::new(&a).unwrap();
+            let proposal = certify(
+                &a,
+                &rhs,
+                &array![1., 2.],
+                direction,
+                (1e-10, 1e-12),
+                1,
+                &mut budget,
+            )
+            .unwrap();
+            assert_eq!(proposal.permutation, vec![1, 0]);
+            assert!(proposal.certificate.supported);
+            assert!(proposal.certificate.absolute < 1e-10);
+        }
+    }
+
+    #[test]
+    fn test_ordered_equilibrated_certificate_preserves_failed_request_budgets() {
+        use basis_probe::Direction;
+        use basis_probe::scaling::safeguards::connected_signed::ordering_equilibration::{
+            Budget, certify,
+        };
+        use basis_probe::storage::SparseColumns;
+        use ndarray::array;
+        let a = SparseColumns::from_csc(2, &[0, 1, 2], &[0, 0], &[1., 2.]).unwrap();
+        let mut budget = Budget::new(&a).unwrap();
+        // Both a failed energy proof and a failed bijection spend a proposal.
+        for index in 0..2 {
+            assert!(
+                certify(
+                    &a,
+                    &array![1., 0.],
+                    &array![1., 0.],
+                    Direction::Normal,
+                    (1e-10, 1e-12),
+                    index,
+                    &mut budget
+                )
+                .is_err()
+            );
+            assert_eq!(budget.attempts, index + 1);
+        }
+        let spent = budget.terms;
+        assert!(
+            certify(
+                &a,
+                &array![1., 0.],
+                &array![1., 0.],
+                Direction::Normal,
+                (1e-10, 1e-12),
+                0,
+                &mut budget
+            )
+            .is_err()
+        );
+        assert_eq!(budget.terms, spent);
+        for limit in 0..3 {
+            let mut budget = Budget::new(&a).unwrap();
+            match limit {
+                0 => budget.term_limit = 0,
+                1 => budget.fill_limit = 0,
+                _ => budget.heap_limit = 0,
+            };
+            assert!(
+                certify(
+                    &a,
+                    &array![1., 0.],
+                    &array![1., 0.],
+                    Direction::Normal,
+                    (1e-10, 1e-12),
+                    0,
+                    &mut budget
+                )
+                .is_err()
+            );
+            assert_eq!(budget.attempts, 0, "refuse before allocation");
+        }
+    }
+
+    #[test]
+    fn test_ordered_equilibrated_certificate_refuses_loss_and_wrong_direction() {
+        use basis_probe::Direction;
+        use basis_probe::scaling::safeguards::connected_signed::ordering_equilibration::{
+            Budget, certify,
+        };
+        use basis_probe::storage::SparseColumns;
+        use ndarray::array;
+        let lossy =
+            SparseColumns::from_csc(2, &[0, 1, 3], &[0, 0, 1], &[2., f64::from_bits(1), 1.])
+                .unwrap();
+        let mut budget = Budget::new(&lossy).unwrap();
+        assert!(
+            certify(
+                &lossy,
+                &array![0., 0.],
+                &array![0., 0.],
+                Direction::Normal,
+                (1e-10, 1e-12),
+                0,
+                &mut budget
+            )
+            .err()
+            .unwrap()
+            .contains("lossy")
+        );
+        let a = SparseColumns::from_csc(2, &[0, 1, 2], &[1, 0], &[0.5, 8.]).unwrap();
+        let mut budget = Budget::new(&a).unwrap();
+        let wrong = certify(
+            &a,
+            &array![16., 0.5],
+            &array![1., 2.],
+            Direction::Transpose,
+            (1e-10, 1e-12),
+            1,
+            &mut budget,
+        )
+        .unwrap();
+        assert!(!wrong.certificate.supported);
+        let zero = certify(
+            &a,
+            &array![0., 0.],
+            &array![0., 0.],
+            Direction::Transpose,
+            (0., 0.),
+            1,
+            &mut budget,
+        )
+        .unwrap();
+        assert!(zero.certificate.supported);
+        assert_eq!(zero.certificate.absolute, 0.);
+    }
+    #[test]
     fn test_energy_certification_charges_invalid_vector_validation() {
         use basis_probe::Direction;
         use basis_probe::scaling::safeguards::connected_signed::dependency_controlled::{

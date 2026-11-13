@@ -2,6 +2,8 @@
 //! No inverse, numerical candidate generation, unit RHS probes or component cap.
 #[path = "dependency_controlled.rs"]
 pub(crate) mod dependency_controlled;
+#[path = "ordering_equilibration.rs"]
+pub(crate) mod ordering_equilibration;
 
 use super::online_study::{div_up, finite};
 use super::*;

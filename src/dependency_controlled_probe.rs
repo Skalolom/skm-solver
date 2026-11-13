@@ -72,6 +72,18 @@ fn observe(
     let recorder = Instant::now();
     let candidate = x.map_or("none".into(), |x| bits(x.iter().copied()));
     let recorder_ns = recorder.elapsed().as_nanos();
+    if std::env::args().nth(1).as_deref() == Some("--basis-ordering-equilibration-probe") {
+        observe_orderings(
+            name,
+            op,
+            &input,
+            rhs,
+            x,
+            direction,
+            limits,
+            baseline || signed == "Supported",
+        );
+    }
     println!(
         "D_RESULT case={name} op={op} direction={direction:?} baseline={baseline} signed={signed} combined={combined} candidate={candidate} nnz={nnz} complete={} alpha={:e} fill={} fill_limit={} terms={} term_limit={} heap_peak={} heap_limit={} backend_fill=unavailable import_ns={import_ns} generation_ns={generation_ns} construction_ns={} checking_ns={} proof_ns={proof_ns} recorder_ns={recorder_ns} wall_ns={} absolute={:e} relative={:e} backward={:e} forward_limit={:e} backward_limit={:e} error={:?}",
         w.complete,
@@ -91,6 +103,75 @@ fn observe(
         limits.0,
         limits.1,
         result.err()
+    );
+}
+
+#[allow(clippy::too_many_arguments)]
+fn observe_orderings(
+    name: &str,
+    op: usize,
+    input: &crate::simplex::basis_probe::storage::SparseColumns,
+    rhs: &Array1<f64>,
+    x: Option<&Array1<f64>>,
+    direction: Direction,
+    limits: (f64, f64),
+    previous: bool,
+) {
+    use crate::simplex::basis_probe::scaling::safeguards::connected_signed::ordering_equilibration::{Budget,certify};
+    let mut supported = false;
+    if let Some(x) = x {
+        let mut budget = Budget::new(input).expect("bounded recorder dimensions");
+        for index in 0..2 {
+            let start = Instant::now();
+            let result = certify(input, rhs, x, direction, limits, index, &mut budget);
+            match result {
+                Ok(p) => {
+                    let c = &p.certificate;
+                    supported |= c.supported;
+                    println!(
+                        "O_PROPOSAL case={name} op={op} index={index} direction={direction:?} status={} permutation={} rows={} columns={} alpha={:e} absolute={:e} relative={:e} backward={:e} fill={} terms={} term_limit={} fill_limit={} heap_limit={} attempts={} transform_ns={} proof_ns={} check_ns={} wall_ns={}",
+                        if c.supported { "Supported" } else { "Rejected" },
+                        p.permutation
+                            .iter()
+                            .map(usize::to_string)
+                            .collect::<Vec<_>>()
+                            .join(","),
+                        bits(p.rows),
+                        bits(p.columns),
+                        p.alpha,
+                        c.absolute,
+                        c.relative,
+                        c.backward,
+                        p.fill,
+                        budget.terms,
+                        budget.term_limit,
+                        budget.fill_limit,
+                        budget.heap_limit,
+                        budget.attempts,
+                        budget.transform_ns,
+                        budget.proof_ns,
+                        budget.check_ns,
+                        start.elapsed().as_nanos()
+                    );
+                }
+                Err(error) => println!(
+                    "O_PROPOSAL case={name} op={op} index={index} direction={direction:?} status=Unsupported terms={} term_limit={} fill_limit={} heap_limit={} attempts={} transform_ns={} proof_ns={} check_ns={} wall_ns={} error={error:?}",
+                    budget.terms,
+                    budget.term_limit,
+                    budget.fill_limit,
+                    budget.heap_limit,
+                    budget.attempts,
+                    budget.transform_ns,
+                    budget.proof_ns,
+                    budget.check_ns,
+                    start.elapsed().as_nanos()
+                ),
+            }
+        }
+    }
+    println!(
+        "O_RESULT case={name} op={op} previous={previous} transformed={supported} union={} operational=false",
+        previous || supported
     );
 }
 struct ReplaySession {
