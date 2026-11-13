@@ -1,0 +1,166 @@
+Ticket 45 — planning-permission-non-adoption-v1 — 2026-11-13
+Task-start/review base: 3cf62b2ee70381e2f3ba6bdfdb75e7167c39d2a2
+Branch: integrate/ticket-06-reliability
+Scope: integrated negative-predecessor assessment, pinned independent
+reevaluations, inventory and ticket. No Rust/script/dependency/numerical changes.
+Selected policy: explicit opt-in combined-comparison-rounded-v1.
+Verdict: retain blocked general sparse LP-engine planning gate.
+Operational additions/losses against ticket 39: 0/0.
+Retain faer 0.24.4 provisionally; experimental eta cap 8 unchanged.
+No new adopted readiness, signed session/cache/box guarantee or LP ticket breakdown.
+Parent specification, ADRs and historical evidence remain unchanged.
+
+REPRODUCTION AND RESULTS
+cargo check --locked: PASS; pre-existing unused Infeasible warning.
+cargo test --locked test_bounded_basis_: PASS, all 11 tests, 1.30 s.
+cargo fmt --check: PASS.
+cargo clippy --all-targets --locked: PASS; same pre-existing warning.
+cargo build --locked --release: PASS; executable SHA-256 matches tickets 42–44:
+42fabb8209cc9f1f0374715592f2334ff3a23cc133e6fc76bcc6c2122e149fcb
+cargo test --locked: PASS, 113 tests, 17.06 s.
+
+python3 -B scripts/evaluate_frozen_policy_challenge.py docs/benchmarks/frozen-policy-challenge-ordering-v1-2026-11-13.txt.xz > /private/tmp/skm-ticket45/frozen-reference.txt
+PASS. Fresh offline evaluation checks provenance, immutable original input
+inventory, all initialized proofs, supplied-bit exact points/returned bounds,
+completed research certificates/mappings, all failures and combined budgets.
+The 144 extra independent blocker references preserve both directions,
+original input identities, budgets and rounds: 72 accurate / 24 inaccurate
+graded n256/n512 candidates all declined; 48 accurate natural width-3 n128
+coercivity enclosures with refused operational readiness. No false support.
+All non-observation-time fields match ticket 44's published challenge summary.
+Offline elapsed 101.305757833 s, including 1.195548458 s for the extra blocker
+reference; other reference/provenance phases are in the archived summary.
+
+xz -dc docs/benchmarks/selected-lifecycle-v1-2026-11-13.txt.xz > /private/tmp/skm-ticket45/lifecycle.txt
+python3 -B scripts/evaluate_adopted_lifecycle.py /private/tmp/skm-ticket45/lifecycle.txt > /private/tmp/skm-ticket45/lifecycle-reference.txt
+PASS. Fresh offline actual-basis/column reconstruction, both proof directions,
+normal/transpose mappings, rollback, continuation, bounded recovery, strict/
+rounded transforms, nominal/intermediate enclosures and whole-box confidence.
+31,488 operations / 996 sessions; 19,353 returned answers; 13,620 intermediate
+enclosures; 1,536 identical actual-basis/RHS pairs; 8,046 supplementary corners.
+All non-observation-time fields match ticket 43's published independent audit.
+No inaccurate supported answers, invalid bounds or stale state found.
+Offline elapsed 26.615381791 s. These evaluations overlapped other offline
+audits/tests and must not be interpreted as numerical kernel performance.
+
+ADOPTED_EVIDENCE=/private/tmp/skm-ticket45/lifecycle.txt python3 -B -m unittest discover -s scripts -v
+PASS: 138 total, 65 passed, 73 explicitly skipped historical-capture tests,
+0 failures, 199.421 s. All six frozen challenge, seven ordering/equilibration
+and seven adopted-lifecycle regressions execute without skips. These include
+direct mathematical false-bound/readiness/mapping checks without transcript
+guards, altered original bits, missing/duplicate/truncated records, provenance
+corruption, state and shared correction/refactorization/raw/check/fill/storage
+budgets. No new behavioral seam requires duplicate tests on this data/doc branch.
+
+HISTORICAL FULL/ETA REVALIDATION
+Source-matching checkout: /private/tmp/skm-ticket39-baseline
+Commit: e01ca8ab77b79843291a09b70c4a0bc2eb9acf0f
+GATE_EVIDENCE=docs/benchmarks/planning-gate-v1-2026-11-12 python3 -B -m unittest discover -s scripts -p test_planning_gate.py -v
+PASS: all 5 tests, no skips, exit 0, 548.827 s. The original source guard remains
+enabled; no current-source waiver or historical fixture regeneration is used.
+The existing historical suite checks complete original full/eta-1/4/8/16
+actual-input equivalence, independent answers/state/budgets, complete/partial
+cohorts and corruption/completeness. This is an offline evidence audit, not a
+new numerical benchmark. No justified successor warrants a speculative study.
+
+INTEGRATED IDENTITY AND CONTRACT CHECKS
+100 distinct source/fixture hashes and 94 pinned artifact hashes match actual
+files, including predecessor archives, source inventories, historical full/eta
+chunks/manifest, parent specification and ADRs. Every indexed compressed and
+decoded predecessor capture hash matches. Both fresh reference outputs are
+archived with compressed/decoded SHA-256 in planning-permission-inventory-v1.json.
+The inventory records full build/executable/dependency/platform provenance,
+complete mathematical classifications, failures, phase costs and storage.
+All shared readiness/lifecycle contract fields match ticket 44's frozen target.
+Ticket 43 adds four explicit documentation fields for existing replacement
+behavior (one proof build/raw solve/fresh attempt, transactional commit), not
+new behavior. The immutable lifecycle fixture independently verifies them.
+Differences: acceptance [], arithmetic [], representation [], mapping_ordering [],
+transformations [], work_limits []. Integration-affected actual inputs: [].
+Numerical corrections: []. Complete frozen 425-configuration/8,718-request
+inventory and lifecycle actual columns/RHS/configurations remain pinned.
+Historical operational policy hashes match, normalizing only the two previously
+documented experimental module declarations in safeguards.rs. Actual captured
+source hashes are never normalized. Ticket-39 whole executable differs because
+of later research recorders/modules; it is not claimed equal to tickets 42–44.
+
+COMPLETE OPERATION AND REFERENCE BOUNDARIES
+Ordering per round: 207 accepted / 218 refused initializations;
+1,120 accepted / 118 numerical failures / 1,668 unavailable requests.
+All 621 successful initializations, including 30 with no answers, have both
+proofs checked; all 654 refusals expose no session. Two inaccurate controls
+remain declined. Full mathematical partition is in the report/inventory.
+Lifecycle Combined per round: initialization 160 accepted / 6 failures;
+replacement 376 accepted / 10 failures; solve 3,454 accepted / 1,170 failures /
+72 unavailable. Older Selected mode remains separately counted. Confidence
+per Combined round: 1,806 Supported / 2,542 Unavailable / 268 Invalid /
+80 Unsupported. Whole-box proofs, not corner samples, authorize confidence.
+Nominal accuracy, source confidence, generating-vector discrepancy and
+RHS-generation rounding remain separate. Of 38 out-of-range exact points per
+ordering round, 36 prove approximate representability impossible; 2 unresolved.
+No current indeterminate reference is silently promoted to support or used to
+close unrelated historical reference gaps.
+
+Numerical limits remain <=3 shared corrections, <=1 fresh attempt,
+<=budget+4<=7 operational raw solves; separate diagnostic <=budget+2<=5
+only after zero-LU/raw initialization refusal. Proof/transform/check/fallback
+failed work remains charged; no operational exact references/exhaustive probes.
+Finite dimension/sparsity proof/ordering/check/storage derivations and research
+reservations remain separate from backend LU fill/work and elapsed time.
+Measurements retain numerical phase/total observations, failed work and
+original/scaled/proof/eta storage boundaries. Backend-only LU fill/storage/RSS,
+isolated proof capacity, allocator metadata, pure serialization and offline
+peak RSS remain unavailable. Offline evaluations/tests overlap and their elapsed
+times are not operational timings. Numerical captures retain their original
+sequential locked-release warm-up/repeated-run provenance. No whole-solver claim.
+
+PRESERVED HISTORICAL SOURCE RESTRICTION
+Ticket-40 archive-only tests remain skipped in the current suite: ticket 41
+extended their recorder, so the preserved old capture fails current source
+identity. No guard is weakened. The complete current-source ordering checker
+validates every retained ticket-40 non-timing record, energy certificate and
+budget. Historical full/eta tests run in their original source-matching checkout.
+
+INDEPENDENT TWO-AXIS REVIEW
+Fixed point: 3cf62b2ee70381e2f3ba6bdfdb75e7167c39d2a2; no task commits at review.
+Two independent fresh-context agents, required by the code-review skill.
+Diff command: git diff --cached 3cf62b2ee70381e2f3ba6bdfdb75e7167c39d2a2 --
+ .scratch/sparse-milp-solver/issues/45-reassess-permission-for-lp-engine-planning.md
+ docs/lp-planning-permission.md 'docs/benchmarks/planning-permission*'
+This scope excludes all preexisting staged/untracked user work.
+
+Standards: 0 documented-standard violations, 0 material heuristic smells.
+Reviewer verified glossary/tracker usage and relevant ADR boundaries, all 100
+source hashes and 94 artifact hashes, both compressed/decoded reference archives
+and local report/ticket links. Final classification/timing clarifications retain
+the explicit energy-versus-complementary and offline-versus-numerical boundaries.
+
+Spec: 0 findings. All ticket-45 requirements covered by the correct verified
+negative branch; adoption-only benchmark is inapplicable. Reviewer independently
+verified the same source/artifact/archive hashes and exact lifecycle stable
+audit equality with ticket 43 and frozen VERIFIED/CHALLENGE_VERIFIED stable
+summary equality with ticket 44. Complete-output provenance names its actual
+input capture and differs from the older reference's capture header; only
+stable audit-summary equality is claimed. No scope creep or missing requirement.
+
+Review totals: Standards 0 findings; Spec 0 findings.
+Final historical result and last artifact/link/diff checks follow below.
+
+FINAL HISTORICAL AND INTEGRITY RESULTS
+Historical source-matching full/eta suite:
+ test_altered_work_bounds_inputs_and_order_are_rejected: PASS
+ test_complete_study: PASS
+ test_missing_duplicate_and_truncated_records_are_rejected: PASS
+ test_missing_evidence_is_rejected: PASS
+ test_optimized_python_is_rejected_before_reading_evidence: PASS
+Ran 5 tests in 548.827 s; OK, no skips. Original source/evidence guards retained.
+
+Final validation totals: 113 Rust tests pass; current Python suite 65 passes,
+73 explicit historical-capture skips; historical full/eta suite 5 passes without
+skips. All applicable frozen challenge/ordering/lifecycle regressions execute.
+Typechecking, locked release build, rustfmt and Clippy pass. The pre-existing
+unused Infeasible warning is unchanged. No new behavior or tests are introduced.
+Final 100-source/94-artifact/current-binary checks, compressed/decoded archive
+hashes, 16 local links and scoped staged/working diff whitespace checks: PASS.
+Independent review: Standards 0 findings; Spec 0 findings.
+Only six task files are committed; unrelated user staging/work is preserved.
