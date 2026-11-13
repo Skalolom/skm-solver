@@ -1,0 +1,181 @@
+Ticket 42 — reusable-readiness-retained-v1 — 2026-11-13
+Task-start/review base: 0a84e8156aedbd00d2004c105dea07fd1d2a15ef
+Branch: integrate/ticket-06-reliability
+Scope: negative-predecessor contract, actual-input inventory and validation evidence.
+No Rust, Python, dependency, parent-spec, ADR or historical artifact changes.
+Selected: explicit opt-in BoundedPolicy::adopted(), combined-comparison-rounded-v1.
+Tickets 40/41: non-adoption. Operational delta vs ticket 39: 0 additions / 0 losses.
+No new energy/signed session, cache, perturbation contract or LP planning permission.
+Provisional faer 0.24.4 and experimental eta cap 8 retained.
+
+REPRODUCTION AND COMPLETED CHECKS
+cargo check --locked: PASS.
+cargo test --locked test_bounded_basis_: PASS, 11 tests.
+cargo test --locked test_input_uncertainty_: PASS, 5 tests.
+python3 -B scripts/run_ordering_equilibration.py /private/tmp/skm-ticket42-ordering.txt
+  PASS: cargo build --locked --release, numerical child exit 0, sequential faer.
+python3 -B scripts/evaluate_ordering_equilibration.py /private/tmp/skm-ticket42-ordering.txt
+  PASS: exact supplied-bit references, original-coordinate mappings and bounds,
+  complete predecessor non-timing replay, current source/build/dependency/history
+  provenance, failed/fallback work and proof/transform/storage limits.
+python3 -B scripts/run_foundation_benchmark.py /private/tmp/skm-ticket42-lifecycle.txt --adopted-lifecycle
+  PASS: locked-release child exit 0, run after ordering child completed.
+python3 -B scripts/evaluate_adopted_lifecycle.py /private/tmp/skm-ticket42-lifecycle.txt
+  PASS: unchanged frozen actual-basis input/outcome inventory, both-direction
+  nominal/intermediate enclosures, guarded rounded-primary mapping, coefficient/
+  RHS whole boxes, failed-request continuation and shared budgets.
+cargo test --locked: PASS, 113 tests, 0 failures, 14.78 s.
+cargo fmt --check: PASS.
+cargo clippy --all-targets --locked: PASS; existing unused Infeasible warning only.
+ADOPTED_EVIDENCE=/private/tmp/skm-ticket42-lifecycle.txt python3 -B -m unittest discover -s scripts -v
+  PASS: 132 total; 59 passed, 73 historical-capture-dependent tests skipped,
+  0 failures, 139.110 s. All 7 adopted-lifecycle tests and all 7 ticket-41 tests
+  run without skips. Includes wrong-basis certificates, invalid nominal/whole-box/
+  intermediate enclosures, wrong directions/scales, work/fill/storage/refactor/
+  correction limits, corrupt source/build/transcript identity and missing/duplicate/
+  truncated records. Existing seams/tests are reused; no new behavioral seam.
+Final artifact integrity: PASS. Reconstructed all 425 session/matrix/request
+input digests separately for each of three identical rounds. All 109 frozen
+source/history/capture hashes, decoded trace hashes and actual executable match;
+archive/reference decoding and all report/ticket local links pass.
+git diff --check and git diff --cached --check: PASS.
+
+ADDITIONAL INDEPENDENT READINESS AUDIT (no fixture regeneration)
+PYTHONPATH=scripts python3 -B - <<'PYTHON'
+import json
+from evaluate_ordering_equilibration import audit
+from evaluate_signed_challenge import audit_retained_operation
+with open('/private/tmp/skm-ticket42-ordering.txt') as source:
+    data, _, _ = audit(list(source))
+print(json.dumps(audit_retained_operation(data), sort_keys=True))
+PYTHON
+PASS. Both comparison proofs checked against actual supplied coefficients for
+all 621 accepted initializations (207 per round), including 30 sessions with no
+returned answer (10 per round). All 654 refused initializations (218 per round)
+leave no usable state; subsequent requests are Unavailable with zero raw/LU work.
+Initialization raw solves are zero; LU attempts at most one. Proof orderings <=2,
+checks <=132, passes <=128; no initialization search is repeated by requests.
+The helper's K_RESULT diagnostic timing loop is empty on this D_RESULT corpus;
+only its initialization, operational-budget and sparse-storage audit is used.
+Additional audit elapsed 25.904197667 s, including full predecessor inventory.
+This is offline validation time, not operational proof construction/reuse cost.
+
+COMPLETE ORDERING CORPUS COUNTS
+1,275 sessions; 8,718 requests; 2 separately declined inaccurate controls.
+Each of three sequential rounds has 425 sessions and 2,906 requests:
+  operational requests: 1,120 Accepted, 118 NumericalFailure, 1,668 Unavailable.
+  retained 2,698 requests: 928 supported accurate; 1,349 accurate diagnostic
+    declines; 175 inaccurate diagnostic declines; 80 no candidate with exact
+    representable point; 38 no candidate with out-of-range point; 128 singular.
+  additional 208: 192 supported accurate; 16 accurate diagnostic declines.
+  no indeterminate references, inaccurate supported answers or invalid bounds.
+  input confidence Unavailable on all 2,906 (Unknown declarations).
+Of 38 out-of-range points/round, 36 prove approximate representability impossible
+at the configured limit; 2 remain unresolved, not declared impossible.
+Research union retains 370 additions/0 losses vs operational baseline, 0/0 vs
+ ticket 40, and 66 additions/760 losses vs ticket 39's interval research union.
+This is not operational adoption. Complete family/decision/failure counts are
+in the exact reference archive and frozen handoff summary.
+
+Beyond dimension 64, accepted baseline initializations per round include n80:6,
+n81:8, n96:2 and n128:12. Ordinary excluded signed/graded/permuted systems remain
+visible; no general-breadth claim follows from these finite successes.
+
+CONSTRUCTION / REUSE COSTS (aggregate nanoseconds; failed work included)
+Round    factor total   factor proof   factor LU   factor scaling
+r1       10522207       7594153        2051754     373000
+r2       10694257       7765242        2050039     376252
+Round    request total  request proof  checking    solves    fresh LU  scaling
+r1       26460013       0              18956688    1239738   740208    1133467
+r2       26527144       0              19077266    1236062   741998    1130529
+Phases are nested/subsets of total, not additive independent measurements.
+Proof search occurs only during initialization; per-request comparison/enclosure
+work appears under checking. These observed sums are not new complexity bounds.
+Original/scaled sparse storage maxima: 35,072 / 25,120 bytes in ordering capture;
+maximum stored supplied nnz 1,378, eta bytes zero. Proof matrix/weights/order are
+additional O(n+m) payload; no isolated proof-capacity measurement is available.
+Maximum supplied research nnz/fill 1,534, term cap 289,172 and live payload
+ceiling 458,560 bytes. Research reservations are not retained session storage.
+Backend LU fill, backend-only memory, allocator metadata and pure serialization
+cost remain unavailable. Actual process/recorder/reference observations follow.
+
+FRESH BASELINE LIFECYCLE COUNTS (one warm-up, two measured rounds)
+Combined is the selected combined-comparison-rounded-v1; Selected is the older
+comparison policy with rounded_primary_rhs=false. These mode labels are historical.
+Per round Combined: factor 160 Accepted / 6 NumericalFailure;
+replace 376 Accepted / 10 NumericalFailure;
+solve 3,454 Accepted / 1,170 NumericalFailure / 72 Unavailable.
+Per round Selected: same factor/replace counts;
+solve 2,997 Accepted / 1,627 NumericalFailure / 72 Unavailable.
+Per round Combined confidence: 1,806 Supported / 2,542 Unavailable /
+268 Invalid / 80 Unsupported. Selected: 1,482 / 2,866 / 268 / 80 respectively.
+These are repeated requests/declarations, not counts of distinct solved LPs.
+Every initialization and replacement proof, including sessions with no answers,
+is independently checked. Whole-box contraction/variation and mappings are exact
+rational checks; finite corner checks are supplementary, not the box proof.
+Nominal accuracy and input-confidence classifications remain independent.
+Full reference and classification partitions are in the retained A_AUDIT output.
+
+FROZEN TICKET 43/44 HANDOFF
+reusable-readiness-inventory-v1.json binds the selected contract to actual source
+hashes, historical policy hashes, predecessor archives/fixtures, exact transcript,
+replay protocol, binary and both fresh capture/reference archive hashes.
+Its 425 normalized actual-input entries each pin the full session parameters,
+actual original matrix and ordered RHS/direction/known-bit inputs (2,906 requests
+per round); three rounds are independently proven identical before collapsing.
+The full trace remains normative for every certificate, decision and failure.
+There are zero operational changes relative to ticket 39, so no historical
+independent case is affected by changed policy semantics. All affected research
+cases are explicitly replayed under distinct policy identities.
+Next: ticket 43 lifecycle validation and ticket 44 independent challenge of the
+retained baseline. Ticket 45 alone owns later planning reassessment.
+
+FRESH CAPTURE / OFFLINE OBSERVATIONS
+ORDERING PROCESS {"exit_code": 0, "major_faults": 0, "minor_faults": 869, "peak_rss_bytes": 9994240, "process_wall_ns": 1814055875, "ru_maxrss": 9994240, "ru_maxrss_unit": "bytes", "source": "wait4 exact benchmark child", "system_seconds": 0.23907399999999998, "user_seconds": 1.00435}
+ORDERING BUILD {"binary_sha256": "42fabb8209cc9f1f0374715592f2334ff3a23cc133e6fc76bcc6c2122e149fcb", "build_command": "cargo build --locked --release", "build_ns": 75622500, "commands": [{"command": ["rustc", "--version", "--verbose"], "exit": 0, "stderr": "", "stdout": "rustc 1.99.1 (58cf8f9c3 2026-10-13)\nbinary: rustc\ncommit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67\ncommit-date: 2026-10-13\nhost: aarch64-apple-darwin\nrelease: 1.99.1\nLLVM version: 23.1.1"}, {"command": ["cargo", "--version"], "exit": 0, "stderr": "", "stdout": "cargo 1.99.1 (5f94df478 2026-08-27)"}, {"command": ["git", "rev-parse", "HEAD"], "exit": 0, "stderr": "", "stdout": "0a84e8156aedbd00d2004c105dea07fd1d2a15ef"}, {"command": ["sw_vers"], "exit": 0, "stderr": "", "stdout": "ProductName:\t\tmacOS\nProductVersion:\t\t26.6.2\nBuildVersion:\t\t25G83"}, {"command": ["sysctl", "-n", "machdep.cpu.brand_string", "hw.ncpu", "hw.memsize"], "exit": 1, "stderr": "sysctl: sysctl fmt -1 1024 1: Operation not permitted", "stdout": ""}], "environment": {"CARGO_BUILD_TARGET": null, "CARGO_ENCODED_RUSTFLAGS": null, "CARGO_PROFILE_RELEASE_CODEGEN_UNITS": null, "CARGO_PROFILE_RELEASE_DEBUG": null, "CARGO_PROFILE_RELEASE_LTO": null, "CARGO_PROFILE_RELEASE_OPT_LEVEL": null, "CARGO_TARGET_DIR": null, "RUSTFLAGS": null}, "machine": "arm64", "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O", "python": "3.14.6", "release_profile": "Cargo default release profile; see retained manifest and explicit environment", "study": "ordering-equilibration-v1", "timestamp_utc": "2026-11-13T08:11:22.886413+00:00"}
+LIFECYCLE PROCESS {"exit_code": 0, "major_faults": 0, "minor_faults": 1050, "peak_rss_bytes": 13893632, "process_wall_ns": 2104049375, "ru_maxrss": 13893632, "ru_maxrss_unit": "bytes", "source": "wait4 exact benchmark child", "system_seconds": 0.537087, "user_seconds": 1.308154}
+LIFECYCLE BUILD {"binary_sha256": "42fabb8209cc9f1f0374715592f2334ff3a23cc133e6fc76bcc6c2122e149fcb", "build_command": "cargo build --locked --release", "build_ns": 37849500, "commands": [{"command": ["rustc", "--version", "--verbose"], "exit": 0, "stderr": "", "stdout": "rustc 1.99.1 (58cf8f9c3 2026-10-13)\nbinary: rustc\ncommit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67\ncommit-date: 2026-10-13\nhost: aarch64-apple-darwin\nrelease: 1.99.1\nLLVM version: 23.1.1"}, {"command": ["cargo", "--version"], "exit": 0, "stderr": "", "stdout": "cargo 1.99.1 (5f94df478 2026-08-27)"}, {"command": ["git", "rev-parse", "HEAD"], "exit": 0, "stderr": "", "stdout": "0a84e8156aedbd00d2004c105dea07fd1d2a15ef"}, {"command": ["sw_vers"], "exit": 0, "stderr": "", "stdout": "ProductName:\t\tmacOS\nProductVersion:\t\t26.6.2\nBuildVersion:\t\t25G83"}, {"command": ["sysctl", "-n", "machdep.cpu.brand_string", "hw.ncpu", "hw.memsize"], "exit": 1, "stderr": "sysctl: sysctl fmt -1 1024 1: Operation not permitted", "stdout": ""}], "environment": {"CARGO_BUILD_TARGET": null, "CARGO_ENCODED_RUSTFLAGS": null, "CARGO_PROFILE_RELEASE_CODEGEN_UNITS": null, "CARGO_PROFILE_RELEASE_DEBUG": null, "CARGO_PROFILE_RELEASE_LTO": null, "CARGO_PROFILE_RELEASE_OPT_LEVEL": null, "CARGO_TARGET_DIR": null, "RUSTFLAGS": null}, "machine": "arm64", "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O", "python": "3.14.6", "release_profile": "Cargo default release profile; see retained manifest and explicit environment", "study": "adopted-lifecycle-v1", "timestamp_utc": "2026-11-13T08:11:42.719588+00:00"}
+
+SOURCE/DEPENDENCY PROVENANCE
+Complete per-source SHA256 maps are in both raw captures and handoff inventory.
+Cargo.lock SHA256: f6ee55b6de3d4b8091df5feba408b23f2698285f35d8712431d11985f0227aeb
+The ordering capture additionally records locked dependency packages, sequential
+faer, replay and historical-archive identities. The sandbox-denied combined
+sysctl observation is retained as unavailable; platform/toolchain are recorded.
+Git revision normalization permits only source-equivalent commit metadata; actual
+valid revisions remain recorded. No source/build/transcript identity is waived.
+Both children ran sequentially; exact evaluators and tests later overlapped.
+Offline elapsed values therefore include concurrent validation load and must not
+be compared with isolated kernel timings. Complete research/recorder phase sums
+and evaluator elapsed values are in the pinned exact output and JSON inventory.
+
+
+STANDARDS REVIEW
+No findings. The scoped staged changes follow the repository's tracker
+conventions and glossary vocabulary, preserve ADRs 0003/0008, and document
+retained policy assumptions, limits and validation without runtime changes.
+No applicable baseline code smells. Independently verified all documentation
+links, 109 source/history/capture hashes, decoded capture hashes, and the
+frozen inventory's 425 entries and 2,906 requests per round. No files edited.
+
+SPEC REVIEW
+No Spec findings. The deliverables satisfy ticket 42's allowed negative-
+predecessor completion: "A negative predecessor is valid completion with a
+concrete blocker and verified baseline." They retain the exact selected
+operational policy, explain the mathematical blocker, preserve conditional
+input-confidence semantics, and freeze evidence for tickets 43/44 without
+granting LP-engine planning permission. The reviewer independently reran the
+existing readiness audit against the fresh compressed ordering capture. It
+passed all 621 accepted initializations and 654 refusals, including both-direction
+proofs, initialization/request budgets and sparse storage. Capture and current
+source/history hashes matched; the historical policy hash uses the explicitly
+documented module-declaration normalization. No missing requirements, scope
+creep, or incorrect mathematical/provenance claims identified.
+
+Review method: two independent fresh-context agents, Standards and Spec axes.
+Fixed point: 0a84e8156aedbd00d2004c105dea07fd1d2a15ef; scoped staged review before
+commit, with no commits since fixed point. Unrelated user work excluded.
+Diff: git diff --cached 0a84e8156aedbd00d2004c105dea07fd1d2a15ef --
+ .scratch/sparse-milp-solver/issues/42-establish-reusable-basis-readiness.md
+ docs/reusable-basis-readiness.md 'docs/benchmarks/reusable-readiness*'
+Final review totals: Standards 0 findings; Spec 0 findings.
