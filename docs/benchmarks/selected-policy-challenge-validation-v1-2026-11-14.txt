@@ -1,0 +1,210 @@
+Ticket 50 — selected-policy-independent-challenge-v1 — 2026-11-14
+Task-start/review base: 4b2042cfc479e815225549ee3e3e404fbe65a0a4
+Branch: integrate/ticket-06-reliability
+Scope: independent challenge of the unchanged ticket48 selected target,
+including the source-matching ticket49 lifecycle handoff. No Rust, dependency,
+historical source, fixture, artifact, parent specification or ADR changes.
+Selected explicit opt-in BoundedPolicy::adopted(), combined-comparison-rounded-v1.
+Operational additions/losses0/0; corrections[], lifecycle changes[], affected
+integration replay[]. General readiness fails; retained accuracy/readiness pass.
+LP-engine planning remains blocked; ticket51 alone owns reassessment.
+
+REPRODUCTION — run from the repository root, with assertions enabled
+cargo check --locked
+python3 -B scripts/challenge_selected_policy.py --capture /private/tmp/skm-ticket50-extra-final.txt
+python3 -B scripts/run_ordering_equilibration.py /private/tmp/skm-ticket50-ordering-final.txt
+python3 -B scripts/challenge_selected_policy.py --evaluate /private/tmp/skm-ticket50-extra-final.txt /private/tmp/skm-ticket50-ordering-final.txt > /private/tmp/skm-ticket50-reference-final.txt
+python3 -B scripts/challenge_signed_lu_defect.py docs/benchmarks/signed-lu-defect-challenge-v1-2026-11-14.jsonl.xz --verify > /private/tmp/skm-ticket50-research-verification.txt
+All PASS,exit0. Use the archived additions/ordering .xz paths with --evaluate
+to repeat the same supplied-bit mathematical audit without recapturing.
+
+Full tests with lifecycle evidence enabled:
+python3 -B - <<'PY'
+import lzma,pathlib
+with lzma.open('docs/benchmarks/selected-changing-basis-v1-2026-11-14.txt.xz','rb') as source:
+    pathlib.Path('/private/tmp/skm-ticket50-lifecycle.txt').write_bytes(source.read())
+PY
+ADOPTED_EVIDENCE=/private/tmp/skm-ticket50-lifecycle.txt python3 -B -m unittest discover -s scripts -v
+cargo test --locked
+cargo fmt --check
+cargo clippy --all-targets --locked
+
+FROZEN AUTHORITY AND HISTORICAL GUARD
+All103 ticket48/49 source identities and144 distinct direct predecessor pins
+match current disk. Both compressed and decoded predecessor captures match.
+Ticket47 frozen_identity also verifies its transitive ticket45 research pins.
+Actual release executable42fabb8209cc9f1f0374715592f2334ff3a23cc133e6fc76bcc6c2122e149fcb
+matches48/49. Binary64 arithmetic, mappings, representations, limits, confidence,
+budgets, dependencies, toolchain, build environment and platform stay frozen.
+New ordering metadata has105 sources: exactly the two new offline challenger
+sources are added; no previous source is removed or changed. Git revision and
+observation timestamps normalize only by the established provenance_identity.
+Unchanged audit_provenance on this fresh ordering capture returns the expected
+AssertionError: changed provenance. That refusal was observed and preserved;
+no old guard, manifest or fixture is re-frozen. New verify_metadata checks every
+source and all remaining normalized metadata, then unchanged full mathematics
+runs with only the historical exact-source-map comparison disabled. The entire
+non-timing transcript and425 actual-input configurations must match ticket48.
+Additional capture metadata differs only in its declared dependency-controlled
+study, absence of ordering research contract, and exact new input protocol hash.
+It uses the same actual binary, operational policy and build identity.
+
+COMPLETE MATHEMATICS
+Fresh retained replay:1275 initializations,621 accepted/654 refused;30 accepted
+sessions later return no answer. Both readiness proofs are independently checked
+even for those30 sessions. Refusals expose no stored usable state. Per round425
+configurations/2906 requests:1120 answers,118 failures,1668 unavailable. All8718
+requests and2 inaccurate-small-residual controls retained;0 inaccurate operational
+support,0 invalid checked bounds,0 indeterminate references. Exact supplied-bit
+references never use operational LU or generating vectors. Original-coordinate
+normal/transpose point and componentwise bounds, research bounds and mappings
+are all checked, including completed-but-rejected certificates.
+Separate continuant/path and coercivity proofs check144 decisive graded n256/
+n512 and natural width3 n128 blockers. Retained singular/out-of-range partitions
+stay distinct: of38 exact out-of-range points per round,36 prove approximate
+representability impossible at limits and2 remain unresolved.
+Strict ticket47 --verify recomputes2908 retained records/90 independent requests,
+2586 completed bound vectors and the206 accurate full-union declines. No new
+successor is selected. New special-family success cannot establish general breadth.
+
+Additional supplied inputs:12 matrices,96 configurations/576 requests per round,
+3 identical non-timing rounds,288 initializations/1728 requests. Dimensions2..29,
+both directions, budgets0/3, nominal1e-10/1e-12,tighter1e-14/1e-14,zero backward
+and invalid zero forward. Independent arbitrary binary64 RHSs include alternating
+0.1,minimal subnormal and maximum finite inputs; no generated answer is supplied.
+Exact rational elimination independently references all72 distinct directed
+supplied systems. Exact substitution verifies points or nonzero singular null
+vectors. Every actual coefficient/RHS/scale/limit/request order matches the
+separately pinned M/R input protocol, and complete failed operations repeat.
+Each round initialization36 accepted/60 refused;12 accepted sessions return no
+answers. Requests96 accurate operational answers/120 failed/360 unavailable.
+Unavailable partition84 accurate diagnostic declines/90 inaccurate declines/
+70 absent candidates with representable points/68 absent with out-of-range
+points/48 singular. Approximate representability is unresolved for these new
+out-of-range cases. All1728 new confidence declarations Unknown/Unavailable.
+Every returned baseline/energy candidate and completed bound is checked; complete
+raw captures preserve all rejected/failed proposals and failure strings.
+
+Ticket49 lifecycle independently re-evaluates996 sessions/31488 events/19353
+answers/13620 intermediate enclosures/1536 identical updated-fresh pairs/8046
+supplementary corners. All20 stable audit fields match the frozen inventory.
+Actual basis identity,both proofs,mappings,whole-box contraction/variation,
+rollback,continuation,eta limits,recovery and complete failed/discarded work pass.
+Corners supplement the whole-box theorem. Unknown/Fixed/Box/invalid/unsupported/
+unavailable distinctions remain separate. No relevant behavior changed in49.
+
+RESOURCE BOUNDARIES
+Initialization raw0/LU<=1/orderings<=2/checks<=132/passes<=128. Proof reuse
+repeats no search. Shared request corrections<=3/fresh<=1/raw<=budget+4<=7.
+Separate diagnostic<=budget+2<=5 after zero-initial-LU/raw refusal only; never
+added to an operational budget. Failed transforms/fallback/discarded work stay
+charged. Guarded mappings<=7;residual/defect passes<=22;coefficient sweeps<=39,
+40 with confidence comparison. Confidence<=2 inverse bounds/2 visits per radius
+entry/no numerical solves. Strict coefficient/witness/correction transforms;
+only guarded primary tiny rounding allowed. Exhaustive probing/exact references
+are excluded from operational code; pinned Rust sources and binary are unchanged.
+Proof passes O(n+m),ordering/copy O(n+m log n),owned sparse/proof state O(n+m),
+bounded eta chain apart from backend LU. Research energy reservations,fill and
+heap limits include unsuccessful work. No new configurable total byte cap.
+Backend fill/work may be quadratic/cubic; isolated backend fill/memory,allocator
+overhead and proof capacity remain unavailable. New sparse original/scaled/eta
+payload maxima3000/2056/0bytes,excluding proof/backend state. Exact sequential
+child measurements include recorder/backend/temporaries. New capture wall
+457018625ns,RSS4407296bytes;retained ordering1471632666ns,RSS9764864bytes.
+Offline evaluation/tests may overlap these validation observations; phase times
+overlap and are not additive. No kernel-speed or full/eta comparison is claimed.
+Combined sysctl observation remains sandbox-denied/unavailable.
+
+TDD AND REGRESSIONS
+User confirmed current HEAD as review fixed point and the offline capture-
+validation interface as test seam. TDD skill read, including tests/mocking notes.
+Red: unavailable audit interface; green: supplied-bit audit with resource checks.
+Red: changed failed operation across rounds accepted; green: complete repeated
+non-timing transcripts required. Red: Unknown confidence falsely claiming beta0
+accepted; green: Unavailable requires no finite box contraction. Red: missing
+request in every round raised KeyError; green: malformed evidence is rejected
+with AssertionError. Focused suite passes6 tests,0 skips. Direct consistent
+three-round corruption tests exercise mathematics/resource checks without hash
+authority: false point/bounds, invalid readiness for accepted no-answer sessions,
+raw/check/exhaustive/diagnostic budgets,research work/fill/storage,confidence,
+missing/duplicate/truncated records,and changed failed work. Existing ordering
+and lifecycle regressions cover both mappings,intermediate bounds,whole boxes,
+transformations,rollback and combined checking/fallback budgets.
+
+INVENTORY / PUBLICATION INTEGRITY REPRODUCTION
+Run after cargo build --locked --release on the pinned reference platform.
+Mathematics is reproduced with --evaluate above; this separate program checks
+hashes and publication identity only, never replaces that mathematics.
+BEGIN skm-ticket50-integrity.py
+import gzip
+import hashlib
+import json
+import lzma
+import pathlib
+import sys
+sys.path.insert(0, str(pathlib.Path.cwd() / 'scripts'))
+from challenge_selected_policy import frozen_target, protocol, read_lines, verify_metadata
+assert __debug__
+root = pathlib.Path.cwd()
+path = root / 'docs/benchmarks/selected-policy-challenge-inventory-v1.json'
+inventory = json.loads(path.read_text())
+sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+readiness, lifecycle, checked = frozen_target()
+for field in ('source_sha256', 'predecessor_sha256', 'publication_sha256'):
+    for name, expected in inventory[field].items():
+        assert sha(root / name) == expected, (field, name)
+for name, row in inventory['captures'].items():
+    path = root / row['path']
+    assert sha(path) == row['sha256'], name
+    with (lzma.open if path.suffix == '.xz' else gzip.open)(path, 'rb') as source:
+        decoded = source.read()
+    assert hashlib.sha256(decoded).hexdigest() == row['decoded_sha256'], name
+    if name == 'input':
+        assert decoded == ''.join(protocol()).encode()
+        assert hashlib.sha256(decoded).hexdigest() == inventory['additional_actual_inputs']['protocol_sha256']
+    if name == 'reference':
+        summary = json.loads(next(line.split(' ', 1)[1] for line in decoded.decode().splitlines()
+                                  if line.startswith('SELECTED_CHALLENGE ')))
+        assert summary == inventory['summary']
+for name in ('additions', 'ordering'):
+    verify_metadata(read_lines(root / inventory['captures'][name]['path']), readiness,
+                    additional=name == 'additions')
+assert inventory['retained_actual_inputs'] == readiness['actual_inputs']
+assert inventory['numerical_corrections'] == inventory['lifecycle_changes'] == inventory['affected_replay'] == []
+assert inventory['verdict'] == 'PassRetainedAccuracyReadinessRejectGeneralReadiness'
+assert not inventory['lp_engine_planning']
+print('SELECTED_CHALLENGE_INTEGRITY_VERIFIED', len(checked), len(inventory['source_sha256']))
+END skm-ticket50-integrity.py
+
+FINAL VALIDATION AND INDEPENDENT REVIEW
+PASS:cargo check --locked,cargo fmt --check,cargo clippy --all-targets --locked.
+Existing unused Infeasible warning only. cargo test --locked:113 passed,
+0 failed,16.33s. Full Python suite:150 total,77 executed,73 explicit existing
+historical-capture-dependent skips,0 failures,191.984s. All6 new challenge
+tests,7 adopted lifecycle tests and7 ordering tests execute. No source/inventory
+guard weakened or fixture regenerated to enable a historical test.
+Code-review skill: two separate fresh-context agents, scoped staged precommit
+diff since4b2042cfc479e815225549ee3e3e404fbe65a0a4, no intervening commits.
+Unrelated preexisting user staging excluded.
+
+STANDARDS
+No documented-standard violations or actionable baseline smells. The reviewer
+verified repository/domain/tracker conventions,ADRs0001/0003/0005/0008,the new
+source/tests/publication,and independently ran the integrity reproduction:
+144 frozen pins/105 sources. Operational ownership,offline reference authority,
+unchanged policies,evidence identity and measurement boundaries conform.
+Totals:0 hard violations/0 judgment findings;worst issue:none.
+
+SPEC
+No missing/partial requirement,scope creep or incorrect implementation found.
+The reviewer independently reran full published --evaluate mathematics,all6
+corruption/budget tests and embedded integrity reproduction. Retained ordering,
+144 decisive blockers,unchanged lifecycle,and all288 added sessions/1728
+requests/72 distinct exact systems/288 accurate operational answers pass.
+Non-adoption,zero additions/losses/corrections and affected replay[] match.
+Totals:0 findings;worst issue:none.
+
+Final source/predecessor/publication/compressed+decoded identities,local links,
+and whitespace checks pass. New source/tests stay frozen after capture; only
+publication review text and its pins are completed after review. Commit scope
+is the11 ticket50 paths;unrelated preexisting user changes remain untouched.
