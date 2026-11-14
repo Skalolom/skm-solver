@@ -1,0 +1,124 @@
+Ticket 56 — retained-policy-independent-challenge-v1 — 2026-11-14
+Task-start/review base: 1b753230854bc050cffc3a9ce5a5b9ac222c1264
+Branch: integrate/ticket-06-reliability
+Scope: independent challenge of the original ticket-54 frozen selected policy.
+
+TARGET AND PROVENANCE
+Explicit opt-in combined-comparison-rounded-v1; no successor justified.
+Verify all ticket-54 frozen transitive source/build/contract/input pins,
+105 selected source identities, actual release binary, dependencies/platform,
+arithmetic/representations/mappings/transformations, complete work limits.
+Ticket55 source/executable/contract are exactly equal. All eleven difference
+categories explicitly []; numerical corrections/affected originals [].
+No source/fixture/guard/historical outcome/specification/ADR changes.
+
+COMMANDS AND RESULTS
+cargo check --locked: PASS, existing unused Infeasible warning.
+cargo fmt --check: PASS.
+cargo clippy --all-targets --locked: PASS, existing unused Infeasible warning.
+cargo test --locked: PASS, 113 tests, 0 failures, 14.11 seconds.
+RETAINED_POLICY_EVIDENCE=/private/tmp/skm-ticket56-extra-dev.txt.xz python3 -B -m unittest discover -s scripts -p test_retained_policy_challenge.py -v
+PASS, 7 tests. Public-capture focused run also passes.
+Established mathematical/emitted-evidence seam, as required by ticket56.
+Red/green slices: absent checker initially fails; hidden raw diagnostic solves
+initially pass erroneously then reject when successful steps require charged
+raw work; omitted change-category inventory initially accepted then rejected;
+changed platform initially accepted then rejected by complete identity checking.
+Worked independent normal/transpose points and tighter/zero limits pass.
+
+python3 -B scripts/challenge_retained_policy.py docs/benchmarks/retained-policy-challenge-inventory-v1.json --capture
+PASS: complete retained independent mathematical replay plus new frozen-binary
+explicit protocol, 56 initializations/336 requests, exact offline references.
+Input source is protocol(); raw S_MATRIX/S_REQUEST/S_SESSION supplied bits match
+it exactly. The raw header pins input/checker/target/dependencies/platform and
+the original executable runs unchanged. No fresh build or new timing study.
+Recorder static historical rounds annotation is explicitly not the actual
+single fresh protocol schedule. D_RESULT/K_* are nonoperational diagnostics.
+
+python3 -B scripts/challenge_retained_policy.py docs/benchmarks/retained-policy-challenge-inventory-v1.json --verify
+PASS:all retained mathematics reproduce and every new exact-reference record
+and complete inventory field matches exactly. Final process exit0.
+
+ADOPTED_EVIDENCE=/private/tmp/skm-ticket56-lifecycle.txt RETAINED_POLICY_EVIDENCE=/private/tmp/skm-ticket56-extra-dev.txt.xz python3 -B -m unittest discover -s scripts -p 'test_*.py' -v
+PASS:175 total,102 successfully executed,73 explicit historical-capture skips,
+0 failures,209.697 seconds. All seven established adopted lifecycle tests,
+five ticket55 transaction tests and seven ticket56 tests execute.
+ADOPTED_EVIDENCE is a
+byte-exact decompression of the pinned ticket49 actual lifecycle trace.
+The development and published new captures have identical complete non-timing
+transcripts, including errors, work, outcomes, proof bits and actual inputs.
+The focused seven tests also run against the final published fresh capture.
+
+MATHEMATICAL OUTCOMES
+Retained: all4744 research records/all610 completed bounds, including rejected
+ones, reproduce independently with no inaccurate support or invalid bound.
+All206 original accurate full-union declines remain verbatim. Actual ticket47
+independent90/ticket50 additional1728/ticket53 extra18 inputs are replayed.
+Decisive natural/permuted n129, n128 independent permutation, n96 nonnormal,
+n256/n512 grading, indefinite/orthogonal/rotation, star/grid fill/orderings,
+original-coordinate, tiny/unsafe/range cases remain under original identities.
+Original singular/indeterminate references and impossible/unresolved approximate
+representability remain distinct. No inference from a small residual or
+generating vector; no family regeneration replacing original actual inputs.
+
+Retained operational audit:1275 ordering initializations/8718 requests,
+288 additional initializations/1728 requests and31488 lifecycle events;
+19353 lifecycle answers/13620 intermediate enclosures/1536 identical-input
+updated/fresh pairs. Both directional proofs checked for all accepted
+initializations, including no-answer sessions; confidence, mappings, rollback,
+continuation and complete shared failed/fallback work independently checked.
+
+New cohort:7 matrix families, dimensions2/71/73; budgets0/3; nominal/tighter/
+zero-backward/invalid zero-forward configurations; both directions; arbitrary,
+minimum-subnormal and maximum-finite RHSs. No generating answer is supplied.
+56 initializations:24 accepted(8 without any answer),32 refused without state.
+336 requests:64 accepted/accurate,80 numerical failures,192 unavailable.
+Each direction32/40/96.32 accepted answers follow earlier failed requests.
+All33 unique directed systems/RHSs receive checked exact rational point or
+nonzero null-vector references, repeated across actual configurations.
+Chosen points92 accurate(64 operational,28 diagnostic declines),36 inaccurate;
+208 no chosen point. References216 ExactRational/72 OutsideF64/48 Singular.
+Fresh72 outside-range cases additionally have forward-separation lower bounds
+proving impossible finite approximation at their supplied forward limits.
+This does not relabel the original36 impossible/2 unresolved cases per round
+or the ticket50 unresolved and ticket47 indeterminate partitions.
+New n71 path refuses all8 readiness configurations despite accurate nominal
+diagnostic candidates in both directions. Arrow/permutation successes establish
+only bounded examples. Near-singular readiness does not ensure every request.
+
+BUDGET AND CONFIDENCE BOUNDARY
+Original-coordinate forward<=1e-10/backward<=1e-12 with tighter valid limits;
+zero backward valid, zero forward invalid. Both proofs bound original owned
+columns/configuration, not reported booleans. Nominal point accuracy is distinct
+from valid configuration and source confidence. Unknown unavailable; Fixed
+asserted; Box requires whole-box nonsingularity/contraction/variation with
+nominal error and correct transpose mappings. Invalid/Unsupported/Unavailable
+remain distinct. Intermediate enclosures checked with exact original inputs.
+Initialization raw0/LU<=1/proof<=2 orderings/132 checks/128 passes;
+request shared corrections<=3/fresh<=1/raw<=budget+4<=7; no retry reset;
+replacement raw<=1/fresh<=1 including discarded eta and fallback.
+Mappings<=7;residual/defect passes<=22;coefficient sweeps<=39(40 with confidence);
+confidence inverse applications<=2/radius-entry visits<=2/no raw solves.
+Only zero-operational-LU/raw refusal permits diagnostic budget+2<=5, with its
+own initialization attempt/fresh limit; steps cannot hide raw solves.
+Ancillary research fill<=nnz;terms<=nnz*(bit_length(nnz)+16)+24*n+64;
+logical payload<=24*nnz+48*n, with failed work charged. Research checks never
+extend operational availability. Other retained research budgets stay pinned.
+No operational exact reference/exhaustive probing. Exact elimination is offline
+and bounded:dimension<=128,updates<=2000000,fraction bits<=262144.
+Logical sparse/proof/mapping/candidate payload O(n+nnz), eta<=cap-1 length-n
+columns; backend fill possibly quadratic/factorization cubic. Backend-only
+fill/memory/allocator overhead/isolated proof capacity unavailable; no byte cap.
+Phase timings overlap; process RSS includes recorder/temporaries. No equivalent
+full/eta cost comparison. Preserve provisional faer/experimental cap8 and
+blocked LP planning. This ticket approves no different policy or planning.
+
+INDEPENDENT REVIEW
+Two fresh-context parallel Standards/Spec agents used task-start fixed point
+1b753230854bc050cffc3a9ce5a5b9ac222c1264 and the scoped staged precommit
+diff of eight ticket56 files. No task commits existed; unrelated staging excluded.
+Standards:0 documented violations/0 actionable heuristic smells.
+Spec:0 missing/partial requirements/0 scope creep/0 incorrect implementation.
+Spec reviewer independently ran all seven published-capture focused tests:PASS.
+Both full review reports are in docs/retained-policy-independent-challenge.md.
+Python syntax, publication links, challenger-source pins and diff checks:PASS.
