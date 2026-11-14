@@ -1,0 +1,53 @@
+Ticket 59: candidate-original-model-gate-v1
+Date: 2026-11-14
+Review base: 99a65c3eb38ac4318678248338a8d44fc4978f87
+Scope: proposal, negative mathematical result, frozen experiment plan; no solver changes.
+Disposition: RejectGeneralReplacement; LP-engine planning remains blocked.
+
+Completed validation:
+- Published exact-rational worked examples: CONTRACT_EXAMPLES_PASS.
+- Published original-input association reproducer:
+  PROPOSAL_INPUT_ASSOCIATIONS_PASS 110 206.
+  Actual supplied bits reconstructed through the historical decoder, not generated.
+  All matrix/RHS/candidate hashes, limits, directions and full input identities match.
+  All 206 original decline records equal the historical inventory verbatim.
+  Authority hashes and local publication links pass.
+- cargo check --locked: pass.
+- cargo test --locked: 113 passed, 0 failed.
+- cargo fmt --check: pass.
+- cargo clippy --locked --all-targets: pass.
+- Existing unused Infeasible variant warning only.
+- python3 -m unittest discover -s scripts -p 'test_*.py': pass.
+  Ran 184 tests in 123.270 seconds: 106 executed, 78 skipped, 0 failures.
+  Skipped cases are not counted as executed validation.
+
+No implementation tests added: this ticket changes repository documentation and
+an experiment-plan inventory only. TDD is inapplicable to an unimplemented gate;
+the worked mathematical examples are independently checked offline. Ticket 60
+must implement meaningful public-evidence corruption/budget regressions before
+relying on its proposed experiment.
+
+The new gate, lifecycle and experiment have not been executed. This record
+does not repeat ticket 58's full independent mathematical audit, create new
+supported answers, validate an LP production engine or supply timing evidence.
+Exact rationals used above are offline reference checks, not an operational
+certification interface. Parent spec, ADRs, historical evidence and numerical
+sources are unchanged.
+
+## Standards
+
+Zero findings. Fresh-context independent review checked all four added files
+against AGENTS.md, domain/issue/triage instructions, GLOSSARY.md and ADRs
+0003/0005/0008. Established vocabulary, architectural boundaries, honest planned
+versus completed evidence and tracker conventions are preserved. No actionable
+heuristic smells in this documentation-only change.
+
+## Spec
+
+Zero findings: no missing/partial requirement, scope creep or incorrect
+implementation identified. Independent review confirms preserved basis accuracy,
+confidence, mappings, allowances and all 206 identities, sufficient mathematical
+conditions and the 3x=1 negative result. It independently reproduced both
+CONTRACT_EXAMPLES_PASS and PROPOSAL_INPUT_ASSOCIATIONS_PASS 110 206.
+
+Review totals: Standards 0 / Spec 0; no worst issue on either axis.
