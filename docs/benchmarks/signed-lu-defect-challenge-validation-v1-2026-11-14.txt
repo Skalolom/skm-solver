@@ -1,0 +1,110 @@
+Ticket 47 — signed-lu-defect-independent-challenge-v1 — 2026-11-14
+Task-start/review base: ee103817e3701962d1228e99838eec0555d20f3a
+Branch: integrate/ticket-06-reliability
+Scope: frozen-source offline Python challenge, supplied-bit replay, independent
+exact original-system/proof checks, independent bounded input families,
+publication/evidence and ticket. No Rust/dependency/ADR/parent-spec changes.
+
+DECISION
+Reject general adoption. Select unchanged combined-comparison-rounded-v1,
+operational additions/losses 0/0, provisional faer, experimental eta cap 8.
+LP planning blocked. Ticket 48 takes retained-readiness no-successor branch.
+Candidate exists: negative-predecessor shortcut is inapplicable. No signed
+session/cache, new numerical fallback or source-box guarantee is integrated.
+
+FROZEN AUTHORITY
+signed-lu-defect-challenge-frozen-v1.json pins all 101 predecessor source/Cargo
+hashes, original capture/inputs, theorem, inventory and contract before challenge.
+All frozen source and artifact hashes and all 94 historical ticket 45 artifact
+pins are independently verified by the challenge. Prior failed policies and
+counterexamples remain unchanged.
+
+TDD AND TARGETED VALIDATION
+User confirmed research certify and offline challenge-evaluator seams.
+Red: original-coordinate bound test initially fails on missing challenge module.
+Green: exact original-system check rejects false bounds in both directions.
+Red: missing/duplicate/changed input-index test initially fails on missing API.
+Green: complete_records requires all expected identities exactly once.
+Additional discovered regression: outside-domain work check wrongly counted
+unscanned coefficient metadata. Failing test reproduced it; checker fixed to
+honor frozen pre-scan dimension refusal. Exact reference remains explicitly
+indeterminate for dimension 513, not promoted to acceptance.
+
+python3 -B -m unittest discover -s scripts -p test_signed_lu_defect_challenge.py -v
+PASS, 6 tests. Includes false factors/mappings/work caps/status/confidence,
+original-coordinate bounds normal/transpose, tight and invalid caller limits,
+zero backward, complete-operation exhaustion, out-of-domain refusal, cumulative
+ordering and failed predecessor work, missing/duplicate/changed input records.
+
+python3 -B scripts/evaluate_signed_lu_defect.py docs/benchmarks/signed-lu-defect-v1-2026-11-13.jsonl.xz --controls
+PASS, all 40 retained validation probes, 2 directions, undetected corruption 0.
+The original proof, runner, evaluator and all historical sources are unchanged.
+
+ACTUAL CHALLENGE
+python3 -B scripts/challenge_signed_lu_defect.py docs/benchmarks/signed-lu-defect-challenge-v1-2026-11-14.jsonl.xz
+PASS. Complete binary64 proof/refusal/work replay; original-system exact-point,
+factor-defect, triangular, contraction, mapping, normalization and componentwise
+bound checks. Prior baseline/energy/ordering returned bounds checked too.
+425 retained sessions,2906 actual requests,2 inaccurate controls;15 additional
+matrices, 90 independent directional/caller-limit requests. Exact references
+and their caches are offline; no operational inverse/probing/exact references.
+
+Retained: 2047 Supported/accurate;336 Rejected/accurate;131 Rejected/inaccurate;
+102 Unsupported/accurate;46 Unsupported/inaccurate;246 absent candidates
+(80 Point,38 OutsideF64,128 Singular). Research union adds 1,159 over operational
+baseline and 789 over energy/ordering;0 union losses. Standalone declines 232
+previous research successes. Full union still declines 206 accurate candidates.
+
+Independent: 29 Supported/accurate;19 Rejected/accurate;24 Rejected/inaccurate;
+6 Unsupported/accurate;6 singular unavailable;6 out-of-domain indeterminate.
+Accuracy is against each request's limits, including tight/zero backward.
+All 2586 completed bound vectors independently valid,0 inaccurate support and
+0 invalid bounds. Every unsuccessful/absent/indeterminate outcome retained.
+
+Maximum retained combined research terms 1,376,035, declared ceiling 20,342,942;
+LU logical slots 317,176, predecessor byte envelope 519,952, conservative combined
+8-byte numerical/index payload ceiling 3,057,360. Maxima may be different inputs.
+Observed combined raw solves 6/corrections 3/fresh attempts 1; ceilings 7/3/1.
+Zero new retained numerical solves; added proof has one proposal and no retry.
+Independent numerical-driver+proof ceilings 32,128,576 terms/193,280 slots;
+one bounded floating factor/solve, no exact point used in candidate generation.
+Python allocator/backend-only memory unavailable; no unified operational union
+resource adoption follows from additive research ceilings.
+
+FULL VALIDATION
+cargo check --locked: PASS; pre-existing unused Infeasible warning.
+cargo fmt --check: PASS.
+cargo clippy --locked --all-targets: PASS; same pre-existing warning.
+cargo test --locked: PASS, 113 tests,14.70s.
+
+Lifecycle input decoded byte-for-byte from
+docs/benchmarks/selected-lifecycle-v1-2026-11-13.txt.xz
+to /private/tmp/ticket47-lifecycle.txt.
+ADOPTED_EVIDENCE=/private/tmp/ticket47-lifecycle.txt python3 -B -m unittest discover -s scripts -v
+PASS, 144 total/71 executed/73 explicit skips/0 failures,177.526s.
+Historical capture-dependent/source-dependent tests retain their explicit skips.
+No historical guard is weakened or historical capture regenerated.
+
+INDEPENDENT TWO-AXIS REVIEW
+Implement invokes code-review, whose explicit parallel-agent requirement applies.
+Fresh-context Standards and Spec reviewers inspected scoped staged diff against
+task-start HEAD, excluding unrelated user staging. Both ran all 6 focused tests
+and verified artifact/source identities, complete-record digest and summaries.
+Standards: 0 hard violations/blocking findings. 1 optional Duplicated Code judgment
+in original-point/accuracy logic vs frozen evaluator; leave frozen source intact.
+Spec: 0 findings (missing/partial,scope creep,incorrect implementation all clear).
+Detailed separate reports and rationale are in the challenge report.
+
+FINAL VERIFICATION
+Strict --verify independently recomputes every record and compares complete
+identity, input/proof/work/outcomes/summary without normalizing any field.
+Final observed completion and publication checks recorded below.
+
+python3 -B scripts/challenge_signed_lu_defect.py docs/benchmarks/signed-lu-defect-challenge-v1-2026-11-14.jsonl.xz --verify
+PASS, 105.982385625 s offline. Every metadata/operation/retained/independent
+record and summary matches exactly, without timing or identity normalization.
+Initial full capture/evaluation took 106.381805083 s offline. These are research
+checker elapsed observations, not locked-release numerical-kernel benchmarks.
+Final challenge source hashes, frozen target/historical pins and publication
+links pass. Full Rust/Python suites and retained 40 control probes pass.
+Only the eight ticket-47 paths are committed; unrelated user staging retained.
