@@ -1,0 +1,112 @@
+Ticket 58: reassess LP-engine planning permission
+Task-start fixed point: 90f721177133618acd0aa0c92c7a3424a826a8fc
+Branch: integrate/ticket-06-reliability
+
+Scope: offline integrated non-adoption verdict, evidence integration/reproducer,
+five focused regressions, report, inventory and ticket completion. No numerical
+source, historical capture/guard, parent specification or ADR changes. Existing
+unrelated staging/untracked files remain outside the ticket commit.
+
+CONFIRMED REGRESSION SEAM
+User selected option 1: published validated baseline/challenge/lifecycle/cost
+inventories in; integrated planning-permission verdict out. Numerical correctness
+remains with the independent supplied-input mathematical auditors.
+
+TDD RED / GREEN
+python3 -B -m unittest discover -s scripts -p test_planning_permission.py -v
+Initial red: missing integration module. Implement explicit unchanged-target
+and affected-case checks; changed-target regression green.
+Accuracy corruption red: matching invalid_bounds=1 summaries did not raise.
+Add independent zero inaccurate-support/invalid-bound gate; green.
+Failed-cost corruption red: removing one failed request did not raise.
+Compare all aggregate cost counts with actual transaction counts; green.
+Invented full/eta cohort red: all three performance-invention subcases fail.
+Require empty equivalent cohort and explicit inapplicable full/eta caps; green.
+Final positive/identity controls preserve counts and original 206 decline records,
+and reject mismatched executable/contract, permission and decline identity.
+Five focused tests PASS (0.046 seconds).
+
+INDEPENDENT SOURCE-MATCHING PREDECESSOR VERIFICATION
+python3 -B scripts/assess_retained_costs.py --verify
+Exit 0. Repeats complete independent original-system mathematics, original exact
+references, both initialization proofs, readiness, transactional lifecycle,
+confidence, intermediate bounds, complete budgets and source/executable pins.
+All cost fields compare exactly.
+RETAINED_POLICY_CHALLENGE_PASS PassConditionalAccuracyRejectGeneralReadiness
+56 sessions, 336 requests; 24 accepted/32 refused initializations, eight accepted
+without a later answer. Per direction: 32 Accepted, 40 NumericalFailure,
+96 Unavailable. Conditional accuracy only, general readiness rejected.
+RETAINED_COSTS_PASS NoSuccessorRetainConditionalBaseline
+raw=65526 corrections=822 refactors=8817 lu=9777 checks=19626 passes=12852
+orderings=3558 mapping_checks=4746 rounded=4746 rounded_zeros=3504
+
+RUST TYPECHECK / FORMATTING / LINT / SYNTAX
+cargo check --locked: PASS (repeated during implementation).
+cargo fmt --check: PASS.
+cargo clippy --locked --all-targets: PASS.
+Python ast.parse of both additions: PASS.
+Existing warning only: unused SimplexResult::Infeasible.
+
+RUST FULL SUITE
+cargo test --locked
+113 passed; 0 failed; 0 ignored; finished in 17.52 seconds.
+
+PYTHON FULL SUITE
+Decompress docs/benchmarks/selected-changing-basis-v1-2026-11-14.txt.xz to
+/private/tmp/ticket58-lifecycle.txt with Python lzma; then run:
+ADOPTED_EVIDENCE=/private/tmp/ticket58-lifecycle.txt python3 -B -m unittest discover -s scripts -p 'test_*.py' -v
+184 tests in 268.952 seconds: OK (skipped=73).
+111 tests execute, including all five new integration tests and all seven
+adopted lifecycle evidence tests. Historical capture-dependent skips remain
+explicit; no missing capture is treated as a successful audit.
+
+INDEPENDENT PRECOMMIT CODE REVIEW
+Two fresh-context parallel reviewers used task-start fixed point
+90f721177133618acd0aa0c92c7a3424a826a8fc and the five scoped staged additions.
+No task commits yet; unrelated staging excluded. Standards: 0 documented
+breaches, 0 actionable heuristic findings. Spec: 0 missing/partial requirements,
+0 scope creep, 0 incorrect implementation. Spec reviewer independently ran all
+five focused integration tests (0.056 seconds) and verified complete counts,
+contracts, change categories, original 206 decline identities and work totals.
+Both reviewers separately supplement their original review with final inventory
+and validation-record checks after publication; neither duplicates the expensive
+mathematical replay. Supplemental Standards: 0 breaches/0 actionable smells.
+Supplemental Spec: 0 findings. Exact independent integration and all source,
+authority, assessor and executable pins match; report counts/declines/replay
+lists and blocked verdict remain consistent. No worst issue within either axis.
+
+INTEGRATED PUBLICATION
+python3 -B scripts/reassess_planning_permission.py
+Exit 0. Repeats complete original-system mathematical, retained research,
+readiness, transactional lifecycle, confidence, bound, exact-reference and
+complete cost/resource audits before integration. The complete cost publication
+compares exactly, all five source/executable/operational contracts agree with
+ticket 51, all eleven change categories and affected-original-case lists are
+empty, and every original 206 decline identity matches verbatim.
+RETAINED_POLICY_CHALLENGE_PASS PassConditionalAccuracyRejectGeneralReadiness
+PLANNING_PERMISSION_PASS RetainBlockedPlanningGate
+factor Accepted=960 NumericalFailure=36 Unavailable=0
+replace Accepted=2256 NumericalFailure=60 Unavailable=0
+solve Accepted=19353 NumericalFailure=8391 Unavailable=432
+The generated JSON is the deterministic integration of validated inputs; no
+numerical run or speculative successor benchmark was introduced.
+
+FINAL PUBLICATION INTEGRITY
+Independently reconstruct the generated integration from the verified five
+authority inventories and compare every JSON field exactly: PASS. All five
+authority hashes, both assessor hashes, 105 source pins and actual frozen
+executable agree. All local report/ticket links exist. Full original 206 decline
+records and complete cost/transaction counts match. The publication CLI's
+--verify mode repeats the expensive mathematics before the same comparison;
+this final readback check does not claim an additional full mathematical run.
+git diff --cached --check: PASS.
+
+MEASUREMENT BOUNDARIES
+This task reruns offline validation, not a numerical timing benchmark. Concurrent
+audit/test durations are not performance evidence. Retained sequential release
+operation timers preserve failed work, r0 warmup/r1-r2 observations, source/
+executable/dependency/platform pins and complete/partial cohort distinctions.
+No equivalent complete full/eta cohort; successor measurements inapplicable.
+Phase timers overlap. Logical sparse/proof payload and process RSS are distinct;
+backend-only LU fill/bytes, allocator and isolated proof capacity stay unavailable.
+Planning remains blocked; faer provisional, cap 8 experimental.
