@@ -1,0 +1,102 @@
+Ticket 55 — retained-changing-basis-validation-v1 — 2026-11-14
+Task-start/review base: e3fe81f475baf383ef388ce9bfe02f919f0fe755
+Branch: integrate/ticket-06-reliability
+Scope: source-matching retained-baseline lifecycle validation after ticket 54.
+
+COMMANDS AND RESULTS
+cargo check --locked: PASS; existing unused Infeasible warning.+cargo fmt --check: PASS.
+cargo clippy --all-targets --locked: PASS; existing unused Infeasible warning.
+cargo test --locked: PASS, 113 tests, 0 failures, 14.61 seconds.
+python3 -B -m unittest discover -s scripts -p test_retained_lifecycle.py -v:
+PASS, 5 tests. First slice initially fails because the new auditor is absent;
+actual column/proof checks then pass. The second slice initially fails on all
+four loosened/invalid limit corruptions, then passes with limit validation.
+No new test seam: established emitted-evidence boundary from tickets 27/49/54
+and ticket 55's explicitly requested corruption/budget regressions.
+
+python3 -B scripts/validate_retained_lifecycle.py docs/benchmarks/retained-changing-basis-replay-v1.json
+PASS. Fresh complete independent mathematical audit and transaction audit.
+python3 -B scripts/validate_retained_lifecycle.py docs/benchmarks/retained-changing-basis-replay-v1.json --verify
+PASS. Repeats mathematics and compares every published replay field exactly.
+This verifies source/build/contract and supplied-input authority through ticket
+54's immutable frozen handoff, including transitive predecessor pins. All
+105 selected source identities, the actual release executable, lifecycle raw
+compressed/decoded capture hashes and immutable non-timing fixture agree.
+No historical guard waiver, fixture regeneration or re-freeze.
+
+ADOPTED_EVIDENCE=/private/tmp/skm-ticket55-lifecycle.txt python3 -B -m unittest discover -s scripts -p 'test_*.py' -v
+PASS: 168 total, 95 executed successfully, 73 explicit historical-capture skips,
+0 failures, 196.199 seconds. All seven adopted lifecycle evidence tests and
+all five new retained transaction tests executed (zero lifecycle skips).
+The temporary evidence file is a byte-exact decompression of
+docs/benchmarks/selected-changing-basis-v1-2026-11-14.txt.xz.
+
+COMPLETE RESULTS
+996 sessions; 31488 operations; 19353 answers; 13620 intermediate enclosures;
+1536 updated/fresh identical actual-input pairs: 1269 jointly accepted and
+267 jointly failed; 8046 supplementary box corners alongside whole-box proofs.
+All 20 stable mathematical audit fields exactly match ticket 54's retained
+lifecycle summary and original inventory. No inaccurate support, invalid bound
+or stale usable state. Both directional rational readiness proofs are checked
+for every stored actual basis, including bases returning no answer.
+
+Transaction totals, including all three rounds and both historical modes:
+factor 960 accepted/36 numerical failures;
+replace 2256 accepted/60 numerical failures;
+solve 19353 accepted/8391 numerical failures/432 unavailable.
+Triggers: accepted replacement 378 UpdateLimit and 24 ReplacementCheck;
+accepted request 24 SolveCheck. Both-direction continuation after rejection:
+1167 normal/1248 transpose answers; after failed request 5817 normal/5823
+transpose answers. Counts overlap and do not denote distinct sessions.
+The new transaction boundary reconstructs actual columns and checks revisions,
+proof reuse/rollback, state/storage and complete-operation allowances without
+using capture hashes. Existing full mathematical auditors verify actual answer,
+intermediate, transform and confidence claims independently of backend factors
+or generating vectors. Direct established evidence regressions retain these
+mathematical corruption checks as well as whole-operation accounting checks.
+
+Forward <=1e-10; backward <=1e-12; tighter valid caller limits remain binding;
+zero backward valid/zero forward invalid. Maximum supplied-system point error
+3.552713678800501e-15; independent large-system bound 1.1324488387867411e-14;
+backward 8.302537401544631e-16. Generating-vector/RHS-generation discrepancies
+remain separate. Logical payload original/scaled/eta maxima 90112/57632/57344
+bytes, excluding proof/backend allocations as described in the report.
+
+RESOURCE AND POLICY BOUNDARY
+Initialization raw0/LU<=1; replacement raw<=1/fresh<=1 including discarded eta
+and fallback. Initialization/replacement proof<=2 orderings/132 checks/128
+passes; sparse passes O(n+m), ordering/copies O(n+m log n). Request corrections
+<=3 shared, fresh<=1 and raw<=budget+4<=7; no retry/reuse allowance reset.
+Mappings<=7; residual/defect evaluations<=22; coefficient sweeps<=39 (40 with
+confidence comparison). Confidence<=2 inverse-bound applications, <=2 visits
+per radius entry, zero raw solves. Strict coefficient/witness/correction
+mappings; guarded primary tiny rounding enclosed in original equations.
+Owned sparse/proof/mapping/candidate payload O(n+m), eta<=cap-1 length-n columns,
+apart from backend fill which can be quadratic, with cubic factorization work.
+No allocation byte cap or backend-only fill/memory claim. Archived process RSS
+includes recorder/temporaries. Overlapping phase times are not additive.
+Diagnostic refusal and inaccurate-small-residual controls remain nonoperational
+under their original separate limits; no usable session is exposed.
+
+All acceptance/confidence/arithmetic/representation/transformation/mapping/
+configuration/budget/source/build/supported-domain changes vs ticket54 are [].
+Operational additions/losses0/0; numerical corrections[]; affected originals[].
+Ticket 56's original challenge preserved. Later corrections need a distinct
+identity and both-direction replay of all affected independent actual inputs
+before ticket 57 assesses a changed final lifecycle. This is fresh OFFLINE
+validation of archived source-matching actual operations, not a new operational
+run, new timing study or equivalent full/eta comparison. Retained exclusions
+and all 206 original accurate declines stay pinned. No signed research-session
+integration, cache, recovery or confidence guarantee. Faer provisional, cap8
+experimental, LP planning blocked; parent specification and ADRs unchanged.
+
+FINAL REVIEW AND DELIVERY CHECKS
+Code-review skill: two fresh-context parallel agents, separate Standards/Spec
+axes. Fixed point e3fe81f475baf383ef388ce9bfe02f919f0fe755, scoped staged
+precommit diff of the six ticket55 files; no task commits existed at review.
+Unrelated user staging excluded. Full reports in docs/retained-policy-changing-basis.md.
+Standards: 0 documented-standard violations, 0 actionable baseline smells.
+Spec: 0 missing/partial requirements, 0 scope creep, 0 incorrect implementation.
+Spec reviewer also independently ran all five new regressions successfully and
+inspected numerical candidate-proof construction and atomic state commitment.
+Python syntax, publication links and git diff --cached --check: PASS.
