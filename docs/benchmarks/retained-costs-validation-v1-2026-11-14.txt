@@ -1,0 +1,259 @@
+TICKET 57 — RETAINED COMPLETE-OPERATION COST ASSESSMENT
+Date: 2026-11-14
+Task-start fixed point: 53969f943a756cd103cedccf4816fc95261fa3ec
+Branch: integrate/ticket-06-reliability
+Scope: retained non-adoption branch; no numerical policy/source/build changes.
+No new operational timing run; successor full/eta 1/4/8/16 inapplicable.
+Existing unrelated staged/untracked files are outside the ticket commit.
+
+CONFIRMED REGRESSION SEAM
+User: "use this seam" — published lifecycle evidence records in, complete
+cohort/resource assessment out. Catches omitted/duplicated failures, changed
+cap cohorts and invalid timing/resource accounting; excludes backend internals.
+
+RED / GREEN
+python3 -B -m unittest discover -s scripts -p test_retained_costs.py -v
+Red: one test FAIL, AssertionError not raised for a confidence subphase larger
+than complete request wall. Added enclosing-wall check; green one test PASS.
+
+FOCUSED COST REGRESSIONS
+test_complete_cohorts_include_failed_work_and_recorded_payload (test_retained_costs.CompleteCostTests.test_complete_cohorts_include_failed_work_and_recorded_payload) ... ok
+test_confidence_time_is_inside_complete_request_wall (test_retained_costs.CompleteCostTests.test_confidence_time_is_inside_complete_request_wall) ... ok
+test_failed_operations_cannot_be_dropped_or_duplicated (test_retained_costs.CompleteCostTests.test_failed_operations_cannot_be_dropped_or_duplicated) ... ok
+test_timing_and_process_resource_corruption (test_retained_costs.CompleteCostTests.test_timing_and_process_resource_corruption) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 46.732s
+
+OK
+
+EXISTING TRANSACTION REGRESSIONS
+test_actual_column_commit_and_wrong_basis_proof (test_retained_lifecycle.TransactionTests.test_actual_column_commit_and_wrong_basis_proof) ... ok
+test_complete_operation_budgets_and_storage_reject_corruption (test_retained_lifecycle.TransactionTests.test_complete_operation_budgets_and_storage_reject_corruption) ... ok
+test_missing_duplicate_and_orphan_transaction_records (test_retained_lifecycle.TransactionTests.test_missing_duplicate_and_orphan_transaction_records) ... ok
+test_rejection_preserves_state_and_allows_both_directions (test_retained_lifecycle.TransactionTests.test_rejection_preserves_state_and_allows_both_directions) ... ok
+test_selected_accuracy_limits_cannot_be_loosened (test_retained_lifecycle.TransactionTests.test_selected_accuracy_limits_cannot_be_loosened) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.748s
+
+OK
+
+RUST FULL SUITE: cargo test --locked
+warning: variant `Infeasible` is never constructed
+ --> src/simplex.rs:9:5
+  |
+6 | pub enum SimplexResult {
+  |          ------------- variant in this enum
+...
+9 |     Infeasible,
+  |     ^^^^^^^^^^
+  |
+  = note: `SimplexResult` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `skm-solver` (bin "skm-solver" test) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.33s
+     Running unittests src/main.rs (target/debug/deps/skm_solver-f9caca8cb554df0c)
+
+running 113 tests
+test simplex::tests::test_acceptance_challenge_retains_accurate_saddle_ordering_miss ... ok
+test simplex::tests::test_basis_rejects_invalid_inputs ... ok
+test simplex::tests::test_acceptance_challenge_keeps_one_ulp_comparison_boundary_unsupported ... ok
+test simplex::tests::test_basis_replacement_handles_negative_pivots_and_reports_overflow ... ok
+test simplex::tests::test_basis_configurable_checks_bound_unrecoverable_accuracy_failure ... ok
+test simplex::tests::test_basis_reports_nonfinite_solution_as_failure ... ok
+test simplex::tests::test_basis_column_replacement_transpose_solve ... ok
+test simplex::tests::test_basis_reports_singular_system_as_failure ... ok
+test simplex::tests::test_basis_normal_solve_with_required_permutation ... ok
+test simplex::tests::test_basis_reuses_factorization_for_distinct_and_zero_rhs ... ok
+test simplex::tests::test_basis_single_column_replacement_normal_solve ... ok
+test simplex::tests::test_basis_rejects_unusable_replacements_without_changing_current_basis ... ok
+test simplex::tests::test_basis_recovers_unusable_pivot_by_factoring_actual_candidate ... ok
+test simplex::tests::test_basis_configurable_pivot_check_triggers_candidate_refactorization ... ok
+test simplex::tests::test_basis_reports_nonfinite_fresh_solve_and_invalid_recovery_inputs ... ok
+test simplex::tests::test_basis_transpose_solve_with_required_permutation ... ok
+test simplex::tests::test_basis_recovers_stressed_normal_and_transpose_solves ... ok
+test simplex::tests::test_basis_update_limit_refactorizes_and_continues_solving ... ok
+test simplex::tests::test_bounded_basis_failed_requests_preserve_eta_state_and_allow_continuation ... ok
+test simplex::tests::test_bounded_basis_rejects_lossy_columns_invalid_models_and_loosened_limits ... ok
+test simplex::tests::test_binary_equilibration_solves_original_equations ... ok
+test simplex::tests::test_bounded_basis_recovers_candidate_pivots_and_eta_overflow_in_both_directions ... ok
+test simplex::tests::test_basis_unrecoverable_replacement_preserves_previous_basis ... ok
+test simplex::tests::test_bounded_basis_certifies_rounded_primary_rhs_in_both_directions ... ok
+test simplex::tests::test_bounded_basis_stagnation_is_request_specific_and_keeps_strict_limits ... ok
+test simplex::tests::test_bounded_basis_updates_refactorizes_and_rolls_back_actual_columns ... ok
+test simplex::tests::test_bounded_basis_witness_policy_keeps_strict_transformations_and_continuation ... ok
+test simplex::tests::test_basis_multiple_replacements_match_actual_columns_and_fresh_lu ... ok
+test simplex::tests::test_connected_signed_fresh_request_zero_tight_and_inaccurate_controls ... ok
+test simplex::tests::test_diagnostic_refinement_retains_unrepresentable_failure ... ok
+test simplex::tests::test_diagnostic_refinement_is_bounded_and_not_operational_acceptance ... ok
+test simplex::tests::test_energy_certification_charges_invalid_vector_validation ... ok
+test simplex::tests::test_energy_certification_preserves_supplied_direction_and_tight_limits ... ok
+test simplex::tests::test_energy_certification_refuses_nonpositive_margin_and_keeps_failed_work ... ok
+test simplex::tests::test_bounded_basis_adopts_supported_strong_requests_without_known_answers ... ok
+test simplex::tests::test_fresh_acceptance_finds_positive_weights_for_a_benign_rejected_basis ... ok
+test simplex::tests::test_fresh_acceptance_keeps_unproved_and_unrepresentable_requests_explicit ... ok
+test simplex::tests::test_connected_signed_fresh_request_fill_refusal_keeps_budget ... ok
+test simplex::tests::test_input_uncertainty_distinguishes_absent_and_fixed_inputs_without_changing_the_solve ... ok
+test simplex::tests::test_fresh_acceptance_supports_row_ordering_in_original_coordinates ... ok
+test simplex::tests::test_input_uncertainty_encloses_joint_coefficient_and_rhs_changes ... ok
+test simplex::tests::test_input_uncertainty_maps_original_coefficient_bounds_in_both_directions ... ok
+test simplex::tests::test_input_uncertainty_requires_an_accepted_supplied_system_answer ... ok
+test simplex::tests::test_foundation_storage_observations_follow_accepted_sparse_basis ... ok
+test simplex::tests::test_online_accuracy_declines_a_vanished_backward_scale ... ok
+test simplex::tests::test_input_uncertainty_keeps_invalid_and_unsupported_models_separate_from_the_solve ... ok
+test simplex::tests::test_bounded_basis_preserves_zero_budget_and_requires_both_readiness_checks ... ok
+test simplex::tests::test_online_accuracy_declines_unproved_matrices_and_invalid_models ... ok
+test simplex::tests::test_online_accuracy_separates_supplied_answer_and_unknown_input_sensitivity ... ok
+test simplex::tests::test_ordered_equilibrated_certificate_maps_both_directions ... ok
+test simplex::tests::test_ordered_equilibrated_certificate_preserves_failed_request_budgets ... ok
+test simplex::tests::test_ordered_equilibrated_certificate_refuses_loss_and_wrong_direction ... ok
+test simplex::tests::test_connected_signed_fresh_request_original_error_enclosure ... ok
+test simplex::tests::test_reliable_scaled_basis_policy_cannot_loosen_limits_or_unbound_retries ... ok
+test simplex::tests::test_reliable_scaled_basis_failed_requests_retain_diagnostics_and_allow_continuation ... ok
+test simplex::tests::test_reliable_scaled_basis_preserves_tight_original_backward_limit ... ok
+test simplex::tests::test_reliable_scaled_basis_after_eta_and_fresh_rejects_singular_candidates ... ok
+test simplex::tests::test_reliable_scaled_basis_refines_original_equations ... ok
+test simplex::tests::test_online_accuracy_supports_refined_strong_transpose_with_bounded_work ... ok
+test simplex::tests::test_reliable_scaled_basis_recovers_eta_overflow_once_in_both_directions ... ok
+test simplex::tests::test_reliable_scaled_basis_reports_original_accuracy_in_both_directions ... ok
+test simplex::tests::test_reliable_scaled_basis_rejects_small_residual_and_preserves_basis ... ok
+test simplex::tests::test_revised_basis_recovers_identical_requests_with_input_diagnostics ... ok
+test simplex::tests::test_revised_basis_ordered_uncertainty_is_separate_from_nominal_solving ... ok
+test simplex::tests::test_reliable_scaled_basis_retains_stagnation_and_shared_budget ... ok
+test simplex::tests::test_revised_basis_uncertainty_follows_changing_order_and_columns ... ok
+test simplex::tests::test_online_accuracy_keeps_small_residual_failure_and_rhs_sensitivity_separate ... ok
+test simplex::tests::test_adopted_basis_tiny_requests_survive_updates_rollback_and_refactorization ... ok
+test simplex::tests::test_safeguarded_sparse_answer_rounding_preserves_material_tiny_requests ... ok
+test simplex::tests::test_revised_basis_ordered_updates_keep_original_answers_and_rollback ... ok
+test simplex::tests::test_safeguarded_sparse_nonfinite_and_invalid_requests_preserve_state ... ok
+test simplex::tests::test_safeguarded_sparse_original_requests_use_bounded_checks ... ok
+test simplex::tests::test_safeguarded_sparse_conditioning_rejection_keeps_accepted_basis ... ok
+test simplex::tests::test_safeguarded_sparse_recovers_candidate_pivot_with_actual_columns ... ok
+test simplex::tests::test_safeguarded_sparse_refinement_checks_rounded_correction_answers ... ok
+test simplex::tests::test_safeguarded_sparse_refines_requested_original_equations ... ok
+test simplex::tests::test_safeguarded_sparse_rejects_original_singularity_despite_selected_rhs ... ok
+test simplex::tests::test_safeguarded_sparse_rejects_retained_condition_counterexample ... ok
+test simplex::tests::test_safeguarded_sparse_recovers_one_dimensional_eta_overflow ... ok
+test simplex::tests::test_safeguarded_sparse_underflowing_coefficients_are_transactional ... ok
+test simplex::tests::test_safeguarded_sparse_replacements_validate_before_acceptance ... ok
+test simplex::tests::test_scaled_basis_automatic_equilibration_modes ... ok
+test simplex::tests::test_safeguarded_sparse_zero_backward_limit_rejects_mapping_allowance ... ok
+test simplex::tests::test_scaled_basis_numerical_recovery_and_continuation ... ok
+test simplex::tests::test_scaled_basis_rejects_invalid_and_unrepresentable_transformations ... ok
+test simplex::tests::test_scaled_basis_rejects_lossy_underflow_and_keeps_previous_basis ... ok
+test simplex::tests::test_scaled_basis_rejects_singular_original_despite_transformation_rounding ... ok
+test simplex::tests::test_scaled_basis_solves_rounded_rhs_without_claiming_generating_vector_accuracy ... ok
+test simplex::tests::test_safeguarded_sparse_shared_budget_retains_stagnation ... ok
+test simplex::tests::test_signed_fresh_request_never_accepts_inaccurate_small_residual ... ok
+test simplex::tests::test_scaled_basis_returns_original_normal_and_transpose_answers ... ok
+test simplex::tests::test_signed_fresh_request_refuses_inaccurate_and_tight_answers ... ok
+test simplex::tests::test_simple_maximization ... ok
+test simplex::tests::test_signed_fresh_request_certifies_cancellation_in_both_directions ... ok
+test simplex::tests::test_sparse_basis_copied_import_solves_original_equations ... ok
+test simplex::tests::test_sparse_basis_failed_requests_bound_recovery_and_allow_continuation ... ok
+test simplex::tests::test_scaled_basis_replacements_refactorization_and_rejection_preserve_coordinates ... ok
+test simplex::tests::test_sparse_basis_recovers_actual_candidates_and_eta_overflow ... ok
+test simplex::tests::test_sparse_basis_rejections_preserve_accepted_columns ... ok
+test simplex::tests::test_sparse_basis_rejects_malformed_csc_and_handles_explicit_zeros ... ok
+test simplex::tests::test_sparse_basis_pattern_replacements_match_independent_dense_equations ... ok
+test simplex::tests::test_sparse_basis_storage_tracks_pattern_and_refactorization ... ok
+test simplex::tests::test_sparse_signed_fresh_request_refuses_fill_before_proposal ... ok
+test simplex::tests::test_sparse_signed_fresh_request_zero_and_tight_limits ... ok
+test simplex::tests::test_unbounded ... ok
+test simplex::tests::test_sparse_signed_fresh_request_above_dimension_64 ... ok
+test simplex::tests::test_bounded_basis_zero_witness_failure_preserves_basis_and_tight_budget ... ok
+test simplex::tests::test_strong_scale_binary_alternative_preserves_operational_rejection ... ok
+test simplex::tests::test_safeguarded_sparse_conditioning_permutations_and_thresholds ... ok
+test simplex::tests::test_sparse_basis_larger_case_matches_external_dense_oracle ... ok
+test simplex::tests::test_bounded_basis_subnormal_witness_sequence_remains_available ... ok
+test simplex::tests::test_safeguarded_sparse_long_chains_match_exhaustive_and_original_equations ... ok
+test simplex::tests::test_safeguarded_sparse_cyclic_subnormal_tails_preserve_original_answers ... ok
+
+test result: ok. 113 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 16.95s
+
+
+CLIPPY: cargo clippy --locked --all-targets
+warning: variant `Infeasible` is never constructed
+ --> src/simplex.rs:9:5
+  |
+6 | pub enum SimplexResult {
+  |          ------------- variant in this enum
+...
+9 |     Infeasible,
+  |     ^^^^^^^^^^
+  |
+  = note: `SimplexResult` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `skm-solver` (bin "skm-solver" test) generated 1 warning
+warning: `skm-solver` (bin "skm-solver") generated 1 warning (1 duplicate)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.13s
+
+TYPECHECK / FORMATTING / PYTHON SYNTAX
+cargo check --locked: PASS, existing unused Infeasible warning.
+cargo fmt --check: PASS.
+Python ast.parse of both new scripts: PASS.
+
+INDEPENDENT PREDECESSOR VERIFICATION
+python3 -B scripts/challenge_retained_policy.py docs/benchmarks/retained-policy-challenge-inventory-v1.json --verify
+Exit 0. Full retained supplied-system mathematics and new exact point/null-vector
+references PASS. PassConditionalAccuracyRejectGeneralReadiness. Every original
+challenge, failure and transitive historical guard remains enabled.
+Initial cost-publication attempt stopped after successful independent mathematics
+because the aggregation asserted that the original decline identity list was an
+integer. Corrected to require length 206 and an empty resolved-identity list.
+No operational source, evidence or acceptance changes.
+
+COMPLETE COST / RESOURCE BOUNDARIES
+No successor adoption, equivalent complete full/eta cohort or planning permission.
+Every failed/discarded/fallback operation remains charged. Captured sequential
+release r0 warmup/r1-r2 observations retain mode/session order and actual inputs.
+All phase units ns; overlapping timers not additive. Process time and exact-child
+RSS include recording/temporaries; recorder-only/backend-only/allocator/proof
+capacity measurements unavailable. Offline exact references are excluded from
+captured numerical process time. Faer provisional, cap 8 experimental.
+
+FINAL PYTHON FULL SUITE
+ADOPTED_EVIDENCE=/private/tmp/ticket57-lifecycle.txt python3 -B -m unittest discover -s scripts -p 'test_*.py' -v
+
+----------------------------------------------------------------------
+Ran 179 tests in 259.636s
+
+OK (skipped=73)
+106 tests executed, 73 explicit historical-capture skips; all four new cost
+regressions and seven existing adopted lifecycle evidence tests execute.
+
+PUBLICATION GENERATION
+python3 -B scripts/assess_retained_costs.py
+Exit 0. Complete independent mathematical replay and complete cost assessment.
+RETAINED_POLICY_CHALLENGE_PASS PassConditionalAccuracyRejectGeneralReadiness {'sessions': 56, 'requests': 336, 'counts': {'accepted_initializations': 24, 'accepted_initializations_without_answer': 8, 'answers_after_failed_request': 32, 'refused_initializations': 32}, 'directions': {'Normal|Accepted': 32, 'Normal|NumericalFailure': 40, 'Normal|Unavailable': 96, 'Transpose|Accepted': 32, 'Transpose|NumericalFailure': 40, 'Transpose|Unavailable': 96}}
+RETAINED_COSTS_PASS NoSuccessorRetainConditionalBaseline {'raw': 65526, 'corrections': 822, 'refactors': 8817, 'lu': 9777, 'checks': 19626, 'passes': 12852, 'orderings': 3558, 'mapping_checks': 4746, 'rounded': 4746, 'rounded_zeros': 3504}
+
+PUBLICATION CHECKS
+Relative report/ticket links, Python syntax, all selected source/assessor/authority
+pins, proposal limits, operation walls and absent equivalent cohorts: PASS.
+git diff --cached --check: PASS.
+
+INDEPENDENT CODE REVIEW
+Two fresh-context parallel Standards/Spec reviewers used task-start fixed point
+53969f943a756cd103cedccf4816fc95261fa3ec and the six scoped precommit additions.
+No task commits yet; unrelated staging excluded. Full reports are in
+docs/retained-equivalent-lifecycle-costs.md under separate Standards/Spec axes.
+Standards: 0 hard violations, 1 optional low-priority Primitive Obsession
+heuristic: repeated positional session-name parsing. Existing fixed-capture
+adapter convention retained; helper is optional maintenance, not correctness.
+Spec: 0 missing/partial requirements, 0 scope creep, 0 incorrect implementations.
+Spec reviewer independently checked report/inventory aggregates and source/
+assessor/authority/capture pins, then ran all four new regressions: PASS.
+
+FINAL EXACT PUBLICATION VERIFICATION
+python3 -B scripts/assess_retained_costs.py --verify
+Exit 0. All published fields compare exactly after repeating the complete
+retained original-system mathematics, exact references and transaction audit.
+RETAINED_POLICY_CHALLENGE_PASS PassConditionalAccuracyRejectGeneralReadiness {'sessions': 56, 'requests': 336, 'counts': {'accepted_initializations': 24, 'accepted_initializations_without_answer': 8, 'answers_after_failed_request': 32, 'refused_initializations': 32}, 'directions': {'Normal|Accepted': 32, 'Normal|NumericalFailure': 40, 'Normal|Unavailable': 96, 'Transpose|Accepted': 32, 'Transpose|NumericalFailure': 40, 'Transpose|Unavailable': 96}}
+RETAINED_COSTS_PASS NoSuccessorRetainConditionalBaseline {'raw': 65526, 'corrections': 822, 'refactors': 8817, 'lu': 9777, 'checks': 19626, 'passes': 12852, 'orderings': 3558, 'mapping_checks': 4746, 'rounded': 4746, 'rounded_zeros': 3504}
+Final scoped source/assessor/authority pins, publication links, Python syntax
+and staged diff whitespace checks PASS. No numerical source or historical
+capture/guard was modified. Successor measurements remain inapplicable.
