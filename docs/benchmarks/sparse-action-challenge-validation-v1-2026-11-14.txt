@@ -1,0 +1,151 @@
+Ticket 53 — sparse-action-independent-challenge-v1 — 2026-11-14
+Confirmed task-start/review base: f1da87dcb9eb96daaac4c85098f65c149cfa8d73
+Selected operational policy: explicit opt-in combined-comparison-rounded-v1.
+Scope: independent verification of ticket52's no-general-successor finding.
+No Rust/dependency/operational-policy changes. Parent spec, ADRs and every
+historical source, guard, fixture and unsuccessful capture remain unchanged.
+Only ticket53 files enter the commit; unrelated preexisting staged files stay
+with the user.
+
+SEAMS AND TDD
+User confirmed existing certification/evidence-verifier seams in chat.
+Missing independent verifier: red import failure; exact original-system/signed
+product checker: green in both directions. Missing completeness/combined-ledger
+interfaces: red import failure; actual complete-index and no-reset ledger: green.
+Four focused regressions check mathematical corruption without hash authority:
+false action/defect/componentwise/relative/backward bounds, confidence/status;
+tighter and zero-backward rejected bounds; partial-proposal ceilings, storage,
+products/fill; missing/duplicate/changed/unexpected inputs; hidden raw solves,
+corrections/fresh attempts, reset prior work and understated combined payload.
+No operational or backend-private test seam is introduced.
+
+FROZEN AUTHORITY
+--freeze creates sparse-action-challenge-frozen-v1.json before final challenge
+execution. Pins include the actual ticket52 candidate/checker/recorder/test
+source and Python executable, ticket51/50 sources, actual release executable,
+predecessor captures/publications and every current challenger Python source.
+The new original-system mathematical checker never uses ticket52's checker
+or proposed interval calculations as authority. Rational elimination/substitution is
+offline; no exact reference/cache/probe enters operational acceptance.
+
+HARNESS CORRECTIONS DURING DEVELOPMENT
+An initial full baseline audit passed its internal mathematics, then the new
+summary equality check rejected differing fresh offline evaluator runtimes.
+The final checker omits exactly retained.audit_ns and retained.evaluator_ns;
+captured operational timing, mathematical results, resources and all remaining
+fields must still match the original complete summary. JSON round trips
+normalize integer sparse dictionary keys for equality with archived JSON.
+These are evidence-format/runtime observations, not policy or fixture changes.
+
+REPRODUCTION (repository root; assertions enabled)
+python3 -B scripts/challenge_sparse_action.py /private/tmp/sparse-action-challenge.xz
+python3 -B scripts/challenge_sparse_action.py /private/tmp/sparse-action-challenge.xz --verify
+python3 -B scripts/challenge_signed_lu_defect.py docs/benchmarks/signed-lu-defect-challenge-v1-2026-11-14.jsonl.xz --verify
+python3 -B -m unittest discover -s scripts -p test_sparse_action_challenge.py -v
+cargo check --locked
+cargo test --locked
+cargo fmt --check
+cargo clippy --all-targets --locked
+
+Enable retained lifecycle evidence in the full Python suite:
+python3 -B - <<'PY'
+import lzma,pathlib
+with lzma.open('docs/benchmarks/selected-changing-basis-v1-2026-11-14.txt.xz','rb') as source:
+    pathlib.Path('/private/tmp/sparse-action-lifecycle.txt').write_bytes(source.read())
+PY
+ADOPTED_EVIDENCE=/private/tmp/sparse-action-lifecycle.txt python3 -B -m unittest discover -s scripts -p 'test_*.py' -v
+
+Use the published challenge capture path with --verify for strict publication
+replay. Do not re-freeze historical artifacts or overwrite frozen identity when
+reproducing this audit. Logical proof terms/payload are not process RSS or
+kernel timings; all rational checking/recording costs stay offline. Full audit,
+test and historical-replay wall observations may overlap and are not benchmarks.
+
+HISTORICAL RESEARCH CHECK
+PASS: strict ticket47 replay of all 2,908 retained and 90 independent requests,
+2,586 completed bounds, whole prior-union resources and original 206 declines.
+No changed source, supplied bit, outcome, bound or failed-work record. Measured
+offline harness replay wall 103.094s; no operational performance claim.
+
+COMPLETE CHALLENGE AND STRICT REPLAY
+PASS: 4,744 records = 2,908 retained + 90 ticket47 independent + 1,728 ticket50
+additional + 18 new supplied challenges. All 610 completed bound vectors pass
+exact original-coordinate checking, including 32 Rejected (9 accurate and 23
+inaccurate). All supported standalone/union answers are independently accurate.
+No invalid bound. All 206 historical accurate full-union declines remain with
+their entire identity records verbatim; resolved inventory is empty.
+Standalone retained support418 versus previous full-union2279, loss1861.
+Proposed union retained additions/losses0/0; actual ticket47 independent10/0 and
+ticket50 additional48/0 (n16 orthogonal repeated requests, not48 matrices).
+All18 extra band/permutation/n128 orthogonal requests exhaust finite terms,
+including14 accurate and4 inaccurate candidates. Every failure is published.
+Strict --verify PASS: frozen metadata, complete ordered record set, actual bits,
+proposals, bounds, classifications, refused/partial work and summary reproduce.
+Research-loop/check/output elapsed137.762s fresh /133.442s strict; these exclude
+the preceding complete baseline audit/input reconstruction. They are offline
+harness observations, not operational numerical or proof benchmark claims.
+
+The complete operational mathematical audit passes on BOTH runs:1275 initial
+operations/8718 requests, both readiness proofs even without returned answers,
+144 separate continuant/coercivity references and31488 changing-basis events,
+19353 answers/13620 intermediate enclosures, whole-box confidence, original
+coordinate/tiny mapping losses, rollback, continuation and complete failed work.
+Only the two explicitly named fresh offline evaluator durations differ from
+the historical summary; all remaining fields match exactly.
+
+New proof maxima:20000000 spent terms,235576 logical scalar/index slots.
+Combined maxima:43082481 spent/prior-reserved terms,47273536 complete ceiling,
+4941968-byte conservative logical payload ceiling. Maxima can be different
+requests. Partial failures and old union/driver work are retained; no reset of
+<=3 shared corrections,<=1 fresh attempt or actual raw limits7/5. Numerical
+raw-solves-added=0 on all historical inputs; new offline numerical proposals
+receive separate complete dense driver reservations. References stay offline.
+
+FINAL CHECKS
+cargo check --locked:PASS (regularly during implementation).
+cargo test --locked:PASS,113 tests,0 failures,15.47s.
+cargo fmt --check:PASS.
+cargo clippy --all-targets --locked:PASS.
+Existing unused Infeasible warning only; no new warnings.
+Full Python suite with ADOPTED_EVIDENCE enabled:PASS,159 total,86 executed,
+73 explicit historical-capture-dependent skips,201.536s. All seven retained
+lifecycle evidence tests execute. Focused new suite4 tests PASS (also in full
+suite); mathematical corruption checks use no hash authority. No guard, fixture
+or test is weakened to turn a failure into a skip.
+
+INDEPENDENT REVIEW
+Code-review skill, separate fresh-context Standards/Spec agents, scoped staged
+precommit diff against user-confirmed f1da87dcb9eb96daaac4c85098f65c149cfa8d73;
+git log fixed..HEAD empty. Review before required implement-skill commit.
+Unrelated preexisting staged .gitignore/.idea files excluded from review/commit.
+Standards:0 documented-standard breaches,0 actionable heuristic smells; names,
+tracker conventions, glossary and ADR0003/0008 comply. Deliberately repeated
+math/ledger checks preserve independence, not an actionable duplication smell.
+Spec:0 missing/partial requirements,0 scope creep,0 incorrect implementations.
+Spec independently reaggregates all4744 rows, all counts/additions/losses/maxima
+and610 bounds, reconstructs4726 historical input identities, verifies all206
+verbatim decline records, reruns4 focused tests and14 selected exact checks:
+n129 both directions/all three limits, two accurate-Rejected ticket50 orthogonal
+cases and all six nominal new n67/permuted/n128 directional cases. No source
+edits by reviewers. Strict success/review counts are finalized only after the
+actual results; final text/pins change no reviewed mathematics or source.
+Totals:Standards0,Spec0; no worst issue within either axis.
+
+FINAL PUBLICATION INTEGRITY
+PASS:frozen/predecessor/challenger/publication hashes, compressed and decoded
+capture identities, complete summary equality, all206 retained identity records,
+local Markdown links and scoped whitespace. Actual source/build/parent/ADR and
+historical evidence unchanged. Selected baseline explicit opt-in, faer0.24.4
+provisional, eta cap8 experimental, LP-engine planning blocked. Ticket54 receives
+baseline retention and no integration successor; any interface/domain revision
+requires a separate explicit architectural decision.
+
+INVENTORY DERIVATION
+Copy the successful capture without alteration; decode its first metadata and
+last summary records; require4744 data rows and all206 original declines.
+Copy frozen predecessor/challenger-source/binary pins. Compute SHA256 over each
+published frozen/report/ticket/validation file and over compressed/decoded
+capture bytes. Add the actual checks/review counts above and preserve complete
+summary dictionaries, failures, additions/losses and206 decline identity objects.
+This derives sparse-action-challenge-inventory-v1.json without changing sources
+or using a generated-family substitute for any actual historical input.
