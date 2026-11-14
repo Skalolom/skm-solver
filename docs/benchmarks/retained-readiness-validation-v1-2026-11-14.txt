@@ -1,0 +1,128 @@
+Ticket 54 — retained-readiness-handoff-v1 — 2026-11-14
+Task-start/review base: a22249671ad3b763d390b39283f00d34b1c91054
+Selected operational policy: explicit opt-in combined-comparison-rounded-v1.
+Scope: independently verify/freeze retained readiness after ticket53 rejects a
+successor. No Rust/dependency/operational-policy changes; zero operational
+additions/losses versus ticket51. No signed session/cache/recovery/confidence
+guarantee is invented. Parent specification, ADRs and historical evidence stay
+unchanged. Only ticket54 files enter the commit; existing user staging stays.
+
+TEST BOUNDARY AND DEVELOPMENT FAILURE
+Existing retained capture-validation boundary, documented as user-confirmed by
+the predecessor work. Asked asynchronously about these seams and task-start
+HEAD for review; no new operational/private-backend seam is introduced.
+The first reuse-check execution and regression failed on actual invalid
+zero-forward sessions: an assertion incorrectly required every captured
+configuration to be valid. The final check requires zero forward to refuse
+without LU/session while preserving every refusal record. Red then green.
+Four focused regressions pass: retained readiness including30 accepted sessions
+without answers; changed directional proof/order, search work and numerical
+budgets; missing/duplicate records and stored state after refusal; invented
+adoption/losses/recovery/affected inputs/build/gate changes. These checks use
+actual evidence, not capture hashes as mathematical authority.
+Six predecessor selected-policy evidence tests and four ticket53 mathematical/
+ledger regressions also pass. Python syntax and regular cargo check pass.
+
+FROZEN AUTHORITY AND REPRODUCTION
+python3 -B scripts/freeze_retained_readiness.py --freeze
+was used once before final replay. The freeze contains140 source/artifact pins,
+105 selected source identities, actual release binary, dependency/build/platform
+metadata, complete operational contract,425 retained actual configurations and
+the independent96-configurations/576-requests-per-round explicit protocol.
+Six compressed/decoded source-matching captures stay under historical names.
+The actual ticket53 complete4744-record inventory and206 original decline
+identities stay in its pinned capture. No new operational run is claimed.
+
+Reproduce from repository root with assertions enabled:
+python3 -B scripts/freeze_retained_readiness.py /private/tmp/retained-readiness.json
+python3 -B scripts/freeze_retained_readiness.py docs/benchmarks/retained-readiness-replay-v1.json --verify
+python3 -B -m unittest discover -s scripts -p test_retained_readiness.py -v
+cargo check --locked
+cargo test --locked
+cargo fmt --check
+cargo clippy --all-targets --locked
+
+Enable retained lifecycle evidence for the full Python suite:
+python3 -B - <<'PY'
+import lzma,pathlib
+with lzma.open('docs/benchmarks/selected-changing-basis-v1-2026-11-14.txt.xz','rb') as source:
+    pathlib.Path('/private/tmp/retained-readiness-lifecycle.txt').write_bytes(source.read())
+PY
+ADOPTED_EVIDENCE=/private/tmp/retained-readiness-lifecycle.txt python3 -B -m unittest discover -s scripts -p 'test_*.py' -v
+
+Do not overwrite a frozen identity to reproduce it. A published source/build/
+contract/input change needs a distinct identity and all affected original cases
+replayed in both directions. Existing exact provenance guards are unchanged.
+
+OPERATIONAL AUDIT
+Fresh source-matching complete audit PASS (first standalone wall110.358s,
+offline observation only). Original1275 initializations/8718 requests,
+621 accepted initializations including30 later returning no answer,654 refusals.
+Additional288 initializations/1728 requests with288 accepted answers. Both
+directional readiness proofs are checked for every accepted initialization.
+144 independent decisive references and31488 lifecycle events pass;19353
+answers,13620 intermediate enclosures,1536 updated/fresh pairs,8046 supplementary
+corners alongside whole-box proofs. Original-system bounds/confidence/mappings,
+guarded tiny transformations, rollback/continuation and failed work all pass.
+All historical summary fields match except the explicitly named fresh offline
+retained.audit_ns and retained.evaluator_ns. Captured operational timings and
+all numerical/proof/transformation/checking/storage/cost fields remain exact.
+Logical payload, backend fill and process RSS keep their published boundaries;
+backend-only fill/memory remain unavailable. No performance claim is added.
+
+FINAL CHECKS
+cargo check --locked PASS; cargo fmt --check PASS;
+cargo clippy --all-targets --locked PASS; existing unused Infeasible warning.
+cargo test --locked PASS:113 tests,0 failures,15.19s.
+Full Python suite with ADOPTED_EVIDENCE enabled PASS:163 total,90 executed,
+73 explicit historical-capture-dependent skips,208.802s; all seven retained
+lifecycle evidence tests execute. No test/guard/fixture is weakened or skipped
+to obtain success. Four new handoff tests pass independently in4.290s.
+
+COMPLETE REPLAY
+PASS: strict ticket53 publication replay of4744 records,610 completed original-
+coordinate bound vectors (including32 Rejected),0 inaccurate support,0 invalid
+bounds. All206 original accurate full-union declines remain verbatim; resolved
+inventory empty. Every supplied bit/configuration/limit/declaration, proposal,
+counter, failure, fallback and summary reproduces under its original identity.
+The complete operational baseline audit also passes within this run. The new
+reuse audit independently verifies identical proof/order bits and zero search
+work for all8718 requests, including accepted sessions returning no answer.
+Answers after an earlier failed request:144. Normal outcomes1698 Accepted,
+159 NumericalFailure,2502 Unavailable; Transpose1662/195/2502. Refused sessions
+never expose stored state. New offline summary contains all predecessor counts,
+original206 identity objects, bounds/resource outcomes and operational summaries.
+Research-loop/check/output elapsed142.627s excludes preceding operational audit;
+overlap with full tests is not an operational timing benchmark.
+
+INDEPENDENT TWO-AXIS REVIEW
+Code-review skill, separate fresh-context Standards/Spec agents; scoped staged
+precommit diff against task-start a22249671ad3b763d390b39283f00d34b1c91054.
+git log base..HEAD empty before the requested implementation commit. Existing
+user staging is excluded. Asked about task-start HEAD asynchronously and used
+that stated default; no additional confirmation is claimed.
+Standards:0 documented-standard violations,1 nonblocking heuristic. Possible
+Duplicated Code: snapshot()/verify_frozen() each validate compressed/decoded
+capture integrity, so replay repeats decompression/hashing. A shared helper with
+one validation per path could remove this minor offline cost. Retained in the
+frozen checker; no operational acceptance, arithmetic or numerical-budget effect.
+Worst issue in Standards axis:minor duplication.
+Spec:0 missing/partial requirements,0 scope creep,0 incorrect implementations.
+Reviewer independently verifies140pins,105sources,425configurations and all4
+new handoff regressions. No-successor selection/readiness/exclusions, budgets,
+actual-input authority and blocked planning gate satisfy ticket54. No worst
+issue within Spec axis. Reviewers made no source edits. Final documentation
+updates record observed results and do not change the frozen source contract.
+
+FINAL STRICT OUTPUT/PUBLICATION VERIFICATION
+PASS: second complete run with --verify rechecks frozen source/build/contracts,
+all4744 predecessor records and the full operational audit, then compares every
+field of retained-readiness-replay-v1.json exactly, including the entire reuse
+summary and all206 original decline records. No changed outcome or missing work.
+Research-loop/check/output elapsed133.409s, offline observation only.
+Final140pins/105selected-source identities and replay.frozen_sha256 match;
+local publication Markdown links and scoped whitespace checks pass. The freeze
+and historical source/build/evidence remain unchanged after review. The final
+report records Standards0hard/1minorheuristic and Spec0, without claiming that
+nonblocking offline hashing duplication was fixed. Only the seven ticket54
+files are staged/committed; unrelated user staged/untracked files remain intact.
