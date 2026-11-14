@@ -1,0 +1,235 @@
+Ticket 48 — selected-readiness-retained-v1 — 2026-11-14
+Task-start/review base: 864e775bd226310fcbb1e36d32a742b9f504ad2a
+Branch: integrate/ticket-06-reliability
+Scope: no-successor readiness contract, independent replay, frozen evidence.
+No Rust/Python/dependency/parent-spec/ADR/historical artifact changes.
+Selected explicit opt-in BoundedPolicy::adopted(), combined-comparison-rounded-v1.
+Ticket47 rejects general adoption; operational additions/losses 0/0.
+No new signed session, cache, box guarantee or numerical recovery.
+Provisional faer0.24.4, experimental eta cap8 and blocked LP planning retained.
+Tickets49/50 receive exact frozen retained target; ticket51 owns reassessment.
+
+COMPLETED VALIDATION AND REPRODUCTION
+cargo check --locked: PASS, existing unused Infeasible warning only.
+cargo test --locked test_bounded_basis_: PASS,11 tests.
+cargo test --locked test_input_uncertainty_: PASS,5 tests.
+cargo fmt --check: PASS.
+cargo clippy --all-targets --locked: PASS, existing unused Infeasible warning only.
+cargo test --locked: PASS,113 tests,0 failures,16.71s.
+python3 -B -m unittest discover -s scripts -p test_ordering_equilibration.py -v
+  PASS,7 tests,24.813s. Original-coordinate mapping/bound, direction, complete
+  inventory, failed-work/fill/storage and source/transcript corruption seams.
+Existing established behavioral/evidence seams reused; no new behavior or test
+seam introduced on this documentation/evidence-only branch. No speculative
+signed implementation or implementation-mirroring tests added.
+
+Fresh numerical children ran sequentially in locked release mode, one warm-up
+and two measured rounds; no fixture regeneration:
+python3 -B scripts/run_ordering_equilibration.py /private/tmp/skm-ticket48-ordering.txt
+python3 -B scripts/run_foundation_benchmark.py /private/tmp/skm-ticket48-lifecycle.txt --adopted-lifecycle
+Both PASS,exit0. Current exact executable matches ticket42's frozen executable.
+Metadata retains source/dependency/toolchain/platform/build/environment identity.
+Combined sysctl observation remains sandbox-denied/unavailable, not fabricated.
+
+INITIAL HISTORICAL GUARD REFUSAL — PRESERVED
+python3 -B scripts/evaluate_ordering_equilibration.py /private/tmp/skm-ticket48-ordering.txt
+Exit1: AssertionError: changed provenance at audit_provenance's exact identity
+comparison. The fresh source map contains exactly seven research additions
+since ticket42; no old source changed or disappeared. Do not use --freeze and
+do not change/relax the frozen evaluator. The original archived capture still
+passes that exact guard. Run the explicit extension program below instead.
+It verifies all old/current/added hashes, other build metadata, binary, complete
+non-timing transcript, actual input inventory and frozen history before calling
+unchanged mathematical evaluation with its historical-metadata check disabled.
+No correctness or identity check is waived; the exact extension is recorded.
+
+python3 -B /private/tmp/skm-ticket48-audit.py > /private/tmp/skm-ticket48-ordering-reference.txt
+PASS,118.202186708s offline including old archived audit, history/extension,
+both readiness proofs, actual-input digest reconstruction and full mathematics.
+The complete program is embedded below; save it at the path shown and run from
+the repository root. It never changes source, numerical candidates or fixtures.
+Output PROVENANCE_EXTENSION and READINESS_VERIFIED are archived with all point/
+bound/reference/outcome records in the ordering-reference capture.
+
+python3 -B scripts/evaluate_adopted_lifecycle.py /private/tmp/skm-ticket48-lifecycle.txt > /private/tmp/skm-ticket48-lifecycle-reference.txt
+PASS,22.406669209s offline. Original metadata/source/build checks and fixed
+actual-basis input/outcome inventory remain enabled. Independently checks nominal
+and intermediate enclosures, whole-box contraction/variation, strict/rounded
+mappings, tight/zero limits, unavailable answers, failures and continuation.
+996 sessions,31488 events,19353 returned answers,13620 intermediate enclosures,
+8046 supplementary corners (not the whole-box theorem).
+Per round Combined: factor160 accepted/6 refused;replace376 accepted/10 rejected;
+solve3454 accepted/1170 failed/72 unavailable;confidence1806 Supported,2542
+Unavailable,268 Invalid,80 Unsupported. Historical Selected remains distinct.
+
+python3 -B scripts/challenge_signed_lu_defect.py docs/benchmarks/signed-lu-defect-challenge-v1-2026-11-14.jsonl.xz --verify
+PASS,112.0879268751014s offline. Recomputes every complete metadata/operation/
+retained/independent record and summary; no identity normalization or updates.
+2908 retained records,90 independent requests,2586 valid completed bound vectors,
+zero inaccurate support,206 accurate full-union declines. Decision unchanged.
+Full verification output is separately archived, not treated as new support.
+
+ORDERING READINESS AND OUTCOME PARTITIONS
+1275 initializations:621 accepted (30 later return no answers),654 refused.
+All accepted sessions have independently verified original supplied-bit proofs
+in both directions; all refused sessions expose no stored usable state.
+Initialization raw solves0/LU<=1/orderings<=2/checks<=132/passes<=128.
+Reuse repeats no proof search; shared correction<=3/fresh<=1/raw<=budget+4<=7.
+Separate diagnostic<=budget+2<=5 follows only zero-initial-LU/raw refusal;
+not appended to operational budget. Failed work remains in the full transcript.
+425 distinct configurations,2906 requests per round,3 identical actual-input
+inventories,8718 requests and2 inaccurate controls. Per round1120 operational
+answers,118 failed requests,1668 unavailable;zero inaccurate support/invalid
+bounds/indeterminate references. ConfidenceUnknown remains Unavailable.
+Retained2698/round:928 operational successes,1349 accurate diagnostic declines,
+175 inaccurate declines,80 absent candidates with representable exact points,
+38 absent candidates with out-of-range exact points,128 singular references.
+Additional208/round:192 operational successes,16 accurate diagnostic declines.
+Of38 out-of-range points,36 prove approximate representability impossible at
+configured limits;2 remain unresolved. Full partitions/certificates/failures,
+source bits and exact reference results are archived; no generated substitute.
+
+RESOURCE / TIMING BOUNDARIES
+Initialization proof checks/weight passes O(n+m), at most132/128;2 orderings.
+Ordering/sparse-copy work O(n+m log n). Original/scaled/proof sparse payload,
+permutations,weights and construction temporaries O(n+m), apart from backend LU.
+At most3 shared corrections,1 fresh attempt,7 total request raw solves. Bounds
+include failed transforms/checks/fallback/discarded work; no retry/proof resets.
+Checking envelope7 mapping checks,22 residual/defect evaluations,39 coefficient
+sweeps(40 with input comparison); transforms O(n) per bounded attempt. Confidence
+adds<=2 inverse-bound applications,2 visits per radius entry,zero numerical solves.
+No new byte cap. Backend fill/work can be quadratic/cubic; backend-only fill,
+allocator overhead and isolated backend memory unavailable. Original/scaled
+sparse storage is separate from proof storage and process RSS. Research budgets
+remain research-only. Exact references/caches/probing are offline only.
+Phase sums in inventory include failed work; phases nested/subsets,not additive.
+Numerical children sequential; independent evaluators/tests later overlap, so
+elapsed reference times include load and are not isolated performance claims.
+
+EXACT PROVENANCE-EXTENSION / READINESS REPRODUCTION PROGRAM
+BEGIN skm-ticket48-audit.py
+import collections
+import hashlib
+import json
+import lzma
+import pathlib
+import sys
+import time
+
+sys.path.insert(0, str(pathlib.Path.cwd() / 'scripts'))
+import evaluate_ordering_equilibration as frozen
+from evaluate_dependency_controlled import provenance_identity, sha, transcript
+from evaluate_frozen_policy_challenge import actual_inputs, audit_handoff
+from evaluate_signed_challenge import audit_retained_operation
+from challenge_signed_lu_defect import frozen_identity
+
+assert __debug__
+root = pathlib.Path.cwd()
+start = time.perf_counter_ns()
+with lzma.open(root / 'docs/benchmarks/reusable-readiness-ordering-v1-2026-11-13.txt.xz', 'rt') as source:
+    old_lines = list(source)
+old_data, _, _ = frozen.audit(old_lines)
+handoff = audit_handoff(old_data, old_lines)
+challenge = frozen_identity()
+challenge_inventory = json.loads((root / 'docs/benchmarks/signed-lu-defect-challenge-inventory-v1.json').read_text())
+assert challenge_inventory['verdict'] == 'RejectGeneralAdoptionRetainBaseline'
+assert challenge_inventory['selected_policy'] == handoff['selected_policy']
+assert challenge_inventory['operational_additions'] == challenge_inventory['operational_losses'] == 0
+for group in [challenge_inventory['artifact_sha256'], challenge_inventory['provenance']['source_sha256']]:
+    for path, expected in group.items():
+        assert sha(root / path) == expected, ('changed challenge', path)
+
+lines = pathlib.Path('/private/tmp/skm-ticket48-ordering.txt').read_text().splitlines(True)
+meta = json.loads(next(line.split(' ', 1)[1] for line in lines if line.startswith('METADATA ')))
+old_meta = json.loads(next(line.split(' ', 1)[1] for line in old_lines if line.startswith('METADATA ')))
+expected_sources = sorted((root / 'src').rglob('*.rs')) + sorted((root / 'scripts').glob('*.py')) + [root / 'Cargo.toml', root / 'Cargo.lock']
+assert meta['source_sha256'] == {str(path.relative_to(root)): sha(path) for path in expected_sources}
+old_identity, new_identity = provenance_identity(old_meta), provenance_identity(meta)
+old_sources = old_identity.pop('source_sha256')
+new_sources = new_identity.pop('source_sha256')
+assert old_identity == new_identity, 'changed non-source build identity'
+assert all(new_sources.get(path) == digest for path, digest in old_sources.items())
+added = {path: digest for path, digest in new_sources.items() if path not in old_sources}
+assert set(added) == {
+    'scripts/challenge_signed_lu_defect.py', 'scripts/evaluate_frozen_policy_challenge.py',
+    'scripts/evaluate_signed_lu_defect.py', 'scripts/run_signed_lu_defect.py',
+    'scripts/signed_lu_defect.py', 'scripts/test_frozen_policy_challenge.py',
+    'scripts/test_signed_lu_defect_challenge.py',
+}
+assert all(challenge['source_sha256'].get(path, challenge_inventory['provenance']['source_sha256'].get(path)) == digest for path, digest in added.items())
+assert transcript(lines) == transcript(old_lines) == handoff['ordering_transcript_sha256']
+assert meta['binary_sha256'] == handoff['binary_sha256']
+assert sha(root / 'target/release/skm-solver') == meta['binary_sha256']
+print('PROVENANCE_EXTENSION ' + json.dumps(dict(
+    historical_source_count=len(old_sources), current_source_count=len(new_sources),
+    added_source_sha256=added, changed_historical_sources=0,
+    complete_non_timing_transcript_sha256=transcript(lines),
+    binary_sha256=meta['binary_sha256'], historical_guard='unchanged; refuses added source keys',
+    metadata=meta), sort_keys=True), flush=True)
+
+# Only historical exact-metadata equality is replaced above, by a complete
+# source-extension/build/transcript check. All mathematical audits are unchanged.
+data, _, _ = frozen.audit(lines, integrity=False)
+assert actual_inputs(data) == handoff['actual_inputs']
+readiness = audit_retained_operation(data)
+by_answer = collections.Counter()
+events = collections.defaultdict(list)
+phases = collections.defaultdict(collections.Counter)
+for (case, op), event in data['S_EVENT'].items():
+    events[case].append((op, event))
+    for field in ('total_ns', 'proof_ns', 'check_ns', 'scaling_ns', 'lu_ns', 'solve_ns'):
+        phases[case[:2] + '|' + event['kind']][field] += int(event[field])
+for case, sequence in events.items():
+    initial = data['S_EVENT'][case, 0]['outcome']
+    answers = any(op and event['outcome'] == 'Accepted' for op, event in sequence)
+    by_answer['|'.join([case[:2], initial, str(answers)])] += 1
+summary = frozen.evaluate(lines, integrity=False, emit=True)
+result = dict(version='selected-readiness-retained-v1', selected_policy=handoff['selected_policy'],
+    operational_additions=0, operational_losses=0, readiness=readiness,
+    initializations_by_any_answer=dict(sorted(by_answer.items())),
+    phase_costs_ns={k: dict(v) for k, v in sorted(phases.items())},
+    actual_inputs=actual_inputs(data), ordering_summary=summary,
+    provenance_extension=added, audit_elapsed_ns=time.perf_counter_ns()-start)
+pathlib.Path('/private/tmp/skm-ticket48-audit.json').write_text(json.dumps(result, sort_keys=True, indent=2) + '\n')
+print('READINESS_VERIFIED ' + json.dumps({k: v for k, v in result.items() if k not in ('actual_inputs', 'ordering_summary')}, sort_keys=True))
+END skm-ticket48-audit.py
+
+FULL PYTHON SUITE
+ADOPTED_EVIDENCE=/private/tmp/skm-ticket48-lifecycle.txt python3 -B -m unittest discover -s scripts -v
+PASS,144 total,71 executed,73 explicit historical-capture-dependent skips,
+0 failures,176.475s. All seven adopted-lifecycle and all seven ordering tests
+execute, including wrong-basis/proof/direction/limit, nominal/intermediate/box
+bound corruption, missing/duplicate/truncated records and shared budget checks.
+No fixture/source/provenance guard weakened to enable a skipped test.
+
+FINAL INTEGRITY
+PASS:103 source hashes,25 direct historical artifact pins,5 compressed AND
+decoded capture hashes,actual release executable,425 actual configurations/
+2906 requests per round,local publication links,and exact embedded reproduction
+program. Ticket47 frozen_identity also checks all94 transitive ticket45 artifact
+pins. Complete source/dependency/toolchain/platform/environment observations
+are in the pinned raw captures and inventory; no provenance waiver.
+git diff --check and git diff --cached --check: PASS.
+
+STANDARDS REVIEW
+No documented-standard violations or baseline code smells found. Glossary,
+tracker conventions and ADR0003/0005/0008 preserved. Independent reviewer verified
+138 source/historical/compressed+decoded identities and links. Embedded extension
+checks exact additions,unchanged historical sources,build,executable and complete
+transcript before unchanged mathematical evaluation.
+Totals:0 hard violations,0 judgment findings;no worst issue.
+
+SPEC REVIEW
+No findings. Negative branch explicitly authorized by ticket47. Retained contract
+covers directional readiness,reuse,accuracy/confidence,budgets,failures/exclusions
+and frozen49/50 handoff without adopting research. Independent reviewer verified
+all source/history/capture/decoded hashes,actual inputs,full ordering mathematical
+audit,accepted initialization proofs and resource/storage checks.
+Missing/partial0;scope creep0;incorrect implementations0. Total0;no worst issue.
+
+Review method:code-review skill's two separate fresh-context agents.
+Fixed point864e775bd226310fcbb1e36d32a742b9f504ad2a;no commits since task start.
+Scoped staged diff before commit:
+git diff --cached 864e775bd226310fcbb1e36d32a742b9f504ad2a -- .scratch/sparse-milp-solver/issues/48-establish-reusable-readiness-for-the-selected-policy.md docs/selected-policy-basis-readiness.md 'docs/benchmarks/selected-readiness*'
+Unrelated preexisting user staging excluded. Only the nine ticket48 paths
+are included in the requested current-branch commit. Final review0/0.
