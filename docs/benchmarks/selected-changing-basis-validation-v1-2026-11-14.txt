@@ -1,0 +1,303 @@
+Ticket 49 — selected-changing-basis-retained-v1 — 2026-11-14
+Task-start/review base: 053dcb65addb825c803b6b6fa4222809b559b497
+Branch: integrate/ticket-06-reliability
+Scope: retained-baseline changing-basis validation and frozen 50/51 handoff.
+Ticket48 retains explicit opt-in BoundedPolicy::adopted(),
+combined-comparison-rounded-v1 after ticket47 rejects general research adoption.
+Operational additions/losses0/0; numerical corrections[]; affected actual cases[].
+No Rust/Python/dependency/fixture/historical/parent-spec/ADR changes.
+Default/revised/research identities preserved. Provisional faer0.24.4,
+experimental eta cap8, blocked LP planning and ticket51 decision ownership remain.
+
+COMPLETED VALIDATION AND REPRODUCTION
+Run from the repository root, with assertions enabled and without --freeze.
+cargo check --locked: PASS; existing unused Infeasible warning only.
+cargo test --locked test_adopted_basis_: PASS,1 test.
+cargo test --locked test_bounded_basis_: PASS,11 tests.
+cargo test --locked test_input_uncertainty_: PASS,5 tests.
+cargo test --locked: PASS,113 tests,0 failures,14.32s.
+cargo fmt --check: PASS.
+cargo clippy --all-targets --locked: PASS; existing unused Infeasible warning only.
+
+python3 -B scripts/run_foundation_benchmark.py /private/tmp/skm-ticket49-lifecycle.txt --adopted-lifecycle
+PASS,exit0. Fresh locked release; one warm-up/two measured rounds; sequential
+faer::Par::Seq; reversed historical mode order in middle round. All actual
+columns/RHS/configurations/declarations, decisions, failures, intermediate
+bounds, proof/numerical/transform/checking work, storage and provenance retained.
+wait4 exact child: wall2312527792ns,user1.275801s,system0.554318s,
+peak RSS13844480bytes,1047 minor faults,0 major faults. Includes recorder and
+temporaries, not isolated backend memory or a kernel/full-eta comparison.
+Combined sysctl observation remains explicitly sandbox-denied/unavailable.
+
+python3 -B scripts/evaluate_adopted_lifecycle.py /private/tmp/skm-ticket49-lifecycle.txt > /private/tmp/skm-ticket49-lifecycle-reference.txt
+PASS. Unchanged independent supplied-bit evaluator, all inventory/source guards
+enabled. No provenance extension, guard waiver, fixture regeneration or
+identity normalization beyond the existing source-equivalent Git revision rule.
+Exact small-system references and independent large-system enclosures, not
+backend factors/generating vectors, validate all returned nominal answers.
+Both normal/transpose proofs checked for every stored actual basis, including
+those with no returned answer; unavailable sessions expose no usable state.
+Actual column reconstruction, candidate commit, rollback, continuation,
+eta-chain limits, scheduled refactorization and unreliable-update recovery pass.
+Shared request/replacement budgets include failed/discarded transforms,
+witnesses, checks, eta work, fresh attempts and fallback.
+
+ADOPTED_EVIDENCE=/private/tmp/skm-ticket49-lifecycle.txt python3 -B -m unittest discover -s scripts -p test_adopted_lifecycle.py -v
+PASS,7 tests,0 skips,111.784s. Established ticket27 behavioral/evidence seam;
+no new behavior or unconfirmed seam. Direct mathematical corruptions reject
+wrong basis/order, false nominal/intermediate/whole-box bounds and wrong
+mapping bits. Inventory tests reject missing/duplicate/truncated records,
+corrupt proof/state/storage and over-budget combined work.
+No speculative tests or solver integration needed on this negative branch.
+
+COMPLETE OUTCOME AND RESOURCE OBSERVATIONS
+996 sessions;31488 operations;19353 returned answers;13620 intermediate
+enclosures;1536 identical updated/fresh pairs(1269 jointly accepted,267 jointly
+failed);8046 supplementary box corners alongside whole-box contraction proof.
+Every pair has identical actual basis/RHS/direction/configuration/declaration;
+no requirement for identical internal pivots/updates. No inaccurate support,
+invalid bound or stale state. All immutable non-timing transcript records and
+20 stable predecessor audit fields match ticket48, including failed/unavailable
+outcomes, references, confidence, work, storage and actual input inventory.
+Per round Combined: factor160 accepted/6 refused;replace376 accepted/10 rejected;
+solve3454 accepted/1170 failed/72 unavailable. Historical Selected:
+factor160/6;replace376/10;solve2997/1627/72. The457-answer difference predates49.
+Combined confidence per round:1806 Supported,2542 Unavailable,268 Invalid,
+80 Unsupported. Unknown/Fixed/Box meaning unchanged after basis replacement.
+Maximum point error3.552713678800501e-15;independent large-system forward
+bound1.1324488387867411e-14;backward8.302537401544631e-16. Generating-vector
+discrepancy4.357351567311788e-6 and RHS-generation point error5.4570907704354416e-8
+remain distinct. Six diagnostic inaccurate-small-residual controls remain
+nonoperational. Unresolved approximate representability remains unresolved.
+Observed original/scaled/eta payload maxima90112/57632/57344 bytes.
+All operation/trigger/confidence/reference/failure/representability partitions,
+phase sums and source/build/platform metadata are retained in the inventory
+and compressed raw/reference captures; no failed work or rows discarded.
+
+Frozen limits unchanged: initialization raw0/LU<=1; each initialization or
+replacement proof<=2 orderings/132 checks/128 passes with O(n+m) per pass and
+O(n+m log n) ordering/copies; replacement raw<=1/fresh<=1 including discarded eta.
+Request shared corrections<=3/fresh<=1/raw<=budget+4<=7. Readiness search0 on
+reuse; retry never resets a budget. Guarded mappings<=7;residual/defect passes<=22;
+coefficient sweeps<=39(40 with input comparison). Confidence<=2 inverse-bound
+applications/2 visits per radius entry/no numerical solve. Strict coefficient,
+witness and correction transforms; only guarded primary tiny rounding allowed.
+No loosened tighter limits: backward0 valid;forward0 invalid configuration.
+Owned sparse/proof/mapping/candidate storage O(n+m), eta <=cap-1 length-n columns,
+apart from backend LU. No new byte cap. Backend fill/work may be quadratic/cubic;
+backend-only fill/memory,allocator overhead,isolated proof capacity and pure
+serialization time remain unavailable. Process RSS includes backend/recorder/
+temporaries; phase times overlap,not additive. Numerical capture precedes
+offline evaluator/tests; offline evaluator and focused tests overlap. These
+validation observations are separate from equivalent full/eta performance.
+
+SOURCE-MATCHING NEGATIVE BRANCH
+Complete ticket48 source/history/publication pins and all five compressed AND
+decoded captures pass. Ticket47 frozen_identity verifies research authority and
+all transitive ticket45 artifact pins. Current103 source identities unchanged;
+fresh lifecycle60-source metadata and normalized build identity match48, and
+actual release executable matches48. No historical independent input is affected.
+All 11589 normalized input records and335 normalized session/control transcripts
+match the immutable adopted-lifecycle fixture without regeneration.
+Ticket47's206 accurate full-union declines and ordinary cancellation,
+permutation,nonnormal/indefinite/orthogonal and original-coordinate grading
+exclusions remain. Research successes keep their original identities; no signed
+session/cache or new box guarantee. Ticket50 independently challenges48/49;
+any correction needs a distinct identity and every affected actual supplied-bit
+basis/RHS/direction/configuration/declaration replay before51 decides permission.
+
+EXACT PROVENANCE / INVENTORY REPRODUCTION PROGRAM
+Save the program below as /private/tmp/skm-ticket49-audit.py, then run:
+python3 -B /private/tmp/skm-ticket49-audit.py > /private/tmp/skm-ticket49-provenance.txt
+Requires the fresh raw/reference files produced above. Writes
+/private/tmp/skm-ticket49-inventory.json and emits CHANGING_BASIS_VERIFIED.
+The published inventory adds compressed/decoded capture hashes, the script hash,
+publication pins and final verification results to that derived result.
+
+BEGIN skm-ticket49-audit.py
+import collections
+import gzip
+import hashlib
+import json
+import lzma
+import pathlib
+import sys
+
+sys.path.insert(0, str(pathlib.Path.cwd() / 'scripts'))
+from evaluate_adopted_lifecycle import audit, scan, FIXTURE
+from evaluate_dependency_controlled import provenance_identity
+from challenge_signed_lu_defect import frozen_identity
+
+assert __debug__
+root = pathlib.Path.cwd()
+sha = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
+predecessor_path = 'docs/benchmarks/selected-readiness-inventory-v1.json'
+prior = json.loads((root / predecessor_path).read_text())
+verified = {}
+for field in ('source_sha256', 'history_sha256', 'publication_sha256'):
+    for path, expected in prior[field].items():
+        assert sha(root / path) == expected, (field, path)
+        verified[path] = expected
+for capture in prior['captures'].values():
+    path = root / capture['path']
+    assert sha(path) == capture['sha256'], path
+    with (lzma.open if path.suffix == '.xz' else gzip.open)(path, 'rb') as source:
+        assert hashlib.sha256(source.read()).hexdigest() == capture['decoded_sha256'], path
+    verified[capture['path']] = capture['sha256']
+challenge = frozen_identity()
+challenge_inventory = json.loads((root / 'docs/benchmarks/signed-lu-defect-challenge-inventory-v1.json').read_text())
+assert challenge_inventory['verdict'] == 'RejectGeneralAdoptionRetainBaseline'
+assert prior['selected_policy'] == challenge_inventory['selected_policy'] == 'combined-comparison-rounded-v1'
+assert challenge_inventory['operational_additions'] == challenge_inventory['operational_losses'] == 0
+assert prior['operational_additions'] == prior['operational_losses'] == 0
+
+lines = pathlib.Path('/private/tmp/skm-ticket49-lifecycle.txt').read_text().splitlines(True)
+data = audit(lines)
+singles, sessions, matrices, events, requests, pairs, _, _ = data
+meta = singles['METADATA']
+assert provenance_identity(meta) == provenance_identity(prior['metadata']['lifecycle'])
+assert sha(root / 'target/release/skm-solver') == meta['binary_sha256'] == prior['binary_sha256']
+assert all(prior['source_sha256'].get(path, prior['history_sha256'].get(path,
+               prior['metadata']['lifecycle']['source_sha256'].get(path))) == digest
+           for path, digest in meta['source_sha256'].items())
+actual, storage, details = scan(lines)
+fixture = json.loads((root / FIXTURE).read_text())
+assert actual == fixture
+summary = json.loads(next(line.split(' ', 1)[1] for line in
+    pathlib.Path('/private/tmp/skm-ticket49-lifecycle-reference.txt').read_text().splitlines()
+    if line.startswith('A_AUDIT ')))
+stable_fields = ('version', 'events', 'answers', 'sessions', 'corners', 'counts',
+    'confidence', 'references', 'work', 'maxima', 'paired', 'max_pair_disagreement',
+    'diagnostics', 'diagnostic_records', 'classifications', 'availability_changes',
+    'charged_checking_pass_maxima', 'checked_intermediate_enclosures',
+    'owned_storage_max_bytes', 'work_totals')
+assert all(summary[field] == prior['lifecycle_summary'][field] for field in stable_fields)
+
+counts = collections.Counter()
+confidence = collections.Counter()
+triggers = collections.Counter()
+phases = collections.defaultdict(collections.Counter)
+dimensions = collections.Counter()
+for name, session in sessions.items():
+    dimensions[session['n']] += 1
+for key, event in events.items():
+    name, op = key
+    round_, _, _, mode, *_ = name.split('/')
+    group = '|'.join((round_, mode, event['kind']))
+    counts[group + '|' + event['outcome']] += 1
+    triggers[group + '|' + event['outcome'] + '|' + event['trigger']] += 1
+    phases[group]['operations'] += 1
+    for field, value in event.items():
+        if field.endswith('_ns'):
+            phases[group][field] += int(value)
+    if key in requests:
+        request = requests[key]
+        confidence['|'.join((round_, mode, request['confidence']))] += 1
+        phases['|'.join((round_, mode, 'input'))]['input_ns'] += int(request['input_ns'])
+
+inventory = dict(
+    version='selected-changing-basis-retained-v1', ticket=49,
+    selected_policy=prior['selected_policy'], selection=prior['selection'],
+    adoption='retain unchanged ticket48 baseline after ticket47 rejection',
+    review_base='053dcb65addb825c803b6b6fa4222809b559b497',
+    predecessor=dict(path=predecessor_path, sha256=sha(root / predecessor_path),
+                     verified_direct_pins=len(verified), compressed_and_decoded_captures=5),
+    predecessor_pins_sha256=verified,
+    source_sha256=prior['source_sha256'], build=meta,
+    binary_sha256=meta['binary_sha256'], process=singles['PROCESS_RESOURCE'],
+    host_memory={line.split(' ', 1)[0]: json.loads(line.split(' ', 1)[1])
+                 for line in lines if line.startswith('HOST_MEMORY_')},
+    historical_policy_sha256=prior['historical_policy_sha256'],
+    policy_normalization=prior['policy_normalization'],
+    normative_contracts=['docs/selected-policy-basis-readiness.md',
+                         'docs/reusable-basis-readiness.md',
+                         'docs/selected-policy-basis-lifecycle.md'],
+    operational_contract=dict(prior['operational_contract'],
+        candidate_proof_builds=1, replacement_raw_solves=1, replacement_fresh_attempts=1,
+        replacement_commit='actual owned columns, both proofs/mappings, factors and eta state commit together; rejection preserves previous usable state'),
+    differences_from_ticket48={key: [] for key in
+        ('acceptance', 'arithmetic', 'representation', 'mapping_ordering', 'transformations',
+         'work_limits', 'input_confidence')},
+    numerical_corrections=[], integration_affected_actual_inputs=[],
+    operational_additions=0, operational_losses=0,
+    actual_input_inventory=dict(path=FIXTURE, sha256=sha(root / FIXTURE),
+        input_records=len(fixture['inputs']), normalized_sessions=len(fixture['transcripts']),
+        session_order_sha256=fixture['session_order_sha256'],
+        encoding='Immutable fixture inputs/outcomes/transcripts match every non-timing record across all three rounds. Actual basis, replacement column, RHS, direction, configuration, declarations, bounds, decisions and failures are in the raw capture; no fixture regeneration.'),
+    session_dimensions=dict(dimensions), operation_counts=dict(sorted(counts.items())),
+    confidence_counts=dict(sorted(confidence.items())), triggers=dict(sorted(triggers.items())),
+    phases_ns={key: dict(value) for key, value in sorted(phases.items())},
+    audit=summary, unchanged_predecessor_audit_fields=list(stable_fields),
+    measurement_boundaries=dict(
+        process='wait4 exact sequential locked-release child; includes generation, recorder, serialization and diagnostics, not isolated kernel cost',
+        phases='Per-round/mode/operation sums include failures and discarded work. Phases overlap and are not additive. Input confidence timed separately.',
+        reference='Offline rational/supplied-bit checks; evaluator and focused tests overlap, not performance comparisons.',
+        storage='Original/scaled sparse and eta payload maxima separate from additional O(n+m) proof/candidate storage; process RSS includes backend, recorder and temporaries.',
+        unavailable=['backend-only fill', 'backend-only memory', 'allocator overhead',
+                     'isolated proof capacity', 'pure serialization cost', 'new signed-session costs (not adopted)']),
+    retained_exclusions=dict(
+        challenge_inventory='docs/benchmarks/signed-lu-defect-challenge-inventory-v1.json',
+        verdict=challenge_inventory['verdict'], accurate_full_union_declines=206,
+        note='Ordinary cancellation, independent permutations, nonnormal/indefinite/orthogonal families and original-coordinate grading remain exclusions; lifecycle successes do not expand readiness. Research policies retain original identities.'),
+    faer='0.24.4 provisional', experimental_eta_cap=8, lp_engine_planning=False,
+    handoff='Tickets50/51 reconcile this validation with the exact ticket48 target. Any later correction needs a distinct identity and every affected supplied basis/RHS/direction/configuration/declaration replay through independent challenge and lifecycle checks. Ticket51 alone owns planning permission.')
+path = pathlib.Path('/private/tmp/skm-ticket49-inventory.json')
+path.write_text(json.dumps(inventory, sort_keys=True, indent=2) + '\n')
+print('CHANGING_BASIS_VERIFIED ' + json.dumps(dict(
+    version=inventory['version'], predecessor=inventory['predecessor'],
+    binary_sha256=meta['binary_sha256'], source_count=len(prior['source_sha256']),
+    lifecycle_source_count=len(meta['source_sha256']), input_records=len(fixture['inputs']),
+    normalized_sessions=len(fixture['transcripts']), sessions=len(sessions),
+    events=len(events), requests=len(requests), pairs=len(pairs),
+    operation_counts=inventory['operation_counts'], confidence_counts=inventory['confidence_counts'],
+    unchanged_predecessor_audit_fields=list(stable_fields),
+    corrections=[], affected_actual_inputs=[]), sort_keys=True))
+END skm-ticket49-audit.py
+
+FULL PYTHON SUITE
+ADOPTED_EVIDENCE=/private/tmp/skm-ticket49-lifecycle.txt python3 -B -m unittest discover -s scripts -v
+PASS,144 total,71 executed,73 explicit historical-capture-dependent skips,
+0 failures,172.805s. All seven adopted lifecycle tests execute. No guard or
+fixture weakened to enable a skip. Fresh evidence preserves every failed/
+unavailable operation as well as success. Typechecking,113 Rust tests,rustfmt
+and Clippy pass; existing unused Infeasible warning only.
+
+REVIEW METHOD
+Code-review skill, separate fresh-context Standards and Spec agents.
+Fixed point053dcb65addb825c803b6b6fa4222809b559b497; no intervening commits.
+Scoped staged precommit diff for ticket49 paths only; unrelated preexisting user
+staging excluded. Review results and final integrity recorded after review.
+
+STANDARDS REVIEW
+No documented-standard violations or applicable heuristic smells in the scoped
+evidence/documentation diff. Independent reviewer verified245 source,
+predecessor and compressed/decoded capture hashes,links,reproduction program,
+predecessor and immutable fixture hashes,reference-audit equality and counts.
+Numerical assumptions,retained exclusions,overlapping phase times,unavailable
+backend measurements and process-memory boundaries conform to ADR0003/0005/0008.
+Totals:0 hard violations,0 judgment findings;no worst issue.
+
+SPEC REVIEW
+No missing/partial requirements,unrequested scope or incorrect implementation.
+Independent reviewer reran complete archived lifecycle mathematical evaluation:
+31488 operations,996 sessions,19353 answers,13620 intermediate enclosures,
+1536 updated/fresh pairs,8046 supplementary corners;all20 stable audit fields
+match48 and new inventory. Actual basis reconstruction,both proofs,rollback,
+continuation,original/intermediate bounds,confidence,mappings and whole-operation
+work/storage pass. Verified103 current source/136 predecessor pins,three
+compressed+decoded captures,ticket47 transitive identity,release build/executable
+and embedded program. No fixture regeneration or repository edits by reviewer.
+Missing/partial0;scope creep0;incorrect implementations0. Total0;no worst issue.
+
+FINAL INTEGRITY
+PASS:103 current source pins,136 direct predecessor pins,three compressed AND
+decoded captures,exact embedded reproduction program,actual release executable,
+immutable fixture,20 stable audit fields,local links and publication hashes.
+No changes relative to48 in acceptance,arithmetic,representation,mappings/order,
+transformations,work limits or input confidence;corrections/affected cases[].
+Standards0 hard/0 judgment findings;Spec0 findings. Full tests113 Rust/71 enabled
+Python/73 explicit historical-capture-dependent skips. Existing unused Infeasible
+warning only;typechecking,rustfmt,Clippy and diff whitespace checks pass.
+Commit includes only the seven ticket49 paths;unrelated preexisting user staging
+and untracked files are preserved. Ticket50 challenge precedes ticket51 decision;
+LP planning remains blocked. No new numerical or performance policy is adopted.
