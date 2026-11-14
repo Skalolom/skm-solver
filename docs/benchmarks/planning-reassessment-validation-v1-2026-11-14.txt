@@ -1,0 +1,266 @@
+Ticket 51 — planning-permission-reassessment-non-adoption-v1 — 2026-11-14
+Task-start/review fixed point: 96991cce31cca5c2f54430e7bf2ac57d06a57add
+User confirmed task-start commit for review.
+Branch: integrate/ticket-06-reliability
+Scope: integrated assessment of tickets46–50 against45; verified non-adoption.
+Selected explicit opt-in BoundedPolicy::adopted(), combined-comparison-rounded-v1.
+Operational additions/losses0/0; corrections[]; affected original cases[].
+Retain blocked LP-engine planning, provisional faer0.24.4 and experimental cap8.
+Parent spec, ADRs, operational/research sources, dependencies, fixtures and all
+historical artifacts remain unchanged. No LP breakdown or speculative benchmark.
+
+REPRODUCTION — repository root, assertions enabled, no --freeze
+mkdir -p /private/tmp/skm-ticket51
+cargo check --locked
+cargo build --release --locked
+python3 -B scripts/challenge_selected_policy.py --evaluate docs/benchmarks/selected-policy-challenge-additions-v1-2026-11-14.txt.xz docs/benchmarks/selected-policy-challenge-ordering-v1-2026-11-14.txt.xz > /private/tmp/skm-ticket51/selected-reference.txt
+python3 -B scripts/challenge_signed_lu_defect.py docs/benchmarks/signed-lu-defect-challenge-v1-2026-11-14.jsonl.xz --verify > /private/tmp/skm-ticket51/research-reference.txt
+python3 -B -m unittest discover -s scripts -p test_selected_policy_challenge.py -v
+
+All above PASS. Independent selected-policy audit reruns original supplied-bit
+ordering mathematics, both accepted-initialization proofs, all returned answers/
+original/intermediate bounds,144 independent blocker references, the full actual
+changing-basis audit and all new explicit-input requests. Research --verify
+recomputes every proposal/refusal/counter and independently checks original
+rational equations. Exact references/caches are offline only, not new operational
+work. Offline mathematical audits ran concurrently; they are not timing studies.
+Fresh offline durations are retained but excluded from stable-summary equality.
+
+Retained:1275 initializations(621 accepted,654 refused;30 accepted no-answer
+sessions),8718 requests plus2 declined inaccurate controls. Additions:12 matrices,
+288 configurations/1728 requests over3 rounds;72 distinct directed supplied
+systems referenced. Every direction,bits,limits,configuration and declaration
+stays bound to the original input inventory. Complete per-round outcomes and
+mathematical classifications appear in the report and machine-readable inventory.
+Lifecycle:31488 events,996 sessions,19353 answers,13620 intermediate enclosures,
+1536 identical updated/fresh pairs and8046 supplementary corners beside whole-box
+proofs. All20 stable predecessor fields match. Transactional owned basis, both
+proofs/mappings, factors and eta state commit together; rejection and failed
+requests preserve usable continuation. Complete failed/fallback work is charged.
+Research:2908 retained records/90 independent requests,2586 completed valid bound
+vectors,0 inaccurate support/0 invalid bounds,206 accurate retained full-union
+declines. Accuracy passes in checked domain; ordinary signed breadth fails.
+Impossible/unresolved approximate representability, singular and indeterminate
+references remain distinct. No operational availability is inferred from research.
+
+PROVENANCE AND DERIVED INVENTORY
+Save the exact program between BEGIN/END as /private/tmp/skm-ticket51/build_inventory.py.
+Run after the two evaluations above:
+python3 -B /private/tmp/skm-ticket51/build_inventory.py > /private/tmp/skm-ticket51/integrity.txt
+It verifies235 integrated predecessor pins,144 direct frozen pins,105 current
+sources,all ticket45 source hashes,actual executable and compressed/decoded
+captures,then derives /private/tmp/skm-ticket51/inventory.json and two new gzip
+reference publications. Frozen source/build/platform and contracts match.
+Complete mathematical/non-duration challenge fields equal ticket50's summary;
+complete recomputed research summary equals47. Only five named offline audit
+nanosecond duration fields are excluded, recursively; stored operational capture
+timings remain identical. No fixture/source authority is changed. Four existing
+replacement metadata fields are documented separately; commit wording has the
+same actual-owned-basis transaction semantics. No affected original case exists.
+The published inventory is byte-identical to the derived JSON. Its reproduction
+program hash is checked against the exact embedded source. Gzip output uses
+mtime0; decoded hashes pin complete fresh evaluations.
+
+The current operational sources/executable already match45 and50; sufficient
+archived actual-input evidence is reevaluated rather than generating a new
+numerical cohort. Existing historical source-map guards remain unchanged.
+Ticket50's explicit source-extension verification checks all105 disk sources and
+remaining normalized build/platform fields before unchanged mathematics; no
+actual-input or numerical proof check is waived. Historical unsuccessful policy
+and source-confidence evidence is preserved by transitive frozen checks.
+
+BEGIN build_inventory.py
+import gzip
+import hashlib
+import json
+import lzma
+import pathlib
+import sys
+
+assert __debug__
+root = pathlib.Path.cwd()
+sys.path.insert(0, str(root / 'scripts'))
+from challenge_selected_policy import frozen_target
+
+work = pathlib.Path('/private/tmp/skm-ticket51')
+sha = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
+load = lambda name: json.loads((root / ('docs/benchmarks/' + name + '-inventory-v1.json')).read_text())
+base = load('planning-permission')
+readiness, lifecycle, frozen = frozen_target()
+challenge = load('selected-policy-challenge')
+research = load('signed-lu-defect-challenge')
+proposal = load('signed-lu-defect')
+verified = {}
+for prior in (base, readiness, lifecycle, challenge, research, proposal):
+    for group in ('source_sha256', 'history_sha256', 'publication_sha256',
+                  'predecessor_pins_sha256', 'predecessor_sha256',
+                  'pinned_artifact_sha256', 'artifact_sha256'):
+        for path, expected in prior.get(group, {}).items():
+            assert sha(root / path) == expected, (group, path)
+            verified[path] = expected
+    for capture in prior.get('captures', {}).values():
+        path = root / capture['path']
+        assert sha(path) == capture['sha256'], path
+        opener = lzma.open if path.suffix == '.xz' else gzip.open
+        with opener(path, 'rb') as source:
+            assert hashlib.sha256(source.read()).hexdigest() == capture['decoded_sha256'], path
+        verified[capture['path']] = capture['sha256']
+for name in ('planning-permission', 'signed-lu-defect', 'signed-lu-defect-challenge',
+             'selected-readiness', 'selected-changing-basis', 'selected-policy-challenge'):
+    path = 'docs/benchmarks/' + name + '-inventory-v1.json'
+    verified[path] = sha(root / path)
+assert base['operational_contract'] == readiness['operational_contract'] == challenge['operational_contract']
+assert all(lifecycle['operational_contract'][k] == v for k, v in challenge['operational_contract'].items())
+extras = {k: v for k, v in lifecycle['operational_contract'].items() if k not in challenge['operational_contract']}
+assert set(extras) == {'candidate_proof_builds', 'replacement_commit', 'replacement_fresh_attempts', 'replacement_raw_solves'}
+assert all(base['lifecycle_contract'][k] == v for k, v in extras.items() if k != 'replacement_commit')
+# replacement_commit describes the same transaction using the explicit actual-owned-basis wording.
+assert base['lifecycle_contract']['replacement_commit'] == 'original columns, directional proof/mapping, numerical factorization and eta state transactional; rejection preserves preceding usable state'
+assert extras['replacement_commit'] == 'actual owned columns, both proofs/mappings, factors and eta state commit together; rejection preserves previous usable state'
+assert sha(root / 'target/release/skm-solver') == base['binary_sha256'] == challenge['binary_sha256']
+summary = json.loads(next(line.split(' ', 1)[1] for line in (work / 'selected-reference.txt').read_text().splitlines() if line.startswith('SELECTED_CHALLENGE ')))
+# Only offline evaluation durations vary; stored operational capture timing stays identical.
+def stable(value):
+    if isinstance(value, dict):
+        return {k: stable(v) for k, v in value.items() if k not in
+                {'audit_ns', 'evaluator_ns', 'independent_audit_ns', 'lifecycle_evaluator_ns', 'classification_ns'}}
+    if isinstance(value, list):
+        return [stable(v) for v in value]
+    return value
+assert stable(summary) == stable(challenge['summary']), 'changed mathematical challenge outcome'
+research_replay = json.loads((work / 'research-reference.txt').read_text())
+assert research_replay['summary'] == research['summary']
+assert research['verdict'] == 'RejectGeneralAdoptionRetainBaseline'
+assert len(research_replay['summary']['accurate_retained_union_declines']) == 206
+for prior in (base, readiness, lifecycle, challenge, research, proposal):
+    assert prior['selected_policy'] == 'combined-comparison-rounded-v1'
+    assert prior['operational_additions'] == prior['operational_losses'] == 0
+    assert prior['lp_engine_planning'] is False
+assert summary['affected_replay'] == summary['lifecycle_changes'] == summary['numerical_corrections'] == []
+references = {}
+for name in ('selected-reference', 'research-reference'):
+    raw = (work / (name + '.txt')).read_bytes()
+    path = root / ('docs/benchmarks/planning-reassessment-' + name + '-v1-2026-11-14.txt.gz')
+    path.write_bytes(gzip.compress(raw, mtime=0))
+    references[name] = dict(path=str(path.relative_to(root)), sha256=sha(path),
+                            decoded_sha256=hashlib.sha256(raw).hexdigest())
+phases = {}
+for op in ('factor', 'replace', 'solve'):
+    phases[op] = {field: [lifecycle['phases_ns'][f'r{i}|Combined|{op}'][field] for i in (1, 2)]
+                  for field in ('total_ns', 'wall_ns', 'proof_ns', 'scaling_ns', 'unscaling_ns',
+                                'mapping_ns', 'check_ns', 'eta_ns', 'lu_ns', 'recovery_ns')}
+result = dict(version='planning-permission-reassessment-non-adoption-v1', ticket=51,
+    review_base='96991cce31cca5c2f54430e7bf2ac57d06a57add',
+    reproduction_program_sha256=sha(pathlib.Path(__file__)),
+    verdict='RetainBlockedPlanningGate', lp_engine_planning=False,
+    selected_policy=challenge['selected_policy'], selection='explicit opt-in BoundedPolicy::adopted()',
+    operational_additions=0, operational_losses=0, numerical_corrections=[],
+    differences_from_ticket50={k: [] for k in ('acceptance_confidence', 'arithmetic', 'representations',
+        'transformations', 'mappings_ordering', 'budgets')}, integration_affected_actual_inputs=[],
+    source_sha256=challenge['source_sha256'], binary_sha256=challenge['binary_sha256'],
+    publication_sha256={name: sha(root / name) for name in (
+        '.scratch/sparse-milp-solver/issues/51-reassess-lp-engine-planning-permission.md',
+        'docs/lp-planning-permission-reassessment.md',
+        'docs/benchmarks/planning-reassessment-validation-v1-2026-11-14.txt')},
+    predecessor_sha256=verified, verified_frozen_direct_pins=len(frozen),
+    operational_contract=challenge['operational_contract'], lifecycle_contract=lifecycle['operational_contract'],
+    documentation_only_replacement_fields=extras,
+    actual_input_inventories=dict(retained=challenge['retained_actual_inputs'],
+        independent=challenge['additional_actual_inputs'], lifecycle=lifecycle['actual_input_inventory'],
+        research=proposal['complete_actual_input_index']),
+    reevaluations=references, independent_evaluation_comparison='All mathematical/non-duration challenge fields and complete research summary equal frozen ticket50/47 evidence',
+    challenge_summary=summary, research_summary=research_replay['summary'],
+    lifecycle_audit=summary['lifecycle'], lifecycle_operation_counts=lifecycle['operation_counts'],
+    lifecycle_confidence_counts=lifecycle['confidence_counts'], lifecycle_phases_ns=lifecycle['phases_ns'],
+    combined_measured_phase_observations_ns=phases, lifecycle_build=lifecycle['build'],
+    lifecycle_process=lifecycle['process'], new_integrated_benchmark=False,
+    cost_boundary='Reused source-matching ticket49 locked-release observations: sequential, warm-up r0, measured r1/r2; failed/discarded operations retained; overlapping phases not additive. No successor full/eta performance study justified.',
+    unavailable=challenge['unavailable'] + ['new adopted signed-session costs (inapplicable)', 'pure serialization cost'],
+    faer='0.24.4 provisional', experimental_eta_cap=8,
+    next_actions=['Resolve signed inverse-action cancellation and original-coordinate componentwise amplification within a complete bounded contract on retained actual blockers.',
+        'Alternatively seek a separately justified explicit certification-interface/supported-domain architectural decision; current report adopts none.',
+        'After a justified candidate: independent actual-input challenge, both-direction readiness and transactional lifecycle validation, replay every affected original case, then equivalent locked-release full/eta cap 1/4/8/16 study and new integrated gate assessment.'])
+output = work / 'inventory.json'
+output.write_text(json.dumps(result, indent=2, sort_keys=True) + '\n')
+print(json.dumps(dict(result='PLANNING_REASSESSMENT_VERIFIED', pins=len(verified),
+    frozen_direct_pins=len(frozen), sources=len(result['source_sha256']),
+    answers=summary['lifecycle']['answers'], events=summary['lifecycle']['events'],
+    completed_research_bounds=research_replay['summary']['independently_checked_bound_vectors'],
+    accurate_research_union_declines=206, differences=[], affected_actual_inputs=[]), sort_keys=True))
+END build_inventory.py
+
+FULL SUITE — lifecycle evidence enabled, historical skips explicit
+Decode the immutable source-matching retained lifecycle for existing tests:
+python3 -B - <<'PY'
+import lzma,pathlib
+with lzma.open('docs/benchmarks/selected-changing-basis-v1-2026-11-14.txt.xz','rb') as source:
+    pathlib.Path('/private/tmp/skm-ticket51/lifecycle.txt').write_bytes(source.read())
+PY
+ADOPTED_EVIDENCE=/private/tmp/skm-ticket51/lifecycle.txt python3 -B -m unittest discover -s scripts -v
+cargo test --locked
+cargo fmt --check
+cargo clippy --all-targets --locked
+
+TDD: consulted the tdd skill; no new behavior or tests introduced. Existing
+user-confirmed capture-validation regressions are exercised. Full suite runs
+once at completion, with lifecycle evidence enabled, rather than adding a new
+unconfirmed seam for this evidence-only negative branch.
+
+COST BOUNDARIES
+No new integrated numerical timing study: no successor is justified for adoption.
+Retained49 measurements are pinned sequential locked-release observations with
+one warm-up and2 repeats. All failures/discarded work remain in phase sums;
+overlapping phase times are not additive. Proof reuse adds no search, yet bound
+checking remains charged. All units/measurement boundaries are in the report
+and inventory; historical full/eta complete/partial cohorts remain unmodified.
+Backend LU can have quadratic fill/cubic work. Backend-only fill/memory,
+allocator overhead,isolated proof capacity and pure serialization cost remain
+unavailable; derived sparse/proof/eta payload bounds are not new byte caps.
+Process RSS includes backend,recorder and temporaries. Research logical terms/
+slots/eight-byte payload are not CPU instructions/Python allocator bytes.
+Offline rational evaluation/test costs are separate from operational phases.
+No kernel-speed or whole-solver competitiveness claim follows.
+
+COMPLETED VALIDATION RESULTS
+cargo check --locked / cargo build --release --locked: PASS.
+cargo test --locked:113 passed,0 failed,13.95s.
+cargo fmt --check:PASS.
+cargo clippy --all-targets --locked:PASS.
+Existing unused Infeasible warning only; no new warnings.
+Focused selected-policy challenge regressions:6 passed,0 skipped,14.575s.
+Full Python suite:150 total,77 executed,73 explicit historical-capture-dependent
+skips,0 failures,187.252s. All7 adopted-lifecycle evidence tests execute, including
+mathematical corruption, transactional state and complete-budget checks. No
+fixture/guard changes to turn failures into skips. These results are validation,
+not timing comparisons; full-suite Python ran concurrently with Rust checks.
+
+REVIEW METHOD
+Code-review skill with two separate fresh-context agents, Standards and Spec.
+Confirmed task-start fixed point96991cce31cca5c2f54430e7bf2ac57d06a57add.
+No intervening commits; reviewed scoped staged precommit diff of the six ticket51
+files against that commit. Unrelated preexisting staged user files excluded.
+Final publication pins and validation/review prose are verified after review.
+
+STANDARDS REVIEW
+0 hard breaches/0 heuristic smells; no worst issue. Reviewer checked tracker/
+domain/ADR conventions,105 source hashes,235 predecessor hashes,both compressed/
+decoded outputs,stable complete mathematical summaries,embedded derivation and
+actual release executable. Cost/availability/representability boundaries hold.
+
+SPEC REVIEW
+0 missing/partial,scope-creep or incorrect-implementation findings; no worst
+issue. Reviewer independently checked shared45/50 contracts,four documentation-
+only replacement fields,raw2586 valid research bound vectors/206 accurate union
+declines,31488 lifecycle events/19353 answers and7/3/1 numerical ceilings.
+Natural/permuted n129 normal/transpose cases were independently recomputed from
+supplied bits with exact rational references; natural accurate declines and
+permuted successes reproduce. All144 frozen direct pins pass. Empty affected
+replay and negative-branch benchmark exemption are justified.
+
+FINAL INTEGRITY
+PASS: final derived/published inventory equality,exact embedded derivation hash,
+new publication pins,235 predecessor pins,105 sources,144 frozen direct pins,
+actual executable,both compressed AND decoded evaluation outputs,local links
+and scoped diff whitespace. No historical input,source,artifact,spec or ADR
+modified. Final documentation/publication-pin update changes no reviewed
+contract,mathematical result,availability count or cost conclusion.
