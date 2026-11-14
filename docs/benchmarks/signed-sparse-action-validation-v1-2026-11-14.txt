@@ -1,0 +1,74 @@
+Ticket 52 — signed-sparse-action-study-v1
+Review base: c7ccdf8286f0653444bc250affabaf99eb384c75
+Selected operational policy: combined-comparison-rounded-v1 (explicit opt-in)
+Verdict: NoGeneralSuccessorJustified. Operational additions/losses 0/0.
+
+Authorization/seams: User confirmed certification and evidence seams in chat.
+TDD: missing certifier -> red; worked normal/transpose system -> green.
+Missing independent verifier -> red; false action/bounds/status/confidence -> green.
+Missing recorder/index -> red; actual complete input index -> green.
+Additional regression coverage: tighter/zero limits, zero RHS, subnormal refusal,
+partial work ceilings and actual retained natural/permuted n129/grading cases.
+
+Fresh complete replay:
+python3 -B scripts/run_signed_sparse_action.py docs/benchmarks/signed-sparse-action-v1-2026-11-14.jsonl.xz
+2,998 actual request/control records; 442 completed bound vectors independently
+checked. No inaccurate support or invalid bounds. Original 206 accurate retained
+full-union declines all remain, preserving complete historical identity records.
+10 independent research-union additions; zero retained additions/losses.
+Finite counters include partial failures, prior full-union work and numerical
+raw/correction/fresh-attempt budgets. Source/build/predecessor identities pinned
+in the inventory. Nominal success supplies no source-box guarantee.
+
+Final strict replay, full suites and independent review are recorded below.
+
+STRICT COMPLETE REPLAY
+python3 -B scripts/run_signed_sparse_action.py docs/benchmarks/signed-sparse-action-v1-2026-11-14.jsonl.xz --verify
+PASS: metadata, all 2,998 proposals/refusals/resources, exact inequalities,
+original-system references, complete ordered capture and summary reproduce.
+Fresh run 132.318s; strict replay 136.824s (offline harness wall observations,
+not operational benchmark or kernel competitiveness measurements).
+
+FULL CHECKS
+cargo check --locked: PASS (also run regularly during implementation).
+cargo test --locked: PASS, 113 tests, 0 failures, 15.61s.
+cargo fmt --check: PASS.
+cargo clippy --all-targets --locked: PASS.
+Existing unused Infeasible warning only; no new warnings.
+python3 -B -m unittest discover -s scripts -p 'test_*.py': PASS,
+155 total, 77 executed, 78 explicit historical-capture-dependent skips, 84.290s.
+Focused new certificate/evidence seam suite: 5 passed (also in full suite).
+
+Supplemental retained lifecycle checks resolve five of those skips. Decode the
+unchanged selected-changing-basis-v1-2026-11-14.txt.xz to
+/private/tmp/signed-sparse-action-retained-lifecycle.txt, then:
+ADOPTED_EVIDENCE=/private/tmp/signed-sparse-action-retained-lifecycle.txt python3 -B -m unittest discover -s scripts -p test_adopted_lifecycle.py -v
+PASS: all 7 tests, 0 skips. Includes original-coordinate/tiny transformations,
+source confidence, invalid bounds, wrong basis, rollback/state and failed work.
+Across the full suite and supplemental run: 82 distinct Python tests execute;
+73 remaining historical-capture-dependent skips stay explicit. No guards or
+fixtures are changed to turn a failure into a skip.
+
+REVIEW METHOD
+Code-review skill, separate fresh-context Standards and Spec agents. Scoped
+staged precommit diff against task-start c7ccdf8286f0653444bc250affabaf99eb384c75;
+no intervening commits. Unrelated preexisting staged user files excluded.
+Standards: 0 documented-standard breaches, 0 actionable heuristic smells.
+Spec: 0 missing/partial requirements, scope creep or incorrect implementations.
+Spec independently reaggregated all 2,998 identities/counts/maxima and all 206
+verbatim decline records; recomputed rational decisive-case checks and 5 tests.
+No worst issue within either axis. Final prose/inventory pins are checked after
+review; no reviewed source or mathematical outcome changes.
+
+IDENTITY CLARIFICATION
+Historical ticket47/51 prose calls n512 b0 ops1/5 accurate. Actual preserved
+captures classify b0 odd ops Inaccurate and b3 odd ops Accurate; b3 ops1/3/5/7
+are the original-206 blockers. The new report explicitly uses those actual
+case/budget/op/hash identities. Historical evidence is not rewritten. This
+clarifies prose, not the retained counts, original 206 or the negative verdict.
+
+FINAL INTEGRITY
+PASS: publication/source/predecessor hashes, compressed and decoded capture,
+strict summary equality, all 206 identity records, actual decisive b3 cases,
+local Markdown links and scoped whitespace. No historical source, artifact,
+parent specification or ADR changes. Only ticket52 files enter this commit.
