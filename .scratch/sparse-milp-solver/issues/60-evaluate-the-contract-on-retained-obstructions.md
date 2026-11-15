@@ -53,3 +53,9 @@ revision, missing feasible start, erased declines and budget/combined-cost
 corruption. No numerical engine calls or operational support changes. Keep
 provisional faer, experimental cap 8, ADRs/spec and blocked LP-engine planning.
 The negative result merits ticket 61's independent challenge.
+
+
+Validation and independent review are recorded in
+[the validation record](../../../docs/benchmarks/contract-experiment-validation-v1-2026-11-15.txt).
+Standards and Spec reviews have zero remaining findings after correcting
+publication-annotation and cost-boundary validation gaps.

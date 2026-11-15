@@ -1,0 +1,77 @@
+Ticket 60: bounded negative contract experiment
+Date: 2026-11-15
+Review base: bdcf2cac4686686dfa3fc2e995e885e4c10115e7
+Disposition: RejectGeneralReplacement; merits independent challenge.
+No architecture or solver policy adopted; LP-engine planning remains blocked.
+
+Frozen experiment:
+- 110 planned identities: 30 tested, 80 explicitly Unavailable.
+- 30 actual sparse gate invocations: ResourceLimit in every case.
+- 12 tiny controls: 8 validated statuses, 4 ResourceLimit.
+- Independent rational references: 20 accurate and 10 inaccurate candidates
+  under original limits; no supported-basis upgrade or confidence upgrade.
+- All 206 original decline records preserved verbatim; none resolved.
+- Retained raw archive refused at 20,001 records, 14,003,984 bytes.
+  Full archive has 118,744 records; frozen cap is 20,000.
+- Hard instantaneous memory enforcement remains Unavailable; sampled and
+  OS high-water RSS are published with byte units and honest boundaries.
+- Complete new logical work: 1,431,480 terms, including failed checking.
+  Inherited paired work conservatively reserved: 1,544,340,462 terms.
+  Partial total 1,545,771,942 excludes 80 unavailable inherited ledgers.
+- Zero new numerical solves, factors, corrections and inverse proofs.
+- No whole-LP or equivalent full/eta performance claim.
+
+Validation:
+- cargo check --locked: pass (also repeated during implementation).
+- cargo test --locked: 113 passed, 0 failed.
+- cargo fmt --check: pass.
+- cargo clippy --locked --all-targets: pass.
+- Existing unused Infeasible variant warning only.
+- python3 -m unittest discover -s scripts -p test_contract_experiment.py:
+  8 passed, including final conserved 601-second overrun regression.
+- python3 -m unittest discover -s scripts -p 'test_*.py': pass.
+  Ran 192 tests in 123.946 seconds: 114 executed, 78 skipped, 0 failures.
+  This full run uses the final source, including the worker-duration fix.
+- python3 scripts/run_contract_experiment.py verify: pass after final freeze.
+  CONTRACT_EXPERIMENT_VERIFIED 30 tested; 80 unavailable; 206 preserved.
+- Python compile, local links, artifact pins and whitespace checks: pass.
+
+TDD seam confirmed by user: public evidence validator. Red-before-green
+regressions cover false equality/status, objective/bound/packet/identity
+corruption, confidence/support relabelling, tied zero-step ratios, erased
+historical declines, changed resource ledgers and corrupt timing/resource
+claims. Exact references remain separate from the binary64 gate.
+
+Review found two P2 issues in the initial publication validator: unchecked
+ratio/support/confidence annotations, and incomplete cost semantics. Both
+were fixed and reproduced by the independent reviewer. A follow-up duration
+check closed the conserved-timer overrun variant. Recaptures remain visible
+in the attempt trace; predecessor freeze/evidence/cost snapshots are retained
+at commits 8b452f6 and 98f5303. Final capture uses the last frozen identity.
+Pre-freeze debugging encountered a sandbox process-monitor denial and an
+input-key normalization assertion; neither produced accepted experimental
+conclusions or new numerical work. Those development attempt elapsed/memory
+measurements are Unavailable, outside the final frozen worker measurement.
+
+## Standards
+
+Zero actionable findings. The duration assertion follows the frozen resource
+contract, and the conserved-overrun regression specifically tests that limit.
+Previous zero findings remain unchanged.
+
+## Spec
+
+No remaining actionable spec findings. Confirmed the prior conserved-timer
+overrun now fails with worker duration limit. Final verification passes, and
+all eight targeted tests pass. The report accurately preserves the negative
+result, 30 tested/80 unavailable requests, 206 original declines, and unresolved
+hard memory enforcement. No scope creep or false original-model conclusion found.
+
+Review totals: Standards 0 remaining / Spec 0 remaining; no worst issue on
+either axis. Initial Spec findings: 2, both resolved and independently rechecked.
+
+Final artifact SHA-256:
+af01abd2ad56c3efb33e4b5268d74df252c5e36de65be8672a059af5a29af03f  docs/benchmarks/contract-experiment-frozen-v1.json
+e9c73e887c1a58c45cf94b46a5c7d4aabf283f3bf93daa28c33ecc07d0eb2442  docs/benchmarks/contract-experiment-v1.json.xz
+c291d17fc853cc64097a12a74ace39a4533372252938cabeef309f7d6a0078dd  docs/benchmarks/contract-experiment-cost-v1.json
+06af4e19c563c33dd195cd8d57da344e4b50759fc9a0ef86e24099f310e18244  docs/benchmarks/contract-experiment-attempts-v1.jsonl

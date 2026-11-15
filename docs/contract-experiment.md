@@ -55,7 +55,9 @@ a different experiment. `run` supervises a separate worker. Its memory monitor
 needs permission to execute `ps` in environments that restrict process access.
 The public evidence-validator seam is implemented in
 [scripts/evaluate_contract_experiment.py](../scripts/evaluate_contract_experiment.py).
-Raw canonical models, supplied candidate bits, both request identities, packets,
+The [validation record](benchmarks/contract-experiment-validation-v1-2026-11-15.txt)
+records checks and both independent reviews. Raw canonical models, supplied
+candidate bits, both request identities, packets,
 successes, refusals and rational references are in the compressed
 [evidence](benchmarks/contract-experiment-v1.json.xz). The
 [cost record](benchmarks/contract-experiment-cost-v1.json) and
