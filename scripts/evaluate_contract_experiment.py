@@ -111,3 +111,35 @@ def validate_bound_packet(record, model, packet, *, term_limit=None):
 def validate_summary(summary, expected):
     """Publication totals must come from validated records, including refusals."""
     assert summary == expected, 'changed outcomes or erased historical evidence'
+
+
+def validate_annotations(evidence):
+    """Published labels/ratio claims must not upgrade the checked mathematics."""
+    assert evidence['ratio_control'] == dict(step='0', leaving=[0, 1],
+        authority='offline rational bound ratios'), 'false published ratio decision'
+    for record in evidence['requests']:
+        if record['status'] == 'Tested':
+            assert record['operational_supported'] is False, 'candidate relabelled as supported'
+            assert record['source_confidence'] == 'Unknown/Unavailable; nominal diagnostics only', 'unsupported source confidence'
+
+
+def validate_costs(costs):
+    """Validate measured phase conservation and the frozen resource meanings."""
+    phases = ('reference_basis_ns', 'reference_gate_validation_ns', 'gate_ns',
+              'output_write_ns', 'unassigned_worker_ns')
+    times = [costs[k] for k in (*phases, 'worker_total_ns', 'supervisor_wall_ns')]
+    times += [r['elapsed_ns'] for r in costs['decode'].values()]
+    assert all(type(v) is int and v >= 0 for v in times), 'negative/noninteger time'
+    assert costs['worker_total_ns'] == sum(costs[k] for k in phases)+sum(
+        r['elapsed_ns'] for r in costs['decode'].values()), 'unassigned/overlapping phase time'
+    assert costs['supervisor_wall_ns'] >= costs['worker_total_ns'], 'invalid enclosing timer'
+    assert costs['numerical_new_counts'] == dict(solves=0, factors=0, corrections=0, inverse_proofs=0), 'new numerical work'
+    assert costs['proposal_fill_entries'] == costs['eta_payload_bytes'] == 0
+    assert costs['backend_lu_fill_bytes'] == 'Unavailable'
+    assert costs['hard_memory_bound'] == 'Unavailable: sampling cannot exclude transient over-limit allocations', 'false hard memory claim'
+    assert costs['enforcement'] == 'sampled resident memory, not a hard instantaneous allocation limit'
+    assert costs['sample_interval_seconds'] == .05
+    assert type(costs['rss_samples']) is int and costs['rss_samples'] > 0
+    for key in ('worker_peak_rss_bytes', 'sampled_worker_rss_bytes'):
+        assert type(costs[key]) is int and 0 < costs[key] <= 1024**3, 'observed memory limit breach'
+    assert type(costs['output_bytes']) is int and costs['output_bytes'] > 0

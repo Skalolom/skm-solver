@@ -2,7 +2,7 @@
 import copy
 import unittest
 
-from evaluate_contract_experiment import validate_packet, validate_inventory, validate_ratio, validate_bound_packet, validate_summary
+from evaluate_contract_experiment import validate_packet, validate_inventory, validate_ratio, validate_bound_packet, validate_summary, validate_annotations, validate_costs
 from contract_probe_gate import controls, gate
 
 
@@ -81,6 +81,38 @@ class EvidenceTests(unittest.TestCase):
         for changed in (dict(expected, tested=2), dict(expected, original_declines=[])):
             with self.assertRaises(AssertionError):
                 validate_summary(changed, expected)
+
+    def test_public_annotations_cannot_upgrade_support_or_invent_a_unique_ratio(self):
+        evidence = dict(requests=[dict(status='Tested', operational_supported=False,
+                        source_confidence='Unknown/Unavailable; nominal diagnostics only')],
+                        ratio_control=dict(step='0', leaving=[0, 1], authority='offline rational bound ratios'))
+        validate_annotations(evidence)
+        for field, value in [('operational_supported', True), ('source_confidence', 'Box/Supported')]:
+            bad = copy.deepcopy(evidence)
+            bad['requests'][0][field] = value
+            with self.assertRaises(AssertionError):
+                validate_annotations(bad)
+        bad = copy.deepcopy(evidence)
+        bad['ratio_control']['leaving'] = [0]
+        with self.assertRaises(AssertionError):
+            validate_annotations(bad)
+
+    def test_rejects_false_cost_counts_timing_and_hard_memory_claims(self):
+        costs = dict(worker_total_ns=10, supervisor_wall_ns=12, decode={'archive': dict(elapsed_ns=1)},
+                     reference_basis_ns=1, reference_gate_validation_ns=1, gate_ns=1,
+                     output_write_ns=1, unassigned_worker_ns=5,
+                     numerical_new_counts=dict(solves=0, factors=0, corrections=0, inverse_proofs=0),
+                     proposal_fill_entries=0, eta_payload_bytes=0, backend_lu_fill_bytes='Unavailable',
+                     hard_memory_bound='Unavailable: sampling cannot exclude transient over-limit allocations',
+                     worker_peak_rss_bytes=100, sampled_worker_rss_bytes=90, rss_samples=1,
+                     sample_interval_seconds=.05, output_bytes=20,
+                     enforcement='sampled resident memory, not a hard instantaneous allocation limit')
+        validate_costs(costs)
+        for field, value in [('gate_ns', -1), ('worker_total_ns', 9), ('supervisor_wall_ns', 9),
+                             ('hard_memory_bound', 'Enforced'), ('eta_payload_bytes', 1),
+                             ('numerical_new_counts', dict(solves=1, factors=0, corrections=0, inverse_proofs=0))]:
+            with self.subTest(field=field), self.assertRaises(AssertionError):
+                validate_costs(dict(costs, **{field: value}))
 
 
 if __name__ == '__main__':

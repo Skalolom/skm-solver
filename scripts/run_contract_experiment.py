@@ -20,7 +20,7 @@ import time
 from fractions import Fraction as Q
 
 from contract_probe_gate import VERSION, Ledger, controls, gate, make_model
-from evaluate_contract_experiment import validate_packet, validate_inventory, validate_ratio, validate_summary
+from evaluate_contract_experiment import validate_packet, validate_inventory, validate_ratio, validate_summary, validate_annotations, validate_costs
 from run_signed_lu_defect import ROOT, sha, digest
 
 BASE = 'bdcf2cac4686686dfa3fc2e995e885e4c10115e7'
@@ -319,6 +319,7 @@ def worker(output):
                         'Box LP theorem; changing-basis lifecycle; recovery and warm starts',
                         'General candidate search; progress; differential solver; production LP engine',
                         'Backend LU fill/bytes; prior numerical per-probe elapsed time and RSS'])
+    validate_annotations(evidence)
     result_bytes = encoded(evidence)
     then = time.perf_counter_ns()
     output.write_bytes(result_bytes+b'\n')
@@ -382,6 +383,7 @@ def supervise():
                  hard_memory_bound='Unavailable: sampling cannot exclude transient over-limit allocations',
                  evidence_sha256=sha(EVIDENCE), frozen_sha256=sha(FROZEN), command=command,
                  stdout=stdout, stderr=stderr)
+    validate_costs(costs)
     COST.write_text(json.dumps(costs, sort_keys=True, indent=2)+'\n')
     print('CONTRACT_EXPERIMENT_COMPLETE', read_evidence()['summary']['statuses'])
 
@@ -394,8 +396,18 @@ def read_evidence():
 def verify():
     assert identity() == json.loads(FROZEN.read_text()), 'changed frozen identity'
     costs, evidence = json.loads(COST.read_text()), read_evidence()
+    validate_costs(costs)
+    attempts = [json.loads(line) for line in (DIRECTORY/'contract-experiment-attempts-v1.jsonl').read_text().splitlines()]
+    assert attempts[-1]['frozen_sha256'] == sha(FROZEN)
+    assert attempts[-1]['returncode'] == 0 and attempts[-1]['stdout'] == attempts[-1]['stderr'] == ''
+    assert attempts[-1]['sampled_peak_rss_bytes'] == costs['sampled_worker_rss_bytes']
+    assert 0 <= attempts[-1]['wall_ns'] <= costs['supervisor_wall_ns']
+    assert costs['output_bytes'] == len(encoded(evidence))+1
     assert costs['status'] == 'Complete' and costs['evidence_sha256'] == sha(EVIDENCE)
     assert evidence['frozen_sha256'] == costs['frozen_sha256'] == sha(FROZEN)
+    validate_annotations(evidence)
+    model, packet = controls()['degenerate']
+    validate_ratio(model, packet['x'], [-1.], {k: evidence['ratio_control'][k] for k in ('step', 'leaving')})
     plan, available, decode = supplied()
     assert {k: {a: b for a, b in v.items() if a != 'elapsed_ns'} for k, v in decode.items()} == {
         k: {a: b for a, b in v.items() if a != 'elapsed_ns'} for k, v in costs['decode'].items()}

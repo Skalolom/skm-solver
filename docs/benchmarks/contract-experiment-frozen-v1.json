@@ -665,11 +665,11 @@
   "source_sha256": {
     "scripts/contract_probe_gate.py": "5f4f7ac9f4f8154e822ef6239e61e12888e8682ae2b4962e28648fc134941743",
     "scripts/evaluate_connected_signed.py": "1df3326a508f13ef9e5aa08c703e64a1154ff9eeef0a41714d9375283ef8c7cd",
-    "scripts/evaluate_contract_experiment.py": "62dd8c4550528be41a3bc2062841d0b862ce416ca967eeaf8c462bb2d6f66155",
+    "scripts/evaluate_contract_experiment.py": "0a6cf0fc6196570b2fe55a14679becbdef943e44a70dc884144e53fe2fa0a8e4",
     "scripts/evaluate_dependency_controlled.py": "65f9942db8b904180e7bcb74863e84fa3062771f8a8942b00eec35b4252419b5",
-    "scripts/run_contract_experiment.py": "041d94c3b4cbf92850fd1af8b313be71fbf842a86851591cddd451970735e5f2",
+    "scripts/run_contract_experiment.py": "da267d4d27a24624670b8e2ccd10b31ce6745463e4269c2b63203b2039144244",
     "scripts/run_signed_lu_defect.py": "990c395e98b67001f78a05fef005a85da0fe5ed49e262e7061227e3630cae85f",
-    "scripts/test_contract_experiment.py": "d7e33b0eec497ea38f55a0d068ae18587b0f67724fb861f4966ac80f1b825c43"
+    "scripts/test_contract_experiment.py": "db9f6f3fe0179cd5cb2046fdbceb1451ba89ac658a89d971984045d4a037a0a7"
   },
   "supervisor": "600 seconds and sampled worker RSS <=1 GiB; 50 ms sampling; parent trace separate",
   "ticket": 60,

@@ -166,6 +166,9 @@ Public validator regressions reject false equality/Optimal claims, changed
 objective or omitted bound, stale revision, multiplier/direction sign errors,
 missing feasible start, missing/duplicate/changed identities, erased declines,
 false totals, undercharged inherited work and changed term/storage budgets.
+Published ratio/support/confidence annotations and measured cost records are
+validated too: negative/overlapping time, nonzero new numerical work, false
+hard-memory claims and mismatched final attempt associations are rejected.
 The degeneracy control's exact offline ratio oracle returns **both** zero-step
 attaining rows; a positive step or unique-winner assertion is rejected. This
 checks evidence, not a pivot implementation or anti-cycling theorem.
@@ -201,6 +204,16 @@ execution cost. Every original numerical allowance remains unchanged. The
 80 unavailable requests have Unavailable inherited costs, never zero costs or
 a successful budget assertion. No complete 110-request cost or full/eta
 performance comparison is claimed.
+
+The 42 gate invocations reserve 179,176 construction terms and consume
+1,252,304 checking terms, totaling 1,431,480 new terms including failures.
+The 30 tested decision requests reserve 1,544,340,462 inherited terms across
+both directional producers (with repeated imports charged each time). Their
+sum with all new controls/checks is 1,545,771,942 terms; costs for the 80
+unavailable requests remain outside this partial total. Maximum gate storage
+reservation is 15,376 eight-byte slots (123,008 bytes); maximum supplied/view
+nnz is 672. The largest paired inherited logical payload ceiling is 4,168,704
+bytes, which is distinct from measured process memory.
 
 The cost record gives integer nanoseconds for sequential decode, basis reference,
 gate, exact gate validation and output-write phases, plus unassigned worker

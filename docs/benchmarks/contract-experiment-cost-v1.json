@@ -10,29 +10,29 @@
   "decode": {
     "docs/benchmarks/ordering-equilibration-v1-2026-11-13.txt.xz": {
       "decoded_bytes": 14003984,
-      "elapsed_ns": 32464792,
+      "elapsed_ns": 32028667,
       "reason": "archive records/bytes/line limit; entire archive refused",
       "records_read": 20001,
       "status": "ResourceLimit"
     },
     "docs/benchmarks/signed-lu-defect-challenge-v1-2026-11-14.jsonl.xz": {
       "decoded_bytes": 7275998,
-      "elapsed_ns": 66403333,
+      "elapsed_ns": 68461875,
       "records_read": 3001,
       "status": "Complete"
     },
     "docs/benchmarks/signed-sparse-action-v1-2026-11-14.jsonl.xz": {
       "decoded_bytes": 53404946,
-      "elapsed_ns": 491504333,
+      "elapsed_ns": 495387000,
       "records_read": 3000,
       "status": "Complete"
     }
   },
   "enforcement": "sampled resident memory, not a hard instantaneous allocation limit",
   "eta_payload_bytes": 0,
-  "evidence_sha256": "d823a50cac8d5d2a0b29e8e5feff8a0822744eda1c773347dfbb5097f0ad06c7",
-  "frozen_sha256": "d83556d473569fef7c6c0cba967a2635456bb009420b6f91a9cf213d09b34bbe",
-  "gate_ns": 8863708,
+  "evidence_sha256": "f380dfce71441c1e320b056e70979a88dbd417016556191cbf5b365401ffaf21",
+  "frozen_sha256": "b48772f91ea536960ea571bcad60bb3aa6cc560861b51bb93201e523afec5bed",
+  "gate_ns": 8999583,
   "hard_memory_bound": "Unavailable: sampling cannot exclude transient over-limit allocations",
   "inherited_costs": "Per-tested probe sum of both complete historical ledgers; repeated imports conservatively re-reserved",
   "numerical_new_counts": {
@@ -42,21 +42,21 @@
     "solves": 0
   },
   "output_bytes": 6300075,
-  "output_write_ns": 1311541,
+  "output_write_ns": 794375,
   "peak_rss_units": "bytes on macOS; KiB on other Unix converted by supervisor",
   "proposal_fill_entries": 0,
-  "reference_basis_ns": 289041500,
-  "reference_gate_validation_ns": 82046211,
+  "reference_basis_ns": 298138250,
+  "reference_gate_validation_ns": 83550373,
   "rss_samples": 22,
   "sample_interval_seconds": 0.05,
-  "sampled_worker_rss_bytes": 206258176,
+  "sampled_worker_rss_bytes": 204914688,
   "sparse_payload": "canonical z entries; gate live slots reserved 16*S; source dictionaries/allocator excluded",
   "status": "Complete",
   "stderr": "",
   "stdout": "",
-  "supervisor_wall_ns": 1618442875,
+  "supervisor_wall_ns": 1661852499,
   "timer_boundaries": "sequential phases; no overlap; unassigned includes pairing/construction/hash/JSON encoding and imports",
-  "unassigned_worker_ns": 109854249,
-  "worker_peak_rss_bytes": 210042880,
-  "worker_total_ns": 1081489667
+  "unassigned_worker_ns": 112115918,
+  "worker_peak_rss_bytes": 210075648,
+  "worker_total_ns": 1099476041
 }
