@@ -108,6 +108,11 @@ class EvidenceTests(unittest.TestCase):
                      sample_interval_seconds=.05, output_bytes=20,
                      enforcement='sampled resident memory, not a hard instantaneous allocation limit')
         validate_costs(costs)
+        overrun = dict(costs)
+        for field in ('worker_total_ns', 'unassigned_worker_ns', 'supervisor_wall_ns'):
+            overrun[field] += 601_000_000_000
+        with self.assertRaises(AssertionError):
+            validate_costs(overrun)
         for field, value in [('gate_ns', -1), ('worker_total_ns', 9), ('supervisor_wall_ns', 9),
                              ('hard_memory_bound', 'Enforced'), ('eta_payload_bytes', 1),
                              ('numerical_new_counts', dict(solves=1, factors=0, corrections=0, inverse_proofs=0))]:

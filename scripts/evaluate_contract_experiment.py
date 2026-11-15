@@ -132,6 +132,7 @@ def validate_costs(costs):
     assert all(type(v) is int and v >= 0 for v in times), 'negative/noninteger time'
     assert costs['worker_total_ns'] == sum(costs[k] for k in phases)+sum(
         r['elapsed_ns'] for r in costs['decode'].values()), 'unassigned/overlapping phase time'
+    assert costs['worker_total_ns'] <= 600*10**9, 'worker duration limit'
     assert costs['supervisor_wall_ns'] >= costs['worker_total_ns'], 'invalid enclosing timer'
     assert costs['numerical_new_counts'] == dict(solves=0, factors=0, corrections=0, inverse_proofs=0), 'new numerical work'
     assert costs['proposal_fill_entries'] == costs['eta_payload_bytes'] == 0
