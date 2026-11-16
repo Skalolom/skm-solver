@@ -1,0 +1,496 @@
+{
+  "additional_request_identities": [
+    {
+      "case": "asymmetric-band-n67",
+      "cohort": "extra",
+      "direction": "Normal",
+      "input_sha256": "d782bd351d0e17f0cf98f93e9e9199e4cb0144dd4b1b30f4e21b0a0b2b69e584",
+      "limits": [
+        1e-10,
+        1e-12
+      ],
+      "op": 1
+    },
+    {
+      "case": "asymmetric-band-n67",
+      "cohort": "extra",
+      "direction": "Transpose",
+      "input_sha256": "73c2921515468ba6c31cc279b70d5b953d9458312f30745ba4dcae214762bc4b",
+      "limits": [
+        1e-10,
+        1e-12
+      ],
+      "op": 4
+    },
+    {
+      "case": "asymmetric-band-n67",
+      "cohort": "extra",
+      "direction": "Normal",
+      "input_sha256": "d5758eb1316f486f764f218aa061e372b6b7802df5a0ca02a1751d45b631522d",
+      "limits": [
+        1e-14,
+        1e-14
+      ],
+      "op": 2
+    },
+    {
+      "case": "asymmetric-band-n67",
+      "cohort": "extra",
+      "direction": "Transpose",
+      "input_sha256": "2ab053f39ddc1a2ebe90cb0a2e452fc83e9dbd274a180cf0d18cb0c5ff02cf9d",
+      "limits": [
+        1e-14,
+        1e-14
+      ],
+      "op": 5
+    },
+    {
+      "case": "asymmetric-band-n67",
+      "cohort": "extra",
+      "direction": "Normal",
+      "input_sha256": "142b99338686df5417f9903bf339f706539b2ac1fcc074578f15ea6a0dd83ef2",
+      "limits": [
+        1e-10,
+        0.0
+      ],
+      "op": 3
+    },
+    {
+      "case": "asymmetric-band-n67",
+      "cohort": "extra",
+      "direction": "Transpose",
+      "input_sha256": "f50c59599574ac39863a1f970c3dc7f4e750de48e3c21153eb2d205db068f0e0",
+      "limits": [
+        1e-10,
+        0.0
+      ],
+      "op": 6
+    },
+    {
+      "case": "orthogonal-n128",
+      "cohort": "extra",
+      "direction": "Normal",
+      "input_sha256": "efcda92de376d60cbe00191a576a8fa26cbdf93daf0c4af60441b6f6e88e5a69",
+      "limits": [
+        1e-10,
+        1e-12
+      ],
+      "op": 1
+    },
+    {
+      "case": "orthogonal-n128",
+      "cohort": "extra",
+      "direction": "Transpose",
+      "input_sha256": "2b492c4e004ec9dfcce2bc953b7f1c66c0e36ace3fa59847b5fd7a2ff7ced4ca",
+      "limits": [
+        1e-10,
+        1e-12
+      ],
+      "op": 4
+    },
+    {
+      "case": "orthogonal-n128",
+      "cohort": "extra",
+      "direction": "Normal",
+      "input_sha256": "c561fdc1b87a668991621037d2a1b3a5cef61213d35751dbf1044457f51efb43",
+      "limits": [
+        1e-14,
+        1e-14
+      ],
+      "op": 2
+    },
+    {
+      "case": "orthogonal-n128",
+      "cohort": "extra",
+      "direction": "Transpose",
+      "input_sha256": "807cc4cc93bc24ab5aecd2df244f3a63e8c928e6449b58e605ebefabf265333a",
+      "limits": [
+        1e-14,
+        1e-14
+      ],
+      "op": 5
+    },
+    {
+      "case": "orthogonal-n128",
+      "cohort": "extra",
+      "direction": "Normal",
+      "input_sha256": "baf6ec8975ee18831b153d67609779183c17936fa31999b4b84d5c75a9f05866",
+      "limits": [
+        1e-10,
+        0.0
+      ],
+      "op": 3
+    },
+    {
+      "case": "orthogonal-n128",
+      "cohort": "extra",
+      "direction": "Transpose",
+      "input_sha256": "bc33b35d93db846675966c0ad2bda594f515fe542277fe87c6b62408ddfc99ea",
+      "limits": [
+        1e-10,
+        0.0
+      ],
+      "op": 6
+    },
+    {
+      "case": "permuted-asymmetric-band-n67",
+      "cohort": "extra",
+      "direction": "Normal",
+      "input_sha256": "e007a3605628ac66bcb79c17196ff995110bbe5ca3df57eff3814dc023498be8",
+      "limits": [
+        1e-10,
+        1e-12
+      ],
+      "op": 1
+    },
+    {
+      "case": "permuted-asymmetric-band-n67",
+      "cohort": "extra",
+      "direction": "Transpose",
+      "input_sha256": "180caa632db9efc801c2b321296ed6ec9bbc5c6d72949223ea0f32eac74f9120",
+      "limits": [
+        1e-10,
+        1e-12
+      ],
+      "op": 4
+    },
+    {
+      "case": "permuted-asymmetric-band-n67",
+      "cohort": "extra",
+      "direction": "Normal",
+      "input_sha256": "8471b6312e2347fac81695fd02581fcacb104d405ad0944e2a0a456f87892169",
+      "limits": [
+        1e-14,
+        1e-14
+      ],
+      "op": 2
+    },
+    {
+      "case": "permuted-asymmetric-band-n67",
+      "cohort": "extra",
+      "direction": "Transpose",
+      "input_sha256": "a4bfbd96cdfc82de729d822b3cd5af33e2854867926328b0101d5e46020b31e6",
+      "limits": [
+        1e-14,
+        1e-14
+      ],
+      "op": 5
+    },
+    {
+      "case": "permuted-asymmetric-band-n67",
+      "cohort": "extra",
+      "direction": "Normal",
+      "input_sha256": "fbbc27289fdeb89a3a9d24b23533f4da226f2e95d30bb7a2dc3c23c23989f876",
+      "limits": [
+        1e-10,
+        0.0
+      ],
+      "op": 3
+    },
+    {
+      "case": "permuted-asymmetric-band-n67",
+      "cohort": "extra",
+      "direction": "Transpose",
+      "input_sha256": "90438029b2fe3d00d1d7ae9429940ba89081b1c05f7c14099fe539dd461bbe92",
+      "limits": [
+        1e-10,
+        0.0
+      ],
+      "op": 6
+    },
+    {
+      "case": "connected-rotations-n66",
+      "cohort": "independent",
+      "direction": "Normal",
+      "input_sha256": "bc16d17bb452f321fa405db7b1a91dd8c8047c4736c97c507e16c70f1fd831aa",
+      "limits": [
+        1e-10,
+        1e-12
+      ],
+      "op": 49
+    },
+    {
+      "case": "connected-rotations-n66",
+      "cohort": "independent",
+      "direction": "Transpose",
+      "input_sha256": "5bab4c33c1f05c4357fc8269c43778a593d9fad969fc9914ab2ccdc28de0b91e",
+      "limits": [
+        1e-10,
+        1e-12
+      ],
+      "op": 52
+    },
+    {
+      "case": "connected-rotations-n66",
+      "cohort": "independent",
+      "direction": "Normal",
+      "input_sha256": "1b12e42f51bd9003bfdeef606c6ce70f2d83cd96502ab531d2b192cb7b139e51",
+      "limits": [
+        1e-14,
+        1e-14
+      ],
+      "op": 50
+    },
+    {
+      "case": "connected-rotations-n66",
+      "cohort": "independent",
+      "direction": "Transpose",
+      "input_sha256": "3ab3d0395a2764de7748c1a187b8e1a426988746f25ce67ddf890fec0f87efb6",
+      "limits": [
+        1e-14,
+        1e-14
+      ],
+      "op": 53
+    },
+    {
+      "case": "connected-rotations-n66",
+      "cohort": "independent",
+      "direction": "Normal",
+      "input_sha256": "2721dc7dfe8c8da639889c75c4d660b3547dbb63275b138cbd96cece7d4b830f",
+      "limits": [
+        1e-10,
+        0.0
+      ],
+      "op": 51
+    },
+    {
+      "case": "connected-rotations-n66",
+      "cohort": "independent",
+      "direction": "Transpose",
+      "input_sha256": "1a696cec13cd13bbc6e038a05446682e008063d40f0c0eaba8323e9a969d700f",
+      "limits": [
+        1e-10,
+        0.0
+      ],
+      "op": 54
+    },
+    {
+      "case": "connected-saddle-n70",
+      "cohort": "independent",
+      "direction": "Normal",
+      "input_sha256": "d31b8b89c59685c01abe84dacc8f2a707ad1a775141ebacb12f902e0f26c6ab5",
+      "limits": [
+        1e-10,
+        1e-12
+      ],
+      "op": 43
+    },
+    {
+      "case": "connected-saddle-n70",
+      "cohort": "independent",
+      "direction": "Transpose",
+      "input_sha256": "48bdf8424e908f375de0fd9dadb05585f3cf8928766746b7a89894f6b04e8993",
+      "limits": [
+        1e-10,
+        1e-12
+      ],
+      "op": 46
+    },
+    {
+      "case": "connected-saddle-n70",
+      "cohort": "independent",
+      "direction": "Normal",
+      "input_sha256": "fb1c2ef64dfe7980046298407a72f381fb85813ad11bed82f098e1ffcb302704",
+      "limits": [
+        1e-14,
+        1e-14
+      ],
+      "op": 44
+    },
+    {
+      "case": "connected-saddle-n70",
+      "cohort": "independent",
+      "direction": "Transpose",
+      "input_sha256": "f1fe0cd5a76b89689e9ccf679850c98915351e0848c12cbf6857826a2c690e03",
+      "limits": [
+        1e-14,
+        1e-14
+      ],
+      "op": 47
+    },
+    {
+      "case": "connected-saddle-n70",
+      "cohort": "independent",
+      "direction": "Normal",
+      "input_sha256": "25b36d98017a3dfadc855fb196a30fe6ee08bb6fe1f06e0b383a00f4720046d3",
+      "limits": [
+        1e-10,
+        0.0
+      ],
+      "op": 45
+    },
+    {
+      "case": "connected-saddle-n70",
+      "cohort": "independent",
+      "direction": "Transpose",
+      "input_sha256": "0e51ab3a1f4acaafa5976d24626f907c8f409a908bbcd1ea7bf6594215300c05",
+      "limits": [
+        1e-10,
+        0.0
+      ],
+      "op": 48
+    }
+  ],
+  "affected_original_cases": [],
+  "architectural_revision_adopted": false,
+  "artifact_kind": "architectural disposition; no executable change or new experimental capture",
+  "authority_sha256": {
+    ".scratch/sparse-milp-solver/spec.md": "aa350e961240a5005f7d9568154735ec6f224cc64bfb7492e046fc84daf3f528",
+    "docs/adr/0001-own-the-optimization-core-in-rust.md": "a9438eba78f85ed329f52da5255179ee528362a890a07c4a6e76348d29a88b17",
+    "docs/adr/0002-embed-a-library-core-in-python-and-cpp.md": "fcf9f782c2d84d2f15ba38c5362a80730c048006467725e86186f2aa8dbe7ef7",
+    "docs/adr/0003-use-sparse-revised-simplex.md": "4c1b3173bc0d3709d603af6815c09659e9c941ec12d603db6b5aadd3e45696f8",
+    "docs/adr/0004-use-two-sided-row-and-variable-bounds.md": "5c12ac00ddf45d7ade10d745542c195d8c51f42ba41951005f90978a64c6ecfc",
+    "docs/adr/0005-benchmark-on-macos-apple-silicon.md": "845874a86f2ee165be87ade091df666501adce21f9ecd1417f24a5cc97d6de14",
+    "docs/adr/0006-own-imported-model-data.md": "c76653a18889dfe9ee41390a85d4c013b92bbd2b1b8714adeca04aab4711942a",
+    "docs/adr/0007-keep-future-proprietary-releases-possible.md": "6b599933a8f696a061e1242c4c5861cb7e9c1a962999c31919c747383de51ff6",
+    "docs/adr/0008-start-with-eta-basis-updates.md": "5bc440c86e039a5eac49a3cf2fde53fbb728ee5556bccf00ed0a2be615845404",
+    "docs/adr/0009-stage-integer-search-with-bounded-domains.md": "1b53bd8337c183d6c4796b7dbdf7cf7e6f9c3039cb31383ff5cad772592e9ded",
+    "docs/adr/README.md": "e8d58d28447de37dc124a7043845e56bbbea29dc8d240beb9b48b4c943fa7fee",
+    "docs/alternative-certification-contract.md": "974c06f9d4011e640692032876c3cb811dae6f3933f0dfa68a978db0d741efc9",
+    "docs/benchmarks/alternative-certification-contract-v1.json": "9b2be2507a6a0399929eb5835f524cdbb39e972ba5722baffbec164ff4459685",
+    "docs/benchmarks/contract-experiment-attempts-v1.jsonl": "06af4e19c563c33dd195cd8d57da344e4b50759fc9a0ef86e24099f310e18244",
+    "docs/benchmarks/contract-experiment-cost-v1.json": "c291d17fc853cc64097a12a74ace39a4533372252938cabeef309f7d6a0078dd",
+    "docs/benchmarks/contract-experiment-frozen-v1.json": "af01abd2ad56c3efb33e4b5268d74df252c5e36de65be8672a059af5a29af03f",
+    "docs/benchmarks/contract-experiment-v1.json.xz": "e9c73e887c1a58c45cf94b46a5c7d4aabf283f3bf93daa28c33ecc07d0eb2442",
+    "docs/benchmarks/contract-revision-challenge-frozen-v1.json": "57820740ff57b2c1c8875d6602f648a49dedca2b280cbc648fdba6535edd2f28",
+    "docs/benchmarks/contract-revision-challenge-v1.json.cost.json": "38bb18f70a72cb23d4e64e2ea80cbef63b35722502e1c8ffdf3e244a45cd9193",
+    "docs/benchmarks/contract-revision-challenge-v1.json.xz": "11800265c0b2d9c23e428dee1bf7c173fe18e46bb163d6bde903b2c3f137bb8d",
+    "docs/benchmarks/contract-revision-challenge-validation-v1-2026-11-16.txt": "48a7e25f6cf9d7982b285ba8504c71fb1316f7093acbe9bb4f25cd4c4c3b6249",
+    "docs/benchmarks/contract-revision-retained-replay-v1-2026-11-16.txt.xz": "2c39808b705cf787fb74ede06e5fbf2272c8807b8f9fd24fa9809c8b03fd8e00",
+    "docs/benchmarks/planning-permission-retained-inventory-v1.json": "b69825533323ef1f50a148d70dc4e0c49e2471ddd4ec8adfd5fed34184753b14",
+    "docs/benchmarks/retained-changing-basis-replay-v1.json": "e55474012690a7c356aab05f4bfa9873e6c2573aff21e7faf11bf213d6dfb634",
+    "docs/benchmarks/retained-complete-operation-costs-v1.json": "caa5a152170e9ea50d169e20f28799de4b457798804942e54c1ff33916953b2e",
+    "docs/benchmarks/retained-policy-challenge-inventory-v1.json": "a97ce01c78459eea4dde64806d8584814c58308774e465e38e50d7c62bf649fe",
+    "docs/benchmarks/retained-readiness-frozen-v1.json": "055cb6c5aed413e5fee7af38dcfdf1fef74fecfef459d0388841ed4d3d026067",
+    "docs/contract-experiment.md": "52f0e0b5140b961433253c503ab718b0dfdae2c705ab4caa74e262bde02e823f",
+    "docs/contract-revision-independent-challenge.md": "6d2359696a07dfef06969c2ab28bba9297b3f9bc76f9eb5b44a572bc54325a06",
+    "docs/lp-engine-planning-permission-retained.md": "671f215268b258916b165c892251098735bbc2439faee34ba15b2757f2d87826"
+  },
+  "challenge_candidate_accuracy": {
+    "Accurate": 114,
+    "Inaccurate": 26
+  },
+  "challenge_outcomes": {
+    "Optimal": 20,
+    "ResourceLimit": 120
+  },
+  "changes_from_challenged_proposal": {
+    "acceptance": [],
+    "arithmetic": [],
+    "budgets": [],
+    "build": [],
+    "confidence": [],
+    "configuration": [],
+    "mappings": [],
+    "representations": [],
+    "source": [],
+    "supported_domain": [],
+    "transformations": []
+  },
+  "changes_from_retained_baseline": {
+    "acceptance": [],
+    "arithmetic": [],
+    "budgets": [],
+    "build": [],
+    "confidence": [],
+    "configuration": [],
+    "mappings": [],
+    "representations": [],
+    "source": [],
+    "supported_domain": [],
+    "transformations": []
+  },
+  "complete_retained_limits": {
+    "backend": "LU fill may be O(n^2), factorization O(n^3); bounded calls do not bound internals",
+    "coefficient_sweeps_with_confidence": 40,
+    "confidence_inverse_applications": 2,
+    "eta_payload": "8*n*(cap-1) bytes maximum",
+    "fresh_attempts": 1,
+    "guarded_mappings": 7,
+    "proof_checks": 132,
+    "proof_orderings": 2,
+    "proof_passes": 128,
+    "replacement_raw": 1,
+    "request_raw": 7,
+    "residual_defect_passes": 22,
+    "shared_corrections": 3,
+    "sparse_proof_transformation_storage": "O(n+nnz) logical; no allocator byte cap",
+    "visits_per_radius_entry": 2
+  },
+  "equivalent_successor_cost_study": "Not performed; require pinned sequential locked-release equivalent full-refactorization/eta-cap 1/4/8/16 with warm-ups/repeats/failures and complete/partial cohorts before planning reassessment",
+  "eta_cap": "8 experimental",
+  "faer": "0.24.4 provisional",
+  "lp_engine_planning": false,
+  "next_investigation": "Distinct witness representation or explicitly weaker status contract; start with 3*x=1 and subnormal counterexamples, nonzero original-model primal/dual/status proof and finite complete costs; no production integration",
+  "numerical_corrections": [],
+  "operational_additions": 0,
+  "operational_losses": 0,
+  "original_decline_count": 206,
+  "original_declines_resolved": [],
+  "rejected_proposal": "candidate-original-model-gate-v1",
+  "replay_authorities": {
+    "additional_controls": {
+      "field": "corner_challenges",
+      "groups": [
+        "arithmetic",
+        "continuation",
+        "header_limitation",
+        "invalid_header",
+        "packet_controls",
+        "scope"
+      ],
+      "path": "docs/benchmarks/contract-revision-challenge-v1.json.xz"
+    },
+    "all_challenged_requests": {
+      "additional_selector": "original_experiment_status == AdditionalActualInput",
+      "count": 140,
+      "field": "records",
+      "identity_fields": [
+        "request",
+        "probe.identity",
+        "probe.partner_identity"
+      ],
+      "path": "docs/benchmarks/contract-revision-challenge-v1.json.xz"
+    },
+    "decision_controls": {
+      "count": 12,
+      "field": "controls",
+      "names": [
+        "D",
+        "F",
+        "I",
+        "N",
+        "P",
+        "U",
+        "degenerate",
+        "fixed",
+        "graded-permuted",
+        "near-singular",
+        "subnormal-N",
+        "zero-equality"
+      ],
+      "path": "docs/benchmarks/contract-experiment-frozen-v1.json"
+    },
+    "original_declines": {
+      "context": "Original supplied-input contexts reconstructed by ticket 61 actual_inputs; source archive authorities pinned by the challenge freeze",
+      "count": 206,
+      "field": "original_declines",
+      "path": "docs/benchmarks/contract-revision-challenge-v1.json.xz"
+    },
+    "planned_requests": {
+      "count": 110,
+      "field": "probe_requests",
+      "path": "docs/benchmarks/alternative-certification-contract-v1.json"
+    },
+    "retained_challenge": {
+      "path": "docs/benchmarks/retained-policy-challenge-inventory-v1.json",
+      "scope": "Every affected original basis/RHS/direction/configuration/declaration; both directional readiness, lifecycle and whole-box cases"
+    }
+  },
+  "review_base": "908cef4aa7d5e1c6ad4dbad2b883f4cae5736108",
+  "selected_policy": "combined-comparison-rounded-v1",
+  "successor_validation": "Inapplicable on unchanged rejection branch; requires separately justified selection, affected-case replays and independent frozen-target challenge",
+  "ticket": 62,
+  "verdict": "RejectGeneralReplacementRetainBaseline",
+  "version": "certification-disposition-retain-baseline-v1"
+}

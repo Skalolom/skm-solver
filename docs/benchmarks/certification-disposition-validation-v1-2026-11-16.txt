@@ -1,0 +1,91 @@
+Ticket 62: Resolve the architectural disposition
+Date: 2026-11-16
+Review base: 908cef4aa7d5e1c6ad4dbad2b883f4cae5736108
+Scope: disposition report, authority inventory, this record and ticket 62 only.
+
+Disposition: RejectGeneralReplacementRetainBaseline.
+Retain explicit opt-in combined-comparison-rounded-v1, provisional faer 0.24.4,
+experimental eta cap 8 and blocked LP-engine planning. Zero operational
+additions/losses, no revised target or numerical correction, no resolved
+original declines. Successor-only validation/performance work is inapplicable.
+No executable changes or new experimental capture. No new test seam or tests
+are introduced for this documentation-only disposition.
+
+Evidence association checks:
+- Published Python association snippet executes successfully:
+  DISPOSITION_IDENTITY_PASS.
+- Every disposition authority SHA-256 matches the current original file.
+- Ticket-61 challenged object equals the complete ticket-60 frozen target.
+- Ticket-58 complete source map and binary identity equal ticket-60 retained
+  baseline pins; complete limits and selected policy/faer/cap/additions/losses
+  match the disposition inventory exactly.
+- Both final-target comparisons have all eleven empty change categories;
+  numerical corrections and affected-original-case lists are empty.
+- All 206 original decline records equal the ticket-59 authority, and the
+  challenge retains exactly 140 records including 30 explicitly enumerated
+  additional actual identities. Original 110 request identities and twelve
+  controls retain their pinned authority locations; no source is regenerated.
+- Report local links and machine-readable JSON checked.
+
+Validation:
+- cargo check --locked: pass.
+- cargo test --locked: 113 passed, 0 failed.
+- cargo fmt --check: pass.
+- cargo clippy --locked --all-targets: pass.
+- Existing unused Infeasible variant warning only.
+- python3 -B scripts/run_contract_experiment.py verify: pass;
+  CONTRACT_EXPERIMENT_VERIFIED 30 tested; 80 unavailable; 206 preserved.
+- python3 -B scripts/challenge_contract_revision.py verify: pass, exit 0;
+  CONTRACT_CHALLENGE_PASS {'ResourceLimit': 120, 'Optimal': 20}
+  {'Accurate': 114, 'Inaccurate': 26}. Full audit regeneration equals the
+  unchanged published evidence and verifies measured cost associations.
+- python3 -B -m unittest discover -s scripts -p 'test_*.py': pass, exit 0;
+  196 tests in 145.909 seconds; 118 executed / 78 explicit skips / 0 failures.
+  Includes the existing public experiment and independent-challenge CLI
+  regressions. Skips remain unexecuted, not successful coverage.
+- python3 -B scripts/assess_retained_costs.py --verify: pass, exit 0.
+  RETAINED_POLICY_CHALLENGE_PASS PassConditionalAccuracyRejectGeneralReadiness;
+  RETAINED_COSTS_PASS NoSuccessorRetainConditionalBaseline.
+  Full original-system mathematical/readiness/state/confidence/cost replay
+  checks 4,744 research records / 610 bounds, 31,488 lifecycle operations /
+  19,353 answers / 13,620 intermediate bounds, actual rollback/continuation,
+  all 206 original declines and complete failed/fallback numerical allowances.
+  Complete counts: raw 65,526; corrections 822; refactors 8,817; LU 9,777;
+  proof checks 19,626; passes 12,852; orderings 3,558; mappings 4,746.
+- Final published association snippet, JSON, all local report/ticket links,
+  git diff --check and scoped staged whitespace checks: pass.
+  New validation time is offline verification, not lifecycle timing evidence.
+
+Independent review uses the task-start fixed base and scoped staged additions:
+git diff --cached 908cef4aa7d5e1c6ad4dbad2b883f4cae5736108 --
+  docs/certification-architectural-disposition.md
+  docs/benchmarks/certification-disposition-v1.json
+  docs/benchmarks/certification-disposition-validation-v1-2026-11-16.txt
+  .scratch/sparse-milp-solver/issues/62-resolve-the-architectural-disposition.md
+The staged-diff adaptation reviews uncommitted documentation additions;
+the base resolves and the scoped diff is nonempty. No task commits existed
+at review time. Unrelated staging/untracked files are excluded.
+
+## Standards
+
+Fresh-context review: 0 documented-standard breaches and 0 actionable heuristic
+findings. No worst Standards issue. The report uses glossary terms and identifies
+future ADR 0003 reconsideration while preserving current sparse revised simplex
+and eta direction. Tracker placement/status/history follow documented rules.
+Reviewer independently checked authority hashes, complete challenged-target
+equality and all local publication links. No executable code is changed.
+
+## Spec
+
+Fresh-context review independently confirms source/binary/complete-limit and
+decision/faer/cap equality with ticket 58, the challenged-target equality,
+all 206 original decline records, 110 planned / 140 challenged requests,
+twelve controls and all 30 explicitly enumerated additional identities.
+Gate/inherited totals and all-zero success packets match the original evidence.
+Exact nearest-1/3 residual and the subnormal obstruction independently checked.
+Final Spec report: 0 findings. No missing/partial requirements, scope creep or
+incorrect implementation. The negative branch, unchanged rejected target,
+failed/unavailable evidence, all original declines, concrete investigations and
+conditional successor-validation gates meet ticket 62. No worst Spec issue.
+
+Review totals: Standards 0 / Spec 0; no worst issue on either axis.
