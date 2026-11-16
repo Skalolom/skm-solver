@@ -1,0 +1,16 @@
+{
+  "backend_fill": "Unavailable",
+  "before_serialization_ns": 467862417,
+  "boundary": "imports and cost-sidecar hash/write excluded; includes decode, construction, offline references, checking, authority hashes, JSON serialization and evidence write",
+  "enclosing_before_cost_sidecar_ns": 475656875,
+  "evidence_sha256": "4f374e568e4276ed08af4fc820dd5078ad3b518164932e95c2c7682d8011751a",
+  "exact_checking_steps": 1716,
+  "exact_construction_steps": 87,
+  "hard_memory": "Unavailable",
+  "inherited_candidate_production": "Not measured; tiny supplied controls only",
+  "numerical_work": 0,
+  "os_high_water_rss": 104660992,
+  "output_write_ns": 461667,
+  "rss_units": "bytes on macOS; KiB on Linux",
+  "unassigned_ns": 24396044
+}

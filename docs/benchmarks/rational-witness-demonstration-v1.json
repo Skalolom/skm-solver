@@ -1,0 +1,2331 @@
+{
+  "additional_request_identities": [
+    {
+      "case": "asymmetric-band-n67",
+      "cohort": "extra",
+      "direction": "Normal",
+      "input_sha256": "d782bd351d0e17f0cf98f93e9e9199e4cb0144dd4b1b30f4e21b0a0b2b69e584",
+      "limits": [
+        1e-10,
+        1e-12
+      ],
+      "op": 1
+    },
+    {
+      "case": "asymmetric-band-n67",
+      "cohort": "extra",
+      "direction": "Transpose",
+      "input_sha256": "73c2921515468ba6c31cc279b70d5b953d9458312f30745ba4dcae214762bc4b",
+      "limits": [
+        1e-10,
+        1e-12
+      ],
+      "op": 4
+    },
+    {
+      "case": "asymmetric-band-n67",
+      "cohort": "extra",
+      "direction": "Normal",
+      "input_sha256": "d5758eb1316f486f764f218aa061e372b6b7802df5a0ca02a1751d45b631522d",
+      "limits": [
+        1e-14,
+        1e-14
+      ],
+      "op": 2
+    },
+    {
+      "case": "asymmetric-band-n67",
+      "cohort": "extra",
+      "direction": "Transpose",
+      "input_sha256": "2ab053f39ddc1a2ebe90cb0a2e452fc83e9dbd274a180cf0d18cb0c5ff02cf9d",
+      "limits": [
+        1e-14,
+        1e-14
+      ],
+      "op": 5
+    },
+    {
+      "case": "asymmetric-band-n67",
+      "cohort": "extra",
+      "direction": "Normal",
+      "input_sha256": "142b99338686df5417f9903bf339f706539b2ac1fcc074578f15ea6a0dd83ef2",
+      "limits": [
+        1e-10,
+        0.0
+      ],
+      "op": 3
+    },
+    {
+      "case": "asymmetric-band-n67",
+      "cohort": "extra",
+      "direction": "Transpose",
+      "input_sha256": "f50c59599574ac39863a1f970c3dc7f4e750de48e3c21153eb2d205db068f0e0",
+      "limits": [
+        1e-10,
+        0.0
+      ],
+      "op": 6
+    },
+    {
+      "case": "orthogonal-n128",
+      "cohort": "extra",
+      "direction": "Normal",
+      "input_sha256": "efcda92de376d60cbe00191a576a8fa26cbdf93daf0c4af60441b6f6e88e5a69",
+      "limits": [
+        1e-10,
+        1e-12
+      ],
+      "op": 1
+    },
+    {
+      "case": "orthogonal-n128",
+      "cohort": "extra",
+      "direction": "Transpose",
+      "input_sha256": "2b492c4e004ec9dfcce2bc953b7f1c66c0e36ace3fa59847b5fd7a2ff7ced4ca",
+      "limits": [
+        1e-10,
+        1e-12
+      ],
+      "op": 4
+    },
+    {
+      "case": "orthogonal-n128",
+      "cohort": "extra",
+      "direction": "Normal",
+      "input_sha256": "c561fdc1b87a668991621037d2a1b3a5cef61213d35751dbf1044457f51efb43",
+      "limits": [
+        1e-14,
+        1e-14
+      ],
+      "op": 2
+    },
+    {
+      "case": "orthogonal-n128",
+      "cohort": "extra",
+      "direction": "Transpose",
+      "input_sha256": "807cc4cc93bc24ab5aecd2df244f3a63e8c928e6449b58e605ebefabf265333a",
+      "limits": [
+        1e-14,
+        1e-14
+      ],
+      "op": 5
+    },
+    {
+      "case": "orthogonal-n128",
+      "cohort": "extra",
+      "direction": "Normal",
+      "input_sha256": "baf6ec8975ee18831b153d67609779183c17936fa31999b4b84d5c75a9f05866",
+      "limits": [
+        1e-10,
+        0.0
+      ],
+      "op": 3
+    },
+    {
+      "case": "orthogonal-n128",
+      "cohort": "extra",
+      "direction": "Transpose",
+      "input_sha256": "bc33b35d93db846675966c0ad2bda594f515fe542277fe87c6b62408ddfc99ea",
+      "limits": [
+        1e-10,
+        0.0
+      ],
+      "op": 6
+    },
+    {
+      "case": "permuted-asymmetric-band-n67",
+      "cohort": "extra",
+      "direction": "Normal",
+      "input_sha256": "e007a3605628ac66bcb79c17196ff995110bbe5ca3df57eff3814dc023498be8",
+      "limits": [
+        1e-10,
+        1e-12
+      ],
+      "op": 1
+    },
+    {
+      "case": "permuted-asymmetric-band-n67",
+      "cohort": "extra",
+      "direction": "Transpose",
+      "input_sha256": "180caa632db9efc801c2b321296ed6ec9bbc5c6d72949223ea0f32eac74f9120",
+      "limits": [
+        1e-10,
+        1e-12
+      ],
+      "op": 4
+    },
+    {
+      "case": "permuted-asymmetric-band-n67",
+      "cohort": "extra",
+      "direction": "Normal",
+      "input_sha256": "8471b6312e2347fac81695fd02581fcacb104d405ad0944e2a0a456f87892169",
+      "limits": [
+        1e-14,
+        1e-14
+      ],
+      "op": 2
+    },
+    {
+      "case": "permuted-asymmetric-band-n67",
+      "cohort": "extra",
+      "direction": "Transpose",
+      "input_sha256": "a4bfbd96cdfc82de729d822b3cd5af33e2854867926328b0101d5e46020b31e6",
+      "limits": [
+        1e-14,
+        1e-14
+      ],
+      "op": 5
+    },
+    {
+      "case": "permuted-asymmetric-band-n67",
+      "cohort": "extra",
+      "direction": "Normal",
+      "input_sha256": "fbbc27289fdeb89a3a9d24b23533f4da226f2e95d30bb7a2dc3c23c23989f876",
+      "limits": [
+        1e-10,
+        0.0
+      ],
+      "op": 3
+    },
+    {
+      "case": "permuted-asymmetric-band-n67",
+      "cohort": "extra",
+      "direction": "Transpose",
+      "input_sha256": "90438029b2fe3d00d1d7ae9429940ba89081b1c05f7c14099fe539dd461bbe92",
+      "limits": [
+        1e-10,
+        0.0
+      ],
+      "op": 6
+    },
+    {
+      "case": "connected-rotations-n66",
+      "cohort": "independent",
+      "direction": "Normal",
+      "input_sha256": "bc16d17bb452f321fa405db7b1a91dd8c8047c4736c97c507e16c70f1fd831aa",
+      "limits": [
+        1e-10,
+        1e-12
+      ],
+      "op": 49
+    },
+    {
+      "case": "connected-rotations-n66",
+      "cohort": "independent",
+      "direction": "Transpose",
+      "input_sha256": "5bab4c33c1f05c4357fc8269c43778a593d9fad969fc9914ab2ccdc28de0b91e",
+      "limits": [
+        1e-10,
+        1e-12
+      ],
+      "op": 52
+    },
+    {
+      "case": "connected-rotations-n66",
+      "cohort": "independent",
+      "direction": "Normal",
+      "input_sha256": "1b12e42f51bd9003bfdeef606c6ce70f2d83cd96502ab531d2b192cb7b139e51",
+      "limits": [
+        1e-14,
+        1e-14
+      ],
+      "op": 50
+    },
+    {
+      "case": "connected-rotations-n66",
+      "cohort": "independent",
+      "direction": "Transpose",
+      "input_sha256": "3ab3d0395a2764de7748c1a187b8e1a426988746f25ce67ddf890fec0f87efb6",
+      "limits": [
+        1e-14,
+        1e-14
+      ],
+      "op": 53
+    },
+    {
+      "case": "connected-rotations-n66",
+      "cohort": "independent",
+      "direction": "Normal",
+      "input_sha256": "2721dc7dfe8c8da639889c75c4d660b3547dbb63275b138cbd96cece7d4b830f",
+      "limits": [
+        1e-10,
+        0.0
+      ],
+      "op": 51
+    },
+    {
+      "case": "connected-rotations-n66",
+      "cohort": "independent",
+      "direction": "Transpose",
+      "input_sha256": "1a696cec13cd13bbc6e038a05446682e008063d40f0c0eaba8323e9a969d700f",
+      "limits": [
+        1e-10,
+        0.0
+      ],
+      "op": 54
+    },
+    {
+      "case": "connected-saddle-n70",
+      "cohort": "independent",
+      "direction": "Normal",
+      "input_sha256": "d31b8b89c59685c01abe84dacc8f2a707ad1a775141ebacb12f902e0f26c6ab5",
+      "limits": [
+        1e-10,
+        1e-12
+      ],
+      "op": 43
+    },
+    {
+      "case": "connected-saddle-n70",
+      "cohort": "independent",
+      "direction": "Transpose",
+      "input_sha256": "48bdf8424e908f375de0fd9dadb05585f3cf8928766746b7a89894f6b04e8993",
+      "limits": [
+        1e-10,
+        1e-12
+      ],
+      "op": 46
+    },
+    {
+      "case": "connected-saddle-n70",
+      "cohort": "independent",
+      "direction": "Normal",
+      "input_sha256": "fb1c2ef64dfe7980046298407a72f381fb85813ad11bed82f098e1ffcb302704",
+      "limits": [
+        1e-14,
+        1e-14
+      ],
+      "op": 44
+    },
+    {
+      "case": "connected-saddle-n70",
+      "cohort": "independent",
+      "direction": "Transpose",
+      "input_sha256": "f1fe0cd5a76b89689e9ccf679850c98915351e0848c12cbf6857826a2c690e03",
+      "limits": [
+        1e-14,
+        1e-14
+      ],
+      "op": 47
+    },
+    {
+      "case": "connected-saddle-n70",
+      "cohort": "independent",
+      "direction": "Normal",
+      "input_sha256": "25b36d98017a3dfadc855fb196a30fe6ee08bb6fe1f06e0b383a00f4720046d3",
+      "limits": [
+        1e-10,
+        0.0
+      ],
+      "op": 45
+    },
+    {
+      "case": "connected-saddle-n70",
+      "cohort": "independent",
+      "direction": "Transpose",
+      "input_sha256": "0e51ab3a1f4acaafa5976d24626f907c8f409a908bbcd1ea7bf6594215300c05",
+      "limits": [
+        1e-10,
+        0.0
+      ],
+      "op": 48
+    }
+  ],
+  "authority_sha256": {
+    ".scratch/sparse-milp-solver/spec.md": "aa350e961240a5005f7d9568154735ec6f224cc64bfb7492e046fc84daf3f528",
+    "docs/adr/0001-own-the-optimization-core-in-rust.md": "a9438eba78f85ed329f52da5255179ee528362a890a07c4a6e76348d29a88b17",
+    "docs/adr/0002-embed-a-library-core-in-python-and-cpp.md": "fcf9f782c2d84d2f15ba38c5362a80730c048006467725e86186f2aa8dbe7ef7",
+    "docs/adr/0003-use-sparse-revised-simplex.md": "4c1b3173bc0d3709d603af6815c09659e9c941ec12d603db6b5aadd3e45696f8",
+    "docs/adr/0004-use-two-sided-row-and-variable-bounds.md": "5c12ac00ddf45d7ade10d745542c195d8c51f42ba41951005f90978a64c6ecfc",
+    "docs/adr/0005-benchmark-on-macos-apple-silicon.md": "845874a86f2ee165be87ade091df666501adce21f9ecd1417f24a5cc97d6de14",
+    "docs/adr/0006-own-imported-model-data.md": "c76653a18889dfe9ee41390a85d4c013b92bbd2b1b8714adeca04aab4711942a",
+    "docs/adr/0007-keep-future-proprietary-releases-possible.md": "6b599933a8f696a061e1242c4c5861cb7e9c1a962999c31919c747383de51ff6",
+    "docs/adr/0008-start-with-eta-basis-updates.md": "5bc440c86e039a5eac49a3cf2fde53fbb728ee5556bccf00ed0a2be615845404",
+    "docs/adr/0009-stage-integer-search-with-bounded-domains.md": "1b53bd8337c183d6c4796b7dbdf7cf7e6f9c3039cb31383ff5cad772592e9ded",
+    "docs/adr/README.md": "e8d58d28447de37dc124a7043845e56bbbea29dc8d240beb9b48b4c943fa7fee",
+    "docs/alternative-certification-contract.md": "974c06f9d4011e640692032876c3cb811dae6f3933f0dfa68a978db0d741efc9",
+    "docs/benchmarks/alternative-certification-contract-v1.json": "9b2be2507a6a0399929eb5835f524cdbb39e972ba5722baffbec164ff4459685",
+    "docs/benchmarks/certification-disposition-v1.json": "36379a2aeff19bec7c1b6e41b12123f1922f86ff0ae457c9758809fddf0eecd3",
+    "docs/benchmarks/contract-experiment-attempts-v1.jsonl": "06af4e19c563c33dd195cd8d57da344e4b50759fc9a0ef86e24099f310e18244",
+    "docs/benchmarks/contract-experiment-cost-v1.json": "c291d17fc853cc64097a12a74ace39a4533372252938cabeef309f7d6a0078dd",
+    "docs/benchmarks/contract-experiment-frozen-v1.json": "af01abd2ad56c3efb33e4b5268d74df252c5e36de65be8672a059af5a29af03f",
+    "docs/benchmarks/contract-experiment-v1.json.xz": "e9c73e887c1a58c45cf94b46a5c7d4aabf283f3bf93daa28c33ecc07d0eb2442",
+    "docs/benchmarks/contract-revision-challenge-frozen-v1.json": "57820740ff57b2c1c8875d6602f648a49dedca2b280cbc648fdba6535edd2f28",
+    "docs/benchmarks/contract-revision-challenge-v1.json.cost.json": "38bb18f70a72cb23d4e64e2ea80cbef63b35722502e1c8ffdf3e244a45cd9193",
+    "docs/benchmarks/contract-revision-challenge-v1.json.xz": "11800265c0b2d9c23e428dee1bf7c173fe18e46bb163d6bde903b2c3f137bb8d",
+    "docs/benchmarks/contract-revision-challenge-validation-v1-2026-11-16.txt": "48a7e25f6cf9d7982b285ba8504c71fb1316f7093acbe9bb4f25cd4c4c3b6249",
+    "docs/benchmarks/contract-revision-retained-replay-v1-2026-11-16.txt.xz": "2c39808b705cf787fb74ede06e5fbf2272c8807b8f9fd24fa9809c8b03fd8e00",
+    "docs/benchmarks/ordering-equilibration-v1-2026-11-13.txt.xz": "6b942d2aa17b645308f9fc5fb4c6faabe754b0ff2006c38963bddc81af31c538",
+    "docs/benchmarks/planning-permission-retained-inventory-v1.json": "b69825533323ef1f50a148d70dc4e0c49e2471ddd4ec8adfd5fed34184753b14",
+    "docs/benchmarks/retained-changing-basis-replay-v1.json": "e55474012690a7c356aab05f4bfa9873e6c2573aff21e7faf11bf213d6dfb634",
+    "docs/benchmarks/retained-complete-operation-costs-v1.json": "caa5a152170e9ea50d169e20f28799de4b457798804942e54c1ff33916953b2e",
+    "docs/benchmarks/retained-policy-challenge-inventory-v1.json": "a97ce01c78459eea4dde64806d8584814c58308774e465e38e50d7c62bf649fe",
+    "docs/benchmarks/retained-readiness-frozen-v1.json": "055cb6c5aed413e5fee7af38dcfdf1fef74fecfef459d0388841ed4d3d026067",
+    "docs/benchmarks/signed-lu-defect-challenge-v1-2026-11-14.jsonl.xz": "d9d241f67e4a7d967e10b1704c48cbb384f661f5c6b71e996c0c77e25cd756c3",
+    "docs/benchmarks/signed-sparse-action-v1-2026-11-14.jsonl.xz": "a254cf02188b05cdc6966554749b3345d99e1117b85a41e10f050f94b81d4e1c",
+    "docs/benchmarks/sparse-action-challenge-inventory-v1.json": "d39903790acaa4ca1c9e437ee7afcb21bdabb5b8b37cb0e4fed927fdd4c69481",
+    "docs/benchmarks/sparse-action-challenge-v1-2026-11-14.jsonl.xz": "e645264b3de18305820f8f5faead93bd60c2ceadd2a0344ceebaecac78463f0d",
+    "docs/certification-architectural-disposition.md": "ca63ed5dda1da45f06356843eb88a1d0285e9518e40d064cec3baae2e3893c76",
+    "docs/contract-experiment.md": "52f0e0b5140b961433253c503ab718b0dfdae2c705ab4caa74e262bde02e823f",
+    "docs/contract-revision-independent-challenge.md": "6d2359696a07dfef06969c2ab28bba9297b3f9bc76f9eb5b44a572bc54325a06",
+    "docs/lp-engine-planning-permission-retained.md": "671f215268b258916b165c892251098735bbc2439faee34ba15b2757f2d87826",
+    "scripts/challenge_contract_revision.py": "712f61c663de7e92caa06ceae66bff24b9a2422d1fa2178d21aa67ff19961afc",
+    "scripts/run_signed_lu_defect.py": "990c395e98b67001f78a05fef005a85da0fe5ed49e262e7061227e3630cae85f",
+    "scripts/run_signed_sparse_action.py": "950168819b55a2635d1d42a5b144cb76cbf7cc230e0f8118fc09abf8a1ebbab1",
+    "scripts/test_contract_challenge.py": "19269f30457a81a1a82883541805128952bd766143ddad3e4bc1caa51229961e"
+  },
+  "backend_fill": "Unavailable",
+  "cases": {
+    "bounded-gap": {
+      "checking_ns": 28291,
+      "combined_steps": 67,
+      "construction": {
+        "peak_bits": 55,
+        "steps": 9
+      },
+      "input": {
+        "construction": "exact scalar divisions b/a and -c/a; no numerical solve",
+        "model": {
+          "bounds": [
+            [
+              "0x0.0p+0",
+              null
+            ]
+          ],
+          "c": [
+            "0x1.0000000000000p+0"
+          ],
+          "offset": "0x0.0p+0",
+          "revision": "immutable-v1",
+          "rows": [],
+          "sense": "min"
+        },
+        "packet": {
+          "claim": "Gap",
+          "confidence": "Unknown",
+          "d": [
+            "0"
+          ],
+          "gap_limit": "1",
+          "mapping": "Original",
+          "model_sha256": "2018463fe21c09ff1c6422a648ae5723cc6a687251aecb5417e83756c7ea7663",
+          "revision": "immutable-v1",
+          "version": "rational-original-model-witness-v1",
+          "x": [
+            "1"
+          ],
+          "y": [
+            "1"
+          ]
+        },
+        "private_candidate": {
+          "claim": "Optimal",
+          "confidence": "Unknown",
+          "d": [
+            0.0
+          ],
+          "revision": "immutable-v1",
+          "x": [
+            0.3333333333333333
+          ],
+          "y": [
+            -0.3333333333333333
+          ]
+        }
+      },
+      "offline_reference": {
+        "Gap": true,
+        "Infeasible": false,
+        "Optimal": false,
+        "Unbounded": false,
+        "lower": "0",
+        "upper": "1"
+      },
+      "reference_ns": 17917,
+      "result": {
+        "farkas_margin": "0",
+        "gap": "1",
+        "ledger": {
+          "backend_fill": "Unavailable",
+          "construction_steps": 0,
+          "hard_memory": "Unavailable",
+          "limit": 1999991,
+          "numerical_solves": 0,
+          "peak_bits": 1,
+          "scalar_slots": 32,
+          "steps": 58
+        },
+        "lower": "0",
+        "multiplier_signs": true,
+        "primal_feasible": true,
+        "ray_slope": "0",
+        "recession": true,
+        "source_confidence": "Unavailable",
+        "stationary": true,
+        "status": "Gap",
+        "upper": "1"
+      }
+    },
+    "fixed-variable": {
+      "checking_ns": 27208,
+      "combined_steps": 64,
+      "construction": {
+        "peak_bits": 55,
+        "steps": 9
+      },
+      "input": {
+        "construction": "exact scalar divisions b/a and -c/a; no numerical solve",
+        "model": {
+          "bounds": [
+            [
+              "0x1.0000000000000p+1",
+              "0x1.0000000000000p+1"
+            ]
+          ],
+          "c": [
+            "0x1.0000000000000p+0"
+          ],
+          "offset": "0x0.0p+0",
+          "revision": "immutable-v1",
+          "rows": [],
+          "sense": "min"
+        },
+        "packet": {
+          "claim": "Optimal",
+          "confidence": "Unknown",
+          "d": [
+            "0"
+          ],
+          "mapping": "Original",
+          "model_sha256": "6e1bbb749ec522522acdceca2495b9967069ce7c8b4e9e40c6399c5ce9042cf2",
+          "revision": "immutable-v1",
+          "version": "rational-original-model-witness-v1",
+          "x": [
+            "2"
+          ],
+          "y": [
+            "-1"
+          ]
+        },
+        "private_candidate": {
+          "claim": "Optimal",
+          "confidence": "Unknown",
+          "d": [
+            0.0
+          ],
+          "revision": "immutable-v1",
+          "x": [
+            0.3333333333333333
+          ],
+          "y": [
+            -0.3333333333333333
+          ]
+        }
+      },
+      "offline_reference": {
+        "Gap": true,
+        "Infeasible": false,
+        "Optimal": true,
+        "Unbounded": false,
+        "lower": "2",
+        "upper": "2"
+      },
+      "reference_ns": 16375,
+      "result": {
+        "farkas_margin": "-2",
+        "gap": "0",
+        "ledger": {
+          "backend_fill": "Unavailable",
+          "construction_steps": 0,
+          "hard_memory": "Unavailable",
+          "limit": 1999991,
+          "numerical_solves": 0,
+          "peak_bits": 2,
+          "scalar_slots": 32,
+          "steps": 55
+        },
+        "lower": "2",
+        "multiplier_signs": true,
+        "primal_feasible": true,
+        "ray_slope": "0",
+        "recession": true,
+        "source_confidence": "Unavailable",
+        "stationary": true,
+        "status": "Optimal",
+        "upper": "2"
+      }
+    },
+    "original-D": {
+      "checking_ns": 24375,
+      "combined_steps": 46,
+      "construction": {
+        "peak_bits": 1,
+        "steps": 2
+      },
+      "input": {
+        "construction": "exact encoding of supplied binary64 point",
+        "model": {
+          "bounds": [
+            [
+              null,
+              null
+            ]
+          ],
+          "c": [
+            "0x1.0000000000000p-40"
+          ],
+          "offset": "0x0.0p+0",
+          "revision": "immutable-v1",
+          "rows": [],
+          "sense": "min"
+        },
+        "packet": {
+          "claim": "Unbounded",
+          "confidence": "Unknown",
+          "d": [
+            "-1"
+          ],
+          "mapping": "Original",
+          "model_sha256": "3852e18b55161968200d674101368fac6409623e94d2ccd06fc6c35efbfea098",
+          "revision": "immutable-v1",
+          "version": "rational-original-model-witness-v1",
+          "x": [
+            "0"
+          ],
+          "y": []
+        },
+        "private_candidate": {
+          "claim": "Unbounded",
+          "confidence": "Unknown",
+          "d": [
+            -1.0
+          ],
+          "revision": "immutable-v1",
+          "x": [
+            0.0
+          ],
+          "y": []
+        }
+      },
+      "offline_reference": {
+        "Gap": false,
+        "Infeasible": false,
+        "Optimal": false,
+        "Unbounded": true,
+        "lower": "0",
+        "upper": "0"
+      },
+      "reference_ns": 13208,
+      "result": {
+        "farkas_margin": "0",
+        "gap": null,
+        "ledger": {
+          "backend_fill": "Unavailable",
+          "construction_steps": 0,
+          "hard_memory": "Unavailable",
+          "limit": 1999998,
+          "numerical_solves": 0,
+          "peak_bits": 41,
+          "scalar_slots": 32,
+          "steps": 44
+        },
+        "lower": null,
+        "multiplier_signs": true,
+        "primal_feasible": true,
+        "ray_slope": "-1/1099511627776",
+        "recession": true,
+        "source_confidence": "Unavailable",
+        "stationary": false,
+        "status": "Unbounded",
+        "upper": "0"
+      }
+    },
+    "original-F": {
+      "checking_ns": 27459,
+      "combined_steps": 69,
+      "construction": {
+        "peak_bits": 1,
+        "steps": 3
+      },
+      "input": {
+        "construction": "exact encoding of supplied binary64 point",
+        "model": {
+          "bounds": [
+            [
+              null,
+              null
+            ]
+          ],
+          "c": [
+            "0x0.0p+0"
+          ],
+          "offset": "0x0.0p+0",
+          "revision": "immutable-v1",
+          "rows": [
+            {
+              "a": [],
+              "lower": null,
+              "upper": "-0x1.0000000000000p-40"
+            }
+          ],
+          "sense": "min"
+        },
+        "packet": {
+          "claim": "Infeasible",
+          "confidence": "Unknown",
+          "d": [
+            "0"
+          ],
+          "mapping": "Original",
+          "model_sha256": "6a2daec093b1eb62711e61e86f9d736118db2b3d286696a4fa87fe308bca57a7",
+          "revision": "immutable-v1",
+          "version": "rational-original-model-witness-v1",
+          "x": [
+            "0"
+          ],
+          "y": [
+            "1"
+          ]
+        },
+        "private_candidate": {
+          "claim": "Infeasible",
+          "confidence": "Unknown",
+          "d": [
+            0.0
+          ],
+          "revision": "immutable-v1",
+          "x": [
+            0.0
+          ],
+          "y": [
+            1.0
+          ]
+        }
+      },
+      "offline_reference": {
+        "Gap": false,
+        "Infeasible": true,
+        "Optimal": false,
+        "Unbounded": false,
+        "lower": "1/1099511627776",
+        "upper": "0"
+      },
+      "reference_ns": 15125,
+      "result": {
+        "farkas_margin": "-1/1099511627776",
+        "gap": null,
+        "ledger": {
+          "backend_fill": "Unavailable",
+          "construction_steps": 0,
+          "hard_memory": "Unavailable",
+          "limit": 1999997,
+          "numerical_solves": 0,
+          "peak_bits": 41,
+          "scalar_slots": 48,
+          "steps": 66
+        },
+        "lower": null,
+        "multiplier_signs": true,
+        "primal_feasible": false,
+        "ray_slope": "0",
+        "recession": true,
+        "source_confidence": "Unavailable",
+        "stationary": true,
+        "status": "Infeasible",
+        "upper": null
+      }
+    },
+    "original-I": {
+      "checking_ns": 46958,
+      "combined_steps": 138,
+      "construction": {
+        "peak_bits": 1,
+        "steps": 4
+      },
+      "input": {
+        "construction": "exact encoding of supplied binary64 point",
+        "model": {
+          "bounds": [
+            [
+              null,
+              null
+            ]
+          ],
+          "c": [
+            "0x0.0p+0"
+          ],
+          "offset": "0x0.0p+0",
+          "revision": "immutable-v1",
+          "rows": [
+            {
+              "a": [
+                [
+                  0,
+                  "-0x1.0000000000000p+0"
+                ]
+              ],
+              "lower": null,
+              "upper": "-0x1.0000000000000p+0"
+            },
+            {
+              "a": [
+                [
+                  0,
+                  "0x1.0000000000000p+0"
+                ]
+              ],
+              "lower": null,
+              "upper": "0x0.0p+0"
+            }
+          ],
+          "sense": "min"
+        },
+        "packet": {
+          "claim": "Infeasible",
+          "confidence": "Unknown",
+          "d": [
+            "0"
+          ],
+          "mapping": "Original",
+          "model_sha256": "fdc3655091b3b5b44b9dcb8e95c34457604c829f4c957f04068f43c967a2a0c9",
+          "revision": "immutable-v1",
+          "version": "rational-original-model-witness-v1",
+          "x": [
+            "0"
+          ],
+          "y": [
+            "1",
+            "1"
+          ]
+        },
+        "private_candidate": {
+          "claim": "Infeasible",
+          "confidence": "Unknown",
+          "d": [
+            0.0
+          ],
+          "revision": "immutable-v1",
+          "x": [
+            0.0
+          ],
+          "y": [
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "offline_reference": {
+        "Gap": false,
+        "Infeasible": true,
+        "Optimal": false,
+        "Unbounded": false,
+        "lower": "1",
+        "upper": "0"
+      },
+      "reference_ns": 21416,
+      "result": {
+        "farkas_margin": "-1",
+        "gap": null,
+        "ledger": {
+          "backend_fill": "Unavailable",
+          "construction_steps": 0,
+          "hard_memory": "Unavailable",
+          "limit": 1999996,
+          "numerical_solves": 0,
+          "peak_bits": 1,
+          "scalar_slots": 96,
+          "steps": 134
+        },
+        "lower": null,
+        "multiplier_signs": true,
+        "primal_feasible": false,
+        "ray_slope": "0",
+        "recession": true,
+        "source_confidence": "Unavailable",
+        "stationary": true,
+        "status": "Infeasible",
+        "upper": null
+      }
+    },
+    "original-N": {
+      "checking_ns": 34875,
+      "combined_steps": 91,
+      "construction": {
+        "peak_bits": 55,
+        "steps": 3
+      },
+      "input": {
+        "construction": "exact encoding of supplied binary64 point",
+        "model": {
+          "bounds": [
+            [
+              null,
+              null
+            ]
+          ],
+          "c": [
+            "0x1.0000000000000p+0"
+          ],
+          "offset": "0x0.0p+0",
+          "revision": "immutable-v1",
+          "rows": [
+            {
+              "a": [
+                [
+                  0,
+                  "0x1.8000000000000p+1"
+                ]
+              ],
+              "lower": "0x1.0000000000000p+0",
+              "upper": "0x1.0000000000000p+0"
+            }
+          ],
+          "sense": "min"
+        },
+        "packet": {
+          "claim": "Optimal",
+          "confidence": "Unknown",
+          "d": [
+            "0"
+          ],
+          "mapping": "Original",
+          "model_sha256": "cf863865bd9f6f4561a86908e3079d196b970b60645f5c1bc4bc224d3bdaf3c8",
+          "revision": "immutable-v1",
+          "version": "rational-original-model-witness-v1",
+          "x": [
+            "6004799503160661/18014398509481984"
+          ],
+          "y": [
+            "-6004799503160661/18014398509481984"
+          ]
+        },
+        "private_candidate": {
+          "claim": "Optimal",
+          "confidence": "Unknown",
+          "d": [
+            0.0
+          ],
+          "revision": "immutable-v1",
+          "x": [
+            0.3333333333333333
+          ],
+          "y": [
+            -0.3333333333333333
+          ]
+        }
+      },
+      "offline_reference": {
+        "Gap": false,
+        "Infeasible": false,
+        "Optimal": false,
+        "Unbounded": false,
+        "lower": "6004799503160661/18014398509481984",
+        "upper": "6004799503160661/18014398509481984"
+      },
+      "reference_ns": 16375,
+      "result": {
+        "farkas_margin": "-6004799503160661/18014398509481984",
+        "gap": null,
+        "ledger": {
+          "backend_fill": "Unavailable",
+          "construction_steps": 0,
+          "hard_memory": "Unavailable",
+          "limit": 1999997,
+          "numerical_solves": 0,
+          "peak_bits": 55,
+          "scalar_slots": 64,
+          "steps": 88
+        },
+        "lower": null,
+        "multiplier_signs": true,
+        "primal_feasible": false,
+        "ray_slope": "0",
+        "recession": true,
+        "source_confidence": "Unavailable",
+        "stationary": false,
+        "status": "Inconclusive",
+        "upper": null
+      }
+    },
+    "original-P": {
+      "checking_ns": 125500,
+      "combined_steps": 91,
+      "construction": {
+        "peak_bits": 1,
+        "steps": 3
+      },
+      "input": {
+        "construction": "exact encoding of supplied binary64 point",
+        "model": {
+          "bounds": [
+            [
+              null,
+              null
+            ]
+          ],
+          "c": [
+            "0x1.0000000000000p+0"
+          ],
+          "offset": "0x0.0p+0",
+          "revision": "immutable-v1",
+          "rows": [
+            {
+              "a": [
+                [
+                  0,
+                  "-0x1.0000000000000p+0"
+                ]
+              ],
+              "lower": null,
+              "upper": "-0x1.0000000000000p+0"
+            }
+          ],
+          "sense": "min"
+        },
+        "packet": {
+          "claim": "Optimal",
+          "confidence": "Unknown",
+          "d": [
+            "0"
+          ],
+          "mapping": "Original",
+          "model_sha256": "6ff2af438e7ecbe7529f56b51f97d878e39672c4802ef74c29ed0c193f7dd8fe",
+          "revision": "immutable-v1",
+          "version": "rational-original-model-witness-v1",
+          "x": [
+            "1"
+          ],
+          "y": [
+            "1"
+          ]
+        },
+        "private_candidate": {
+          "claim": "Optimal",
+          "confidence": "Unknown",
+          "d": [
+            0.0
+          ],
+          "revision": "immutable-v1",
+          "x": [
+            1.0
+          ],
+          "y": [
+            1.0
+          ]
+        }
+      },
+      "offline_reference": {
+        "Gap": true,
+        "Infeasible": false,
+        "Optimal": true,
+        "Unbounded": false,
+        "lower": "1",
+        "upper": "1"
+      },
+      "reference_ns": 32042,
+      "result": {
+        "farkas_margin": "-1",
+        "gap": "0",
+        "ledger": {
+          "backend_fill": "Unavailable",
+          "construction_steps": 0,
+          "hard_memory": "Unavailable",
+          "limit": 1999997,
+          "numerical_solves": 0,
+          "peak_bits": 1,
+          "scalar_slots": 64,
+          "steps": 88
+        },
+        "lower": "1",
+        "multiplier_signs": true,
+        "primal_feasible": true,
+        "ray_slope": "0",
+        "recession": true,
+        "source_confidence": "Unavailable",
+        "stationary": true,
+        "status": "Optimal",
+        "upper": "1"
+      }
+    },
+    "original-U": {
+      "checking_ns": 31625,
+      "combined_steps": 96,
+      "construction": {
+        "peak_bits": 1,
+        "steps": 3
+      },
+      "input": {
+        "construction": "exact encoding of supplied binary64 point",
+        "model": {
+          "bounds": [
+            [
+              null,
+              null
+            ]
+          ],
+          "c": [
+            "-0x1.0000000000000p+0"
+          ],
+          "offset": "0x0.0p+0",
+          "revision": "immutable-v1",
+          "rows": [
+            {
+              "a": [
+                [
+                  0,
+                  "-0x1.0000000000000p+0"
+                ]
+              ],
+              "lower": null,
+              "upper": "0x0.0p+0"
+            }
+          ],
+          "sense": "min"
+        },
+        "packet": {
+          "claim": "Unbounded",
+          "confidence": "Unknown",
+          "d": [
+            "1"
+          ],
+          "mapping": "Original",
+          "model_sha256": "80ec58ab8970d3ec6620fb464f8da6cad5ef9157468fb1dc0dc0585ae40048f3",
+          "revision": "immutable-v1",
+          "version": "rational-original-model-witness-v1",
+          "x": [
+            "0"
+          ],
+          "y": [
+            "0"
+          ]
+        },
+        "private_candidate": {
+          "claim": "Unbounded",
+          "confidence": "Unknown",
+          "d": [
+            1.0
+          ],
+          "revision": "immutable-v1",
+          "x": [
+            0.0
+          ],
+          "y": [
+            0.0
+          ]
+        }
+      },
+      "offline_reference": {
+        "Gap": false,
+        "Infeasible": false,
+        "Optimal": false,
+        "Unbounded": true,
+        "lower": "0",
+        "upper": "0"
+      },
+      "reference_ns": 18917,
+      "result": {
+        "farkas_margin": "0",
+        "gap": null,
+        "ledger": {
+          "backend_fill": "Unavailable",
+          "construction_steps": 0,
+          "hard_memory": "Unavailable",
+          "limit": 1999997,
+          "numerical_solves": 0,
+          "peak_bits": 1,
+          "scalar_slots": 64,
+          "steps": 93
+        },
+        "lower": null,
+        "multiplier_signs": true,
+        "primal_feasible": true,
+        "ray_slope": "-1",
+        "recession": true,
+        "source_confidence": "Unavailable",
+        "stationary": false,
+        "status": "Unbounded",
+        "upper": "0"
+      }
+    },
+    "original-degenerate": {
+      "checking_ns": 38250,
+      "combined_steps": 138,
+      "construction": {
+        "peak_bits": 1,
+        "steps": 4
+      },
+      "input": {
+        "construction": "exact encoding of supplied binary64 point",
+        "model": {
+          "bounds": [
+            [
+              null,
+              null
+            ]
+          ],
+          "c": [
+            "0x1.0000000000000p+0"
+          ],
+          "offset": "0x0.0p+0",
+          "revision": "immutable-v1",
+          "rows": [
+            {
+              "a": [
+                [
+                  0,
+                  "-0x1.0000000000000p+0"
+                ]
+              ],
+              "lower": null,
+              "upper": "-0x1.0000000000000p+0"
+            },
+            {
+              "a": [
+                [
+                  0,
+                  "-0x1.0000000000000p+0"
+                ]
+              ],
+              "lower": null,
+              "upper": "-0x1.0000000000000p+0"
+            }
+          ],
+          "sense": "min"
+        },
+        "packet": {
+          "claim": "Optimal",
+          "confidence": "Unknown",
+          "d": [
+            "0"
+          ],
+          "mapping": "Original",
+          "model_sha256": "1a16217c25f8d5a34716e27b4c62ea0cd136a5398edf67ca9ddffaca9872ccad",
+          "revision": "immutable-v1",
+          "version": "rational-original-model-witness-v1",
+          "x": [
+            "1"
+          ],
+          "y": [
+            "1",
+            "0"
+          ]
+        },
+        "private_candidate": {
+          "claim": "Optimal",
+          "confidence": "Unknown",
+          "d": [
+            0.0
+          ],
+          "revision": "immutable-v1",
+          "x": [
+            1.0
+          ],
+          "y": [
+            1.0,
+            0.0
+          ]
+        }
+      },
+      "offline_reference": {
+        "Gap": true,
+        "Infeasible": false,
+        "Optimal": true,
+        "Unbounded": false,
+        "lower": "1",
+        "upper": "1"
+      },
+      "reference_ns": 23500,
+      "result": {
+        "farkas_margin": "-1",
+        "gap": "0",
+        "ledger": {
+          "backend_fill": "Unavailable",
+          "construction_steps": 0,
+          "hard_memory": "Unavailable",
+          "limit": 1999996,
+          "numerical_solves": 0,
+          "peak_bits": 1,
+          "scalar_slots": 96,
+          "steps": 134
+        },
+        "lower": "1",
+        "multiplier_signs": true,
+        "primal_feasible": true,
+        "ray_slope": "0",
+        "recession": true,
+        "source_confidence": "Unavailable",
+        "stationary": true,
+        "status": "Optimal",
+        "upper": "1"
+      }
+    },
+    "original-fixed": {
+      "checking_ns": 43625,
+      "combined_steps": 163,
+      "construction": {
+        "peak_bits": 2,
+        "steps": 6
+      },
+      "input": {
+        "construction": "exact encoding of supplied binary64 point",
+        "model": {
+          "bounds": [
+            [
+              null,
+              null
+            ],
+            [
+              null,
+              null
+            ]
+          ],
+          "c": [
+            "0x1.0000000000000p+0",
+            "0x0.0p+0"
+          ],
+          "offset": "0x0.0p+0",
+          "revision": "immutable-v1",
+          "rows": [
+            {
+              "a": [
+                [
+                  0,
+                  "-0x1.0000000000000p+0"
+                ]
+              ],
+              "lower": null,
+              "upper": "-0x1.0000000000000p+0"
+            },
+            {
+              "a": [
+                [
+                  1,
+                  "0x1.0000000000000p+0"
+                ]
+              ],
+              "lower": "0x1.0000000000000p+1",
+              "upper": "0x1.0000000000000p+1"
+            }
+          ],
+          "sense": "min"
+        },
+        "packet": {
+          "claim": "Optimal",
+          "confidence": "Unknown",
+          "d": [
+            "0",
+            "0"
+          ],
+          "mapping": "Original",
+          "model_sha256": "579c334c956654fbd642b9ad62e7e49d02c713022d6540d9e4d6a2129a77e6e2",
+          "revision": "immutable-v1",
+          "version": "rational-original-model-witness-v1",
+          "x": [
+            "1",
+            "2"
+          ],
+          "y": [
+            "1",
+            "0"
+          ]
+        },
+        "private_candidate": {
+          "claim": "Optimal",
+          "confidence": "Unknown",
+          "d": [
+            0.0,
+            0.0
+          ],
+          "revision": "immutable-v1",
+          "x": [
+            1.0,
+            2.0
+          ],
+          "y": [
+            1.0,
+            0.0
+          ]
+        }
+      },
+      "offline_reference": {
+        "Gap": true,
+        "Infeasible": false,
+        "Optimal": true,
+        "Unbounded": false,
+        "lower": "1",
+        "upper": "1"
+      },
+      "reference_ns": 30500,
+      "result": {
+        "farkas_margin": "-1",
+        "gap": "0",
+        "ledger": {
+          "backend_fill": "Unavailable",
+          "construction_steps": 0,
+          "hard_memory": "Unavailable",
+          "limit": 1999994,
+          "numerical_solves": 0,
+          "peak_bits": 2,
+          "scalar_slots": 112,
+          "steps": 157
+        },
+        "lower": "1",
+        "multiplier_signs": true,
+        "primal_feasible": true,
+        "ray_slope": "0",
+        "recession": true,
+        "source_confidence": "Unavailable",
+        "stationary": true,
+        "status": "Optimal",
+        "upper": "1"
+      }
+    },
+    "original-graded-permuted": {
+      "checking_ns": 46792,
+      "combined_steps": 163,
+      "construction": {
+        "peak_bits": 2,
+        "steps": 6
+      },
+      "input": {
+        "construction": "exact encoding of supplied binary64 point",
+        "model": {
+          "bounds": [
+            [
+              null,
+              null
+            ],
+            [
+              null,
+              null
+            ]
+          ],
+          "c": [
+            "0x0.0p+0",
+            "0x1.0000000000000p+40"
+          ],
+          "offset": "0x0.0p+0",
+          "revision": "immutable-v1",
+          "rows": [
+            {
+              "a": [
+                [
+                  0,
+                  "0x1.0000000000000p-40"
+                ]
+              ],
+              "lower": "0x1.0000000000000p-39",
+              "upper": "0x1.0000000000000p-39"
+            },
+            {
+              "a": [
+                [
+                  1,
+                  "-0x1.0000000000000p+40"
+                ]
+              ],
+              "lower": null,
+              "upper": "-0x1.0000000000000p+40"
+            }
+          ],
+          "sense": "min"
+        },
+        "packet": {
+          "claim": "Optimal",
+          "confidence": "Unknown",
+          "d": [
+            "0",
+            "0"
+          ],
+          "mapping": "Original",
+          "model_sha256": "dfdeef837c116e8fd8061fa9a515d5ea9f2f50a0fc179b09ca36dc2e06a1c681",
+          "revision": "immutable-v1",
+          "version": "rational-original-model-witness-v1",
+          "x": [
+            "2",
+            "1"
+          ],
+          "y": [
+            "0",
+            "1"
+          ]
+        },
+        "private_candidate": {
+          "claim": "Optimal",
+          "confidence": "Unknown",
+          "d": [
+            0.0,
+            0.0
+          ],
+          "revision": "immutable-v1",
+          "x": [
+            2.0,
+            1.0
+          ],
+          "y": [
+            0.0,
+            1.0
+          ]
+        }
+      },
+      "offline_reference": {
+        "Gap": true,
+        "Infeasible": false,
+        "Optimal": true,
+        "Unbounded": false,
+        "lower": "1099511627776",
+        "upper": "1099511627776"
+      },
+      "reference_ns": 31209,
+      "result": {
+        "farkas_margin": "-1099511627776",
+        "gap": "0",
+        "ledger": {
+          "backend_fill": "Unavailable",
+          "construction_steps": 0,
+          "hard_memory": "Unavailable",
+          "limit": 1999994,
+          "numerical_solves": 0,
+          "peak_bits": 41,
+          "scalar_slots": 112,
+          "steps": 157
+        },
+        "lower": "1099511627776",
+        "multiplier_signs": true,
+        "primal_feasible": true,
+        "ray_slope": "0",
+        "recession": true,
+        "source_confidence": "Unavailable",
+        "stationary": true,
+        "status": "Optimal",
+        "upper": "1099511627776"
+      }
+    },
+    "original-near-singular": {
+      "checking_ns": 52166,
+      "combined_steps": 208,
+      "construction": {
+        "peak_bits": 1,
+        "steps": 6
+      },
+      "input": {
+        "construction": "exact encoding of supplied binary64 point",
+        "model": {
+          "bounds": [
+            [
+              null,
+              null
+            ],
+            [
+              null,
+              null
+            ]
+          ],
+          "c": [
+            "0x1.0000000000000p+0",
+            "0x1.0000000000000p+0"
+          ],
+          "offset": "0x0.0p+0",
+          "revision": "immutable-v1",
+          "rows": [
+            {
+              "a": [
+                [
+                  0,
+                  "0x1.0000000000000p+0"
+                ],
+                [
+                  1,
+                  "0x1.0000000000000p+0"
+                ]
+              ],
+              "lower": "0x1.0000000000000p+1",
+              "upper": "0x1.0000000000000p+1"
+            },
+            {
+              "a": [
+                [
+                  0,
+                  "0x1.0000000000000p+0"
+                ],
+                [
+                  1,
+                  "0x1.0000000001000p+0"
+                ]
+              ],
+              "lower": "0x1.0000000000800p+1",
+              "upper": "0x1.0000000000800p+1"
+            }
+          ],
+          "sense": "min"
+        },
+        "packet": {
+          "claim": "Optimal",
+          "confidence": "Unknown",
+          "d": [
+            "0",
+            "0"
+          ],
+          "mapping": "Original",
+          "model_sha256": "8106bdd717ca8d7db5413ea9db2b07c30c8c8092118cdd38f4164d44bdd756d7",
+          "revision": "immutable-v1",
+          "version": "rational-original-model-witness-v1",
+          "x": [
+            "1",
+            "1"
+          ],
+          "y": [
+            "-1",
+            "0"
+          ]
+        },
+        "private_candidate": {
+          "claim": "Optimal",
+          "confidence": "Unknown",
+          "d": [
+            0.0,
+            0.0
+          ],
+          "revision": "immutable-v1",
+          "x": [
+            1.0,
+            1.0
+          ],
+          "y": [
+            -1.0,
+            0.0
+          ]
+        }
+      },
+      "offline_reference": {
+        "Gap": true,
+        "Infeasible": false,
+        "Optimal": true,
+        "Unbounded": false,
+        "lower": "2",
+        "upper": "2"
+      },
+      "reference_ns": 31333,
+      "result": {
+        "farkas_margin": "-2",
+        "gap": "0",
+        "ledger": {
+          "backend_fill": "Unavailable",
+          "construction_steps": 0,
+          "hard_memory": "Unavailable",
+          "limit": 1999994,
+          "numerical_solves": 0,
+          "peak_bits": 42,
+          "scalar_slots": 144,
+          "steps": 202
+        },
+        "lower": "2",
+        "multiplier_signs": true,
+        "primal_feasible": true,
+        "ray_slope": "0",
+        "recession": true,
+        "source_confidence": "Unavailable",
+        "stationary": true,
+        "status": "Optimal",
+        "upper": "2"
+      }
+    },
+    "original-subnormal-N": {
+      "checking_ns": 41291,
+      "combined_steps": 91,
+      "construction": {
+        "peak_bits": 1024,
+        "steps": 3
+      },
+      "input": {
+        "construction": "exact encoding of supplied binary64 point",
+        "model": {
+          "bounds": [
+            [
+              null,
+              null
+            ]
+          ],
+          "c": [
+            "0x1.0000000000000p+0"
+          ],
+          "offset": "0x0.0p+0",
+          "revision": "immutable-v1",
+          "rows": [
+            {
+              "a": [
+                [
+                  0,
+                  "0x0.0000000000003p-1022"
+                ]
+              ],
+              "lower": "0x0.0000000000001p-1022",
+              "upper": "0x0.0000000000001p-1022"
+            }
+          ],
+          "sense": "min"
+        },
+        "packet": {
+          "claim": "Optimal",
+          "confidence": "Unknown",
+          "d": [
+            "0"
+          ],
+          "mapping": "Original",
+          "model_sha256": "05957cec59f0944a26bef95a05ad3348d1f18f147a2774f8402cb4ddfd82a795",
+          "revision": "immutable-v1",
+          "version": "rational-original-model-witness-v1",
+          "x": [
+            "6004799503160661/18014398509481984"
+          ],
+          "y": [
+            "-179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368"
+          ]
+        },
+        "private_candidate": {
+          "claim": "Optimal",
+          "confidence": "Unknown",
+          "d": [
+            0.0
+          ],
+          "revision": "immutable-v1",
+          "x": [
+            0.3333333333333333
+          ],
+          "y": [
+            -1.7976931348623157e+308
+          ]
+        }
+      },
+      "offline_reference": {
+        "Gap": false,
+        "Infeasible": false,
+        "Optimal": false,
+        "Unbounded": false,
+        "lower": "9007199254740991/10141204801825835211973625643008",
+        "upper": "6004799503160661/18014398509481984"
+      },
+      "reference_ns": 19166,
+      "result": {
+        "farkas_margin": "-9007199254740991/10141204801825835211973625643008",
+        "gap": null,
+        "ledger": {
+          "backend_fill": "Unavailable",
+          "construction_steps": 0,
+          "hard_memory": "Unavailable",
+          "limit": 1999997,
+          "numerical_solves": 0,
+          "peak_bits": 1129,
+          "scalar_slots": 64,
+          "steps": 88
+        },
+        "lower": null,
+        "multiplier_signs": true,
+        "primal_feasible": false,
+        "ray_slope": "0",
+        "recession": true,
+        "source_confidence": "Unavailable",
+        "stationary": false,
+        "status": "Inconclusive",
+        "upper": null
+      }
+    },
+    "original-zero-equality": {
+      "checking_ns": 27959,
+      "combined_steps": 70,
+      "construction": {
+        "peak_bits": 1,
+        "steps": 3
+      },
+      "input": {
+        "construction": "exact encoding of supplied binary64 point",
+        "model": {
+          "bounds": [
+            [
+              null,
+              null
+            ]
+          ],
+          "c": [
+            "0x0.0p+0"
+          ],
+          "offset": "0x0.0p+0",
+          "revision": "immutable-v1",
+          "rows": [
+            {
+              "a": [],
+              "lower": "0x1.0000000000000p-40",
+              "upper": "0x1.0000000000000p-40"
+            }
+          ],
+          "sense": "min"
+        },
+        "packet": {
+          "claim": "Infeasible",
+          "confidence": "Unknown",
+          "d": [
+            "0"
+          ],
+          "mapping": "Original",
+          "model_sha256": "edc35843517f14459d419976a44c36c92cfb24fad96c1e6d7ea8083c4702946c",
+          "revision": "immutable-v1",
+          "version": "rational-original-model-witness-v1",
+          "x": [
+            "0"
+          ],
+          "y": [
+            "-1"
+          ]
+        },
+        "private_candidate": {
+          "claim": "Infeasible",
+          "confidence": "Unknown",
+          "d": [
+            0.0
+          ],
+          "revision": "immutable-v1",
+          "x": [
+            0.0
+          ],
+          "y": [
+            -1.0
+          ]
+        }
+      },
+      "offline_reference": {
+        "Gap": false,
+        "Infeasible": true,
+        "Optimal": false,
+        "Unbounded": false,
+        "lower": "1/1099511627776",
+        "upper": "0"
+      },
+      "reference_ns": 13750,
+      "result": {
+        "farkas_margin": "-1/1099511627776",
+        "gap": null,
+        "ledger": {
+          "backend_fill": "Unavailable",
+          "construction_steps": 0,
+          "hard_memory": "Unavailable",
+          "limit": 1999997,
+          "numerical_solves": 0,
+          "peak_bits": 41,
+          "scalar_slots": 48,
+          "steps": 67
+        },
+        "lower": null,
+        "multiplier_signs": true,
+        "primal_feasible": false,
+        "ray_slope": "0",
+        "recession": true,
+        "source_confidence": "Unavailable",
+        "stationary": true,
+        "status": "Infeasible",
+        "upper": null
+      }
+    },
+    "rational-subnormal-third": {
+      "checking_ns": 34541,
+      "combined_steps": 98,
+      "construction": {
+        "peak_bits": 1075,
+        "steps": 9
+      },
+      "input": {
+        "construction": "exact scalar divisions b/a and -c/a; no numerical solve",
+        "model": {
+          "bounds": [
+            [
+              null,
+              null
+            ]
+          ],
+          "c": [
+            "0x1.0000000000000p+0"
+          ],
+          "offset": "0x0.0p+0",
+          "revision": "immutable-v1",
+          "rows": [
+            {
+              "a": [
+                [
+                  0,
+                  "0x0.0000000000003p-1022"
+                ]
+              ],
+              "lower": "0x0.0000000000001p-1022",
+              "upper": "0x0.0000000000001p-1022"
+            }
+          ],
+          "sense": "min"
+        },
+        "packet": {
+          "claim": "Optimal",
+          "confidence": "Unknown",
+          "d": [
+            "0"
+          ],
+          "mapping": "Original",
+          "model_sha256": "05957cec59f0944a26bef95a05ad3348d1f18f147a2774f8402cb4ddfd82a795",
+          "revision": "immutable-v1",
+          "version": "rational-original-model-witness-v1",
+          "x": [
+            "1/3"
+          ],
+          "y": [
+            "-202402253307310618352495346718917307049556649764142118356901358027430339567995346891960383701437124495187077864316811911389808737385793476867013399940738509921517424276566361364466907742093216341239767678472745068562007483424692698618103355649159556340810056512358769552333414615230502532186327508646006263307707741093494784/3"
+          ]
+        },
+        "private_candidate": {
+          "claim": "Optimal",
+          "confidence": "Unknown",
+          "d": [
+            0.0
+          ],
+          "revision": "immutable-v1",
+          "x": [
+            0.3333333333333333
+          ],
+          "y": [
+            -1.7976931348623157e+308
+          ]
+        }
+      },
+      "offline_reference": {
+        "Gap": true,
+        "Infeasible": false,
+        "Optimal": true,
+        "Unbounded": false,
+        "lower": "1/3",
+        "upper": "1/3"
+      },
+      "reference_ns": 22458,
+      "result": {
+        "farkas_margin": "-1/3",
+        "gap": "0",
+        "ledger": {
+          "backend_fill": "Unavailable",
+          "construction_steps": 0,
+          "hard_memory": "Unavailable",
+          "limit": 1999991,
+          "numerical_solves": 0,
+          "peak_bits": 1075,
+          "scalar_slots": 64,
+          "steps": 89
+        },
+        "lower": "1/3",
+        "multiplier_signs": true,
+        "primal_feasible": true,
+        "ray_slope": "0",
+        "recession": true,
+        "source_confidence": "Unavailable",
+        "stationary": true,
+        "status": "Optimal",
+        "upper": "1/3"
+      }
+    },
+    "rational-third": {
+      "checking_ns": 30542,
+      "combined_steps": 98,
+      "construction": {
+        "peak_bits": 55,
+        "steps": 9
+      },
+      "input": {
+        "construction": "exact scalar divisions b/a and -c/a; no numerical solve",
+        "model": {
+          "bounds": [
+            [
+              null,
+              null
+            ]
+          ],
+          "c": [
+            "0x1.0000000000000p+0"
+          ],
+          "offset": "0x0.0p+0",
+          "revision": "immutable-v1",
+          "rows": [
+            {
+              "a": [
+                [
+                  0,
+                  "0x1.8000000000000p+1"
+                ]
+              ],
+              "lower": "0x1.0000000000000p+0",
+              "upper": "0x1.0000000000000p+0"
+            }
+          ],
+          "sense": "min"
+        },
+        "packet": {
+          "claim": "Optimal",
+          "confidence": "Unknown",
+          "d": [
+            "0"
+          ],
+          "mapping": "Original",
+          "model_sha256": "cf863865bd9f6f4561a86908e3079d196b970b60645f5c1bc4bc224d3bdaf3c8",
+          "revision": "immutable-v1",
+          "version": "rational-original-model-witness-v1",
+          "x": [
+            "1/3"
+          ],
+          "y": [
+            "-1/3"
+          ]
+        },
+        "private_candidate": {
+          "claim": "Optimal",
+          "confidence": "Unknown",
+          "d": [
+            0.0
+          ],
+          "revision": "immutable-v1",
+          "x": [
+            0.3333333333333333
+          ],
+          "y": [
+            -0.3333333333333333
+          ]
+        }
+      },
+      "offline_reference": {
+        "Gap": true,
+        "Infeasible": false,
+        "Optimal": true,
+        "Unbounded": false,
+        "lower": "1/3",
+        "upper": "1/3"
+      },
+      "reference_ns": 17916,
+      "result": {
+        "farkas_margin": "-1/3",
+        "gap": "0",
+        "ledger": {
+          "backend_fill": "Unavailable",
+          "construction_steps": 0,
+          "hard_memory": "Unavailable",
+          "limit": 1999991,
+          "numerical_solves": 0,
+          "peak_bits": 2,
+          "scalar_slots": 64,
+          "steps": 89
+        },
+        "lower": "1/3",
+        "multiplier_signs": true,
+        "primal_feasible": true,
+        "ray_slope": "0",
+        "recession": true,
+        "source_confidence": "Unavailable",
+        "stationary": true,
+        "status": "Optimal",
+        "upper": "1/3"
+      }
+    },
+    "small-free-stationarity": {
+      "checking_ns": 19208,
+      "combined_steps": 43,
+      "construction": {
+        "peak_bits": 1,
+        "steps": 2
+      },
+      "input": {
+        "construction": "exact encoding of supplied binary64 point",
+        "model": {
+          "bounds": [
+            [
+              null,
+              null
+            ]
+          ],
+          "c": [
+            "0x1.0000000000000p-40"
+          ],
+          "offset": "0x0.0p+0",
+          "revision": "immutable-v1",
+          "rows": [],
+          "sense": "min"
+        },
+        "packet": {
+          "claim": "Optimal",
+          "confidence": "Unknown",
+          "d": [
+            "0"
+          ],
+          "mapping": "Original",
+          "model_sha256": "3852e18b55161968200d674101368fac6409623e94d2ccd06fc6c35efbfea098",
+          "revision": "immutable-v1",
+          "version": "rational-original-model-witness-v1",
+          "x": [
+            "0"
+          ],
+          "y": []
+        },
+        "private_candidate": {
+          "claim": "Unbounded",
+          "confidence": "Unknown",
+          "d": [
+            -1.0
+          ],
+          "revision": "immutable-v1",
+          "x": [
+            0.0
+          ],
+          "y": []
+        }
+      },
+      "offline_reference": {
+        "Gap": false,
+        "Infeasible": false,
+        "Optimal": false,
+        "Unbounded": false,
+        "lower": "0",
+        "upper": "0"
+      },
+      "reference_ns": 11708,
+      "result": {
+        "farkas_margin": "0",
+        "gap": null,
+        "ledger": {
+          "backend_fill": "Unavailable",
+          "construction_steps": 0,
+          "hard_memory": "Unavailable",
+          "limit": 1999998,
+          "numerical_solves": 0,
+          "peak_bits": 41,
+          "scalar_slots": 32,
+          "steps": 41
+        },
+        "lower": null,
+        "multiplier_signs": true,
+        "primal_feasible": true,
+        "ray_slope": "0",
+        "recession": true,
+        "source_confidence": "Unavailable",
+        "stationary": false,
+        "status": "Inconclusive",
+        "upper": "0"
+      }
+    },
+    "small-primal-residual": {
+      "checking_ns": 24750,
+      "combined_steps": 69,
+      "construction": {
+        "peak_bits": 1,
+        "steps": 3
+      },
+      "input": {
+        "construction": "exact encoding of supplied binary64 point",
+        "model": {
+          "bounds": [
+            [
+              null,
+              null
+            ]
+          ],
+          "c": [
+            "0x0.0p+0"
+          ],
+          "offset": "0x0.0p+0",
+          "revision": "immutable-v1",
+          "rows": [
+            {
+              "a": [],
+              "lower": "0x1.0000000000000p-40",
+              "upper": "0x1.0000000000000p-40"
+            }
+          ],
+          "sense": "min"
+        },
+        "packet": {
+          "claim": "Optimal",
+          "confidence": "Unknown",
+          "d": [
+            "0"
+          ],
+          "mapping": "Original",
+          "model_sha256": "edc35843517f14459d419976a44c36c92cfb24fad96c1e6d7ea8083c4702946c",
+          "revision": "immutable-v1",
+          "version": "rational-original-model-witness-v1",
+          "x": [
+            "0"
+          ],
+          "y": [
+            "0"
+          ]
+        },
+        "private_candidate": {
+          "claim": "Infeasible",
+          "confidence": "Unknown",
+          "d": [
+            0.0
+          ],
+          "revision": "immutable-v1",
+          "x": [
+            0.0
+          ],
+          "y": [
+            -1.0
+          ]
+        }
+      },
+      "offline_reference": {
+        "Gap": false,
+        "Infeasible": false,
+        "Optimal": false,
+        "Unbounded": false,
+        "lower": "0",
+        "upper": "0"
+      },
+      "reference_ns": 13292,
+      "result": {
+        "farkas_margin": "0",
+        "gap": "0",
+        "ledger": {
+          "backend_fill": "Unavailable",
+          "construction_steps": 0,
+          "hard_memory": "Unavailable",
+          "limit": 1999997,
+          "numerical_solves": 0,
+          "peak_bits": 41,
+          "scalar_slots": 48,
+          "steps": 66
+        },
+        "lower": "0",
+        "multiplier_signs": true,
+        "primal_feasible": false,
+        "ray_slope": "0",
+        "recession": true,
+        "source_confidence": "Unavailable",
+        "stationary": true,
+        "status": "Inconclusive",
+        "upper": null
+      }
+    }
+  },
+  "decoding": {
+    "docs/benchmarks/ordering-equilibration-v1-2026-11-13.txt.xz": {
+      "decoded_bytes": 106889734,
+      "elapsed_ns": 174002667,
+      "maximum_line_bytes": 37789,
+      "records": 118744,
+      "sha256": "6b942d2aa17b645308f9fc5fb4c6faabe754b0ff2006c38963bddc81af31c538",
+      "status": "Complete"
+    },
+    "docs/benchmarks/signed-lu-defect-challenge-v1-2026-11-14.jsonl.xz": {
+      "decoded_bytes": 7275998,
+      "elapsed_ns": 22660875,
+      "maximum_line_bytes": 215518,
+      "records": 3001,
+      "sha256": "d9d241f67e4a7d967e10b1704c48cbb384f661f5c6b71e996c0c77e25cd756c3",
+      "status": "Complete"
+    },
+    "docs/benchmarks/signed-sparse-action-v1-2026-11-14.jsonl.xz": {
+      "decoded_bytes": 53404946,
+      "elapsed_ns": 120602209,
+      "maximum_line_bytes": 266157,
+      "records": 3000,
+      "sha256": "a254cf02188b05cdc6966554749b3345d99e1117b85a41e10f050f94b81d4e1c",
+      "status": "Complete"
+    },
+    "docs/benchmarks/sparse-action-challenge-v1-2026-11-14.jsonl.xz": {
+      "decoded_bytes": 63426289,
+      "elapsed_ns": 132461791,
+      "maximum_line_bytes": 265815,
+      "records": 4746,
+      "sha256": "e645264b3de18305820f8f5faead93bd60c2ceadd2a0344ceebaecac78463f0d",
+      "status": "Complete"
+    }
+  },
+  "differential": "Unavailable",
+  "elapsed_before_serialization_ns": 467862417,
+  "executable_sha256": "4f00ea2ad53d62437a6a3946b73c73614a97e8accdc5b96dc095ea1a0d9c6a56",
+  "hard_memory": "Unavailable",
+  "limits": {
+    "bits": 16384,
+    "input_bytes": 20971520,
+    "n": 2048,
+    "nonzeros": 262144,
+    "payload_bytes": 268435456,
+    "rows": 8192,
+    "steps": 2000000
+  },
+  "operational_additions": 0,
+  "operational_losses": 0,
+  "original_declines_resolved": [],
+  "os_high_water_rss": 104660992,
+  "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "python": "3.14.6 (main, Jun 10 2026, 10:03:53) [Clang 21.0.0 (clang-2100.0.123.102)]",
+  "replay_authorities": {
+    "additional_controls": {
+      "field": "corner_challenges",
+      "groups": [
+        "arithmetic",
+        "continuation",
+        "header_limitation",
+        "invalid_header",
+        "packet_controls",
+        "scope"
+      ],
+      "path": "docs/benchmarks/contract-revision-challenge-v1.json.xz"
+    },
+    "all_challenged_requests": {
+      "additional_selector": "original_experiment_status == AdditionalActualInput",
+      "count": 140,
+      "field": "records",
+      "identity_fields": [
+        "request",
+        "probe.identity",
+        "probe.partner_identity"
+      ],
+      "path": "docs/benchmarks/contract-revision-challenge-v1.json.xz"
+    },
+    "decision_controls": {
+      "count": 12,
+      "field": "controls",
+      "names": [
+        "D",
+        "F",
+        "I",
+        "N",
+        "P",
+        "U",
+        "degenerate",
+        "fixed",
+        "graded-permuted",
+        "near-singular",
+        "subnormal-N",
+        "zero-equality"
+      ],
+      "path": "docs/benchmarks/contract-experiment-frozen-v1.json"
+    },
+    "original_declines": {
+      "context": "Original supplied-input contexts reconstructed by ticket 61 actual_inputs; source archive authorities pinned by the challenge freeze",
+      "count": 206,
+      "field": "original_declines",
+      "path": "docs/benchmarks/contract-revision-challenge-v1.json.xz"
+    },
+    "planned_requests": {
+      "count": 110,
+      "field": "probe_requests",
+      "path": "docs/benchmarks/alternative-certification-contract-v1.json"
+    },
+    "retained_challenge": {
+      "path": "docs/benchmarks/retained-policy-challenge-inventory-v1.json",
+      "scope": "Every affected original basis/RHS/direction/configuration/declaration; both directional readiness, lifecycle and whole-box cases"
+    }
+  },
+  "review_base": "bca08590576638a8902c8fc6846913a04049444b",
+  "rss_units": "bytes on macOS; KiB on Linux",
+  "scope": "18 tiny static controls; zero retained requests replayed; no integration or adoption",
+  "source_sha256": {
+    "docs/rational-witness-contract.md": "416bb185d2860e34853b48aa273db4338843b0886707877e67b58bf77ba6a39c",
+    "scripts/demonstrate_rational_witness.py": "b76cf29c4be4979f9a0933b7b51470bb09b305ae7bcfbb8a481ff6b5f6542183",
+    "scripts/rational_witness.py": "3773424ec7bfc871d702a26d4d621ae5b7e63a0cb251ccdb0c1328d2fdd8b233",
+    "scripts/test_rational_witness.py": "ff6aaa89a52c728d81e5cb03e1004b21572fc82362445900051d3613cf35ee9e"
+  },
+  "version": "rational-original-model-witness-v1"
+}

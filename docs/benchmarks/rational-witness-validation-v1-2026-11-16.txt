@@ -1,0 +1,78 @@
+Date: 2026-11-16
+Ticket: 63 — Demonstrate a replacement witness contract
+Review base: bca08590576638a8902c8fc6846913a04049444b
+
+Proposal: rational-original-model-witness-v1, for bounded ticket-64 evaluation;
+not adopted. Retain combined-comparison-rounded-v1, faer 0.24.4 provisional,
+experimental eta cap 8 and blocked LP-engine planning. No production solver,
+bindings, integer search or whole-LP benchmark. Historical authorities unchanged.
+
+Test seam: user confirmed option 1 (public witness-packet evidence validator)
+before tests were written. TDD tracer tests first failed for missing CLI,
+missing Infeasible/Unbounded, ignored mapping/malformed Box and crossed bounds;
+each passed after implementation. Additional adversarial CLI regressions cover
+nondyadic/subnormal witnesses, residuals, model/revision/objective/bounds binding,
+confidence, budget exhaustion, representation cap and invalid recession.
+
+Demonstration:
+- 18 static constructed controls: Optimal 8, Gap 1, Infeasible 3, Unbounded 2,
+  Inconclusive 4. Independent offline Fraction substitution accepts every claimed
+  conclusion. Original N/subnormal-N remain Inconclusive; two new rational
+  witnesses give exact nonzero Optimal, each with upper=lower=1/3.
+- New exact checking: 1,716 logical steps. Conservative construction reservations:
+  87 steps, including all binary64 point encodings and scalar divisions; total
+  1,803. No new numerical solves, LU attempts, eta operations or pivot search.
+- Standalone gate zero construction means supplied rational literals at its
+  input boundary; runner construction is separately charged and deducted before
+  checking. Offline reference arithmetic is separate, outside gate acceptance.
+- Actual decode preflight passes four archives: ordering 118,744 records /
+  106,889,734 bytes (maximum line 37,789); signed sparse 3,000 / 53,404,946
+  (266,157); signed LU challenge 3,001 / 7,275,998 (215,518); independent extra
+  archive 4,746 / 63,426,289 (265,815). Limits are new offline decode limits,
+  not repairs of ticket 60's unchanged 30 tested / 80 Unavailable result.
+- All 110 planned requests, 30 additional identities, 206 original declines and
+  twelve original controls retain recursively pinned original authorities.
+  Zero retained basis requests replayed; no original declines resolved.
+- Logical payload and exact operation/bit caps are enforced; hard instantaneous
+  memory, opaque backend fill and pinned differential evidence stay Unavailable.
+  Generic sparse exact construction and transactional LP integration are absent.
+  Process timings/RSS and exact work are in the evidence and separate cost JSON;
+  units/boundaries explicitly exclude imports and the cost-sidecar hash/write.
+
+Validation:
+- cargo check --locked: pass.
+- cargo test --locked: 113 passed, 0 failed.
+- cargo clippy --locked --all-targets: pass.
+- cargo fmt --check: pass.
+- Existing unused SimplexResult::Infeasible warning only.
+- python3 -m py_compile scripts/rational_witness.py
+  scripts/demonstrate_rational_witness.py: pass.
+- python3 -m unittest discover -s scripts -p test_rational_witness.py:
+  8 passed, 0 failed.
+- python3 -B -m unittest discover -s scripts -p test_*.py:
+  204 tests in 133.582 seconds, OK; 126 executed / 78 explicit skips / 0 failures.
+- Final source/evidence hashes, JSON, publication links and scoped whitespace:
+  pass. Source-pinned demonstration regenerated after final resource/report edits.
+
+Independent review:
+Skill code-review, two fresh-context agents, scoped staged-diff adaptation
+against the task-start base above; no task commits yet at review start.
+Scope: contract, demonstration and cost record, three Python sources and ticket
+63 only. Unrelated staged/untracked user files are excluded.
+
+Standards: 0 findings. No documented-standard breach or substantive smell.
+The proposal surfaces ADR 0003 reconsideration, preserves ADR 0008 and follows
+tracker/domain conventions. Reviewer ran all eight new CLI tests.
+
+Spec: 0 findings. No missing/partial requirements, scope creep or incorrect
+implementation within proposal/demonstration scope. Reviewer independently
+reproduced all 18 packets (inputs/conclusions/references/ledgers), verified
+source/authority hashes, all 140 historical request and 206 decline records,
+and unchanged packet/coefficient bits for all twelve original controls.
+Reviewer checked original-model proof conditions, residual rejection and
+1,803 exact-step construction/checking accounting. Generic construction,
+integration and hard-memory/backend-fill/differential evidence remain openly
+unresolved. Final resource sidecar adds post-output RSS and unassigned time;
+final prose clarifies crossed-bound infeasibility, without changing the gate.
+
+Review totals: Standards 0 / Spec 0; no worst issue on either axis.
