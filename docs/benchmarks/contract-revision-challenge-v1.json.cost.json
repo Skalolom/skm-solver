@@ -1,0 +1,9 @@
+{
+  "boundary": "complete offline audit and compressed output; imports excluded; no numerical engine",
+  "elapsed_ns": 217166706541,
+  "evidence_sha256": "11800265c0b2d9c23e428dee1bf7c173fe18e46bb163d6bde903b2c3f137bb8d",
+  "frozen_sha256": "57820740ff57b2c1c8875d6602f648a49dedca2b280cbc648fdba6535edd2f28",
+  "hard_memory_bound": "Unavailable",
+  "os_high_water_rss": 330022912,
+  "rss_units": "bytes"
+}

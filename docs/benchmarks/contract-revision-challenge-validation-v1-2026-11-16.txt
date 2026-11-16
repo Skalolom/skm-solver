@@ -1,0 +1,121 @@
+Ticket 61: independently challenge the proposed revision
+Date: 2026-11-16
+Review base: aeeae8779ad4a0631f33f6fa099ec56c049d96d5
+Disposition: RejectGeneralReplacementRetainBaseline.
+Retain combined-comparison-rounded-v1, provisional faer 0.24.4,
+experimental eta cap 8 and blocked LP-engine planning.
+No parent specification, ADR, historical source/evidence or policy changes.
+
+Independent mathematical findings:
+- The binary64 point-witness interface cannot express the exact optimum or
+  stationarity multiplier for min x; 3*x=1. Exact residual of nearest x is
+  2^-54 despite rounded 3*x=1. Approximate default-limit accuracy is possible.
+- Original ticket 60 remains 30 tested / 80 Unavailable, with all 206 original
+  decline identities preserved and none resolved. Independent rational
+  references agree with 20 accurate / 10 inaccurate original tested candidates.
+- Separate audit reconstructs all 110 original actual requests and adds 30
+  archived saddle/rotation/band/orthogonal requests. All original configurations,
+  declarations and matrix/RHS/direction/limit/candidate associations remain.
+- 140 probe outcomes: 20 exact Optimal (all zero packets), 120 ResourceLimit.
+  Independent candidate accuracy: 114 accurate / 26 inaccurate. No false
+  status, original-model identity or enclosure found. No operational addition.
+- Own maximum-absolute-pivot rational elimination/substitution shares no
+  predecessor factor/reference/math-checker implementation. Rational references
+  never enter the numerical engine or binary64 gate.
+- New invalid-header diagnostic preserves the frozen gate's n=0 ResourceLimit
+  classification limitation, not an Invalid result or a reliable LP conclusion.
+
+Complete work and measurement boundaries:
+- 140 probe attempts: 14,156,020 construction/checking terms; 3,958,848,162
+  paired inherited terms; 3,973,004,182 combined terms including failed work.
+- All actual gate calls, including offline trace replays and confidence/limit
+  controls, are counted separately in complete_audit_gate_work. These counters
+  measure gate checking reservations, not every Python or rational operation.
+  Final totals: 330 calls / 26,001,884 checking terms / 26,196,772 checking limit.
+  Construction is separate. Enclosing audit/output elapsed 217,166,706,541 ns;
+  OS high-water RSS 330,022,912 bytes, under concurrent test load.
+- Per-probe reference elimination totals 3,978,726 updates; peak fraction size
+  13,713 bits. Maximum logical gate reservation 2,130,048 bytes.
+- Archive audit has a distinct 150,000-record / 512 MiB / 16 MiB-line allowance;
+  it does not replenish ticket 60's 20,000-record allowance. Original ordering
+  archive decode: 118,744 records / 106,889,734 bytes.
+- Source parser, exact packet/reference work, arithmetic samples, failed work,
+  serialization and all gate re-executions are inside the enclosing offline
+  audit timer/high-water RSS boundary. Imports are excluded. No new numerical
+  solves, factors, corrections, inverse proofs or equivalent lifecycle study.
+- Hard instantaneous memory, backend LU fill/bytes and equivalent lifecycle
+  measurements remain Unavailable. Logical reservations exclude allocator/RSS.
+
+Validation:
+- cargo check --locked: pass, repeated during implementation.
+- cargo test --locked: 113 passed, 0 failed.
+- cargo fmt --check: pass.
+- cargo clippy --locked --all-targets: pass.
+- Existing unused Infeasible variant warning only.
+- python3 scripts/run_contract_experiment.py verify: pass; original 30/80/206.
+- python3 scripts/assess_retained_costs.py --verify: pass. Complete original
+  mathematical/state/confidence/resource replay; raw output retained in
+  contract-revision-retained-replay-v1-2026-11-16.txt.xz.
+- Full retained replay checks all 4,744 research records / 610 bounds,
+  readiness, 31,488 lifecycle operations / 19,353 answers / 13,620 intermediate
+  bounds, actual rollback and continuation, whole-box confidence and all 206
+  original declines. This is inherited baseline evidence, not a gate lifecycle.
+- python3 -m unittest discover -s scripts -p test_contract_challenge.py:
+  4 passed through user-confirmed CLI seam. Red-before-green cycles cover
+  false status/reference/enclosure, stale revision, confidence, checking budget,
+  omitted request/decline, wrong directional multiplier, uncharged partner work,
+  timing conservation/overrun, false hard memory and fabricated decode work.
+- python3 -m unittest discover -s scripts -p 'test_*.py': pass on final source.
+  196 tests in 136.917 seconds; 118 executed / 78 explicit skips / 0 failures.
+- Python syntax checks: pass.
+- Final reviewed-source frozen capture: pass, same mathematical outcomes.
+- Final independent full frozen verifier: pass, exit 0.
+  CONTRACT_CHALLENGE_PASS {'ResourceLimit': 120, 'Optimal': 20}
+  {'Accurate': 114, 'Inaccurate': 26}
+  Regenerated audit exactly equals final published evidence; measured cost
+  sidecar identities, units, boundaries and memory semantics pass.
+- Final frozen identities, artifact/link/whitespace checks: pass.
+
+Development evidence:
+An initial complete independent 140-request capture established the same
+mathematical outcomes. The audit was then extended to expose every trace replay
+and to validate measured cost publication. Review identified unchecked decoder
+metadata and the new measurement sidecar. Both gaps were fixed; decode metadata
+is independently redecoded and compared, and verify checks sidecar association,
+units, boundary, positive time/RSS and explicit unavailable hard memory.
+No mathematical correction or operational change resulted. Published original
+ticket-60 evidence remains untouched. Preliminary development captures are not
+alternative solver policies or equivalent performance cohorts.
+
+## Standards
+
+Zero Standards findings after reviewing the final delta. The decoder association
+checks, corruption regression, cost-sidecar validation, explicit header limitation
+and revised report introduce no actionable documented-standard violations or
+baseline code smells.
+
+## Spec
+
+No remaining Spec findings. The final implementation meets ticket 61's
+independent rejection branch, preserves historical identities and policies,
+and introduces no architectural adoption or planning permission.
+
+Independently verified original-input rational references, directional mappings,
+mathematical conclusions, complete paired ledgers, decoder refusal associations,
+and final evidence/freeze/cost identities. All 20 successful packets are trivial
+zero packets. The zero-variable header classification remains an honestly
+reported prototype limitation.
+
+Both identified cost-validation gaps were corrected and independently rechecked.
+All four CLI tests pass; fabricated decoder counts/refusals fail. The final full
+verifier passed with exit 0 and exactly regenerated the published evidence,
+including 140 probe records and all 206 original decline identities.
+
+Review totals: Standards 0 remaining / Spec 0 remaining. Initial Spec findings:
+2 cost-validation gaps, both fixed and independently rechecked.
+
+Final artifact SHA-256:
+57820740ff57b2c1c8875d6602f648a49dedca2b280cbc648fdba6535edd2f28  docs/benchmarks/contract-revision-challenge-frozen-v1.json
+11800265c0b2d9c23e428dee1bf7c173fe18e46bb163d6bde903b2c3f137bb8d  docs/benchmarks/contract-revision-challenge-v1.json.xz
+38bb18f70a72cb23d4e64e2ea80cbef63b35722502e1c8ffdf3e244a45cd9193  docs/benchmarks/contract-revision-challenge-v1.json.cost.json
+2c39808b705cf787fb74ede06e5fbf2272c8807b8f9fd24fa9809c8b03fd8e00  docs/benchmarks/contract-revision-retained-replay-v1-2026-11-16.txt.xz
