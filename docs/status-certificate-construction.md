@@ -59,6 +59,16 @@ zero. Exhaustion clears all certificate authority.
 If exhaustion occurs before hashing (including zero work), the refusal has no
 model/request binding; verification labels that diagnostic Unavailable/None,
 never a model status. The run journal still associates its actual input.
+Before conversion/hash work, conservatively reserve 327,684 logical steps for
+all encoding/formatting blocks (12 input, 8 packet and 4 result envelopes).
+Packet/result limits are 512 KiB/1 MiB; the final result envelope includes
+ledger/error fields. These charged reservations can exceed actual encoding
+work. Failed reservations perform no input/witness encoding or hashing. This also covers
+the inherited checker's encodings when its own later reservation exhausts.
+Separately reserve 64 control steps per constructor call (4 KiB envelope in
+64-byte blocks), including emission of a zero-work refusal. This finite control
+allowance cannot fund or replenish search/checking. Report it separately from
+the caller's mathematical-work ledger; all CLI/control wall time is measured.
 
 Rational numerator/denominator limits are 16,384 bits; arithmetic temporaries
 before reduction are bounded by 32,770 bits. Reserve <=32 MiB logical payload
@@ -70,9 +80,12 @@ Report process high-water RSS separately, with platform units.
 
 The frozen demonstration allows <=64 construction calls, <=128M construction
 steps, <=128 public calls, <=64M independent checking reserved steps, <=120 s
+and <=4,096 constructor control reserved steps,
 enclosing wall time, <=512 MiB observed child high-water RSS and zero retries.
 Every invocation records actual input, stdout, stderr, allowance and elapsed
-time in an exclusive append-only attempt journal. A failed capture is retained
+time in an exclusive append-only attempt journal. Persist the input and allowance
+before each launch, including a failed launch's terminal error and reserved work.
+A failed capture is retained
 and cannot acquire a fresh allowance. Offline references, freezing, tests,
 verification and reviews are separate work; unavailable development and
 historical aggregates remain explicitly Unavailable.

@@ -20,6 +20,7 @@ FREEZE = DIRECTORY/(STEM+'-frozen.json')
 CAPTURE = DIRECTORY/(STEM+'.json')
 JOURNAL = DIRECTORY/(STEM+'-journal.jsonl')
 RUN_LIMITS = dict(construction_calls=64, construction_steps=128_000_000,
+                  control_reserved_steps=4096,
                   independent_reserved_steps=64_000_000, cli_calls=128,
                   seconds=120, observed_rss_bytes=512*1024**2, retries=0)
 SOURCES = ['scripts/construct_status_certificate.py', 'scripts/verify_status_certificate.py',
@@ -199,6 +200,7 @@ def identity():
 def summary(records, probes, events):
     return dict(cases=len(records), statuses=dict(collections.Counter(r['result']['status'] for r in records)),
         construction_steps=sum(r['result']['ledger']['steps'] for r in records),
+        control_reserved_steps=sum(r['result']['ledger']['control_reserved_steps'] for r in records),
         basis_attempts=sum(r['result']['ledger']['basis_attempts'] for r in records),
         singular_attempts=sum(r['result']['ledger']['singular_attempts'] for r in records),
         final_checks=sum(r['result']['ledger']['final_checks'] for r in records), corruptions_rejected=len(probes),
@@ -214,7 +216,7 @@ def run():
     # cannot silently obtain a new cohort allowance.
     with JOURNAL.open('x') as stream:
         stream.write(json.dumps(dict(type='start', freeze_sha256=sha(FREEZE)))+'\n')
-    events, records = [], []
+    events, records, launches = [], [], []
     def append(event):
         with JOURNAL.open('a') as stream:
             stream.write(json.dumps(event, sort_keys=True)+'\n')
@@ -228,6 +230,9 @@ def run():
         else:
             need(sum(e['script'].startswith('construct') for e in events) < RUN_LIMITS['construction_calls'], 'construction calls')
             need(sum(r['result']['ledger']['steps'] for r in records)+allowance <= RUN_LIMITS['construction_steps'], 'shared construction allowance')
+        launch = dict(script=script, input=value, allowance=allowance, index=len(launches))
+        launches.append(launch)
+        append(dict(type='launch', **launch))
         with tempfile.TemporaryDirectory() as folder:
             path = pathlib.Path(folder)/'input.json'
             path.write_text(json.dumps(value))
@@ -240,6 +245,9 @@ def run():
             except subprocess.TimeoutExpired as error:
                 event = dict(script=script, input=value, allowance=allowance, returncode='Timeout',
                     stdout=str(error.stdout), stderr=str(error.stderr), elapsed_ns=time.monotonic_ns()-before)
+            except OSError as error:
+                event = dict(script=script, input=value, allowance=allowance, returncode='LaunchError',
+                             stdout='', stderr=str(error), elapsed_ns=time.monotonic_ns()-before)
             events.append(event)
             append(dict(type='invocation', **event))
             return event
@@ -279,7 +287,10 @@ def run():
         print(json.dumps(capture['summary'], sort_keys=True))
     except Exception as error:
         append(dict(type='failed', reason=str(error), elapsed_ns=time.monotonic_ns()-start,
-                    calls=len(events), construction_steps_completed=sum(r['result']['ledger']['steps'] for r in records),
+                    calls=len(launches), terminal_invocations=len(events),
+                    construction_reserved_steps=sum(e['allowance'] for e in launches if e['script'].startswith('construct')),
+                    independent_reserved_steps=sum(e['allowance'] for e in launches if e['script'].startswith('verify')),
+                    construction_steps_completed=sum(r['result']['ledger']['steps'] for r in records),
                     unparsed_failed_work='Unavailable; invocation allowance reserved, no retry'))
         raise
 
@@ -293,6 +304,9 @@ def verify_capture():
     need(journal[0] == dict(type='start', freeze_sha256=sha(FREEZE)), 'attempt identity')
     need(journal[-1] == dict(type='complete', capture_sha256=sha(CAPTURE), enclosing_ns=capture['enclosing_ns']), 'terminal binding')
     need([e for e in journal if e['type'] == 'invocation'] == [dict(type='invocation', **e) for e in capture['events']], 'invocation journal')
+    need([e for e in journal if e['type'] == 'launch'] == [
+        dict(type='launch', script=e['script'], input=e['input'], allowance=e['allowance'], index=i)
+        for i, e in enumerate(capture['events'])], 'durable launch reservations')
     fixtures = cases()
     need(len(fixtures) == len(capture['records']), 'cohort count')
     need([e['row'] for e in journal if e['type'] == 'record'] == capture['records'], 'record journal')
@@ -327,6 +341,7 @@ def verify_capture():
     need(capture['summary'] == expected, 'summary conservation')
     need(expected['cases'] <= RUN_LIMITS['construction_calls'] and expected['cli_calls'] <= RUN_LIMITS['cli_calls'] and
          expected['construction_steps'] <= RUN_LIMITS['construction_steps'] and
+         expected['control_reserved_steps'] <= RUN_LIMITS['control_reserved_steps'] and
          expected['independent_reserved_steps'] <= RUN_LIMITS['independent_reserved_steps'], 'shared run limits')
     for prefix, key in [('construct', 'construction_cli_ns'), ('verify', 'independent_cli_ns')]:
         need(capture['costs'][key] == sum(e['elapsed_ns'] for e in capture['events'] if e['script'].startswith(prefix)), 'time conservation')

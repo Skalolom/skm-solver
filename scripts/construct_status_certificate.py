@@ -13,7 +13,12 @@ import certified_gap as gap
 VERSION = 'bounded-status-construction-v1'
 LIMITS = dict(input_bytes=1024**2, n=6, rows=12, nonzeros=72, sides=24,
               attempts=1024, rank_reductions=3, steps=2_000_000, bits=16384,
-              payload_bytes=32*1024**2)
+              packet_bytes=512*1024, result_bytes=1024**2, payload_bytes=32*1024**2)
+# Conservative block reservation precedes all encoding, hashing and rational
+# formatting, including failed attempts and the inherited checker's encoding.
+# These are logical reservations, not claims about CPU instruction counts.
+SERIALIZATION_STEPS = 4+(12*LIMITS['input_bytes']+8*LIMITS['packet_bytes']+
+                        4*LIMITS['result_bytes']+63)//64
 
 
 class Budget(gap.Ledger):
@@ -21,14 +26,17 @@ class Budget(gap.Ledger):
         super().__init__(steps)
         self.attempts = self.singular = self.rank_reductions = self.checks = 0
         self.workspace_slots = 0
+        self.serialization_steps = 0
         self.phases = {}
 
     def snapshot(self):
         return dict(steps=self.steps, limit=self.limit, peak_bits=self.peak_bits,
+                    control_reserved_steps=64,
                     scalar_slots=self.scalar_slots, logical_payload_bytes=4112*self.scalar_slots,
                     dense_workspace_slots=self.workspace_slots, basis_attempts=self.attempts,
                     singular_attempts=self.singular, rank_reductions=self.rank_reductions,
                     final_checks=self.checks, numerical_solves=0, phase_end_steps=self.phases.copy(),
+                    serialization_reserved_steps=self.serialization_steps,
                     backend_fill='Unavailable', hard_memory='Unavailable')
 
 
@@ -199,10 +207,11 @@ def construct(value, *, steps=LIMITS['steps']):
     result = dict(version=VERSION, status='Invalid', scope='LP', lower=None, upper=None,
                   gap=None, source_confidence='Unavailable')
     try:
+        work.charge(SERIALIZATION_STEPS)
+        work.serialization_steps = SERIALIZATION_STEPS
         raw = json.dumps(value, sort_keys=True)
         if len(raw.encode()) > LIMITS['input_bytes']:
             raise gap.Limit('input bytes')
-        work.charge(4+(len(raw)+63)//64)
         result.update(model_sha256=gap.digest(value['model']), request_sha256=gap.digest(value['request']))
         canonical, packet, c, sides, dense = prepare(value, work)
         result.update(status='Inconclusive', reason='no certificate in shared finite search prefix')
@@ -221,7 +230,9 @@ def construct(value, *, steps=LIMITS['steps']):
             if found:
                 packet.update(x=list(map(str, x)), d=list(map(str, d)))
         if found:
-            work.charge(len(c)+len(sides)+(len(json.dumps(packet))+63)//64)
+            work.charge(len(c)+len(sides))
+            if len(json.dumps(packet).encode()) > LIMITS['packet_bytes']:
+                raise gap.Limit('packet bytes')
             work.checks += 1
             checked = gap.check(dict(model=canonical, packet=packet), steps=work.limit-work.steps)
             work.charge(checked['ledger']['steps'])
@@ -233,7 +244,10 @@ def construct(value, *, steps=LIMITS['steps']):
                           certificate=dict(packet=packet, normalized_result=checked))
             result.pop('reason', None)
         work.phases['checking'] = work.steps
-        work.charge(4+(len(json.dumps(result))+63)//64)
+        # Leave room for ledger/elapsed fields attached after error handling.
+        if len(json.dumps(result).encode())+4096 > LIMITS['result_bytes']:
+            raise gap.Limit('result bytes')
+        work.charge(4)
     except gap.Limit as error:
         result.update(status='ResourceLimit', reason=str(error), source_confidence='Unavailable')
         result.pop('certificate', None)
