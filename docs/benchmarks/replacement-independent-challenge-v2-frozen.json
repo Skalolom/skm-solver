@@ -1,0 +1,47 @@
+{
+  "arithmetic": "New direct original-side substitution and IEEE bit decoder; shared Python integer/Fraction",
+  "artifact_sha256": {
+    "docs/benchmarks/replacement-experiment-v1-cost.json": "538b067109f2791a4272f52cd3de1dbe8627ed1bfedf2cd4505d2eca3cf2c537",
+    "docs/benchmarks/replacement-experiment-v2-attempts.jsonl": "d1acb658f4901602dd40f2d3506c897e4c536762e8f353d88879a8fb8acc4669",
+    "docs/benchmarks/replacement-experiment-v2-cost.json": "32fe5d9d61398c9623740d3a61ebfe9f1ca6a6df55a5ee03d65187fe1e3e94dd",
+    "docs/benchmarks/replacement-experiment-v2-frozen.json": "6fb8b9d298e017a6dcb2f54929e2055d25340838f4b4aea335c8f2c412b69eb1",
+    "docs/benchmarks/replacement-experiment-v2.json.xz": "3f8718b7667118cf3b65f8a865a8841c41df335e44ec1613ff08b0cc6a13e636",
+    "docs/benchmarks/replacement-independent-challenge-v1-frozen.json": "40547c2352b6eedceb438520649db125b6a27172dd93d57e2d2e39b7d5d5cdd5",
+    "docs/benchmarks/replacement-independent-challenge-v1-setup-failure.json": "86b81b6e65d7c49beea74e5f3166355d4e8c3b72dce8bd367ab7eb9c2e902545",
+    "docs/benchmarks/replacement-independent-challenge-v1-source.py.gz": "4fd1aa2e9c2165f03adee01fe477bc0f27cd81eb3a26be4427708f7dd8e1f76e",
+    "docs/benchmarks/replacement-independent-challenge-v1-tests.py.gz": "d5cbcb800a099c5c9f04f07b49cd3382b3be0e2d09e9bc9c61102cfa90b2e254",
+    "docs/benchmarks/replacement-independent-challenge-v1.json.attempts.jsonl": "b8134e4c6bdf48424f6d01df3dd90cf250814b0e3a2b1b647dbf2d2c56daaa49",
+    "docs/benchmarks/replacement-independent-challenge-v1.json.cost.json": "5e60a25e3b6f12eb8c551673e61c0a85ca3e0a4ef839ed45d08520924c02b979",
+    "docs/benchmarks/replacement-independent-challenge-v1.json.progress.jsonl.xz": "ad14b7ab3b360ccf6d4abb15eb56f833d3c35ad4b4ef7dc41060b858a6f2b8c3",
+    "docs/benchmarks/replacement-independent-challenge-v1.json.xz": "d793751cf0be30584ad2d0155d02c76d145b41692b9c85170e15cef265ad7548"
+  },
+  "budgets": {
+    "archive_bytes": 536870912,
+    "archive_records": 150000,
+    "capture_bytes": 268435456,
+    "line_bytes": 16777216,
+    "reference_bits": 262144,
+    "reference_dimension": 512,
+    "reference_entries": 262144,
+    "reference_products": 8000000,
+    "rss_sample_seconds": 0.05,
+    "rss_stop_bytes": 1073741824,
+    "worker_seconds": 600
+  },
+  "executable": "/opt/homebrew/opt/python@3.14/bin/python3.14",
+  "executable_sha256": "4f00ea2ad53d62437a6a3946b73c73614a97e8accdc5b96dc095ea1a0d9c6a56",
+  "machine": "arm64",
+  "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "python": "3.14.6 (main, Jun 10 2026, 10:03:53) [Clang 21.0.0 (clang-2100.0.123.102)]",
+  "references": "Witness substitution plus independent modular rank; exact integer Gram for packetless refusals; no saved references",
+  "reused": "actual_inputs archive/context decoder and its parsers only; original check CLI used solely as challenged boundary",
+  "review_base": "e4f1640",
+  "source_and_configuration_changes": "Independent audit only; every frozen ticket-64 contract/operational limit unchanged",
+  "source_sha256": {
+    "scripts/challenge_replacement.py": "f7a298f9e817c4cb3cfb8f106927bdce9ce48f6d6c9cac82db96207a7d599eb8",
+    "scripts/test_replacement_challenge.py": "4b771c50efe6b08f4c1acf2ce2fc9a0a599472d191f295acd32b8b203adc90c8"
+  },
+  "target_changes": [],
+  "target_sha256": "6fb8b9d298e017a6dcb2f54929e2055d25340838f4b4aea335c8f2c412b69eb1",
+  "ticket": 65
+}

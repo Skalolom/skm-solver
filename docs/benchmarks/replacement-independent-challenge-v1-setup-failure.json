@@ -1,0 +1,12 @@
+{
+  "status": "Incomplete",
+  "action": "Initial sandboxed supervisor launch",
+  "exception": "PermissionError: [Errno 1] Operation not permitted: ps",
+  "boundary": "Supervisor failed on first RSS sample after spawning worker; temporary logs removed by context cleanup",
+  "elapsed_ns": "Unavailable",
+  "sampled_rss_bytes": "Unavailable",
+  "worker_partial_work": "Unavailable; no completed checkpoint preserved",
+  "source": "replacement-independent-challenge-v1-source.py.gz",
+  "correction": "Rerun the identical frozen command with explicit sandbox escalation; no target/source/contract/budget change",
+  "combined_all_attempt_cost": "Unavailable: successful run excludes this failed setup"
+}

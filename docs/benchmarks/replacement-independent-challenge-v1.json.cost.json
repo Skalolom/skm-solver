@@ -1,0 +1,20 @@
+{
+  "backend_fill": "Unavailable",
+  "boundary": "Includes worker startup, decodes, hashes, math, all CLI probes, checkpoints, output, compression and supervisor; own sidecar excluded",
+  "child_os_high_water": 689209344,
+  "compression_ns": 285154500,
+  "enclosing_before_sidecar_ns": 10157615833,
+  "evidence_sha256": "d793751cf0be30584ad2d0155d02c76d145b41692b9c85170e15cef265ad7548",
+  "frozen_sha256": "40547c2352b6eedceb438520649db125b6a27172dd93d57e2d2e39b7d5d5cdd5",
+  "hard_memory": "Unavailable: sampled stop is not an instantaneous limit",
+  "offline_reference_products": 9170636,
+  "operational_steps": 0,
+  "prior_inherited_validator": "Passed before new files; its enclosing time/RSS Unavailable and not included in this audit run",
+  "public_checker_steps": 3624,
+  "rss_units": "bytes on macOS; KiB on Linux",
+  "sampled_peak_rss_bytes": 689209344,
+  "samples": 167,
+  "status": "Complete",
+  "worker_before_output_ns": 9382613875,
+  "worker_ns": 9560494042
+}

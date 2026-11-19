@@ -1,0 +1,39 @@
+{
+  "arithmetic": "New direct original-side substitution and IEEE bit decoder; shared Python integer/Fraction",
+  "artifact_sha256": {
+    "docs/benchmarks/replacement-experiment-v1-cost.json": "538b067109f2791a4272f52cd3de1dbe8627ed1bfedf2cd4505d2eca3cf2c537",
+    "docs/benchmarks/replacement-experiment-v2-attempts.jsonl": "d1acb658f4901602dd40f2d3506c897e4c536762e8f353d88879a8fb8acc4669",
+    "docs/benchmarks/replacement-experiment-v2-cost.json": "32fe5d9d61398c9623740d3a61ebfe9f1ca6a6df55a5ee03d65187fe1e3e94dd",
+    "docs/benchmarks/replacement-experiment-v2-frozen.json": "6fb8b9d298e017a6dcb2f54929e2055d25340838f4b4aea335c8f2c412b69eb1",
+    "docs/benchmarks/replacement-experiment-v2.json.xz": "3f8718b7667118cf3b65f8a865a8841c41df335e44ec1613ff08b0cc6a13e636"
+  },
+  "budgets": {
+    "archive_bytes": 536870912,
+    "archive_records": 150000,
+    "capture_bytes": 268435456,
+    "line_bytes": 16777216,
+    "reference_bits": 262144,
+    "reference_dimension": 512,
+    "reference_entries": 262144,
+    "reference_products": 8000000,
+    "rss_sample_seconds": 0.05,
+    "rss_stop_bytes": 1073741824,
+    "worker_seconds": 600
+  },
+  "executable": "/opt/homebrew/opt/python@3.14/bin/python3.14",
+  "executable_sha256": "4f00ea2ad53d62437a6a3946b73c73614a97e8accdc5b96dc095ea1a0d9c6a56",
+  "machine": "arm64",
+  "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "python": "3.14.6 (main, Jun 10 2026, 10:03:53) [Clang 21.0.0 (clang-2100.0.123.102)]",
+  "references": "Witness substitution plus independent modular rank; exact integer Gram for packetless refusals; no saved references",
+  "reused": "actual_inputs archive/context decoder and its parsers only; original check CLI used solely as challenged boundary",
+  "review_base": "e4f1640",
+  "source_and_configuration_changes": "Independent audit only; every frozen ticket-64 contract/operational limit unchanged",
+  "source_sha256": {
+    "scripts/challenge_replacement.py": "f599a97c95a9931d8e6ae8a0999b39654ce44823f11d37608fd9c3dc3caf4f36",
+    "scripts/test_replacement_challenge.py": "7910b647e3e4bb25791fc4c1f4e3448e40bc258d914445a283a77171254d4be9"
+  },
+  "target_changes": [],
+  "target_sha256": "6fb8b9d298e017a6dcb2f54929e2055d25340838f4b4aea335c8f2c412b69eb1",
+  "ticket": 65
+}
