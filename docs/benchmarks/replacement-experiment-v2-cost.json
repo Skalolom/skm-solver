@@ -1,0 +1,42 @@
+{
+  "attempts": 1,
+  "backend_lu_fill_bytes": "Unavailable",
+  "boundary": "Worker includes identity hashing, actual archive preflight/parsing, preparation, construction, checking, offline reference substitution/trace checking, controls, singular attempts and JSON output. Imports/startup, compression, supervisor and sidecar IO in enclosing measurement; sidecar itself excluded.",
+  "combined_enclosing_ns": 60791522250,
+  "compression_ns": 2906066208,
+  "created_fill_entries": 456724,
+  "enclosing_ns": 58221083792,
+  "evidence_sha256": "3f8718b7667118cf3b65f8a865a8841c41df335e44ec1613ff08b0cc6a13e636",
+  "frozen_sha256": "6fb8b9d298e017a6dcb2f54929e2055d25340838f4b4aea335c8f2c412b69eb1",
+  "hard_memory": "Unavailable: sampled stop cannot exclude transient allocations",
+  "inherited_terms": 3990016562,
+  "inherited_timing_ns": "Unavailable",
+  "new_exact_steps": 30259507,
+  "numerical_new_counts": {
+    "corrections": 0,
+    "eta_updates": 0,
+    "factors": 0,
+    "solves": 0
+  },
+  "peak_fill_above_original_entries": 3843,
+  "peak_live_elimination_entries": 4033,
+  "peak_logical_construction_bytes": 183572016,
+  "phases": {
+    "construction_checking_ns": 45608845662,
+    "controls_ns": 2238458,
+    "parsing_ns": 1779633334,
+    "preflight_ns": 448809583,
+    "reference_decode_ns": 157787292,
+    "references_ns": 6287128329,
+    "serialization_ns": 488111959,
+    "unassigned_ns": 461786550
+  },
+  "prior_failed_setup_ns": 2570438458,
+  "prior_failed_setup_rss_bytes": 427081728,
+  "rss_samples": 1042,
+  "sample_interval_seconds": 0.05,
+  "sampled_worker_rss_bytes": 459243520,
+  "status": "Complete",
+  "worker_peak_rss_bytes": 459243520,
+  "worker_total_ns": 55234341167
+}

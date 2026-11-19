@@ -1,0 +1,15 @@
+{
+  "status": "Incomplete",
+  "attempt": {
+    "frozen_sha256": "c2b97b7a6a9b433e4b38b4e70016fccef442cab4e66eb84e3290423ce4c214c9",
+    "returncode": 1,
+    "stop": null,
+    "wall_ns": 2570192333,
+    "sampled_peak_rss_bytes": 427081728,
+    "samples": 49,
+    "stdout": "",
+    "stderr": "Traceback (most recent call last):\n  File \"/Users/eugenetalygin/repo-self/skm-solver/scripts/run_replacement_experiment.py\", line 509, in <module>\n    main()\n    ~~~~^^\n  File \"/Users/eugenetalygin/repo-self/skm-solver/scripts/run_replacement_experiment.py\", line 503, in main\n    worker(args.output)\n    ~~~~~~^^^^^^^^^^^^^\n  File \"/Users/eugenetalygin/repo-self/skm-solver/scripts/run_replacement_experiment.py\", line 276, in worker\n    assert digest(s) == digest(saved[identifier]['request']), 'changed full supplied identity'\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: changed full supplied identity\n"
+  },
+  "elapsed_ns": 2570438458,
+  "interrupted_phase_work": "Unavailable beyond completed checkpoints; never zero-cost success"
+}
