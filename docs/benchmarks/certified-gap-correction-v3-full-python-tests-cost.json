@@ -1,0 +1,9 @@
+{
+  "boundary": "Full Python unittest suite, separate from frozen replay/verification; maximum child RSS, not process-tree aggregate; 600-second finite deadline; historical opt-in tests keep their configured skips",
+  "children_max_rss_bytes": 2301575168,
+  "command": "python3 -m unittest discover -s scripts -p 'test_*.py'",
+  "elapsed_ns": 143695732667,
+  "log": "docs/benchmarks/certified-gap-correction-v3-full-python-tests.log",
+  "returncode": 0,
+  "timeout_seconds": 600
+}

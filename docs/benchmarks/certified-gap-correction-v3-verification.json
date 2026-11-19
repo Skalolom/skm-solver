@@ -1,0 +1,12 @@
+{
+  "boundary": "Fresh verification, separate from captured correction replay and failed v2; max RSS is maximum child process, not aggregate tree",
+  "children_max_rss_bytes": 521682944,
+  "elapsed_ns": 8184987083,
+  "maximum_checks": 512,
+  "per_checker_steps": 2000000,
+  "per_reference_reserved_steps": 2000000,
+  "returncode": 0,
+  "stderr": "",
+  "stdout": "{\"additional\": 30, \"architectural_adoption\": false, \"calls\": 420, \"changed_gaps\": [\"control-small-primal-residual\", \"probe-replay-small-primal-residual\", \"probe-rounded-third\", \"probe-wrong-denominator\"], \"checker_steps\": 3263867, \"construction_steps\": 0, \"corruptions_rejected\": 14, \"declines\": 206, \"independent_reserved_steps\": 412000384, \"inventoried\": 219, \"lp_engine_planning\": false, \"new_controls\": 4, \"new_supported_basis_answers\": 0, \"numerical_solves\": 0, \"operational_changes\": [], \"original\": 110, \"original_declines_resolved\": [], \"requests\": 140, \"statuses\": {\"Gap\": 3, \"Inconclusive\": 19, \"Infeasible\": 8, \"Invalid\": 15, \"Optimal\": 159, \"ResourceLimit\": 9, \"SingularConstruction\": 2, \"Unbounded\": 4}}\n",
+  "timeout_seconds": 600
+}

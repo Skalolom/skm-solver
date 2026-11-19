@@ -1,0 +1,26 @@
+{
+  "backend_fill": "Unavailable; no new backend work",
+  "boundary": "Worker imports/startup excluded; decode/hash/inventory/migration/serialization/compression included; all successful/failed child invocations timed; each independent rejection charged full reserved allowance",
+  "calls": 420,
+  "checker_steps": 3263867,
+  "correction_development_cost": "Unavailable: includes failing TDD/development checks and v1 freeze setup, not retrospectively timed; discarded v2 replay charged separately",
+  "hard_memory": "Unavailable; sampled process RSS cannot bound transient allocations or aggregate process-tree RSS",
+  "independent_cli_ns": 11110559625,
+  "independent_reserved_steps": 412000384,
+  "prior_attempt_cost": "Inherited as pinned historical ledgers, not remeasured or repaired; earlier lost-launch total remains Unavailable",
+  "prior_failed_replay": {
+    "calls": 310,
+    "checker_steps": 3257810,
+    "enclosing_ns": 18406267459,
+    "failure": "Harness incorrectly expected only rounded-third to lose its gap; small-primal-residual is affected too. Raw output and partial checkpoints retained. Dependency roots expanded from a fixed subset to all stdlib native modules.",
+    "independent_reserved_steps": 310000000,
+    "phase_ns": 17112995666,
+    "sampled_worker_rss_bytes": 317833216,
+    "unassigned_ns": 1293271793,
+    "unavailable": "Failed worker self-RSS and unassigned phase breakdown; v1 unexecuted freeze/setup time unavailable"
+  },
+  "producer_cli_ns": 10781872332,
+  "verification_after_capture_cost": "Separate validation record; never included in worker measurement",
+  "worker_ns": 28602344000,
+  "worker_peak_rss_bytes": 316293120
+}
