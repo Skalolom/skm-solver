@@ -1,0 +1,12 @@
+{
+  "boundary": "Post-capture verification only:39 independent verifications at up to2M steps each; no numerical/reconstruction replay. Separate from39M run reservation.",
+  "command": "python3 scripts/demonstrate_bounded_certificate.py verify",
+  "construction_calls": 0,
+  "elapsed_ns": 998078083,
+  "independent_call_allowance": 2000000,
+  "independent_calls": 39,
+  "independent_reserved_steps": 78000000,
+  "returncode": 0,
+  "stderr": "",
+  "stdout": "{\"adoption\": false, \"cases\": 29, \"cli_calls\": 68, \"construction_steps\": 251159, \"corruptions_rejected\": 10, \"independent_reserved_steps\": 39000000, \"nonzero_optimal\": 12, \"original_declines_resolved\": [], \"planning\": false, \"positive_gap\": 2, \"statuses\": {\"Gap\": 2, \"Inconclusive\": 7, \"Invalid\": 4, \"Optimal\": 13, \"ResourceLimit\": 3}, \"supported_basis_answers\": 0}\n"
+}

@@ -1,0 +1,7 @@
+{
+  "command": "python3 scripts/demonstrate_bounded_certificate.py freeze",
+  "elapsed_ns": 990163625,
+  "returncode": 0,
+  "stderr": "",
+  "stdout": "ddcc3aeee0fc8f9e0407ef7765356273b3b4fe93ce1b98d2ce95b602176f4097\n"
+}
