@@ -172,7 +172,10 @@ def run():
     def journal(event):
         with JOURNAL.open('a') as stream:
             stream.write(json.dumps(event, sort_keys=True)+'\n')
-    journal(dict(phase='Begin', frozen_sha256=sha(FREEZE)))
+    # Exclusive creation is the cross-process single-attempt guard. A second
+    # process cannot acquire a new cohort allowance or interleave this journal.
+    with JOURNAL.open('x') as stream:
+        stream.write(json.dumps(dict(phase='Begin', frozen_sha256=sha(FREEZE)), sort_keys=True)+'\n')
     def invoke(script, value, steps=2_000_000, reject=False):
         nonlocal calls, independent_reserved
         calls += 1
