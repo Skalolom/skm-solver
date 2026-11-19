@@ -132,3 +132,36 @@ provisional faer and experimental eta cap 8 remain unchanged. Planning remains
 blocked, successor lifecycle/cost work inapplicable. This is not the later
 equivalent full-refactorization/eta-cap study, production integration, bindings,
 integer search, whole-LP benchmark or backend/whole-solver competitiveness claim.
+
+## Preserved v1 failure and v2 checking continuation
+
+The initial v1 freeze and its complete source snapshot, preflight, setup log
+and failed journal are retained. It completed all 61 LP evaluations and their
+independent checks (69 constructor attempts), then one ticket-67 producer call.
+The harness failed while adding `result` to a saved replay input that already
+contained that field. No producer/checker mathematics failed.
+
+V2 changes only this harness and protocol: project the four correction inputs
+to their original model/packet, retaining original saved-input evidence. The
+evaluator, independent verifier, cohort, constructors, arithmetic, acceptance,
+confidence and all 61 LP inputs/results are byte-for-byte unchanged. V2 imports
+those 61 completed results with source-record hashes and independently rechecks
+them, then completes the correction and corruption checking. It performs zero
+new construction attempts and does not replenish any per-LP/search allowance.
+
+The same combined run limits above cover both freezes. Carry forward all 123
+prior invocations, 122,500,000 held mathematical/checker steps, 61M independent
+reservations and 5.100302709 s failed enclosing time before new calls. Original
+constructor work is counted once, not discarded or repeated. Four added
+ticket-67 producer calls reserve 8M steps; all new verification calls share the
+remaining independent allowance. Setup/development intervals remain separate.
+Prior failed-run worker/child high-water RSS is Unavailable; prior preflight
+RSS and new observed RSS remain separate measurements. No retrospective
+measurement or complete failed-memory claim is invented.
+
+The four correction inputs are the only changed replay inputs. All61 LP
+results receive affected-result rechecking, but zero operational readiness/
+lifecycle/whole-box cases are affected. A changed evaluator/cohort/constructor
+would require a new affected-search evaluation; this continuation explicitly
+verifies their unchanged hashes. This source correction is not architecture
+adoption or a new lifecycle/cost cycle.

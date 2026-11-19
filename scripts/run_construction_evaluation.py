@@ -3,6 +3,7 @@
 import argparse
 import collections
 import copy
+import hashlib
 import importlib.util
 import json
 import lzma
@@ -18,7 +19,8 @@ from fractions import Fraction as Q
 from construction_cohort import cases, check_reference
 from replay_certified_gap import ROOT, dependencies, digest, need, read, sha
 
-STEM = 'construction-breadth-v1'
+STEM = 'construction-breadth-v2'
+PRIOR = 'construction-breadth-v1'
 DIRECTORY = ROOT/'docs/benchmarks'
 PREFLIGHT = DIRECTORY/(STEM+'-preflight.json')
 FREEZE = DIRECTORY/(STEM+'-frozen.json')
@@ -46,12 +48,44 @@ def history():
             if p.is_file() and not p.name.startswith(STEM)}
 
 
+def prior_attempt():
+    frozen = read(DIRECTORY/(PRIOR+'-frozen.json'))
+    snapshot = read(DIRECTORY/(PRIOR+'-source-snapshot.json'))
+    need(snapshot['freeze_sha256'] == sha(DIRECTORY/(PRIOR+'-frozen.json')), 'prior snapshot identity')
+    for path, expected in frozen['source_sha256'].items():
+        item = snapshot['sources'][path]
+        need(item['sha256'] == expected == hashlib.sha256(item['utf8'].encode()).hexdigest(), 'prior source snapshot')
+        if path not in ('scripts/run_construction_evaluation.py', 'docs/construction-breadth-evaluation.md'):
+            need(sha(ROOT/path) == expected, 'changed constructor/cohort/checker requires new affected search evaluation')
+    journal = [json.loads(line) for line in (DIRECTORY/(PRIOR+'-journal.jsonl')).read_text().splitlines()]
+    need(journal[0] == dict(type='start', freeze_sha256=sha(DIRECTORY/(PRIOR+'-frozen.json'))) and
+         journal[-1]['type']=='failed', 'prior failed attempt identity')
+    records = [e['record'] for e in journal if e['type']=='record']
+    events = [{k:v for k,v in e.items() if k!='type'} for e in journal if e['type']=='invocation']
+    launches = [{k:v for k,v in e.items() if k!='type'} for e in journal if e['type']=='launch']
+    need(len(records)==len(cases()) and len(events)==2*len(records)+1 and
+         len(events)==len(launches)==journal[-1]['launches'], 'complete prior LP inventory')
+    for index,(fixture,row) in enumerate(zip(cases(),records)):
+        need(all(row[k]==v for k,v in fixture.items()), 'unchanged LP/cohort/reference identity')
+        made,checked = events[2*index:2*index+2]
+        need(made['script']=='evaluate_construction.py' and made['input']==row['input'] and
+             made['allowance']==row['steps'] and made['returncode']==0 and json.loads(made['stdout'])==row['result'], 'prior construction association')
+        need(checked['script']=='verify_construction_evaluation.py' and checked['returncode']==0 and
+             checked['input']==dict(input=row['input'],result=row['result']) and
+             json.loads(checked['stdout'])==row['verification'], 'prior independent association')
+    for i,(launch,event) in enumerate(zip(launches,events)):
+        need(launch['index']==event['index']==i and all(launch[k]==event[k] for k in launch), 'prior durable launch')
+    need(events[-1]['script']=='certified_gap.py' and events[-1]['returncode']==0, 'prior partial correction')
+    return dict(records=records, events=events, failed=journal[-1], frozen=frozen)
+
+
 def preflight():
     start = time.monotonic_ns()
     # Exclusive marker retains incomplete/failed setup rather than overwriting.
     with PREFLIGHT.open('x') as stream:
         json.dump(dict(state='Started'), stream)
     try:
+        prior = prior_attempt()
         historical = history()
         sizes = {p: (ROOT/p).stat().st_size for p in historical}
         need(max(sizes.values()) <= RUN_LIMITS['historical_file_bytes'] and
@@ -79,7 +113,8 @@ def preflight():
         for event in correction['events']:
             row = event.get('record', {})
             if row.get('name') in CORRECTED:
-                affected.append(dict(name=row['name'], input=row['corrected_input'],
+                clean = {k:row['corrected_input'][k] for k in ('model','packet')}
+                affected.append(dict(name=row['name'], input=clean,
                     original_gap=row['original_result']['gap'],
                     corrected_lower=row['producer']['result']['lower'], source_record_sha256=digest(row)))
         need({r['name'] for r in affected} == set(CORRECTED), 'affected correction identities')
@@ -99,6 +134,11 @@ def preflight():
                 reason='No HiGHS/SCIP executable or Python binding available; no unpinned replacement'),
             elapsed_ns=time.monotonic_ns()-start, worker_peak_rss_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
             bounds=RUN_LIMITS, incomplete_historical_development_costs='Unavailable; retained, not zero')
+        value['prior_attempt'] = dict(freeze_sha256=sha(DIRECTORY/(PRIOR+'-frozen.json')),
+            journal_sha256=sha(DIRECTORY/(PRIOR+'-journal.jsonl')), failed=prior['failed'],
+            records_reused=len(prior['records']), invocations=len(prior['events']),
+            process_high_water='Unavailable for failed run; prior preflight RSS remains separately recorded',
+            correction='Strip saved result from four replay inputs only; model/packet bits and all61LP inputs unchanged; no construction retry')
         need(value['worker_peak_rss_bytes'] <= RUN_LIMITS['observed_rss_bytes'], 'preflight RSS limit')
         PREFLIGHT.write_text(json.dumps(value, sort_keys=True, indent=2))
         return dict(state=value['state'], reference_files=len(decoded), historical_files=len(historical),
@@ -118,12 +158,17 @@ def identity():
     operational.update({str(p.relative_to(ROOT)): sha(p) for p in ROOT.glob('docs/adr/*.md')})
     authorities = [p for p in ROOT.glob('.scratch/sparse-milp-solver/issues/*.md')
                    if p.name.startswith(('66-', '67-', '68-', '69-'))]
+    dependency_identity = dependencies()
+    prior = prior_attempt()
+    need(dependency_identity==prior['frozen']['dependencies'] and sys.version==prior['frozen']['python'] and
+         sha(pathlib.Path(sys.executable))==prior['frozen']['executable_sha256'], 'changed execution environment')
     return dict(version=STEM, review_base='391d2121376c1c6ae4810e9e5aceadd6ac3e7fbb', source_sha256=sources,
         operational_sha256=operational, authority_sha256={str(p.relative_to(ROOT)): sha(p) for p in authorities},
         historical_sha256=setup['historical_sha256'], preflight_sha256=sha(PREFLIGHT),
         predecessor_freeze_sha256={p: sha(DIRECTORY/p) for p in PREDECESSORS},
         cohort_sha256=digest(cases()), python=sys.version, executable=sys.executable,
-        executable_sha256=sha(pathlib.Path(sys.executable)), dependencies=dependencies(), run_limits=RUN_LIMITS,
+        executable_sha256=sha(pathlib.Path(sys.executable)), dependencies=dependency_identity, run_limits=RUN_LIMITS,
+        prior_attempt=setup['prior_attempt'],
         changes=dict(acceptance='Unchanged distinct 68/69 predicates; new shared-budget association and stopping boundary',
             confidence='Unknown nominal; Fixed conditional; Box Unsupported; no whole-box theorem',
             arithmetic='Unchanged binary64 search/exact reconstruction in68 and exact conic search in69; Python int/Fraction shared trust',
@@ -184,7 +229,8 @@ def corruptions(records):
     return probes
 
 
-def summary(records, correction, probes, events):
+def summary(records, correction, probes, events, inherited_events=()):
+    combined = list(inherited_events)+events
     attempts = [a for r in records for a in r['result']['attempts']]
     ledgers = [a['result']['ledger'] for a in attempts]
     def shape(row):
@@ -211,9 +257,12 @@ def summary(records, correction, probes, events):
         delegated_steps=sum(l['steps'] for l in ledgers),
         delegated_control_steps=sum(a['control_steps'] for a in attempts),
         control_steps=sum(r['result']['ledger']['control_reserved_steps'] for r in records),
-        correction_steps=sum(r['result']['ledger']['steps'] for r in correction),
-        independent_reserved_steps=sum(e['allowance'] for e in events if e['script'].startswith('verify')),
-        independent_calls=sum(e['script'].startswith('verify') for e in events), public_calls=len(events),
+        correction_steps=sum(r['result']['ledger']['steps'] for r in correction)+sum(
+            json.loads(e['stdout'])['ledger']['steps'] for e in inherited_events if e['script']=='certified_gap.py'),
+        independent_reserved_steps=sum(e['allowance'] for e in combined if e['script'].startswith('verify')),
+        independent_calls=sum(e['script'].startswith('verify') for e in combined), public_calls=len(combined),
+        new_public_calls=len(events), inherited_public_calls=len(inherited_events),
+        repeated_constructor_attempts=0,
         numerical_solves=sum(l.get('numerical_solves', 0) for l in ledgers),
         numerical_combinations=sum(l.get('combinations', 0) for l in ledgers),
         reconstructions=sum(l.get('reconstructions', 0) for l in ledgers),
@@ -238,20 +287,23 @@ def run():
     with JOURNAL.open('x') as stream:
         stream.write(json.dumps(dict(type='start', freeze_sha256=sha(FREEZE)))+'\n')
     records, correction, probes, events, launches = [], [], [], [], []
+    prior = prior_attempt()
+    inherited_events = prior['events']
+    inherited_ns = prior['failed']['elapsed_ns']
     def append(event):
         with JOURNAL.open('a') as stream:
             stream.write(json.dumps(event, sort_keys=True)+'\n')
     def call(script, value, allowance, reject=False):
-        need(len(launches) < RUN_LIMITS['public_calls'], 'shared public calls')
+        need(len(inherited_events)+len(launches) < RUN_LIMITS['public_calls'], 'shared public calls')
         checking = script.startswith('verify')
         if checking:
-            held = [e for e in launches if e['script'].startswith('verify')]
+            held = [e for e in inherited_events+launches if e['script'].startswith('verify')]
             need(len(held) < RUN_LIMITS['independent_calls'] and
                  sum(e['allowance'] for e in held)+allowance <= RUN_LIMITS['independent_reserved_steps'], 'shared independent budget')
         else:
-            held = [e for e in launches if not e['script'].startswith('verify')]
+            held = [e for e in inherited_events+launches if not e['script'].startswith('verify')]
             need(sum(e['allowance'] for e in held)+allowance <= RUN_LIMITS['mathematical_steps'], 'shared construction/checker reservation')
-        remaining = RUN_LIMITS['seconds']-(time.monotonic_ns()-start)/1e9
+        remaining = RUN_LIMITS['seconds']-(inherited_ns+time.monotonic_ns()-start)/1e9
         need(remaining > 0, 'shared elapsed budget')
         launch = dict(script=script, input=value, allowance=allowance, reject=reject, index=len(launches))
         launches.append(launch)
@@ -276,11 +328,11 @@ def run():
         need(type(event['returncode']) is int and (event['returncode'] != 0) == reject, 'unexpected CLI outcome '+script)
         return None if reject else json.loads(event['stdout'])
     try:
-        for fixture in cases():
+        for fixture, previous in zip(cases(),prior['records']):
             need(len(records) < RUN_LIMITS['cases'], 'cohort case limit')
-            result = call('evaluate_construction.py', fixture['input'], fixture['steps'])
+            result = previous['result']
             need(sum(len(r['result']['attempts']) for r in records)+len(result['attempts']) <= RUN_LIMITS['constructor_attempts'], 'constructor attempt limit')
-            record = dict(**fixture, result=result)
+            record = dict(**fixture, result=result, inherited_record_sha256=digest(previous))
             check_reference(record)
             record['verification'] = call('verify_construction_evaluation.py', dict(input=fixture['input'], result=result), 1_000_000)
             records.append(record)
@@ -301,16 +353,18 @@ def run():
         worker = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
         children = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss
         need(sys.platform == 'darwin' and max(worker, children) <= RUN_LIMITS['observed_rss_bytes'], 'observed RSS limit')
-        totals = summary(records, correction, probes, events)
+        totals = summary(records, correction, probes, events, inherited_events)
         need(totals['control_steps'] <= RUN_LIMITS['control_steps'], 'control budget')
-        elapsed = time.monotonic_ns()-start
+        elapsed = inherited_ns+time.monotonic_ns()-start
         need(elapsed <= RUN_LIMITS['seconds']*10**9, 'enclosing time')
         capture = dict(version=STEM, freeze_sha256=sha(FREEZE), records=records, correction=correction,
-            probes=probes, events=events, summary=totals, enclosing_ns=elapsed,
+            probes=probes, events=events, inherited_events=inherited_events, summary=totals, enclosing_ns=elapsed,
+            inherited_failed_enclosing_ns=inherited_ns, new_enclosing_ns=elapsed-inherited_ns,
             worker_peak_rss_bytes=worker, child_peak_rss_bytes=children,
-            costs=dict(evaluation_cli_ns=sum(e['elapsed_ns'] for e in events if e['script']=='evaluate_construction.py'),
-                correction_cli_ns=sum(e['elapsed_ns'] for e in events if e['script']=='certified_gap.py'),
-                independent_cli_ns=sum(e['elapsed_ns'] for e in events if e['script'].startswith('verify')),
+            costs=dict(evaluation_cli_ns=sum(e['elapsed_ns'] for e in inherited_events if e['script']=='evaluate_construction.py'),
+                correction_cli_ns=sum(e['elapsed_ns'] for e in inherited_events+events if e['script']=='certified_gap.py'),
+                independent_cli_ns=sum(e['elapsed_ns'] for e in inherited_events+events if e['script'].startswith('verify')),
+                failed_v1_process_high_water='Unavailable; no retrospective measurement invented',
                 archive_preflight_ns=read(PREFLIGHT)['elapsed_ns'], backend_fill='Unavailable; no sparse backend invoked',
                 sparse_lu_or_eta_work='None invoked; not an equivalent lifecycle study',
                 internal_phase_wall_times='Unavailable; predecessor cumulative phase steps retained',
@@ -322,8 +376,8 @@ def run():
     except Exception as error:
         append(dict(type='failed', reason=str(error), elapsed_ns=time.monotonic_ns()-start,
             launches=len(launches), terminal_invocations=len(events),
-            mathematical_reserved_steps=sum(e['allowance'] for e in launches if not e['script'].startswith('verify')),
-            independent_reserved_steps=sum(e['allowance'] for e in launches if e['script'].startswith('verify')),
+            mathematical_reserved_steps=sum(e['allowance'] for e in inherited_events+launches if not e['script'].startswith('verify')),
+            independent_reserved_steps=sum(e['allowance'] for e in inherited_events+launches if e['script'].startswith('verify')),
             incomplete_actual_work='Unavailable; full invocation allowance retained, no retry'))
         raise
 
@@ -338,6 +392,8 @@ def verify_capture():
     need(journal[0] == dict(type='start', freeze_sha256=sha(FREEZE)) and
          journal[-1] == dict(type='complete', capture_sha256=sha(CAPTURE)), 'journal endpoints')
     events = capture['events']
+    prior = prior_attempt()
+    need(capture['inherited_events']==prior['events'], 'prior invocation evidence')
     need([e for e in journal if e['type']=='launch'] == [dict(type='launch', **{k:e[k] for k in
          ('script','input','allowance','reject','index')}) for e in events], 'prelaunch reservations')
     need([e for e in journal if e['type']=='invocation'] == [dict(type='invocation', **e) for e in events], 'invocation journal')
@@ -347,11 +403,11 @@ def verify_capture():
         expected_calls.append(dict(script=script, input=value, allowance=allowance, output=output, reject=reject))
     fixtures = cases()
     need(len(fixtures) == len(capture['records']), 'cohort length')
-    for fixture, row in zip(fixtures, capture['records']):
+    for fixture, row, previous in zip(fixtures, capture['records'],prior['records']):
         need(all(row[k] == v for k,v in fixture.items()), 'cohort/reference binding')
         check_reference(row)
+        need(row['inherited_record_sha256']==digest(previous) and row['result']==previous['result'], 'unchanged construction result')
         need(verify(dict(input=row['input'], result=row['result'])) == row['verification'], 'independent evaluation replay')
-        association('evaluate_construction.py', row['input'], row['steps'], row['result'])
         association('verify_construction_evaluation.py', dict(input=row['input'], result=row['result']), 1_000_000, row['verification'])
     need(len(capture['correction']) == len(CORRECTED), 'correction count')
     for fixture, row in zip(setup['affected_correction'], capture['correction']):
@@ -388,14 +444,19 @@ def verify_capture():
         need(type(event['returncode']) is int and (event['returncode']!=0)==expected['reject'], 'invocation outcome')
         if not expected['reject']:
             need(json.loads(event['stdout']) == expected['output'], 'stdout association')
-    totals = summary(capture['records'], capture['correction'], probes, events)
+    partial = prior['events'][-1]
+    need(json.loads(partial['stdout'])==capture['correction'][0]['result'] and
+         all(partial['input'][k]==capture['correction'][0]['input'][k] for k in ('model','packet')), 'unchanged partial correction math')
+    totals = summary(capture['records'], capture['correction'], probes, events,prior['events'])
     need(totals == capture['summary'], 'summary conservation')
     need(totals['cases']<=RUN_LIMITS['cases'] and totals['constructor_attempts']<=RUN_LIMITS['constructor_attempts'] and
          totals['core_steps']+totals['correction_steps']<=RUN_LIMITS['mathematical_steps'] and
          totals['independent_calls']<=RUN_LIMITS['independent_calls'] and totals['control_steps']<=RUN_LIMITS['control_steps'] and
          totals['independent_reserved_steps']<=RUN_LIMITS['independent_reserved_steps'], 'shared limits')
     for key, prefix in [('evaluation_cli_ns','evaluate_construction'),('correction_cli_ns','certified_gap'),('independent_cli_ns','verify')]:
-        need(capture['costs'][key]==sum(e['elapsed_ns'] for e in events if e['script'].startswith(prefix)), 'time conservation')
+        need(capture['costs'][key]==sum(e['elapsed_ns'] for e in prior['events']+events if e['script'].startswith(prefix)), 'time conservation')
+    need(capture['enclosing_ns']==capture['inherited_failed_enclosing_ns']+capture['new_enclosing_ns'] and
+         capture['inherited_failed_enclosing_ns']==prior['failed']['elapsed_ns'], 'combined elapsed conservation')
     need(capture['enclosing_ns']<=RUN_LIMITS['seconds']*10**9 and
          max(capture['worker_peak_rss_bytes'],capture['child_peak_rss_bytes'])<=RUN_LIMITS['observed_rss_bytes'], 'time/RSS limits')
     return totals

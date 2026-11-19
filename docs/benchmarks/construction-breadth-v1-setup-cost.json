@@ -1,0 +1,23 @@
+[
+  {
+    "action": "preflight",
+    "elapsed_ns": 743165250,
+    "returncode": 0,
+    "stderr": "",
+    "stdout": "{\"elapsed_ns\": 697933875, \"historical_files\": 265, \"reference_files\": 4, \"state\": \"Complete\", \"worker_peak_rss_bytes\": 358187008}\n"
+  },
+  {
+    "action": "freeze",
+    "elapsed_ns": 1235191208,
+    "returncode": 0,
+    "stderr": "",
+    "stdout": "{\"freeze_sha256\": \"f4fc97bf7e0696ec2e086b8bedb164d1d8d213ecd11fd636b42949fb587f5b90\"}\n"
+  },
+  {
+    "action": "run",
+    "elapsed_ns": 6079985750,
+    "returncode": 1,
+    "stderr": "Traceback (most recent call last):\n  File \"/Users/eugenetalygin/repo-self/skm-solver/scripts/run_construction_evaluation.py\", line 422, in <module>\n    main()\n    ~~~~^^\n  File \"/Users/eugenetalygin/repo-self/skm-solver/scripts/run_construction_evaluation.py\", line 415, in main\n    value = run()\n  File \"/Users/eugenetalygin/repo-self/skm-solver/scripts/run_construction_evaluation.py\", line 292, in run\n    checked = call('verify_certified_gap.py', dict(**fixture['input'], result=result), 1_000_000)\n                                              ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: dict() got multiple values for keyword argument 'result'\n",
+    "stdout": ""
+  }
+]
