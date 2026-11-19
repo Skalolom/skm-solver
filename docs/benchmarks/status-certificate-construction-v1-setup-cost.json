@@ -1,0 +1,23 @@
+[
+  {
+    "action": "freeze",
+    "elapsed_ns": 987514375,
+    "returncode": 0,
+    "stderr": "",
+    "stdout": "77bdac1fa4069e85ac4a3f0d23b216a35fe947162880011a7cc93fae576bb701\n"
+  },
+  {
+    "action": "run",
+    "elapsed_ns": 4107116083,
+    "returncode": 0,
+    "stderr": "",
+    "stdout": "{\"adoption\": false, \"basis_attempts\": 4004, \"cases\": 33, \"cli_calls\": 87, \"construction_steps\": 11098248, \"control_reserved_steps\": 2112, \"corruptions_rejected\": 21, \"final_checks\": 21, \"independent_reserved_steps\": 54000000, \"original_declines_resolved\": [], \"planning\": false, \"singular_attempts\": 3728, \"statuses\": {\"Inconclusive\": 5, \"Infeasible\": 12, \"Invalid\": 4, \"ResourceLimit\": 3, \"Unbounded\": 9}, \"supported_basis_answers\": 0}\n"
+  },
+  {
+    "action": "verify",
+    "elapsed_ns": 1002274750,
+    "returncode": 0,
+    "stderr": "",
+    "stdout": "{\"adoption\": false, \"basis_attempts\": 4004, \"cases\": 33, \"cli_calls\": 87, \"construction_steps\": 11098248, \"control_reserved_steps\": 2112, \"corruptions_rejected\": 21, \"final_checks\": 21, \"independent_reserved_steps\": 54000000, \"original_declines_resolved\": [], \"planning\": false, \"singular_attempts\": 3728, \"statuses\": {\"Inconclusive\": 5, \"Infeasible\": 12, \"Invalid\": 4, \"ResourceLimit\": 3, \"Unbounded\": 9}, \"supported_basis_answers\": 0}\n"
+  }
+]
