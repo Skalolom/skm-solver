@@ -33,7 +33,8 @@ Failing, singular, discarded and classification-fallback work remains charged.
 Input <=1 MiB; at most three attempts; final result <=4 MiB. Exact arithmetic
 and candidate/fill storage retain each predecessor's limits. Attempts run
 sequentially, so live rational payload is bounded by the maximum of the
-predecessor reservations, not their sum. Retained input/results additionally
+admitted predecessor reservations, not their sum. Report oversized refused
+reservations separately from within-limit reservations. Retained input/results additionally
 have bounded serialized envelopes; Python heap/process memory is measured
 separately and no hard heap bound is claimed. Zero/tiny allowances can return
 an explicitly unbound ResourceLimit diagnostic with no model authority.
@@ -66,8 +67,10 @@ plans and new signed paths/bands, nonnormal, indefinite/saddle, orthogonal/
 rotation, graded, independently ordered and fill-producing families. All new
 family optimality LPs have genuine two-sided inequality rows and nonzero
 objectives; a directly worked feasible point and original-row lower bound
-justify their optima offline. Related contradictions and extra-free-coordinate
-rays have independent existence arguments. These offline references are never
+justify their optima offline. Fixed-zero contradictions and rays using an extra
+free column equal to minus original column0 have independent existence arguments.
+Report the fixed-zero simplification separately from general Farkas breadth.
+These offline references are never
 operational constructor inputs. Report zero/equality-only/trivial packets
 separately from meaningful inequality/variable-bound construction. Include
 free/fixed/one-sided variables, positive Gap, degeneracy, nondyadic/subnormal,

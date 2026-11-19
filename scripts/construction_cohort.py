@@ -108,8 +108,11 @@ def cases():
         value = copy.deepcopy(model)
         value['c'] = [h(0)]*len(matrix)+[h(-1)]
         value['bounds'].append([None, None])
+        for row, original in zip(value['rows'], matrix):
+            if original[0]:
+                row['a'].append([len(matrix), h(-original[0])])
         add(family+'-ray', dict(model=value, requests=[request('Unbounded')]),
-            dict(status='Unbounded'), 'Start(ones,0) satisfies original rows. Ray(zeros,1) preserves every row and improves objective by-1; the extra coordinate is free.', family=family)
+            dict(status='Unbounded'), 'New column is minus original column0. Start(ones,0) satisfies rows. Ray(e0,1) cancels both columns exactly and improves objective by-1; all coordinates are free.', family=family)
     for n in (13, 65):
         matrix = [[2 if i == j else -1 if abs(i-j) == 1 else 0 for j in range(n)] for i in range(n)]
         model = model_for(matrix)

@@ -187,10 +187,29 @@ def corruptions(records):
 def summary(records, correction, probes, events):
     attempts = [a for r in records for a in r['result']['attempts']]
     ledgers = [a['result']['ledger'] for a in attempts]
+    def shape(row):
+        model = row['input']['model']
+        number = lambda text: None if text is None else Q(float.fromhex(text))
+        if row['result']['status']=='Infeasible' and all(number(lo)==number(hi)==0 for lo,hi in model['bounds']):
+            return 'fixed-zero-contradiction'
+        if not model['rows']:
+            return 'variable-bounds-only'
+        if all(number(r['lower']) is not None and number(r['lower'])==number(r['upper']) for r in model['rows']):
+            return 'equality-only-rows'
+        return 'inequality-rows'
+    certified = [r for r in records if r['result']['status'] in ('Optimal','Gap','Infeasible','Unbounded')]
     return dict(cases=len(records), statuses=dict(collections.Counter(r['result']['status'] for r in records)),
+        certified_shapes=dict(collections.Counter(shape(r) for r in certified)),
+        certified_farkas_shapes=dict(collections.Counter(shape(r) for r in certified if r['result']['status']=='Infeasible')),
+        source_confidences=dict(collections.Counter(r['result']['source_confidence'] for r in certified)),
+        max_certified_dimension=max(len(r['input']['model']['c']) for r in certified),
         family_statuses={family: dict(collections.Counter(r['result']['status'] for r in records if r['family'] == family))
                          for family in sorted({r['family'] for r in records})},
         constructor_attempts=len(attempts), core_steps=sum(r['result']['ledger']['steps'] for r in records),
+        target_attempts=dict(collections.Counter(a['target'] for a in attempts)),
+        wrapper_encoding_steps=sum(r['result']['ledger']['encoding_reserved_steps'] for r in records),
+        delegated_steps=sum(l['steps'] for l in ledgers),
+        delegated_control_steps=sum(a['control_steps'] for a in attempts),
         control_steps=sum(r['result']['ledger']['control_reserved_steps'] for r in records),
         correction_steps=sum(r['result']['ledger']['steps'] for r in correction),
         independent_reserved_steps=sum(e['allowance'] for e in events if e['script'].startswith('verify')),
@@ -201,7 +220,11 @@ def summary(records, correction, probes, events):
         exact_basis_attempts=sum(l.get('basis_attempts', 0) for l in ledgers),
         singular_attempts=sum(l.get('singular_attempts', 0) for l in ledgers),
         peak_bits=max(l.get('peak_bits', 0) for l in ledgers),
-        peak_logical_payload_bytes=max(l.get('logical_payload_bytes', 0) for l in ledgers),
+        peak_requested_logical_payload_bytes=max(l.get('logical_payload_bytes', 0) for l in ledgers),
+        peak_within_limit_logical_reservation_bytes=max(l.get('logical_payload_bytes', 0) for l in ledgers
+            if l.get('logical_payload_bytes', 0) <= 32*1024**2),
+        refused_payload_reservations=sum(l.get('logical_payload_bytes', 0)>32*1024**2 for l in ledgers),
+        peak_dense_workspace_slots=max(l.get('dense_workspace_slots', 0) for l in ledgers),
         corruption_rejections=len(probes), correction_records=len(correction), nonzero_optimal=sum(
             r['result']['status'] == 'Optimal' and Q(r['result']['lower']) != 0 for r in records),
         positive_gap=sum(r['result']['status'] == 'Gap' and Q(r['result']['gap']) > 0 for r in records),
