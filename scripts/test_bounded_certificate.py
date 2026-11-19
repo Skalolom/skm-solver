@@ -159,6 +159,19 @@ class BoundedCertificateTests(unittest.TestCase):
         self.assertEqual(construct(value, steps=result['ledger']['steps']-1)['status'], 'ResourceLimit')
         verify(dict(**value, result=result))
 
+    def test_box_storage_shares_constructor_payload_cap(self):
+        value = example()
+        n, rows = 12, 24
+        value['model'].update(c=[h(0)]*n, offset=h(0), bounds=[[h(0), h(0)]]*n,
+            rows=[dict(a=[], lower=None, upper=None) for _ in range(rows)])
+        value['request'].update(confidence='Box', box=dict(c=[h(0)]*n, offset=[h(0)],
+            row_lower=[h(0)]*rows, row_upper=[h(0)]*rows, lower=[h(0)]*n, upper=[h(0)]*n,
+            coefficients=[[i, j, h(0)] for i in range(rows) for j in range(n)]))
+        result = construct(value)
+        self.assertEqual(result['status'], 'ResourceLimit')
+        self.assertIn('logical payload', result['reason'])
+        self.assertIsNone(result['gap'])
+
 
 if __name__ == '__main__':
     unittest.main()

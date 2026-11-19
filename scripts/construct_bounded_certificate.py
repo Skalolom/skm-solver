@@ -20,6 +20,7 @@ class Budget(gap.Ledger):
     def __init__(self, steps):
         super().__init__(steps)
         self.combinations = self.reconstructions = self.numeric_solves = 0
+        self.workspace_slots = 0
         self.phases = {}
 
     def phase(self, name):
@@ -30,7 +31,7 @@ class Budget(gap.Ledger):
                     scalar_slots=self.scalar_slots, logical_payload_bytes=self.scalar_slots*4112,
                     combinations=self.combinations, reconstructions=self.reconstructions,
                     numerical_solves=self.numeric_solves, phase_end_steps=self.phases.copy(),
-                    dense_workspace_slots=2*LIMITS['n']*(LIMITS['n']+1),
+                    dense_workspace_slots=self.workspace_slots,
                     backend_fill='Unavailable', hard_memory='Unavailable')
 
 
@@ -84,7 +85,9 @@ def prepare(value, work):
     gap.require(len(m['bounds']) == n, 'bound dimensions')
     # Reserve all candidate sets, expanded dense sides, two exact workspaces,
     # and the old checker's independent live storage before allocation.
-    reservation = 16*(n+len(m['rows'])+z+1)+64*(n+1)+256*(n+1)+2*n*(n+1)
+    box_entries = len(request['box']['coefficients']) if request['confidence'] == 'Box' else 0
+    work.workspace_slots = 2*n*(n+1)
+    reservation = 16*(n+len(m['rows'])+z+box_entries+1)+64*(n+1)+256*(3*n+1)+work.workspace_slots
     work.scalar_slots = reservation
     if work.scalar_slots*4112 > LIMITS['payload_bytes']:
         raise gap.Limit('construction logical payload')

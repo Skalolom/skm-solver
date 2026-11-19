@@ -53,11 +53,11 @@ covers input/hash reservations, expansion, numerical search, exact work,
 serialization and ticket-67 final checking. Failed/singular/discarded candidates
 share it; no fallback/retry replenishes it. Exact values use <=16,384-bit
 numerators/denominators; pre-reduction arithmetic temporaries <=32,770 bits.
-Two dense n*(n+1) workspaces plus sides/vectors are conservatively reserved
+Two dense n*(n+1) workspaces plus sides/vectors, Box coefficients are conservatively reserved
 at 4,112 bytes/scalar, capped at 32 MiB. Dense reconstruction fill is reported
 as a reservation; no sparse-backend fill is measured. Logical payload is not
 Python heap/process RSS or serialized/compressed size. Finite candidate storage
-is 256*(n+1) scalar slots. Process high-water RSS is measured by the runner;
+is 256*(3*n+1) scalar slots for active indices and both numerical vectors. Process high-water RSS is measured by the runner;
 hard instantaneous/process-tree memory and backend fill remain Unavailable.
 
 The frozen demonstration permits <=64 construction calls, <=128M combined

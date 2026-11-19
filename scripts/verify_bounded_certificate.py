@@ -65,7 +65,8 @@ def main():
     parser.add_argument('path', type=pathlib.Path)
     parser.add_argument('--steps', type=int, default=2_000_000)
     args = parser.parse_args()
-    raw = args.path.read_bytes()
+    with args.path.open('rb') as stream:
+        raw = stream.read(2*1024**2+1)
     need(len(raw) <= 2*1024**2, 'input bytes')
     def unique(pairs):
         value = {}

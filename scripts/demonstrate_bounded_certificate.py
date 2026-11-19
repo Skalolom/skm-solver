@@ -115,6 +115,14 @@ def cases():
     value = copy.deepcopy(base)
     value['request']['confidence'] = 'Box'
     add('missing-box', value, 'Invalid', reference='Malformed declaration refuses.')
+    value = copy.deepcopy(base)
+    value['model'].update(c=[h(0)]*12, offset=h(0), bounds=[[h(0), h(0)]]*12,
+        rows=[dict(a=[], lower=None, upper=None) for _ in range(24)])
+    value['request'].update(confidence='Box', box=dict(c=[h(0)]*12, offset=[h(0)],
+        row_lower=[h(0)]*24, row_upper=[h(0)]*24, lower=[h(0)]*12, upper=[h(0)]*12,
+        coefficients=[[i, j, h(0)] for i in range(24) for j in range(12)]))
+    add('composed-box-payload-refusal', value, 'ResourceLimit',
+        reference='Zero optimum exists; Box-inclusive composed reservation exceeds 32 MiB. This is storage availability loss, not a false LP claim.')
     add('shared-work-refusal', base, 'ResourceLimit', reference='1000 shared steps cannot finish preparation; no retry.', steps=1000)
     value = copy.deepcopy(base)
     value['model'].update(c=[h(1)]*8, offset=h(0), rows=[], bounds=[[h(0), h(1)]]*8)
