@@ -1,0 +1,30 @@
+[
+  {
+    "action": "preflight",
+    "elapsed_ns": 880433625,
+    "returncode": 0,
+    "stdout": "{\"elapsed_ns\": 827634542, \"historical_files\": 270, \"reference_files\": 4, \"state\": \"Complete\", \"worker_peak_rss_bytes\": 363249664}\n",
+    "stderr": ""
+  },
+  {
+    "action": "freeze",
+    "elapsed_ns": 1391419792,
+    "returncode": 0,
+    "stdout": "{\"freeze_sha256\": \"473eaeb098e882b9e47d010b6999cd0801d5f20c74368df3c43fc101c0786541\"}\n",
+    "stderr": ""
+  },
+  {
+    "action": "run",
+    "elapsed_ns": 4886606791,
+    "returncode": 0,
+    "stdout": "{\"adoption\": false, \"cases\": 61, \"certified_farkas_shapes\": {\"equality-only-rows\": 1, \"fixed-zero-contradiction\": 7, \"inequality-rows\": 4}, \"certified_shapes\": {\"equality-only-rows\": 1, \"fixed-zero-contradiction\": 7, \"inequality-rows\": 34, \"variable-bounds-only\": 2}, \"constructor_attempts\": 69, \"control_steps\": 3904, \"core_steps\": 34398974, \"correction_records\": 4, \"correction_steps\": 425, \"corruption_rejections\": 25, \"delegated_control_steps\": 2240, \"delegated_steps\": 14408254, \"exact_basis_attempts\": 10093, \"family_statuses\": {\"beyond-domain\": {\"ResourceLimit\": 2}, \"control\": {\"Gap\": 2, \"Inconclusive\": 5, \"Infeasible\": 5, \"Invalid\": 1, \"Optimal\": 4, \"ResourceLimit\": 2, \"Unbounded\": 4}, \"fill-arrow\": {\"Inconclusive\": 2, \"Optimal\": 2}, \"graded\": {\"Inconclusive\": 2, \"Infeasible\": 1, \"Unbounded\": 1}, \"indefinite\": {\"Infeasible\": 1, \"Optimal\": 2, \"Unbounded\": 1}, \"nonnormal\": {\"Infeasible\": 1, \"Optimal\": 2, \"Unbounded\": 1}, \"orthogonal\": {\"Inconclusive\": 2, \"Optimal\": 2}, \"rotation\": {\"Infeasible\": 1, \"Optimal\": 2, \"Unbounded\": 1}, \"saddle\": {\"Infeasible\": 1, \"Optimal\": 2, \"Unbounded\": 1}, \"signed-band\": {\"Inconclusive\": 1, \"Infeasible\": 1, \"Optimal\": 2}, \"signed-path\": {\"Infeasible\": 1, \"Optimal\": 2, \"Unbounded\": 1}}, \"independent_calls\": 155, \"independent_reserved_steps\": 155000000, \"inherited_public_calls\": 123, \"max_certified_dimension\": 5, \"new_public_calls\": 98, \"nonzero_optimal\": 20, \"numerical_combinations\": 1007, \"numerical_solves\": 1214, \"original_declines_resolved\": [], \"peak_bits\": 1076, \"peak_dense_workspace_slots\": 4071, \"peak_requested_logical_payload_bytes\": 44080640, \"peak_within_limit_logical_reservation_bytes\": 20247488, \"planning\": false, \"positive_gap\": 2, \"public_calls\": 221, \"reconstructions\": 24, \"refused_payload_reservations\": 1, \"repeated_constructor_attempts\": 0, \"singular_attempts\": 7776, \"source_confidences\": {\"FixedConditional\": 1, \"Unavailable\": 41, \"Unsupported\": 2}, \"statuses\": {\"Gap\": 2, \"Inconclusive\": 12, \"Infeasible\": 12, \"Invalid\": 1, \"Optimal\": 20, \"ResourceLimit\": 4, \"Unbounded\": 10}, \"supported_basis_answers\": 0, \"target_attempts\": {\"68\": 34, \"69\": 35}, \"wrapper_encoding_steps\": 19988480}\n",
+    "stderr": ""
+  },
+  {
+    "action": "verify",
+    "elapsed_ns": 1092648958,
+    "returncode": 0,
+    "stdout": "{\"adoption\": false, \"cases\": 61, \"certified_farkas_shapes\": {\"equality-only-rows\": 1, \"fixed-zero-contradiction\": 7, \"inequality-rows\": 4}, \"certified_shapes\": {\"equality-only-rows\": 1, \"fixed-zero-contradiction\": 7, \"inequality-rows\": 34, \"variable-bounds-only\": 2}, \"constructor_attempts\": 69, \"control_steps\": 3904, \"core_steps\": 34398974, \"correction_records\": 4, \"correction_steps\": 425, \"corruption_rejections\": 25, \"delegated_control_steps\": 2240, \"delegated_steps\": 14408254, \"exact_basis_attempts\": 10093, \"family_statuses\": {\"beyond-domain\": {\"ResourceLimit\": 2}, \"control\": {\"Gap\": 2, \"Inconclusive\": 5, \"Infeasible\": 5, \"Invalid\": 1, \"Optimal\": 4, \"ResourceLimit\": 2, \"Unbounded\": 4}, \"fill-arrow\": {\"Inconclusive\": 2, \"Optimal\": 2}, \"graded\": {\"Inconclusive\": 2, \"Infeasible\": 1, \"Unbounded\": 1}, \"indefinite\": {\"Infeasible\": 1, \"Optimal\": 2, \"Unbounded\": 1}, \"nonnormal\": {\"Infeasible\": 1, \"Optimal\": 2, \"Unbounded\": 1}, \"orthogonal\": {\"Inconclusive\": 2, \"Optimal\": 2}, \"rotation\": {\"Infeasible\": 1, \"Optimal\": 2, \"Unbounded\": 1}, \"saddle\": {\"Infeasible\": 1, \"Optimal\": 2, \"Unbounded\": 1}, \"signed-band\": {\"Inconclusive\": 1, \"Infeasible\": 1, \"Optimal\": 2}, \"signed-path\": {\"Infeasible\": 1, \"Optimal\": 2, \"Unbounded\": 1}}, \"independent_calls\": 155, \"independent_reserved_steps\": 155000000, \"inherited_public_calls\": 123, \"max_certified_dimension\": 5, \"new_public_calls\": 98, \"nonzero_optimal\": 20, \"numerical_combinations\": 1007, \"numerical_solves\": 1214, \"original_declines_resolved\": [], \"peak_bits\": 1076, \"peak_dense_workspace_slots\": 4071, \"peak_requested_logical_payload_bytes\": 44080640, \"peak_within_limit_logical_reservation_bytes\": 20247488, \"planning\": false, \"positive_gap\": 2, \"public_calls\": 221, \"reconstructions\": 24, \"refused_payload_reservations\": 1, \"repeated_constructor_attempts\": 0, \"singular_attempts\": 7776, \"source_confidences\": {\"FixedConditional\": 1, \"Unavailable\": 41, \"Unsupported\": 2}, \"statuses\": {\"Gap\": 2, \"Inconclusive\": 12, \"Infeasible\": 12, \"Invalid\": 1, \"Optimal\": 20, \"ResourceLimit\": 4, \"Unbounded\": 10}, \"supported_basis_answers\": 0, \"target_attempts\": {\"68\": 34, \"69\": 35}, \"wrapper_encoding_steps\": 19988480}\n",
+    "stderr": ""
+  }
+]

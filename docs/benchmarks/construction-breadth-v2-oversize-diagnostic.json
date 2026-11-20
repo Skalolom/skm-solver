@@ -1,0 +1,25 @@
+{
+  "input_path": "docs/benchmarks/construction-breadth-v2-oversize-input.json",
+  "input_sha256": "370cc8390d4f0828a224663641662c7e229c4319f131435846dd15f61ebc48e2",
+  "raw_input_bytes": 360222,
+  "normalized_input_bytes": 1080242,
+  "events": [
+    {
+      "script": "evaluate_construction.py",
+      "allowance": 2000000,
+      "elapsed_ns": 32618709,
+      "returncode": 0,
+      "stdout": "{\"attempts\": [], \"elapsed_ns\": 454250, \"gap\": null, \"ledger\": {\"control_reserved_steps\": 64, \"encoding_reserved_steps\": 327680, \"limit\": 2000000, \"steps\": 327680}, \"lower\": null, \"reason\": \"evaluation input bytes\", \"scope\": \"LP\", \"source_confidence\": \"Unavailable\", \"status\": \"ResourceLimit\", \"upper\": null, \"version\": \"construction-evaluation-v1\"}\n",
+      "stderr": ""
+    },
+    {
+      "script": "verify_construction_evaluation.py",
+      "allowance": 1000000,
+      "elapsed_ns": 36942959,
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"/Users/eugenetalygin/repo-self/skm-solver/scripts/verify_construction_evaluation.py\", line 101, in <module>\n    main()\n    ~~~~^^\n  File \"/Users/eugenetalygin/repo-self/skm-solver/scripts/verify_construction_evaluation.py\", line 97, in main\n    print(json.dumps(verify(json.loads(raw, object_pairs_hook=unique), steps=args.steps), sort_keys=True))\n                     ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/eugenetalygin/repo-self/skm-solver/scripts/verify_construction_evaluation.py\", line 24, in verify\n    need(result['status'] == 'ResourceLimit' and not attempts and ledger['steps'] == 0 and\n    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n         ledger['limit'] < 327680 and ledger['encoding_reserved_steps'] == 0, 'unbound refusal')\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/eugenetalygin/repo-self/skm-solver/scripts/verify_certified_gap.py\", line 25, in need\n    raise ValueError(reason)\nValueError: unbound refusal\n"
+    }
+  ],
+  "scope": "Post-capture out-of-domain encoding diagnostic; no construction or model authority; separate validation costs"
+}
