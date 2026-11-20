@@ -1,0 +1,52 @@
+{
+  "approval_quote": "i approve these steps, but i should have an opportunity to pause the investigation",
+  "approval_source": "Explicit maintainer message in this conversation, 2026-11-20",
+  "approved_authority_sha256": {
+    "docs/benchmarks/first-lp-release-contract-v1.json": "883c5806eae06323cc7bf60cf5758ddb6d57f96f386fa2127c1f883608c6bf3d",
+    "docs/first-lp-release-contract-reconciliation.md": "738f6e9da27a3974c1550b10c5c2d2d0e9f9053f04c29a08fb16c582433347e1"
+  },
+  "approved_scope": {
+    "actions": 26,
+    "candidate_checker_invocations": 512,
+    "combined_logical_steps": 1024000000,
+    "failures": 4,
+    "fresh_external_reference_solve_allowance": 0,
+    "identity": "qualified-original-lp-eval-v1",
+    "logical_payload_bytes": 268435456,
+    "logical_steps_per_invocation": 2000000,
+    "new_acquisition_allowance": 0,
+    "new_encoded_bytes": 134217728,
+    "new_installation_allowance": 0,
+    "sampled_worker_rss_stop_bytes": 1073741824,
+    "units": 100,
+    "wall_seconds": 7200
+  },
+  "architectural_revision_adopted": false,
+  "candidate": "qualified-original-lp-v1",
+  "disposition": "approved-for-evaluation",
+  "execution_state": "not-started",
+  "investigation_ledger_initialized": false,
+  "lp_engine_planning": "blocked",
+  "new_numerical_evidence": false,
+  "numerical_scope_changed": false,
+  "pause_condition": {
+    "automatic_resume": false,
+    "budget_refunds": false,
+    "closed_expired_or_stopped_attempt_reopening": false,
+    "deadline_clocks_continue": true,
+    "interrupt_active_workers_and_original_process_groups": true,
+    "operator_hold_on_explicit_request": true,
+    "pre_evidence_obligation": "Ticket 84 must arrange controlled interruptible execution, freeze this receipt and handoff, and use tickets 76/79 admission and cancellation controls before evidence.",
+    "preserve_partial_captures_and_all_charges": true,
+    "progress_interval_seconds_max": 60,
+    "require_explicit_resume": true,
+    "runtime_pause_controls_implemented_or_tested_here": false,
+    "stop_new_launches_on_receipt": true,
+    "tool_poll_wait_seconds_max": 10
+  },
+  "pause_handoff_sha256": {
+    "docs/first-lp-release-evaluation-approval.md": "0c493d2a0617d507c4102b6291af46e64435de5d264e3563052640d1dd96f48c"
+  },
+  "validation": "Documentation and static identity/link checks only; no numerical evidence or cancellation experiment.",
+  "version": "first-lp-release-evaluation-approval-v1"
+}
