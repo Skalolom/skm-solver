@@ -1,0 +1,148 @@
+{
+  "baseline": "bd3b2a5",
+  "excluded": "All historical candidate/settings/check/solution/basis captures, including post-limit STANDMPS HiGHS; none copied or numerically reevaluated",
+  "historical_charges": "Tickets 74/75 retained unchanged; reuse is a new charged setup action",
+  "inputs": [
+    {
+      "encoded_bytes": 109588,
+      "path": "docs/benchmarks/documented-application-v1/standata.mps",
+      "sha256": "a513e8587cb8d72ac1f6fb07b33642a212f55646fb2c04521cdfd04b959c6fb1"
+    },
+    {
+      "encoded_bytes": 11189,
+      "path": "docs/benchmarks/documented-application-v1/standata.mps.gz",
+      "sha256": "caf4fa7498d9ceb150696039853f87f683540cc0c7ffa5987ea83e5ae6ffeb4a"
+    },
+    {
+      "encoded_bytes": 368138,
+      "path": "docs/benchmarks/documented-application-v1/standata-model.json",
+      "sha256": "cf835661eed7a9b0e586e57cad61ba885bce8fcc82ef3071f57caac1f149e8e9"
+    },
+    {
+      "encoded_bytes": 531,
+      "path": "docs/benchmarks/documented-application-v1/standata-audit.json",
+      "sha256": "118c792e828d3fe8414a0de3a38d49344182523c3acdf640e580b98225ac2229"
+    },
+    {
+      "encoded_bytes": 133521,
+      "path": "docs/benchmarks/documented-application-v1/standmps.mps",
+      "sha256": "93bd6bc6251b7fee0f943e1c69a7b7e836b4b34e4c011c1a871be66a1cb7e00d"
+    },
+    {
+      "encoded_bytes": 13578,
+      "path": "docs/benchmarks/documented-application-v1/standmps.mps.gz",
+      "sha256": "d28409fd495d5cb15f3659f4c1c9a6ea6ff3162f74392271a7c3711f1792bd30"
+    },
+    {
+      "encoded_bytes": 433155,
+      "path": "docs/benchmarks/documented-application-v1/standmps-model.json",
+      "sha256": "7432c43256be25beb2e6f095ccc473118bf9399f88f4bffa1abe4b5222163fa9"
+    },
+    {
+      "encoded_bytes": 531,
+      "path": "docs/benchmarks/documented-application-v1/standmps-audit.json",
+      "sha256": "795e0064a4793581756976c3423559bd0ed0353ebd996f5ca6e9b85b51a9be79"
+    },
+    {
+      "encoded_bytes": 4778,
+      "path": "docs/benchmarks/documented-application-v1/reference-identity.json",
+      "sha256": "88bca90ec54003c2c30aeb14ef6c7f958d982a525ab8f5e6dabe4de11e2abac6"
+    },
+    {
+      "encoded_bytes": 933172,
+      "path": "docs/benchmarks/documented-application-v1/fourer-network-rows-api.pdf",
+      "sha256": "708169e693ecbce88caa087c9ab4db96c47661cd5728be8ce51cd2d7d7fad03c"
+    },
+    {
+      "encoded_bytes": 5473,
+      "path": "docs/benchmarks/documented-application-v1/source-discovery.json",
+      "sha256": "e94d21258e93715f3092f4e82b7257271421fea00c78903e4819d88dcbdeee69"
+    },
+    {
+      "encoded_bytes": 3770,
+      "path": "docs/benchmarks/documented-application-v1/closure.json",
+      "sha256": "87eda98f3ce8d066d8cf49da9b388864605e2a7250a304c122489172d85e9a61"
+    },
+    {
+      "encoded_bytes": 5330,
+      "path": "docs/benchmarks/documented-application-v1/work.jsonl",
+      "sha256": "55c5c307098b98d24290f6ca260e7512b8af3c2f4397103543ae8b9b2849d761"
+    },
+    {
+      "encoded_bytes": 1871,
+      "path": "docs/benchmarks/documented-application-v1/transport.jsonl",
+      "sha256": "9240e15be9fe6acf806aa09b0bb71bc9fa45f6588fea3a05f837700457204b83"
+    },
+    {
+      "encoded_bytes": 31854,
+      "path": "docs/benchmarks/application-evidence-v1/netlib-readme.txt",
+      "sha256": "3e88f372892982e84ab41a65e005ecf1b4fbf19f3e8ada9fcb59a5ae87dd003c"
+    },
+    {
+      "encoded_bytes": 1524,
+      "path": "docs/benchmarks/application-evidence-v1/artifacts.json",
+      "sha256": "9190c22c84e65ee895936960ecb0c138706aa09df2c6948cc8ade040e822ad1b"
+    },
+    {
+      "encoded_bytes": 1435,
+      "path": "docs/benchmarks/application-evidence-v1/setup.jsonl",
+      "sha256": "c2a7972acb5308e66809840aaf2c77fbef51070cfb878f82adc26efaddbefea2"
+    },
+    {
+      "encoded_bytes": 7146,
+      "path": "scripts/documented_application.py",
+      "sha256": "62192991462db725687d3d174ae8f4e0627a030843cc631fdb12f354a9be297c"
+    },
+    {
+      "encoded_bytes": 6290,
+      "path": "scripts/audit_documented_application.py",
+      "sha256": "737d07e6f961d938ab3a8de770452da8e27bba514d72a9060c2aa246809a23f2"
+    },
+    {
+      "encoded_bytes": 6433,
+      "path": "scripts/run_documented_references.py",
+      "sha256": "55f2a6336d2a27d8856bc889e3fdbc8d3c83164b4c26c1de1bff3a0272d679d0"
+    },
+    {
+      "encoded_bytes": 9337,
+      "path": "scripts/run_application_references.py",
+      "sha256": "64b69b2071225575cdfc9a9c4659b13e8c2ef961ec13b9cc162b3fb9e27a8453"
+    },
+    {
+      "encoded_bytes": 1910,
+      "path": "scripts/check_documented_application.py",
+      "sha256": "3a00b8b6c5b83fdaac36024b1ea7ce972edabb894572bce2cd130741c302845f"
+    },
+    {
+      "encoded_bytes": 7674,
+      "path": "scripts/check_application_candidates.py",
+      "sha256": "d734e27e3c036328b5b0ec656ed0d4aa7f995f8d91d48132a24c7d235cc2a2f5"
+    },
+    {
+      "encoded_bytes": 22842,
+      "path": "scripts/investigation_control.py",
+      "sha256": "519bf47528564d79c134d213fa8f250b463ae333680f3802b9201f8d8634eb2b"
+    },
+    {
+      "encoded_bytes": 2023729,
+      "path": "docs/benchmarks/application-evidence-v1/highspy-1.12.0-cp39-cp39-macosx_11_0_arm64.whl",
+      "sha256": "51d186d90db98f3bf43d6279428e897201d91af90a406027ce3b933480075124"
+    },
+    {
+      "encoded_bytes": 8369367,
+      "path": "docs/benchmarks/application-evidence-v1/pyscipopt-6.0.0-cp39-cp39-macosx_14_0_arm64.whl",
+      "sha256": "793bc91312800f1ebe7a76dfc6a81c32d478e83b6f39bcc87a6175072c4db55e"
+    },
+    {
+      "encoded_bytes": 13711512,
+      "path": "docs/benchmarks/application-evidence-v1/numpy-2.0.2-cp39-cp39-macosx_11_0_arm64.whl",
+      "sha256": "423e89b23490805d2a5a96fe40ec507407b8ee786d66f7328be214f9679df6dd"
+    }
+  ],
+  "new_imports": 0,
+  "new_installations": 0,
+  "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "python": "3.14.6 (main, Jun 10 2026, 10:03:53) [Clang 21.0.0 (clang-2100.0.123.102)]",
+  "runtime": "SCIP version 10.0.0 [precision: 8 byte] [memory: block] [mode: optimized] [LP solver: SoPlex 8.0.0] [GitHash: NoGitInfo]\nCopyright (c) 2002-2025 Zuse Institute Berlin (ZIB)\n3.9.6 (default, May 22 2026, 11:13:45) \n[Clang 21.0.0 (clang-2100.1.1.101)]\nmacOS-26.6.2-arm64-arm-64bit\n1.12.0\n6.0.0\n2.0.2\n",
+  "verified": true
+}

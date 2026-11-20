@@ -1,0 +1,2 @@
+{"proved_rows": 358, "added_gub_rows": 108, "changed_common_rows": [{"row": "BP15..T3", "original_sides": ["0x0.0p+0", "0x0.0p+0"], "coefficients": [{"column": 839, "name": "ZP15T306", "standata": "-0x1.0000000000000p+0", "standmps": "0x1.0000000000000p+0"}]}], "complete_formulation_equivalence_established": false}
+{"action": "relationship", "elapsed_ns": 19695333, "observed_process_peak_rss_bytes": 31653888, "executed_source_sha256": "20a7be8abf0db2d003e035713bbf1362df9bc4308f798e4f8b39be1a333c5d3d"}

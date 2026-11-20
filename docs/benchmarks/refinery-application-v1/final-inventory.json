@@ -1,0 +1,340 @@
+{
+  "scope": "Read-only identity verification and final packaging; no mathematical source/candidate reevaluation",
+  "historical_authorities_verified": 868,
+  "publication_artifact_identities_checked": 52,
+  "stale_snapshot_entries": [
+    "docs/benchmarks/refinery-application-v1/investigation/captures/000013.stdout"
+  ],
+  "source_versions_verified": 4,
+  "new_candidate_identity_bindings_verified": 2,
+  "encoded_evidence_bytes_excluding_this_inventory": 2418770,
+  "verification_elapsed_before_serialization_ns": 449922458,
+  "exclusions": "This inventory and evolving validation/review prose; final inventory is packaging metadata after closure, not a new evidence action. Raw admitted publication snapshot is unchanged.",
+  "files": [
+    {
+      "path": "docs/benchmarks/refinery-application-v1/cargo-tests.log",
+      "sha256": "83da0cb9a8478c9984b1fa5916fc2abbf8519d062eacdbf993a044c8dc2dda00",
+      "encoded_bytes": 11359
+    },
+    {
+      "path": "docs/benchmarks/refinery-application-v1/final-ledger.json",
+      "sha256": "b922515bb4fbfebf1be549eff96469896c59f3ab7195879f169df46a9be8db05",
+      "encoded_bytes": 27478
+    },
+    {
+      "path": "docs/benchmarks/refinery-application-v1/investigation/captures/000001.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "encoded_bytes": 0
+    },
+    {
+      "path": "docs/benchmarks/refinery-application-v1/investigation/captures/000001.stdout",
+      "sha256": "1821b886b120865744be6798616c1ffd0eb20bace9bc4f5773efa7ce08736ffe",
+      "encoded_bytes": 482
+    },
+    {
+      "path": "docs/benchmarks/refinery-application-v1/investigation/captures/000002.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "encoded_bytes": 0
+    },
+    {
+      "path": "docs/benchmarks/refinery-application-v1/investigation/captures/000002.stdout",
+      "sha256": "fcd5797706b20020f3c30f76e7eea6d726c787afc0d4b246190b671821ceae2a",
+      "encoded_bytes": 282
+    },
+    {
+      "path": "docs/benchmarks/refinery-application-v1/investigation/captures/000004.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "encoded_bytes": 0
+    },
+    {
+      "path": "docs/benchmarks/refinery-application-v1/investigation/captures/000004.stdout",
+      "sha256": "5c25bc9f223c82d18435758a283ce3e3de29cd6697a3f2ec2ccfe33e588fca27",
+      "encoded_bytes": 511
+    },
+    {
+      "path": "docs/benchmarks/refinery-application-v1/investigation/captures/000005.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "encoded_bytes": 0
+    },
+    {
+      "path": "docs/benchmarks/refinery-application-v1/investigation/captures/000005.stdout",
+      "sha256": "d5476fa0ceca74932df1b776626bd341e09faa925c2271345669fd920ba1b0f3",
+      "encoded_bytes": 511
+    },
+    {
+      "path": "docs/benchmarks/refinery-application-v1/investigation/captures/000008.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "encoded_bytes": 0
+    },
+    {
+      "path": "docs/benchmarks/refinery-application-v1/investigation/captures/000008.stdout",
+      "sha256": "ba81ddb86a46b253509e374db265cb2e930f2225d7f9d4ce7df426f3ae3610be",
+      "encoded_bytes": 507
+    },
+    {
+      "path": "docs/benchmarks/refinery-application-v1/investigation/captures/000009.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "encoded_bytes": 0
+    },
+    {
+      "path": "docs/benchmarks/refinery-application-v1/investigation/captures/000009.stdout",
+      "sha256": "b168b1eabf372bbea0e8079054fce5da751e21d2f6e0270333f6af68a4cb87ee",
+      "encoded_bytes": 989
+    },
+    {
+      "path": "docs/benchmarks/refinery-application-v1/investigation/captures/000010.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "encoded_bytes": 0
+    },
+    {
+      "path": "docs/benchmarks/refinery-application-v1/investigation/captures/000010.stdout",
+      "sha256": "a3b8993008a1a61ece7eb62195d1e37a52b40d0ec9ecf7ff6cd409e92315b945",
+      "encoded_bytes": 2038
+    },
+    {
+      "path": "docs/benchmarks/refinery-application-v1/investigation/captures/000011.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "encoded_bytes": 0
+    },
+    {
+      "path": "docs/benchmarks/refinery-application-v1/investigation/captures/000011.stdout",
+      "sha256": "b3544e218f119190002289e1a8b261ff8b5af70f7fd003163d63bd3233edb188",
+      "encoded_bytes": 1352
+    },
+    {
+      "path": "docs/benchmarks/refinery-application-v1/investigation/captures/000012.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "encoded_bytes": 0
+    },
+    {
+      "path": "docs/benchmarks/refinery-application-v1/investigation/captures/000012.stdout",
+      "sha256": "65d1fec4c6ce6240b92462fd3c5b655fa742eb4f0db0c013cce4ec891bbeebc2",
+      "encoded_bytes": 2024
+    },
+    {
+      "path": "docs/benchmarks/refinery-application-v1/investigation/captures/000013.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "encoded_bytes": 0
+    },
+    {
+      "path": "docs/benchmarks/refinery-application-v1/investigation/captures/000013.stdout",
+      "sha256": "f342e2535b469f5be1e812f48841f2e39af6c96bdaf02ea34192c426fcab78a3",
+      "encoded_bytes": 1822
+    },
+    {
+      "path": "docs/benchmarks/refinery-application-v1/investigation/ledger.sqlite3",
+      "sha256": "26bc8622392ebcb743996e362c4aea1f421f1d60fe34f46d293161f581b3e504",
+      "encoded_bytes": 40960
+    },
+    {
+      "path": "docs/benchmarks/refinery-application-v1/investigation/work/acquisition-1.json",
+      "sha256": "17867325b785ba980a079a3344737fecd257960e57be3c67c0239a2b81a64e1b",
+      "encoded_bytes": 234
+    },
+    {
+      "path": "docs/benchmarks/refinery-application-v1/investigation/work/acquisition-2.json",
+      "sha256": "300f7d743cb1abb40050fb181db8a37e0a387837f7c31f2da00b88b7bd13fe58",
+      "encoded_bytes": 275
+    },
+    {
+      "path": "docs/benchmarks/refinery-application-v1/investigation/work/executed-initial.py",
+      "sha256": "1679bb1d5607d113596f54e6fa94df677a39de23298569d388da218d9e86c97a",
+      "encoded_bytes": 9080
+    },
+    {
+      "path": "docs/benchmarks/refinery-application-v1/investigation/work/executed-publication.py",
+      "sha256": "cba244d130d5f5cacb0eba8622134bd0bedffcf63bd5e0bc17dfb78c1e5410a3",
+      "encoded_bytes": 19238
+    },
+    {
+      "path": "docs/benchmarks/refinery-application-v1/investigation/work/executed-relationship.py",
+      "sha256": "20a7be8abf0db2d003e035713bbf1362df9bc4308f798e4f8b39be1a333c5d3d",
+      "encoded_bytes": 13670
+    },
+    {
+      "path": "docs/benchmarks/refinery-application-v1/investigation/work/netlib-readme.txt",
+      "sha256": "3e88f372892982e84ab41a65e005ecf1b4fbf19f3e8ada9fcb59a5ae87dd003c",
+      "encoded_bytes": 31854
+    },
+    {
+      "path": "docs/benchmarks/refinery-application-v1/investigation/work/paper-diagnostic-text.txt",
+      "sha256": "1199f03f57fab66ebec1e35ec6cfb1fdc6c176030896fccf4400c65a9f6c9ccb",
+      "encoded_bytes": 34162
+    },
+    {
+      "path": "docs/benchmarks/refinery-application-v1/investigation/work/paper-streams.txt",
+      "sha256": "bf22e53dbe7dbc25d731abb096419a5d5d03f1de01a6cc507335bc50f2195d28",
+      "encoded_bytes": 310330
+    },
+    {
+      "path": "docs/benchmarks/refinery-application-v1/investigation/work/publication.json",
+      "sha256": "504d127cd0a938ff46f70d87164ff39ff153f839d61f9629827cf2a04d0da5fe",
+      "encoded_bytes": 163111
+    },
+    {
+      "path": "docs/benchmarks/refinery-application-v1/investigation/work/reference-identity.json",
+      "sha256": "88bca90ec54003c2c30aeb14ef6c7f958d982a525ab8f5e6dabe4de11e2abac6",
+      "encoded_bytes": 4778
+    },
+    {
+      "path": "docs/benchmarks/refinery-application-v1/investigation/work/relationship-diagnostic.json",
+      "sha256": "e70ed5a1ccf764540508293a8e1f88f409d6f7140439377984f38e80a5536be0",
+      "encoded_bytes": 70454
+    },
+    {
+      "path": "docs/benchmarks/refinery-application-v1/investigation/work/relationship.json",
+      "sha256": "90882594ba30ce0b8e1c60af8cacce4aba734842a031ac7a42aa31ab1ce2ea24",
+      "encoded_bytes": 97159
+    },
+    {
+      "path": "docs/benchmarks/refinery-application-v1/investigation/work/reuse.json",
+      "sha256": "6ee0010ee3aaf38a4ad4bd8e56269293909df610c412ec93f75ef5e55b0270e4",
+      "encoded_bytes": 6214
+    },
+    {
+      "path": "docs/benchmarks/refinery-application-v1/investigation/work/row-mapping.json",
+      "sha256": "44ba16648207158de6b485ad0fbf5f0e26dd25192ca4c779722fa08f5c1d404b",
+      "encoded_bytes": 21841
+    },
+    {
+      "path": "docs/benchmarks/refinery-application-v1/investigation/work/source-assessment.json",
+      "sha256": "76ce113cdecc503867fb9709b42ea7a5d3356b2a2641fdad8d976da7d897a223",
+      "encoded_bytes": 2300
+    },
+    {
+      "path": "docs/benchmarks/refinery-application-v1/investigation/work/standata-audit.json",
+      "sha256": "8f3a2516f4402986f032dea5c961e805adf942406db6f261573c369f88568cae",
+      "encoded_bytes": 531
+    },
+    {
+      "path": "docs/benchmarks/refinery-application-v1/investigation/work/standata-model.json",
+      "sha256": "cf835661eed7a9b0e586e57cad61ba885bce8fcc82ef3071f57caac1f149e8e9",
+      "encoded_bytes": 368138
+    },
+    {
+      "path": "docs/benchmarks/refinery-application-v1/investigation/work/standata.mps",
+      "sha256": "a513e8587cb8d72ac1f6fb07b33642a212f55646fb2c04521cdfd04b959c6fb1",
+      "encoded_bytes": 109588
+    },
+    {
+      "path": "docs/benchmarks/refinery-application-v1/investigation/work/standata.mps.gz",
+      "sha256": "caf4fa7498d9ceb150696039853f87f683540cc0c7ffa5987ea83e5ae6ffeb4a",
+      "encoded_bytes": 11189
+    },
+    {
+      "path": "docs/benchmarks/refinery-application-v1/investigation/work/standgub.netlib",
+      "sha256": "24e832a677c47d489cc8ec07fad51ff79cc48331aeea75f7374a9bd66886b528",
+      "encoded_bytes": 27836
+    },
+    {
+      "path": "docs/benchmarks/refinery-application-v1/investigation/work/standmps-audit.json",
+      "sha256": "48e797c46cc6e2c8138028c27bcbde5b048db689949aca71b1b5f9cb2a73b113",
+      "encoded_bytes": 531
+    },
+    {
+      "path": "docs/benchmarks/refinery-application-v1/investigation/work/standmps-highs-candidate.json",
+      "sha256": "82f99dc05247d71d24bfa75c5c7c5215ca01344f153db8d0c85b6aebec65170f",
+      "encoded_bytes": 116591
+    },
+    {
+      "path": "docs/benchmarks/refinery-application-v1/investigation/work/standmps-highs-check.json",
+      "sha256": "cf1192be12b1182d7272427273e472aeb63f636de6e9fdc41521a270cac892de",
+      "encoded_bytes": 2148
+    },
+    {
+      "path": "docs/benchmarks/refinery-application-v1/investigation/work/standmps-highs-settings.json",
+      "sha256": "0159afcfde4ed3fe0570523a5432a0cc13d2bf7a92442fd80cb8d61e0610a380",
+      "encoded_bytes": 2764
+    },
+    {
+      "path": "docs/benchmarks/refinery-application-v1/investigation/work/standmps-highs.bas",
+      "sha256": "1bc8e0a6ef77d5ad445540b1d87dd004d66fcf5db51c6b8a082154bac5fbe29d",
+      "encoded_bytes": 17014
+    },
+    {
+      "path": "docs/benchmarks/refinery-application-v1/investigation/work/standmps-highs.sol",
+      "sha256": "5ecf47bdb68fbacd817a98f3d3824e5ebabc5dd144d2905f8d1927ffc79be802",
+      "encoded_bytes": 54573
+    },
+    {
+      "path": "docs/benchmarks/refinery-application-v1/investigation/work/standmps-model.json",
+      "sha256": "7432c43256be25beb2e6f095ccc473118bf9399f88f4bffa1abe4b5222163fa9",
+      "encoded_bytes": 433155
+    },
+    {
+      "path": "docs/benchmarks/refinery-application-v1/investigation/work/standmps-scip-candidate.json",
+      "sha256": "7eed89865d33a3e9e01c4313bfed79cd44f961cba4763fb5637f41aca6839ad3",
+      "encoded_bytes": 56826
+    },
+    {
+      "path": "docs/benchmarks/refinery-application-v1/investigation/work/standmps-scip-check.json",
+      "sha256": "6928e121c9bab8663483e09ae455aa65ad768bfceb34dc35c7a6f617e1023a07",
+      "encoded_bytes": 2134
+    },
+    {
+      "path": "docs/benchmarks/refinery-application-v1/investigation/work/standmps-scip-settings.json",
+      "sha256": "e46a4d921047bba2118e24e1e9fa76d38044189339ea49c3ce891b559de6ae62",
+      "encoded_bytes": 157953
+    },
+    {
+      "path": "docs/benchmarks/refinery-application-v1/investigation/work/standmps-scip.sol",
+      "sha256": "23be339f3616b3225ff445d1b4816beb8965a2416920109066792e7ae0da4c20",
+      "encoded_bytes": 11709
+    },
+    {
+      "path": "docs/benchmarks/refinery-application-v1/investigation/work/standmps.mps",
+      "sha256": "93bd6bc6251b7fee0f943e1c69a7b7e836b4b34e4c011c1a871be66a1cb7e00d",
+      "encoded_bytes": 133521
+    },
+    {
+      "path": "docs/benchmarks/refinery-application-v1/investigation/work/standmps.mps.gz",
+      "sha256": "d28409fd495d5cb15f3659f4c1c9a6ea6ff3162f74392271a7c3711f1792bd30",
+      "encoded_bytes": 13578
+    },
+    {
+      "path": "docs/benchmarks/refinery-application-v1/investigation/work/web-source-review.json",
+      "sha256": "350680a886e19ca05a3277eb84189a49f2860757a0c318d18fedf2692de0a8b9",
+      "encoded_bytes": 15712
+    },
+    {
+      "path": "docs/benchmarks/refinery-application-v1/plan.json",
+      "sha256": "579c38ad699a20c51d63fafee0052fd9d8da3a0e7ce27c0513619a398cfecab4",
+      "encoded_bytes": 7865
+    },
+    {
+      "path": "docs/benchmarks/refinery-application-v1/python-tests.log",
+      "sha256": "976545e7e5c87ef9a05096c126da696ee5035839d116b0f9b6736f671e2cf920",
+      "encoded_bytes": 399
+    },
+    {
+      "path": "scripts/refinery_application.py",
+      "sha256": "76b2d4efc42f41ed6c03fcc19f20b0494851aeabacf6d912a12e2adea622af39",
+      "encoded_bytes": 20153
+    },
+    {
+      "path": "scripts/audit_refinery_relationship.py",
+      "sha256": "d8e3c47acd80cb24b0b725230080f307d11cbb5413d10f30324ba9a04ee5cf40",
+      "encoded_bytes": 4604
+    },
+    {
+      "path": "scripts/test_refinery_application.py",
+      "sha256": "127decf08b75f176084a3789373d605070ce0d38d774459d0a03e971b4b5e2f0",
+      "encoded_bytes": 3584
+    },
+    {
+      "path": "docs/refinery-application-investigation.md",
+      "sha256": "2d808883365c212d747ddb6ed9d235f9c333a12616b22266e40b86f5370861cb",
+      "encoded_bytes": 15319
+    },
+    {
+      "path": "docs/benchmarks/refinery-application-v1-plan.md",
+      "sha256": "49decb93445df51c4071af6fc5a7dd3d68a45f1e437ffa089cb9a912c2a4a3e7",
+      "encoded_bytes": 6161
+    },
+    {
+      "path": ".scratch/sparse-milp-solver/issues/77-establish-the-complete-refinery-application-example.md",
+      "sha256": "d27651346fe08bc8884f26cdde9bcbc8d4f1a5ed0b1cff89854ae3923f81f855",
+      "encoded_bytes": 7320
+    }
+  ]
+}

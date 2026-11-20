@@ -1,0 +1,271 @@
+{
+  "name": "ticket-77-complete-refinery-application-v1",
+  "limits": {
+    "max_actions": 24,
+    "max_failures": 6,
+    "max_units": 64,
+    "wall_seconds": 3600
+  },
+  "actions": [
+    {
+      "id": "reuse",
+      "stage": "setup",
+      "command": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "/Users/eugenetalygin/repo-self/skm-solver/scripts/refinery_application.py",
+        "reuse",
+        "/Users/eugenetalygin/repo-self/skm-solver/docs/benchmarks/refinery-application-v1/investigation/work"
+      ],
+      "depends_on": [],
+      "checks": [
+        {
+          "source": "stdout",
+          "kind": "nonempty"
+        }
+      ],
+      "units": 4,
+      "timeout_seconds": 60
+    },
+    {
+      "id": "inspect",
+      "stage": "discovery",
+      "command": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "/Users/eugenetalygin/repo-self/skm-solver/scripts/refinery_application.py",
+        "inspect",
+        "/Users/eugenetalygin/repo-self/skm-solver/docs/benchmarks/refinery-application-v1/investigation/work"
+      ],
+      "depends_on": [
+        "reuse"
+      ],
+      "checks": [
+        {
+          "source": "stdout",
+          "kind": "nonempty"
+        }
+      ],
+      "units": 2,
+      "timeout_seconds": 60
+    },
+    {
+      "id": "source-review",
+      "stage": "discovery",
+      "mode": "administrative",
+      "command": null,
+      "checks": [],
+      "depends_on": [
+        "inspect"
+      ],
+      "units": 2,
+      "timeout_seconds": 300
+    },
+    {
+      "id": "source-acquisition",
+      "stage": "acquisition",
+      "mode": "administrative",
+      "command": null,
+      "checks": [],
+      "depends_on": [
+        "reuse"
+      ],
+      "units": 2,
+      "timeout_seconds": 120
+    },
+    {
+      "id": "audit-standata",
+      "stage": "checking",
+      "command": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "/Users/eugenetalygin/repo-self/skm-solver/scripts/audit_documented_application.py",
+        "/Users/eugenetalygin/repo-self/skm-solver/docs/benchmarks/refinery-application-v1/investigation/work/standata.mps",
+        "/Users/eugenetalygin/repo-self/skm-solver/docs/benchmarks/refinery-application-v1/investigation/work/standata-model.json",
+        "/Users/eugenetalygin/repo-self/skm-solver/docs/benchmarks/refinery-application-v1/investigation/work/standata-audit.json"
+      ],
+      "depends_on": [
+        "reuse"
+      ],
+      "checks": [
+        {
+          "source": "standata-audit.json",
+          "kind": "json",
+          "equals": {
+            "audit": "Passed"
+          }
+        }
+      ],
+      "units": 2,
+      "timeout_seconds": 60
+    },
+    {
+      "id": "audit-standmps",
+      "stage": "checking",
+      "command": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "/Users/eugenetalygin/repo-self/skm-solver/scripts/audit_documented_application.py",
+        "/Users/eugenetalygin/repo-self/skm-solver/docs/benchmarks/refinery-application-v1/investigation/work/standmps.mps",
+        "/Users/eugenetalygin/repo-self/skm-solver/docs/benchmarks/refinery-application-v1/investigation/work/standmps-model.json",
+        "/Users/eugenetalygin/repo-self/skm-solver/docs/benchmarks/refinery-application-v1/investigation/work/standmps-audit.json"
+      ],
+      "depends_on": [
+        "reuse"
+      ],
+      "checks": [
+        {
+          "source": "standmps-audit.json",
+          "kind": "json",
+          "equals": {
+            "audit": "Passed"
+          }
+        }
+      ],
+      "units": 2,
+      "timeout_seconds": 60
+    },
+    {
+      "id": "relationship",
+      "stage": "checking",
+      "command": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "/Users/eugenetalygin/repo-self/skm-solver/scripts/refinery_application.py",
+        "relationship",
+        "/Users/eugenetalygin/repo-self/skm-solver/docs/benchmarks/refinery-application-v1/investigation/work"
+      ],
+      "depends_on": [
+        "audit-standata",
+        "audit-standmps",
+        "source-review"
+      ],
+      "checks": [
+        {
+          "source": "stdout",
+          "kind": "nonempty"
+        }
+      ],
+      "units": 4,
+      "timeout_seconds": 60
+    },
+    {
+      "id": "run-highs",
+      "stage": "reference",
+      "command": [
+        "/private/tmp/skm-ticket74-reference-env/bin/python",
+        "/Users/eugenetalygin/repo-self/skm-solver/scripts/run_documented_references.py",
+        "/Users/eugenetalygin/repo-self/skm-solver/docs/benchmarks/refinery-application-v1/investigation/work",
+        "standmps",
+        "highs"
+      ],
+      "depends_on": [
+        "relationship"
+      ],
+      "checks": [
+        {
+          "source": "standmps-highs-candidate.json",
+          "kind": "json",
+          "equals": {
+            "value_valid": true,
+            "dual_valid": true
+          }
+        }
+      ],
+      "units": 4,
+      "timeout_seconds": 45
+    },
+    {
+      "id": "check-highs",
+      "stage": "checking",
+      "command": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "/Users/eugenetalygin/repo-self/skm-solver/scripts/check_documented_application.py",
+        "/Users/eugenetalygin/repo-self/skm-solver/docs/benchmarks/refinery-application-v1/investigation/work",
+        "standmps",
+        "highs",
+        "/Users/eugenetalygin/repo-self/skm-solver/docs/benchmarks/refinery-application-v1/investigation/work/standmps-highs-check.json"
+      ],
+      "depends_on": [
+        "run-highs"
+      ],
+      "checks": [
+        {
+          "source": "standmps-highs-check.json",
+          "kind": "json",
+          "equals": {
+            "usable_approximate_optimal_candidate": true
+          }
+        }
+      ],
+      "units": 3,
+      "timeout_seconds": 60
+    },
+    {
+      "id": "run-scip",
+      "stage": "reference",
+      "command": [
+        "/private/tmp/skm-ticket74-reference-env/bin/python",
+        "/Users/eugenetalygin/repo-self/skm-solver/scripts/run_documented_references.py",
+        "/Users/eugenetalygin/repo-self/skm-solver/docs/benchmarks/refinery-application-v1/investigation/work",
+        "standmps",
+        "scip"
+      ],
+      "depends_on": [
+        "relationship"
+      ],
+      "checks": [
+        {
+          "source": "standmps-scip-candidate.json",
+          "kind": "json",
+          "equals": {
+            "value_valid": true,
+            "dual_valid": true
+          }
+        }
+      ],
+      "units": 4,
+      "timeout_seconds": 45
+    },
+    {
+      "id": "check-scip",
+      "stage": "checking",
+      "command": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "/Users/eugenetalygin/repo-self/skm-solver/scripts/check_documented_application.py",
+        "/Users/eugenetalygin/repo-self/skm-solver/docs/benchmarks/refinery-application-v1/investigation/work",
+        "standmps",
+        "scip",
+        "/Users/eugenetalygin/repo-self/skm-solver/docs/benchmarks/refinery-application-v1/investigation/work/standmps-scip-check.json"
+      ],
+      "depends_on": [
+        "run-scip"
+      ],
+      "checks": [
+        {
+          "source": "standmps-scip-check.json",
+          "kind": "json",
+          "equals": {
+            "usable_approximate_optimal_candidate": true
+          }
+        }
+      ],
+      "units": 3,
+      "timeout_seconds": 60
+    },
+    {
+      "id": "publish",
+      "stage": "publication",
+      "command": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "/Users/eugenetalygin/repo-self/skm-solver/scripts/refinery_application.py",
+        "publish",
+        "/Users/eugenetalygin/repo-self/skm-solver/docs/benchmarks/refinery-application-v1/investigation/work"
+      ],
+      "depends_on": [],
+      "checks": [
+        {
+          "source": "stdout",
+          "kind": "nonempty"
+        }
+      ],
+      "units": 4,
+      "timeout_seconds": 60
+    }
+  ]
+}

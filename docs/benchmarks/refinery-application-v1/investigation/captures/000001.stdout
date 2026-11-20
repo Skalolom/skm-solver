@@ -1,0 +1,10 @@
+SCIP version 10.0.0 [precision: 8 byte] [memory: block] [mode: optimized] [LP solver: SoPlex 8.0.0] [GitHash: NoGitInfo]
+Copyright (c) 2002-2025 Zuse Institute Berlin (ZIB)
+3.9.6 (default, May 22 2026, 11:13:45) 
+[Clang 21.0.0 (clang-2100.1.1.101)]
+macOS-26.6.2-arm64-arm-64bit
+1.12.0
+6.0.0
+2.0.2
+
+{"action": "reuse", "elapsed_ns": 681908750, "observed_process_peak_rss_bytes": 89210880, "executed_source_sha256": "1679bb1d5607d113596f54e6fa94df677a39de23298569d388da218d9e86c97a"}

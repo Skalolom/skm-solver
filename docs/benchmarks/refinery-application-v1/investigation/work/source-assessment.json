@@ -1,0 +1,29 @@
+{
+  "retained_pdf": "docs/benchmarks/documented-application-v1/fourer-network-rows-api.pdf",
+  "source": "Bixby and Fourer, Finding Embedded Network Rows in Linear Programs I: Extraction Heuristics, Rice 86-18 (1986); Appendix A and Table 1-1",
+  "source_url": "https://repository.rice.edu/server/api/core/bitstreams/a769d6c0-a73a-4816-bbd8-ff5cf7899e80/content",
+  "operational_lineage": "Contributor describes slightly modified production/blending models originally used by an oil refining company; GUBs converted to explicit constraints.",
+  "alias": "Paper calls its explicit-GUB version STANDATA. Distributed STANDATA lacks these constraints; selected original is STANDMPS (STANDATA).",
+  "netlib_locators": "retained readme lines 337-342, 500-502, 570-575; minimization convention near start",
+  "netlib_url": "https://netlib.org/lp/data/readme",
+  "netlib_claim": "STANDGUB without quoted marker records becomes STANDATA; STANDMPS expresses GUBs explicitly; contributor source consulting.",
+  "mathematical_audit": "358 common rows identical, BP15..T3 coefficient of ZP15T306 -1 vs +1; 108 added explicit equality rows. Independently audit below; do not infer inequivalence from failed identical-row assertion.",
+  "standgub": "Raw original compressed archive retained, 27836 bytes. No decoder/build/import allowance. Header/marker existence inspected; complete marker-to-explicit-row equivalence remains unproved.",
+  "unavailable": [
+    "Company identity",
+    "Operational dates",
+    "Units/business interpretation for every coordinate",
+    "Original corporate source data",
+    "Modification history",
+    "Proof of deployed coefficient identity",
+    "Paper-era coefficient file",
+    "Complete STANDGUB mathematical mapping"
+  ],
+  "selection_bias": "One public historical refinery lineage, anonymous operator, bounded dimensions, continuous nominal minimization Optimal request. No present-day workload/cohort representativeness.",
+  "web_invocations": 1,
+  "web_receipt": "web-source-review.json",
+  "acquisition_attempts": 2,
+  "disposition": "Source lineage established; precise formulation relationship remains partly unresolved. No missing corporate source invented.",
+  "process_cpu_rss": "Unavailable; administrative source assessment",
+  "completed_unix": 1795174720.476622
+}
