@@ -1,0 +1,60 @@
+{
+  "scope": "ticket-76 tooling validation; no application discovery/import/solve/check",
+  "commands": [
+    {
+      "label": "python-tests",
+      "argv": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts",
+        "-p",
+        "test_*.py",
+        "-v"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "label": "rust-tests",
+      "argv": [
+        "cargo",
+        "test",
+        "--locked"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "label": "rust-format",
+      "argv": [
+        "cargo",
+        "fmt",
+        "--check"
+      ],
+      "timeout_seconds": 60
+    },
+    {
+      "label": "rust-clippy",
+      "argv": [
+        "cargo",
+        "clippy",
+        "--locked",
+        "--all-targets"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "label": "demo",
+      "argv": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "scripts/demonstrate_investigation_control.py",
+        "/Users/eugenetalygin/repo-self/skm-solver/docs/benchmarks/investigation-control-v1/demo"
+      ],
+      "timeout_seconds": 60
+    }
+  ],
+  "fail_policy": "stop launching validation commands after first failure; retain captures",
+  "output_memory_cap": "Unavailable; no hard process memory bound",
+  "started_utc": "2026-11-20T11:02:17Z"
+}

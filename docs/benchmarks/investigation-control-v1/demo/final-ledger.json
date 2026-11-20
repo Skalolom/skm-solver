@@ -1,0 +1,785 @@
+{
+  "attempts": [
+    {
+      "action": "source-review",
+      "completed": 1795172703.514783,
+      "dependencies": "{}",
+      "detail": "synthetic operator attestation; no external evidence acquired",
+      "disposition": "retained",
+      "exit_code": null,
+      "ordinal": 1,
+      "pid": null,
+      "reserved": 1795172703.4619288,
+      "started": null,
+      "state": "succeeded",
+      "units": 1
+    },
+    {
+      "action": "discovery",
+      "completed": 1795172703.595912,
+      "dependencies": "{\"source-review\":1}",
+      "detail": "validated output",
+      "disposition": "retained",
+      "exit_code": 0,
+      "ordinal": 2,
+      "pid": 95684,
+      "reserved": 1795172703.567971,
+      "started": 1795172703.5698109,
+      "state": "succeeded",
+      "units": 1
+    },
+    {
+      "action": "acquire",
+      "completed": 1795172703.6240199,
+      "dependencies": "{\"discovery\":2}",
+      "detail": "empty or absent output: stdout",
+      "disposition": "discarded",
+      "exit_code": 0,
+      "ordinal": 3,
+      "pid": 95685,
+      "reserved": 1795172703.5964239,
+      "started": 1795172703.5979688,
+      "state": "failed",
+      "units": 1
+    },
+    {
+      "action": "acquire",
+      "completed": 1795172703.7059698,
+      "dependencies": "{\"discovery\":2}",
+      "detail": "validated output",
+      "disposition": "escalated",
+      "exit_code": 0,
+      "ordinal": 4,
+      "pid": 95687,
+      "reserved": 1795172703.678029,
+      "started": 1795172703.679908,
+      "state": "succeeded",
+      "units": 1
+    },
+    {
+      "action": "setup",
+      "completed": 1795172703.733877,
+      "dependencies": "{\"acquire\":4}",
+      "detail": "validated output",
+      "disposition": "retained",
+      "exit_code": 0,
+      "ordinal": 5,
+      "pid": 95688,
+      "reserved": 1795172703.7064772,
+      "started": 1795172703.7079308,
+      "state": "succeeded",
+      "units": 1
+    },
+    {
+      "action": "import-bad",
+      "completed": 1795172703.761889,
+      "dependencies": "{\"setup\":5}",
+      "detail": "process exit",
+      "disposition": "corrected",
+      "exit_code": 1,
+      "ordinal": 6,
+      "pid": 95689,
+      "reserved": 1795172703.734397,
+      "started": 1795172703.735938,
+      "state": "failed",
+      "units": 1
+    },
+    {
+      "action": "import-corrected",
+      "completed": 1795172703.845087,
+      "dependencies": "{\"setup\":5}",
+      "detail": "validated output",
+      "disposition": "retained",
+      "exit_code": 0,
+      "ordinal": 7,
+      "pid": 95691,
+      "reserved": 1795172703.8171031,
+      "started": 1795172703.818986,
+      "state": "succeeded",
+      "units": 1
+    },
+    {
+      "action": "audit",
+      "completed": 1795172703.8729758,
+      "dependencies": "{\"import-corrected\":7}",
+      "detail": "validated output",
+      "disposition": "retained",
+      "exit_code": 0,
+      "ordinal": 8,
+      "pid": 95692,
+      "reserved": 1795172703.845623,
+      "started": 1795172703.8470132,
+      "state": "succeeded",
+      "units": 1
+    },
+    {
+      "action": "reference",
+      "completed": 1795172703.9009311,
+      "dependencies": "{\"audit\":8}",
+      "detail": "validated output",
+      "disposition": "retained",
+      "exit_code": 0,
+      "ordinal": 9,
+      "pid": 95693,
+      "reserved": 1795172703.873562,
+      "started": 1795172703.875055,
+      "state": "succeeded",
+      "units": 1
+    },
+    {
+      "action": "check",
+      "completed": 1795172703.929306,
+      "dependencies": "{\"reference\":9}",
+      "detail": "JSON semantic check failed: stdout",
+      "disposition": "discarded",
+      "exit_code": 0,
+      "ordinal": 10,
+      "pid": 95694,
+      "reserved": 1795172703.901848,
+      "started": 1795172703.903291,
+      "state": "failed",
+      "units": 1
+    },
+    {
+      "action": "check",
+      "completed": 1795172704.0114582,
+      "dependencies": "{\"reference\":9}",
+      "detail": "validated output",
+      "disposition": "retained",
+      "exit_code": 0,
+      "ordinal": 11,
+      "pid": 95696,
+      "reserved": 1795172703.983475,
+      "started": 1795172703.9853,
+      "state": "succeeded",
+      "units": 1
+    },
+    {
+      "action": "publish",
+      "completed": 1795172704.039444,
+      "dependencies": "{\"check\":11}",
+      "detail": "validated output",
+      "disposition": "retained",
+      "exit_code": 0,
+      "ordinal": 12,
+      "pid": 95697,
+      "reserved": 1795172704.012025,
+      "started": 1795172704.013487,
+      "state": "succeeded",
+      "units": 1
+    }
+  ],
+  "closed": "tooling workflow demonstrated; no application authority",
+  "created": 1795172703.408483,
+  "created_monotonic": 2152384.351932625,
+  "deadline": 1795172733.408483,
+  "deadline_monotonic": 2152414.351932625,
+  "events": [
+    {
+      "at": 1795172703.462058,
+      "attempt": 1,
+      "detail": "{\"checks\":[],\"command\":null,\"depends_on\":[],\"id\":\"source-review\",\"mode\":\"administrative\",\"stage\":\"discovery\",\"timeout_seconds\":3,\"units\":1}",
+      "kind": "reserved",
+      "ordinal": 1
+    },
+    {
+      "at": 1795172703.462081,
+      "attempt": 1,
+      "detail": "{\"note\":\"reserve synthetic external review\"}",
+      "kind": "administrative_admission",
+      "ordinal": 2
+    },
+    {
+      "at": 1795172703.514889,
+      "attempt": 1,
+      "detail": "{\"note\":\"synthetic operator attestation; no external evidence acquired\",\"value\":\"succeeded\"}",
+      "kind": "complete",
+      "ordinal": 3
+    },
+    {
+      "at": 1795172703.568106,
+      "attempt": 2,
+      "detail": "{\"checks\":[{\"kind\":\"nonempty\",\"source\":\"stdout\"}],\"command\":[\"/opt/homebrew/opt/python@3.14/bin/python3.14\",\"-c\",\"print('synthetic provenance')\"],\"depends_on\":[\"source-review\"],\"id\":\"discovery\",\"stage\":\"discovery\",\"timeout_seconds\":3,\"units\":1}",
+      "kind": "reserved",
+      "ordinal": 4
+    },
+    {
+      "at": 1795172703.56991,
+      "attempt": 2,
+      "detail": "{\"pid\":95684}",
+      "kind": "started",
+      "ordinal": 5
+    },
+    {
+      "at": 1795172703.5960221,
+      "attempt": 2,
+      "detail": "{\"detail\":\"validated output\",\"exit_code\":0,\"outcome\":\"succeeded\"}",
+      "kind": "completed",
+      "ordinal": 6
+    },
+    {
+      "at": 1795172703.5964942,
+      "attempt": 3,
+      "detail": "{\"checks\":[{\"kind\":\"nonempty\",\"source\":\"stdout\"}],\"command\":[\"/opt/homebrew/opt/python@3.14/bin/python3.14\",\"-c\",\"from pathlib import Path; p=Path('acquisition-attempted'); print('synthetic source') if p.exists() else p.write_text('empty first response')\"],\"depends_on\":[\"discovery\"],\"id\":\"acquire\",\"stage\":\"acquisition\",\"timeout_seconds\":3,\"units\":1}",
+      "kind": "reserved",
+      "ordinal": 7
+    },
+    {
+      "at": 1795172703.598057,
+      "attempt": 3,
+      "detail": "{\"pid\":95685}",
+      "kind": "started",
+      "ordinal": 8
+    },
+    {
+      "at": 1795172703.624115,
+      "attempt": 3,
+      "detail": "{\"detail\":\"empty or absent output: stdout\",\"exit_code\":0,\"outcome\":\"failed\"}",
+      "kind": "completed",
+      "ordinal": 9
+    },
+    {
+      "at": 1795172703.6781518,
+      "attempt": 4,
+      "detail": "{\"checks\":[{\"kind\":\"nonempty\",\"source\":\"stdout\"}],\"command\":[\"/opt/homebrew/opt/python@3.14/bin/python3.14\",\"-c\",\"from pathlib import Path; p=Path('acquisition-attempted'); print('synthetic source') if p.exists() else p.write_text('empty first response')\"],\"depends_on\":[\"discovery\"],\"id\":\"acquire\",\"stage\":\"acquisition\",\"timeout_seconds\":3,\"units\":1}",
+      "kind": "reserved",
+      "ordinal": 10
+    },
+    {
+      "at": 1795172703.680011,
+      "attempt": 4,
+      "detail": "{\"pid\":95687}",
+      "kind": "started",
+      "ordinal": 11
+    },
+    {
+      "at": 1795172703.706065,
+      "attempt": 4,
+      "detail": "{\"detail\":\"validated output\",\"exit_code\":0,\"outcome\":\"succeeded\"}",
+      "kind": "completed",
+      "ordinal": 12
+    },
+    {
+      "at": 1795172703.706548,
+      "attempt": 5,
+      "detail": "{\"checks\":[{\"kind\":\"exit\",\"source\":\"stdout\"}],\"command\":[\"/opt/homebrew/opt/python@3.14/bin/python3.14\",\"-c\",\"pass\"],\"depends_on\":[\"acquire\"],\"id\":\"setup\",\"stage\":\"setup\",\"timeout_seconds\":3,\"units\":1}",
+      "kind": "reserved",
+      "ordinal": 13
+    },
+    {
+      "at": 1795172703.708021,
+      "attempt": 5,
+      "detail": "{\"pid\":95688}",
+      "kind": "started",
+      "ordinal": 14
+    },
+    {
+      "at": 1795172703.7339709,
+      "attempt": 5,
+      "detail": "{\"detail\":\"validated output\",\"exit_code\":0,\"outcome\":\"succeeded\"}",
+      "kind": "completed",
+      "ordinal": 15
+    },
+    {
+      "at": 1795172703.734462,
+      "attempt": 6,
+      "detail": "{\"checks\":[{\"kind\":\"nonempty\",\"source\":\"stdout\"}],\"command\":[\"/opt/homebrew/opt/python@3.14/bin/python3.14\",\"-c\",\"raise SystemExit('fixture import failure')\"],\"depends_on\":[\"setup\"],\"id\":\"import-bad\",\"stage\":\"import\",\"timeout_seconds\":3,\"units\":1}",
+      "kind": "reserved",
+      "ordinal": 16
+    },
+    {
+      "at": 1795172703.736063,
+      "attempt": 6,
+      "detail": "{\"pid\":95689}",
+      "kind": "started",
+      "ordinal": 17
+    },
+    {
+      "at": 1795172703.761971,
+      "attempt": 6,
+      "detail": "{\"detail\":\"process exit\",\"exit_code\":1,\"outcome\":\"failed\"}",
+      "kind": "completed",
+      "ordinal": 18
+    },
+    {
+      "at": 1795172703.762489,
+      "attempt": null,
+      "detail": "{\"action\":\"audit-bad\",\"reason\":\"dependency import-bad has no latest validated success\"}",
+      "kind": "refused",
+      "ordinal": 19
+    },
+    {
+      "at": 1795172703.817236,
+      "attempt": 7,
+      "detail": "{\"checks\":[{\"equals\":{\"imported\":true},\"kind\":\"json\",\"source\":\"imported.json\"}],\"command\":[\"/opt/homebrew/opt/python@3.14/bin/python3.14\",\"-c\",\"from pathlib import Path; Path('imported.json').write_text('{\\\"imported\\\": true}')\"],\"depends_on\":[\"setup\"],\"id\":\"import-corrected\",\"stage\":\"import\",\"timeout_seconds\":3,\"units\":1}",
+      "kind": "reserved",
+      "ordinal": 20
+    },
+    {
+      "at": 1795172703.819084,
+      "attempt": 7,
+      "detail": "{\"pid\":95691}",
+      "kind": "started",
+      "ordinal": 21
+    },
+    {
+      "at": 1795172703.845175,
+      "attempt": 7,
+      "detail": "{\"detail\":\"validated output\",\"exit_code\":0,\"outcome\":\"succeeded\"}",
+      "kind": "completed",
+      "ordinal": 22
+    },
+    {
+      "at": 1795172703.845692,
+      "attempt": 8,
+      "detail": "{\"checks\":[{\"kind\":\"nonempty\",\"source\":\"stdout\"}],\"command\":[\"/opt/homebrew/opt/python@3.14/bin/python3.14\",\"-c\",\"print('synthetic audit')\"],\"depends_on\":[\"import-corrected\"],\"id\":\"audit\",\"stage\":\"checking\",\"timeout_seconds\":3,\"units\":1}",
+      "kind": "reserved",
+      "ordinal": 23
+    },
+    {
+      "at": 1795172703.847098,
+      "attempt": 8,
+      "detail": "{\"pid\":95692}",
+      "kind": "started",
+      "ordinal": 24
+    },
+    {
+      "at": 1795172703.8730712,
+      "attempt": 8,
+      "detail": "{\"detail\":\"validated output\",\"exit_code\":0,\"outcome\":\"succeeded\"}",
+      "kind": "completed",
+      "ordinal": 25
+    },
+    {
+      "at": 1795172703.873638,
+      "attempt": 9,
+      "detail": "{\"checks\":[{\"kind\":\"nonempty\",\"source\":\"stdout\"}],\"command\":[\"/opt/homebrew/opt/python@3.14/bin/python3.14\",\"-c\",\"print('synthetic candidate')\"],\"depends_on\":[\"audit\"],\"id\":\"reference\",\"stage\":\"reference\",\"timeout_seconds\":3,\"units\":1}",
+      "kind": "reserved",
+      "ordinal": 26
+    },
+    {
+      "at": 1795172703.875145,
+      "attempt": 9,
+      "detail": "{\"pid\":95693}",
+      "kind": "started",
+      "ordinal": 27
+    },
+    {
+      "at": 1795172703.901355,
+      "attempt": 9,
+      "detail": "{\"detail\":\"validated output\",\"exit_code\":0,\"outcome\":\"succeeded\"}",
+      "kind": "completed",
+      "ordinal": 28
+    },
+    {
+      "at": 1795172703.9019232,
+      "attempt": 10,
+      "detail": "{\"checks\":[{\"equals\":{\"usable\":true},\"kind\":\"json\",\"source\":\"stdout\"}],\"command\":[\"/opt/homebrew/opt/python@3.14/bin/python3.14\",\"-c\",\"from pathlib import Path; import json; p=Path('check-attempted'); print(json.dumps({'usable': p.exists()})); p.write_text('retry consumes allowance')\"],\"depends_on\":[\"reference\"],\"id\":\"check\",\"stage\":\"checking\",\"timeout_seconds\":3,\"units\":1}",
+      "kind": "reserved",
+      "ordinal": 29
+    },
+    {
+      "at": 1795172703.9033952,
+      "attempt": 10,
+      "detail": "{\"pid\":95694}",
+      "kind": "started",
+      "ordinal": 30
+    },
+    {
+      "at": 1795172703.929387,
+      "attempt": 10,
+      "detail": "{\"detail\":\"JSON semantic check failed: stdout\",\"exit_code\":0,\"outcome\":\"failed\"}",
+      "kind": "completed",
+      "ordinal": 31
+    },
+    {
+      "at": 1795172703.929823,
+      "attempt": null,
+      "detail": "{\"action\":\"publish\",\"reason\":\"dependency check has no latest validated success\"}",
+      "kind": "refused",
+      "ordinal": 32
+    },
+    {
+      "at": 1795172703.9835992,
+      "attempt": 11,
+      "detail": "{\"checks\":[{\"equals\":{\"usable\":true},\"kind\":\"json\",\"source\":\"stdout\"}],\"command\":[\"/opt/homebrew/opt/python@3.14/bin/python3.14\",\"-c\",\"from pathlib import Path; import json; p=Path('check-attempted'); print(json.dumps({'usable': p.exists()})); p.write_text('retry consumes allowance')\"],\"depends_on\":[\"reference\"],\"id\":\"check\",\"stage\":\"checking\",\"timeout_seconds\":3,\"units\":1}",
+      "kind": "reserved",
+      "ordinal": 33
+    },
+    {
+      "at": 1795172703.985408,
+      "attempt": 11,
+      "detail": "{\"pid\":95696}",
+      "kind": "started",
+      "ordinal": 34
+    },
+    {
+      "at": 1795172704.0115461,
+      "attempt": 11,
+      "detail": "{\"detail\":\"validated output\",\"exit_code\":0,\"outcome\":\"succeeded\"}",
+      "kind": "completed",
+      "ordinal": 35
+    },
+    {
+      "at": 1795172704.012095,
+      "attempt": 12,
+      "detail": "{\"checks\":[{\"kind\":\"nonempty\",\"source\":\"stdout\"}],\"command\":[\"/opt/homebrew/opt/python@3.14/bin/python3.14\",\"-c\",\"print('tooling fixture disposition only')\"],\"depends_on\":[\"check\"],\"id\":\"publish\",\"stage\":\"publication\",\"timeout_seconds\":3,\"units\":1}",
+      "kind": "reserved",
+      "ordinal": 36
+    },
+    {
+      "at": 1795172704.01357,
+      "attempt": 12,
+      "detail": "{\"pid\":95697}",
+      "kind": "started",
+      "ordinal": 37
+    },
+    {
+      "at": 1795172704.039531,
+      "attempt": 12,
+      "detail": "{\"detail\":\"validated output\",\"exit_code\":0,\"outcome\":\"succeeded\"}",
+      "kind": "completed",
+      "ordinal": 38
+    },
+    {
+      "at": 1795172704.093204,
+      "attempt": null,
+      "detail": "{\"action\":\"discovery\",\"reason\":\"action allowance exhausted\"}",
+      "kind": "refused",
+      "ordinal": 39
+    },
+    {
+      "at": 1795172704.199678,
+      "attempt": 1,
+      "detail": "{\"note\":\"synthetic receipt retained; classification never refunds work\",\"value\":\"retained\"}",
+      "kind": "disposition",
+      "ordinal": 40
+    },
+    {
+      "at": 1795172704.253058,
+      "attempt": 2,
+      "detail": "{\"note\":\"synthetic receipt retained; classification never refunds work\",\"value\":\"retained\"}",
+      "kind": "disposition",
+      "ordinal": 41
+    },
+    {
+      "at": 1795172704.306124,
+      "attempt": 3,
+      "detail": "{\"note\":\"synthetic receipt retained; classification never refunds work\",\"value\":\"discarded\"}",
+      "kind": "disposition",
+      "ordinal": 42
+    },
+    {
+      "at": 1795172704.359447,
+      "attempt": 4,
+      "detail": "{\"note\":\"synthetic receipt retained; classification never refunds work\",\"value\":\"escalated\"}",
+      "kind": "disposition",
+      "ordinal": 43
+    },
+    {
+      "at": 1795172704.4124641,
+      "attempt": 5,
+      "detail": "{\"note\":\"synthetic receipt retained; classification never refunds work\",\"value\":\"retained\"}",
+      "kind": "disposition",
+      "ordinal": 44
+    },
+    {
+      "at": 1795172704.46643,
+      "attempt": 6,
+      "detail": "{\"note\":\"synthetic receipt retained; classification never refunds work\",\"value\":\"corrected\"}",
+      "kind": "disposition",
+      "ordinal": 45
+    },
+    {
+      "at": 1795172704.518892,
+      "attempt": 7,
+      "detail": "{\"note\":\"synthetic receipt retained; classification never refunds work\",\"value\":\"retained\"}",
+      "kind": "disposition",
+      "ordinal": 46
+    },
+    {
+      "at": 1795172704.572453,
+      "attempt": 8,
+      "detail": "{\"note\":\"synthetic receipt retained; classification never refunds work\",\"value\":\"retained\"}",
+      "kind": "disposition",
+      "ordinal": 47
+    },
+    {
+      "at": 1795172704.625681,
+      "attempt": 9,
+      "detail": "{\"note\":\"synthetic receipt retained; classification never refunds work\",\"value\":\"retained\"}",
+      "kind": "disposition",
+      "ordinal": 48
+    },
+    {
+      "at": 1795172704.6796238,
+      "attempt": 10,
+      "detail": "{\"note\":\"synthetic receipt retained; classification never refunds work\",\"value\":\"discarded\"}",
+      "kind": "disposition",
+      "ordinal": 49
+    },
+    {
+      "at": 1795172704.733122,
+      "attempt": 11,
+      "detail": "{\"note\":\"synthetic receipt retained; classification never refunds work\",\"value\":\"retained\"}",
+      "kind": "disposition",
+      "ordinal": 50
+    },
+    {
+      "at": 1795172704.786793,
+      "attempt": 12,
+      "detail": "{\"note\":\"synthetic receipt retained; classification never refunds work\",\"value\":\"retained\"}",
+      "kind": "disposition",
+      "ordinal": 51
+    },
+    {
+      "at": 1795172704.840917,
+      "attempt": null,
+      "detail": "{\"disposition\":\"tooling workflow demonstrated; no application authority\"}",
+      "kind": "closed",
+      "ordinal": 52
+    },
+    {
+      "at": 1795172704.8936582,
+      "attempt": null,
+      "detail": "{\"action\":\"publish\",\"reason\":\"investigation closed\"}",
+      "kind": "refused",
+      "ordinal": 53
+    }
+  ],
+  "identity": "496c5f33-3968-418a-a1a5-6f47a79f09d0",
+  "plan": {
+    "actions": [
+      {
+        "checks": [],
+        "command": null,
+        "depends_on": [],
+        "id": "source-review",
+        "mode": "administrative",
+        "stage": "discovery",
+        "timeout_seconds": 3,
+        "units": 1
+      },
+      {
+        "checks": [
+          {
+            "kind": "nonempty",
+            "source": "stdout"
+          }
+        ],
+        "command": [
+          "/opt/homebrew/opt/python@3.14/bin/python3.14",
+          "-c",
+          "print('synthetic provenance')"
+        ],
+        "depends_on": [
+          "source-review"
+        ],
+        "id": "discovery",
+        "stage": "discovery",
+        "timeout_seconds": 3,
+        "units": 1
+      },
+      {
+        "checks": [
+          {
+            "kind": "nonempty",
+            "source": "stdout"
+          }
+        ],
+        "command": [
+          "/opt/homebrew/opt/python@3.14/bin/python3.14",
+          "-c",
+          "from pathlib import Path; p=Path('acquisition-attempted'); print('synthetic source') if p.exists() else p.write_text('empty first response')"
+        ],
+        "depends_on": [
+          "discovery"
+        ],
+        "id": "acquire",
+        "stage": "acquisition",
+        "timeout_seconds": 3,
+        "units": 1
+      },
+      {
+        "checks": [
+          {
+            "kind": "exit",
+            "source": "stdout"
+          }
+        ],
+        "command": [
+          "/opt/homebrew/opt/python@3.14/bin/python3.14",
+          "-c",
+          "pass"
+        ],
+        "depends_on": [
+          "acquire"
+        ],
+        "id": "setup",
+        "stage": "setup",
+        "timeout_seconds": 3,
+        "units": 1
+      },
+      {
+        "checks": [
+          {
+            "kind": "nonempty",
+            "source": "stdout"
+          }
+        ],
+        "command": [
+          "/opt/homebrew/opt/python@3.14/bin/python3.14",
+          "-c",
+          "raise SystemExit('fixture import failure')"
+        ],
+        "depends_on": [
+          "setup"
+        ],
+        "id": "import-bad",
+        "stage": "import",
+        "timeout_seconds": 3,
+        "units": 1
+      },
+      {
+        "checks": [
+          {
+            "kind": "nonempty",
+            "source": "stdout"
+          }
+        ],
+        "command": [
+          "/opt/homebrew/opt/python@3.14/bin/python3.14",
+          "-c",
+          "print('FORBIDDEN')"
+        ],
+        "depends_on": [
+          "import-bad"
+        ],
+        "id": "audit-bad",
+        "stage": "checking",
+        "timeout_seconds": 3,
+        "units": 1
+      },
+      {
+        "checks": [
+          {
+            "equals": {
+              "imported": true
+            },
+            "kind": "json",
+            "source": "imported.json"
+          }
+        ],
+        "command": [
+          "/opt/homebrew/opt/python@3.14/bin/python3.14",
+          "-c",
+          "from pathlib import Path; Path('imported.json').write_text('{\"imported\": true}')"
+        ],
+        "depends_on": [
+          "setup"
+        ],
+        "id": "import-corrected",
+        "stage": "import",
+        "timeout_seconds": 3,
+        "units": 1
+      },
+      {
+        "checks": [
+          {
+            "kind": "nonempty",
+            "source": "stdout"
+          }
+        ],
+        "command": [
+          "/opt/homebrew/opt/python@3.14/bin/python3.14",
+          "-c",
+          "print('synthetic audit')"
+        ],
+        "depends_on": [
+          "import-corrected"
+        ],
+        "id": "audit",
+        "stage": "checking",
+        "timeout_seconds": 3,
+        "units": 1
+      },
+      {
+        "checks": [
+          {
+            "kind": "nonempty",
+            "source": "stdout"
+          }
+        ],
+        "command": [
+          "/opt/homebrew/opt/python@3.14/bin/python3.14",
+          "-c",
+          "print('synthetic candidate')"
+        ],
+        "depends_on": [
+          "audit"
+        ],
+        "id": "reference",
+        "stage": "reference",
+        "timeout_seconds": 3,
+        "units": 1
+      },
+      {
+        "checks": [
+          {
+            "equals": {
+              "usable": true
+            },
+            "kind": "json",
+            "source": "stdout"
+          }
+        ],
+        "command": [
+          "/opt/homebrew/opt/python@3.14/bin/python3.14",
+          "-c",
+          "from pathlib import Path; import json; p=Path('check-attempted'); print(json.dumps({'usable': p.exists()})); p.write_text('retry consumes allowance')"
+        ],
+        "depends_on": [
+          "reference"
+        ],
+        "id": "check",
+        "stage": "checking",
+        "timeout_seconds": 3,
+        "units": 1
+      },
+      {
+        "checks": [
+          {
+            "kind": "nonempty",
+            "source": "stdout"
+          }
+        ],
+        "command": [
+          "/opt/homebrew/opt/python@3.14/bin/python3.14",
+          "-c",
+          "print('tooling fixture disposition only')"
+        ],
+        "depends_on": [
+          "check"
+        ],
+        "id": "publish",
+        "stage": "publication",
+        "timeout_seconds": 3,
+        "units": 1
+      }
+    ],
+    "limits": {
+      "max_actions": 12,
+      "max_failures": 4,
+      "max_units": 12,
+      "wall_seconds": 30
+    },
+    "name": "ticket-76-synthetic-tooling-validation"
+  },
+  "remaining": {
+    "actions": 0,
+    "failure_slots": 1,
+    "units": 0,
+    "wall_seconds": 28.46110033383593
+  },
+  "sha256": "34944a2951ac38ce43d7c2fc5e307339d8d5cef8fd2eb9f646e8306b852a74ca"
+}

@@ -1,0 +1,10 @@
+{
+  "command": "uvx --offline ty check scripts/investigation_control.py scripts/demonstrate_investigation_control.py scripts/test_investigation_control.py",
+  "exit_code": 0,
+  "stdout": "python-typecheck.stdout",
+  "stderr": "python-typecheck.stderr",
+  "elapsed_ns": "Unavailable",
+  "cpu_seconds": "Unavailable",
+  "observed_rss_bytes": "Unavailable",
+  "scope": "separate final offline static check; outside validation-plan command sequence"
+}
