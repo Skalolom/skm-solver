@@ -1,0 +1,25 @@
+{
+  "command": [
+    "/opt/homebrew/opt/python@3.14/bin/python3.14",
+    "-u",
+    "-c",
+    "import time; print(\"partial checkpoint\", flush=True); time.sleep(15)"
+  ],
+  "start": 1795182670.9435809,
+  "elapsed_seconds": 0.1638869158923626,
+  "admission_ordinal": 5,
+  "effective_seconds": 19.0,
+  "returncode": -9,
+  "interrupted": [
+    "SIGTERM"
+  ],
+  "stop_reason": null,
+  "sampled_direct_child_rss_kib": 0,
+  "completed_children_cpu_user_seconds": 0.10457899999999999,
+  "completed_children_cpu_system_seconds": 0.02392,
+  "children_high_water_native_units": 31768576,
+  "simultaneous_tree_rss": "Unavailable",
+  "hard_memory_bound": "Unavailable",
+  "stdout_bytes": 19,
+  "stderr_bytes": 0
+}

@@ -1,0 +1,22 @@
+{
+  "command": [
+    "python3",
+    "-B",
+    "docs/benchmarks/qualified-original-lp-eval-v1/environment_probe.py"
+  ],
+  "start": 1795182810.757022,
+  "elapsed_seconds": 0.2648644158616662,
+  "admission_ordinal": 7,
+  "effective_seconds": 59.0,
+  "returncode": 0,
+  "interrupted": [],
+  "stop_reason": null,
+  "sampled_direct_child_rss_kib": 21808,
+  "completed_children_cpu_user_seconds": 0.16610999999999998,
+  "completed_children_cpu_system_seconds": 0.08352899999999999,
+  "children_high_water_native_units": 32047104,
+  "simultaneous_tree_rss": "Unavailable",
+  "hard_memory_bound": "Unavailable",
+  "stdout_bytes": 7622,
+  "stderr_bytes": 0
+}

@@ -1,0 +1,23 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "--offline"
+  ],
+  "start": 1795182669.2670898,
+  "elapsed_seconds": 14.079933625180274,
+  "admission_ordinal": 5,
+  "effective_seconds": 119.0,
+  "returncode": 0,
+  "interrupted": [],
+  "stop_reason": null,
+  "sampled_direct_child_rss_kib": 41392,
+  "completed_children_cpu_user_seconds": 20.704106,
+  "completed_children_cpu_system_seconds": 0.305679,
+  "children_high_water_native_units": 42467328,
+  "simultaneous_tree_rss": "Unavailable",
+  "hard_memory_bound": "Unavailable",
+  "stdout_bytes": 10732,
+  "stderr_bytes": 627
+}

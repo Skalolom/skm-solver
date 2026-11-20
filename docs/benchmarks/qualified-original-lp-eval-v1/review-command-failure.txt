@@ -1,0 +1,28 @@
+Standards review static command failure; no numerical module was executed.
+Enclosing functions.exec wall:0.1seconds. Subprocess elapsed/CPU/RSS:Unavailable.
+The corrected static command subsequently passed. No files changed in review.
+
+python3 -B - <<'PY'
+from pathlib import Path
+import json, hashlib, collections
+root=Path.cwd(); base=root/'docs/benchmarks/qualified-original-lp-eval-v1'
+f=json.loads((base/'frozen-v1.json').read_text()); a=json.loads((base/'assessment.json').read_text())
+bad=[]
+for group in ('source_sha256','dependency_sha256'):
+ for name,want in f[group].items():
+  p=root/name
+  if not p.is_file() or hashlib.sha256(p.read_bytes()).hexdigest()!=want: bad.append(name)
+print('frozen pins',len(f['source_sha256']),len(f['dependency_sha256']),'mismatches',bad)
+print('snapshot mismatches',[p.name for p in (base/'frozen-source-v1').glob('*.py') if (root/'scripts'/p.name).exists() and p.read_bytes()!=(root/'scripts'/p.name).read_bytes()])
+print('inventory mismatches',[name for name,v in a['artifacts_at_publication'].items() if not (base/name).is_file() or hashlib.sha256((base/name).read_bytes()).hexdigest()!=v['sha256']])
+for name,key in [('results.jsonl','result'),('checks.jsonl','check'),('references.jsonl','reference')]:
+ rows=[json.loads(line) for line in (base/name).read_text().splitlines()]
+ print(name,len(rows),'unique',len({r['name'] for r in rows}),collections.Counter(r[key].get('status',r[key].get('accuracy',r[key].get('verified')))) for r in rows))
+print('invocations',len((base/'invocations.jsonl').read_text().splitlines()))
+print('new artifacts regular bytes',sum(p.stat().st_size for p in base.rglob('*') if p.is_file()))
+PY
+
+  File "<stdin>", line 15
+    print(name,len(rows),'unique',len({r['name'] for r in rows}),collections.Counter(r[key].get('status',r[key].get('accuracy',r[key].get('verified')))) for r in rows))
+                                                                                                                                                                       ^
+SyntaxError: unmatched ')'

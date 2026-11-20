@@ -1,0 +1,12 @@
+{
+  "commands": [
+    "checkpoint-c",
+    "pause-check",
+    "types"
+  ],
+  "outcome": "All refused by Python parser before workers launched",
+  "error": "SyntaxError line97: expected except or finally block",
+  "raw_stderr": "  File scripts/capture_qualified_work.py, line 97\n    except ProcessLookupError:\nSyntaxError: expected 'except' or 'finally' block\n",
+  "work_and_memory": "Unavailable; within develop-c admission, no numerical worker outcome",
+  "time": 1795182454.9316108
+}

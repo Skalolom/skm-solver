@@ -1,0 +1,6 @@
+test_interrupt_preserves_partial_capture_and_stops_worker (test_qualified_pause.PauseTests.test_interrupt_preserves_partial_capture_and_stops_worker) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.242s
+
+OK

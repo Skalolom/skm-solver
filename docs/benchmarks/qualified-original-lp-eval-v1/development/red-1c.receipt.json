@@ -1,0 +1,27 @@
+{
+  "command": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "scripts",
+    "-p",
+    "test_qualified_lp.py",
+    "-v"
+  ],
+  "start": 1795181596.3995368,
+  "elapsed_seconds": 0.11127833323553205,
+  "returncode": 1,
+  "interrupted": [],
+  "stop_reason": null,
+  "sampled_direct_child_rss_kib": 5568,
+  "completed_children_cpu_user_seconds": 0.025457,
+  "completed_children_cpu_system_seconds": 0.008819,
+  "children_high_water_native_units": 20905984,
+  "simultaneous_tree_rss": "Unavailable",
+  "hard_memory_bound": "Unavailable",
+  "stdout_bytes": 0,
+  "stderr_bytes": 1093
+}

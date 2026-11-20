@@ -1,0 +1,22 @@
+{
+  "command": [
+    "cargo",
+    "fmt",
+    "--check"
+  ],
+  "start": 1795182670.123683,
+  "elapsed_seconds": 0.2886770414188504,
+  "admission_ordinal": 5,
+  "effective_seconds": 29.0,
+  "returncode": 0,
+  "interrupted": [],
+  "stop_reason": null,
+  "sampled_direct_child_rss_kib": 2192,
+  "completed_children_cpu_user_seconds": 0.260796,
+  "completed_children_cpu_system_seconds": 0.049908999999999995,
+  "children_high_water_native_units": 53952512,
+  "simultaneous_tree_rss": "Unavailable",
+  "hard_memory_bound": "Unavailable",
+  "stdout_bytes": 0,
+  "stderr_bytes": 0
+}

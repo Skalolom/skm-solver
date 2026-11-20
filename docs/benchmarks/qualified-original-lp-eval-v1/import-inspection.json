@@ -1,0 +1,11 @@
+{
+  "retained": 140,
+  "declines": 206,
+  "ticket06": 32,
+  "retained_source_sha256": "11800265c0b2d9c23e428dee1bf7c173fe18e46bb163d6bde903b2c3f137bb8d",
+  "basis_source_sha256": "79160db7f56dc4dd93fc0ce45a322f895e606a65d08fcf3019161710b61e178b",
+  "basis_decoded_bytes": 1278757,
+  "retained_decoded_bytes_per_inspection": 23462970,
+  "orientation_duplicate_retained_decodes": 3,
+  "reference_and_candidate_outcomes_not_recomputed": true
+}

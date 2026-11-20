@@ -1,0 +1,24 @@
+{
+  "command": [
+    "cargo",
+    "clippy",
+    "--locked",
+    "--offline",
+    "--all-targets"
+  ],
+  "start": 1795182669.732727,
+  "elapsed_seconds": 0.18182366620749235,
+  "admission_ordinal": 5,
+  "effective_seconds": 119.0,
+  "returncode": 0,
+  "interrupted": [],
+  "stop_reason": null,
+  "sampled_direct_child_rss_kib": 26176,
+  "completed_children_cpu_user_seconds": 0.193221,
+  "completed_children_cpu_system_seconds": 0.069168,
+  "children_high_water_native_units": 42598400,
+  "simultaneous_tree_rss": "Unavailable",
+  "hard_memory_bound": "Unavailable",
+  "stdout_bytes": 0,
+  "stderr_bytes": 618
+}

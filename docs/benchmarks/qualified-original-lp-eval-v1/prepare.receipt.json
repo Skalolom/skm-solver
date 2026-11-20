@@ -1,0 +1,23 @@
+{
+  "command": [
+    "python3",
+    "-B",
+    "scripts/run_qualified_evaluation.py",
+    "prepare"
+  ],
+  "start": 1795182738.6857321,
+  "elapsed_seconds": 0.5896782912313938,
+  "admission_ordinal": 6,
+  "effective_seconds": 119.0,
+  "returncode": 0,
+  "interrupted": [],
+  "stop_reason": null,
+  "sampled_direct_child_rss_kib": 212240,
+  "completed_children_cpu_user_seconds": 0.63557,
+  "completed_children_cpu_system_seconds": 0.046373,
+  "children_high_water_native_units": 233209856,
+  "simultaneous_tree_rss": "Unavailable",
+  "hard_memory_bound": "Unavailable",
+  "stdout_bytes": 162,
+  "stderr_bytes": 0
+}

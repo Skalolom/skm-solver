@@ -1,0 +1,25 @@
+scripts/qualified_controls.py:20:23: error[invalid-argument-type] Argument to bound method `list.append` is incorrect: Expected `dict[str, str | float]`, found `dict[str, str | float | Unknown | dict[Unknown, Unknown]]`
+scripts/qualified_lp.py:231:23: error[invalid-argument-type] Argument to bound method `MutableMapping.update` is incorrect: Expected `str | None`, found `float* | Unknown`
+scripts/qualified_lp.py:231:42: error[invalid-argument-type] Argument to bound method `MutableMapping.update` is incorrect: Expected `str | None`, found `float`
+scripts/qualified_lp.py:231:53: error[invalid-argument-type] Argument to bound method `MutableMapping.update` is incorrect: Expected `str | None`, found `float* | Unknown`
+scripts/qualified_lp.py:232:23: error[invalid-argument-type] Argument to bound method `MutableMapping.update` is incorrect: Expected `str | None`, found `list[float] | (Unknown & ~None)`
+scripts/qualified_lp.py:232:46: error[invalid-argument-type] Argument to bound method `MutableMapping.update` is incorrect: Expected `str | None`, found `list[dict[str, Unknown | list[Unknown] | list[float]]]`
+scripts/qualified_lp.py:232:58: error[invalid-argument-type] Argument to bound method `MutableMapping.update` is incorrect: Expected `str | None`, found `list[list[float | Unknown]]`
+scripts/qualified_lp.py:233:23: error[invalid-argument-type] Argument to bound method `MutableMapping.update` is incorrect: Expected `str | None`, found `Literal[True] | Unknown`
+scripts/qualified_lp.py:233:54: error[invalid-argument-type] Argument to bound method `MutableMapping.update` is incorrect: Expected `str | None`, found `bool`
+scripts/qualified_lp.py:234:23: error[invalid-argument-type] Argument to bound method `MutableMapping.update` is incorrect: Expected `str | None`, found `list[float]`
+scripts/qualified_lp.py:234:44: error[invalid-argument-type] Argument to bound method `MutableMapping.update` is incorrect: Expected `str | None`, found `list[float]`
+scripts/qualified_lp.py:241:31: error[invalid-argument-type] Argument to bound method `MutableMapping.update` is incorrect: Expected `str | None`, found `list[Unknown]`
+scripts/qualified_lp.py:243:31: error[invalid-argument-type] Argument to bound method `MutableMapping.update` is incorrect: Expected `str | None`, found `list[Unknown]`
+scripts/qualified_lp.py:247:65: error[unsupported-operator] Unary operator `-` is not supported for object of type `str`
+scripts/qualified_lp.py:256:23: error[invalid-argument-type] Argument to bound method `MutableMapping.update` is incorrect: Expected `str | None`, found `int | Unknown`
+scripts/run_qualified_evaluation.py:176:38: error[invalid-argument-type] Argument to constructor `Path.__new__` is incorrect: Expected `str | PathLike[str]`, found `str | None`
+scripts/run_qualified_evaluation.py:176:79: error[invalid-argument-type] Argument to constructor `Path.__new__` is incorrect: Expected `str | PathLike[str]`, found `str | None`
+scripts/run_qualified_evaluation.py:178:38: error[invalid-argument-type] Argument to constructor `Path.__new__` is incorrect: Expected `str | PathLike[str]`, found `str | None`
+scripts/run_qualified_evaluation.py:206:47: error[invalid-argument-type] Argument to function `len` is incorrect: Expected `Sized`, found `str | dict[str, Unknown] | list[dict[str, Unknown | str]] | Unknown | int`
+scripts/test_qualified_lp.py:29:9: error[invalid-assignment] Cannot assign to a subscript on an object of type `str`
+scripts/test_qualified_lp.py:29:9: error[invalid-assignment] Invalid subscript assignment with key of type `Literal["variable:0:upper"]` and value of type `float` on object of type `list[float]`
+scripts/test_qualified_lp.py:55:9: error[invalid-assignment] Invalid subscript assignment with key of type `Literal["declaration"]` and value of type `dict[str, float | str | list[list[float]]]` on object of type `dict[str, str | list[float] | dict[str, float]]`
+scripts/test_qualified_lp.py:78:9: error[invalid-assignment] Cannot assign to a subscript on an object of type `str`
+scripts/test_qualified_lp.py:78:9: error[invalid-assignment] Invalid subscript assignment with key of type `Literal["variable:0:upper"]` and value of type `float` on object of type `list[float]`
+Found 24 diagnostics

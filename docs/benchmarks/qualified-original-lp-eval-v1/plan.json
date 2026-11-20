@@ -1,0 +1,190 @@
+{
+  "name": "qualified-original-lp-eval-v1",
+  "timing_contract": "reservation-to-completion-v2",
+  "limits": {
+    "max_actions": 26,
+    "max_units": 100,
+    "max_failures": 4,
+    "wall_seconds": 7200
+  },
+  "actions": [
+    {
+      "id": "orientation",
+      "stage": "import",
+      "units": 8,
+      "timeout_seconds": 600,
+      "depends_on": [],
+      "mode": "administrative",
+      "command": null,
+      "checks": []
+    },
+    {
+      "id": "orientation-correct",
+      "stage": "import",
+      "units": 7,
+      "timeout_seconds": 600,
+      "depends_on": [
+        "orientation"
+      ],
+      "mode": "administrative",
+      "command": null,
+      "checks": []
+    },
+    {
+      "id": "develop-a",
+      "stage": "setup",
+      "units": 10,
+      "timeout_seconds": 900,
+      "depends_on": [
+        "orientation"
+      ],
+      "mode": "administrative",
+      "command": null,
+      "checks": []
+    },
+    {
+      "id": "develop-b",
+      "stage": "setup",
+      "units": 10,
+      "timeout_seconds": 900,
+      "depends_on": [
+        "develop-a"
+      ],
+      "mode": "administrative",
+      "command": null,
+      "checks": []
+    },
+    {
+      "id": "develop-c",
+      "stage": "setup",
+      "units": 10,
+      "timeout_seconds": 900,
+      "depends_on": [
+        "develop-b"
+      ],
+      "mode": "administrative",
+      "command": null,
+      "checks": []
+    },
+    {
+      "id": "development-checks",
+      "stage": "checking",
+      "units": 5,
+      "timeout_seconds": 900,
+      "depends_on": [
+        "develop-c"
+      ],
+      "mode": "administrative",
+      "command": null,
+      "checks": []
+    },
+    {
+      "id": "build",
+      "stage": "setup",
+      "units": 5,
+      "timeout_seconds": 600,
+      "depends_on": [
+        "development-checks"
+      ],
+      "mode": "administrative",
+      "command": null,
+      "checks": []
+    },
+    {
+      "id": "build-correct",
+      "stage": "setup",
+      "units": 5,
+      "timeout_seconds": 600,
+      "depends_on": [
+        "build"
+      ],
+      "mode": "administrative",
+      "command": null,
+      "checks": []
+    },
+    {
+      "id": "reference",
+      "stage": "reference",
+      "units": 8,
+      "timeout_seconds": 600,
+      "depends_on": [
+        "build"
+      ],
+      "mode": "administrative",
+      "command": null,
+      "checks": []
+    },
+    {
+      "id": "reference-correct",
+      "stage": "reference",
+      "units": 7,
+      "timeout_seconds": 600,
+      "depends_on": [
+        "build"
+      ],
+      "mode": "administrative",
+      "command": null,
+      "checks": []
+    },
+    {
+      "id": "evaluate",
+      "stage": "checking",
+      "units": 5,
+      "timeout_seconds": 600,
+      "depends_on": [
+        "reference"
+      ],
+      "mode": "administrative",
+      "command": null,
+      "checks": []
+    },
+    {
+      "id": "independent",
+      "stage": "checking",
+      "units": 5,
+      "timeout_seconds": 600,
+      "depends_on": [
+        "evaluate"
+      ],
+      "mode": "administrative",
+      "command": null,
+      "checks": []
+    },
+    {
+      "id": "corrected-evaluation",
+      "stage": "checking",
+      "units": 5,
+      "timeout_seconds": 600,
+      "depends_on": [
+        "reference"
+      ],
+      "mode": "administrative",
+      "command": null,
+      "checks": []
+    },
+    {
+      "id": "publication",
+      "stage": "publication",
+      "units": 5,
+      "timeout_seconds": 600,
+      "depends_on": [
+        "independent"
+      ],
+      "mode": "administrative",
+      "command": null,
+      "checks": []
+    },
+    {
+      "id": "review",
+      "stage": "publication",
+      "units": 5,
+      "timeout_seconds": 600,
+      "depends_on": [
+        "publication"
+      ],
+      "mode": "administrative",
+      "command": null,
+      "checks": []
+    }
+  ]
+}

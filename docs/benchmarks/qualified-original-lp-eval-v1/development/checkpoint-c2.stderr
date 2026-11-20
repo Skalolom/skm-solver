@@ -1,0 +1,13 @@
+test_candidate_path_cannot_weaken_supported_basis_request (test_qualified_lp.QualifiedLPTests.test_candidate_path_cannot_weaken_supported_basis_request) ... ok
+test_independent_boundary_rejects_fabricated_gap_and_bound (test_qualified_lp.QualifiedLPTests.test_independent_boundary_rejects_fabricated_gap_and_bound) ... ok
+test_infeasibility_requires_zero_combined_coefficients (test_qualified_lp.QualifiedLPTests.test_infeasibility_requires_zero_combined_coefficients) ... ok
+test_limits_stale_state_and_invalid_confidence_do_not_grant_status (test_qualified_lp.QualifiedLPTests.test_limits_stale_state_and_invalid_confidence_do_not_grant_status) ... ok
+test_max_objective_offset_bound_signs_and_gap (test_qualified_lp.QualifiedLPTests.test_max_objective_offset_bound_signs_and_gap) ... ok
+test_qualified_kkt_does_not_claim_original_optimality (test_qualified_lp.QualifiedLPTests.test_qualified_kkt_does_not_claim_original_optimality) ... ok
+test_rounded_third_is_qualified_without_exact_bound_or_gap (test_qualified_lp.QualifiedLPTests.test_rounded_third_is_qualified_without_exact_bound_or_gap) ... ok
+test_subnormal_stationarity_and_infeasible_ray_start (test_qualified_lp.QualifiedLPTests.test_subnormal_stationarity_and_infeasible_ray_start) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.002s
+
+OK

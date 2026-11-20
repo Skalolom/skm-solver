@@ -1,0 +1,683 @@
+{
+  "attempts": [
+    {
+      "action": "orientation",
+      "completed": 1795181493.353746,
+      "deadline": 1795182021.795598,
+      "deadline_monotonic": 2161702.708353833,
+      "dependencies": "{}",
+      "detail": "Approval pins, 140 exact request/partner/direction/limit associations, 206 original declines and 32 ticket06 source selectors inspected. Two retained archives only; duplicate orientation reads charged in import-inspection.json. No new numerical outcomes.",
+      "disposition": "retained",
+      "exit_code": null,
+      "ordinal": 1,
+      "pid": null,
+      "reserved": 1795181421.795598,
+      "reserved_monotonic": 2161102.708353833,
+      "started": null,
+      "state": "succeeded",
+      "units": 8
+    },
+    {
+      "action": "develop-a",
+      "completed": 1795181957.04644,
+      "deadline": 1795182393.444118,
+      "deadline_monotonic": 2162074.3569445,
+      "dependencies": "{\"orientation\":1}",
+      "detail": "Binary64 qualified-LP boundary, separate original-side rational verifier and seven focused public-seam regressions pass. Preserve three wrapper launch failures and expected initial red test, raw outputs and unavailable initial-failure costs. No retained-corpus evaluation.",
+      "disposition": "retained",
+      "exit_code": null,
+      "ordinal": 2,
+      "pid": null,
+      "reserved": 1795181493.444118,
+      "reserved_monotonic": 2161174.3569445,
+      "started": null,
+      "state": "succeeded",
+      "units": 10
+    },
+    {
+      "action": "develop-b",
+      "completed": 1795182211.440991,
+      "deadline": 1795182857.148504,
+      "deadline_monotonic": 2162538.061792583,
+      "dependencies": "{\"develop-a\":2}",
+      "detail": "Bounded two-archive adapter, 11 original hand controls and preselected corruptions, source/dependency/case freeze, separate rational supplied-system audit and independent original-side checking implemented; no corpus evaluation run.",
+      "disposition": "retained",
+      "exit_code": null,
+      "ordinal": 3,
+      "pid": null,
+      "reserved": 1795181957.148504,
+      "reserved_monotonic": 2161638.061792583,
+      "started": null,
+      "state": "succeeded",
+      "units": 10
+    },
+    {
+      "action": "develop-c",
+      "completed": 1795182622.090629,
+      "deadline": 1795183111.5312152,
+      "deadline_monotonic": 2162792.440224375,
+      "dependencies": "{\"develop-b\":3}",
+      "detail": "Eight public LP/basis-request regressions pass; synthetic SIGTERM pause test preserves partial output and confirms worker termination; targeted offline typecheck passes after retaining initial syntax/type failures. Wrapper now checks live admission/deadlines. No retained-corpus evaluation.",
+      "disposition": "retained",
+      "exit_code": null,
+      "ordinal": 4,
+      "pid": null,
+      "reserved": 1795182211.5312152,
+      "reserved_monotonic": 2161892.440224375,
+      "started": null,
+      "state": "succeeded",
+      "units": 10
+    },
+    {
+      "action": "development-checks",
+      "completed": 1795182730.133682,
+      "deadline": 1795183522.1794372,
+      "deadline_monotonic": 2163203.088436416,
+      "dependencies": "{\"develop-c\":4}",
+      "detail": "Final scoped Python suite: nine tests pass including interruption; unchanged full Rust suite113 passes; offline Clippy and rustfmt pass with existing Infeasible warning. No historical evidence replay.",
+      "disposition": "retained",
+      "exit_code": null,
+      "ordinal": 5,
+      "pid": null,
+      "reserved": 1795182622.1794372,
+      "reserved_monotonic": 2162303.088436416,
+      "started": null,
+      "state": "succeeded",
+      "units": 5
+    },
+    {
+      "action": "orientation-correct",
+      "completed": 1795182796.7764962,
+      "deadline": 1795183330.222844,
+      "deadline_monotonic": 2163011.131840208,
+      "dependencies": "{\"orientation\":1}",
+      "detail": "Prepared immutable inputs: 140 retained,32 ticket06 and27 preselected hand/boundary records; all original directed coefficients/RHS/partner mappings match saved probes. No new candidate results or references computed.",
+      "disposition": "retained",
+      "exit_code": null,
+      "ordinal": 6,
+      "pid": null,
+      "reserved": 1795182730.222844,
+      "reserved_monotonic": 2162411.131840208,
+      "started": null,
+      "state": "succeeded",
+      "units": 7
+    },
+    {
+      "action": "build",
+      "completed": 1795182877.7485812,
+      "deadline": 1795183396.8675652,
+      "deadline_monotonic": 2163077.7765605,
+      "dependencies": "{\"development-checks\":5}",
+      "detail": "Offline locked release build and installed native/toolchain metadata captured; frozen-v1 pins199 cases,41 source/artifact files and121 Python dependency files before numerical outcomes; frozen source copies retained.",
+      "disposition": "retained",
+      "exit_code": null,
+      "ordinal": 7,
+      "pid": null,
+      "reserved": 1795182796.8675652,
+      "reserved_monotonic": 2162477.7765605,
+      "started": null,
+      "state": "succeeded",
+      "units": 5
+    },
+    {
+      "action": "reference",
+      "completed": 1795182931.565381,
+      "deadline": 1795183477.838167,
+      "deadline_monotonic": 2163158.747159541,
+      "dependencies": "{\"build\":7}",
+      "detail": "172 supplied-system reference audits completed within frozen bounds; raw per-case classifications, rational errors, rank/substitution methods, steps and bit sizes retained in references.jsonl. No operational solver/reference candidate generation.",
+      "disposition": "retained",
+      "exit_code": null,
+      "ordinal": 8,
+      "pid": null,
+      "reserved": 1795182877.838167,
+      "reserved_monotonic": 2162558.747159541,
+      "started": null,
+      "state": "succeeded",
+      "units": 8
+    },
+    {
+      "action": "evaluate",
+      "completed": 1795183029.8726678,
+      "deadline": 1795183531.655285,
+      "deadline_monotonic": 2163212.564276916,
+      "dependencies": "{\"reference\":8}",
+      "detail": "Single frozen-target binary64 evaluation pass complete; every199 result retained with explicit qualified, validated, numerical-failure, invalid, limit, unsupported or missing classification. Independent mathematical validation still pending.",
+      "disposition": "retained",
+      "exit_code": null,
+      "ordinal": 9,
+      "pid": null,
+      "reserved": 1795182931.655285,
+      "reserved_monotonic": 2162612.564276916,
+      "started": null,
+      "state": "succeeded",
+      "units": 5
+    },
+    {
+      "action": "independent",
+      "completed": 1795183186.096162,
+      "deadline": 1795183629.962362,
+      "deadline_monotonic": 2163310.871333916,
+      "dependencies": "{\"evaluate\":9}",
+      "detail": "All199 outputs checked independently: every claimed original-model predicate/enclosure/endpoint/gap passes; invalid/resource/time/unsupported/missing cases retain no unauthorized conclusion. No target correction or additional evaluation pass required.",
+      "disposition": "retained",
+      "exit_code": null,
+      "ordinal": 10,
+      "pid": null,
+      "reserved": 1795183029.962362,
+      "reserved_monotonic": 2162710.871333916,
+      "started": null,
+      "state": "succeeded",
+      "units": 5
+    },
+    {
+      "action": "publication",
+      "completed": 1795183454.498234,
+      "deadline": 1795183786.187071,
+      "deadline_monotonic": 2163467.096032083,
+      "dependencies": "{\"independent\":10}",
+      "detail": "Published all199 per-case outputs/checks,172 reference audits, accuracy cross-partitions, bounded positive assessment and detailed known/unavailable cost boundaries.26 inaccurate candidates meeting qualified predicates and H6/H7 exact-status counterexamples are explicit. Independent review/closure next, no extra evidence.",
+      "disposition": "retained",
+      "exit_code": null,
+      "ordinal": 11,
+      "pid": null,
+      "reserved": 1795183186.187071,
+      "reserved_monotonic": 2162867.096032083,
+      "started": null,
+      "state": "succeeded",
+      "units": 5
+    },
+    {
+      "action": "review",
+      "completed": 1795183681.609932,
+      "deadline": 1795184054.5869062,
+      "deadline_monotonic": 2163735.495861375,
+      "dependencies": "{\"publication\":11}",
+      "detail": "Fresh-context Standards and Spec reviews: zero actionable findings. Saved-only static reviews verify all pins/cases/counts/budgets; one parsing-failed static review command and unavailable costs retained. No extra mathematical evaluation, target correction or replay. Close positive bounded predicate assessment; planning remains blocked.",
+      "disposition": "retained",
+      "exit_code": null,
+      "ordinal": 12,
+      "pid": null,
+      "reserved": 1795183454.5869062,
+      "reserved_monotonic": 2163135.495861375,
+      "started": null,
+      "state": "succeeded",
+      "units": 5
+    }
+  ],
+  "closed": "positive bounded predicate demonstration; no architectural adoption or planning permission; no automatic retry",
+  "created": 1795181421.697899,
+  "created_monotonic": 2161102.610654541,
+  "deadline": 1795188621.697899,
+  "deadline_monotonic": 2168302.610654541,
+  "events": [
+    {
+      "at": 1795181421.795711,
+      "attempt": 1,
+      "detail": "{\"checks\":[],\"command\":null,\"depends_on\":[],\"id\":\"orientation\",\"mode\":\"administrative\",\"stage\":\"import\",\"timeout_seconds\":600,\"units\":8}",
+      "kind": "reserved",
+      "ordinal": 1
+    },
+    {
+      "at": 1795181421.7957308,
+      "attempt": 1,
+      "detail": "{\"note\":\"Reserve identity/import inspection before reading retained archives; no evidence outcomes yet.\"}",
+      "kind": "administrative_admission",
+      "ordinal": 2
+    },
+    {
+      "at": 1795181493.353871,
+      "attempt": 1,
+      "detail": "{\"note\":\"Approval pins, 140 exact request/partner/direction/limit associations, 206 original declines and 32 ticket06 source selectors inspected. Two retained archives only; duplicate orientation reads charged in import-inspection.json. No new numerical outcomes.\",\"value\":\"succeeded\"}",
+      "kind": "complete",
+      "ordinal": 3
+    },
+    {
+      "at": 1795181493.444258,
+      "attempt": 2,
+      "detail": "{\"checks\":[],\"command\":null,\"depends_on\":[\"orientation\"],\"id\":\"develop-a\",\"mode\":\"administrative\",\"stage\":\"setup\",\"timeout_seconds\":900,\"units\":10}",
+      "kind": "reserved",
+      "ordinal": 4
+    },
+    {
+      "at": 1795181493.444279,
+      "attempt": 2,
+      "detail": "{\"note\":\"Develop binary64 original-model/result research boundary and first hand-control regression at pre-agreed seam; no retained-corpus evaluation.\"}",
+      "kind": "administrative_admission",
+      "ordinal": 5
+    },
+    {
+      "at": 1795181957.046589,
+      "attempt": 2,
+      "detail": "{\"note\":\"Binary64 qualified-LP boundary, separate original-side rational verifier and seven focused public-seam regressions pass. Preserve three wrapper launch failures and expected initial red test, raw outputs and unavailable initial-failure costs. No retained-corpus evaluation.\",\"value\":\"succeeded\"}",
+      "kind": "complete",
+      "ordinal": 6
+    },
+    {
+      "at": 1795181957.148726,
+      "attempt": 3,
+      "detail": "{\"checks\":[],\"command\":null,\"depends_on\":[\"develop-a\"],\"id\":\"develop-b\",\"mode\":\"administrative\",\"stage\":\"setup\",\"timeout_seconds\":900,\"units\":10}",
+      "kind": "reserved",
+      "ordinal": 7
+    },
+    {
+      "at": 1795181957.148748,
+      "attempt": 3,
+      "detail": "{\"note\":\"Develop bounded saved-input adapter, preselected hand controls, fresh freeze and separate numerical-reference validation, before corpus outcomes.\"}",
+      "kind": "administrative_admission",
+      "ordinal": 8
+    },
+    {
+      "at": 1795182211.441109,
+      "attempt": 3,
+      "detail": "{\"note\":\"Bounded two-archive adapter, 11 original hand controls and preselected corruptions, source/dependency/case freeze, separate rational supplied-system audit and independent original-side checking implemented; no corpus evaluation run.\",\"value\":\"succeeded\"}",
+      "kind": "complete",
+      "ordinal": 9
+    },
+    {
+      "at": 1795182211.531771,
+      "attempt": 4,
+      "detail": "{\"checks\":[],\"command\":null,\"depends_on\":[\"develop-b\"],\"id\":\"develop-c\",\"mode\":\"administrative\",\"stage\":\"setup\",\"timeout_seconds\":900,\"units\":10}",
+      "kind": "reserved",
+      "ordinal": 10
+    },
+    {
+      "at": 1795182211.532814,
+      "attempt": 4,
+      "detail": "{\"note\":\"Finish frozen-boundary admission/cancellation and independent-verifier regressions; static/type checks before evidence freeze.\"}",
+      "kind": "administrative_admission",
+      "ordinal": 11
+    },
+    {
+      "at": 1795182622.0907571,
+      "attempt": 4,
+      "detail": "{\"note\":\"Eight public LP/basis-request regressions pass; synthetic SIGTERM pause test preserves partial output and confirms worker termination; targeted offline typecheck passes after retaining initial syntax/type failures. Wrapper now checks live admission/deadlines. No retained-corpus evaluation.\",\"value\":\"succeeded\"}",
+      "kind": "complete",
+      "ordinal": 12
+    },
+    {
+      "at": 1795182622.179575,
+      "attempt": 5,
+      "detail": "{\"checks\":[],\"command\":null,\"depends_on\":[\"develop-c\"],\"id\":\"development-checks\",\"mode\":\"administrative\",\"stage\":\"checking\",\"timeout_seconds\":900,\"units\":5}",
+      "kind": "reserved",
+      "ordinal": 13
+    },
+    {
+      "at": 1795182622.179594,
+      "attempt": 5,
+      "detail": "{\"note\":\"Final full new Python regression files plus unchanged Rust software suite before freeze; no historical evidence runner.\"}",
+      "kind": "administrative_admission",
+      "ordinal": 14
+    },
+    {
+      "at": 1795182730.1337962,
+      "attempt": 5,
+      "detail": "{\"note\":\"Final scoped Python suite: nine tests pass including interruption; unchanged full Rust suite113 passes; offline Clippy and rustfmt pass with existing Infeasible warning. No historical evidence replay.\",\"value\":\"succeeded\"}",
+      "kind": "complete",
+      "ordinal": 15
+    },
+    {
+      "at": 1795182730.22308,
+      "attempt": 6,
+      "detail": "{\"checks\":[],\"command\":null,\"depends_on\":[\"orientation\"],\"id\":\"orientation-correct\",\"mode\":\"administrative\",\"stage\":\"import\",\"timeout_seconds\":600,\"units\":7}",
+      "kind": "reserved",
+      "ordinal": 16
+    },
+    {
+      "at": 1795182730.223103,
+      "attempt": 6,
+      "detail": "{\"note\":\"Use remaining import-phase allowance for complete immutable original-model/partner mappings and preselected controls before freeze; no new numerical outcome inspected.\"}",
+      "kind": "administrative_admission",
+      "ordinal": 17
+    },
+    {
+      "at": 1795182796.7766159,
+      "attempt": 6,
+      "detail": "{\"note\":\"Prepared immutable inputs: 140 retained,32 ticket06 and27 preselected hand/boundary records; all original directed coefficients/RHS/partner mappings match saved probes. No new candidate results or references computed.\",\"value\":\"succeeded\"}",
+      "kind": "complete",
+      "ordinal": 18
+    },
+    {
+      "at": 1795182796.8677208,
+      "attempt": 7,
+      "detail": "{\"checks\":[],\"command\":null,\"depends_on\":[\"development-checks\"],\"id\":\"build\",\"mode\":\"administrative\",\"stage\":\"setup\",\"timeout_seconds\":600,\"units\":5}",
+      "kind": "reserved",
+      "ordinal": 19
+    },
+    {
+      "at": 1795182796.8677561,
+      "attempt": 7,
+      "detail": "{\"note\":\"Offline locked release build, toolchain/native environment capture and exact pre-evidence source/dependency/case freeze; no source acquisition.\"}",
+      "kind": "administrative_admission",
+      "ordinal": 20
+    },
+    {
+      "at": 1795182877.7487109,
+      "attempt": 7,
+      "detail": "{\"note\":\"Offline locked release build and installed native/toolchain metadata captured; frozen-v1 pins199 cases,41 source/artifact files and121 Python dependency files before numerical outcomes; frozen source copies retained.\",\"value\":\"succeeded\"}",
+      "kind": "complete",
+      "ordinal": 21
+    },
+    {
+      "at": 1795182877.838311,
+      "attempt": 8,
+      "detail": "{\"checks\":[],\"command\":null,\"depends_on\":[\"build\"],\"id\":\"reference\",\"mode\":\"administrative\",\"stage\":\"reference\",\"timeout_seconds\":600,\"units\":8}",
+      "kind": "reserved",
+      "ordinal": 22
+    },
+    {
+      "at": 1795182877.8383338,
+      "attempt": 8,
+      "detail": "{\"note\":\"Fresh bounded offline supplied-system audit of172 retained inputs: saved point plus independent modular rank/substitution for140; exact offline elimination for32 ticket06 cases. No external reference solver or operational candidate generation.\"}",
+      "kind": "administrative_admission",
+      "ordinal": 23
+    },
+    {
+      "at": 1795182886.75489,
+      "attempt": 7,
+      "detail": "{\"note\":\"Bookkeeping correction to completion note: freeze.stdout records65 source/artifact files and94 dependency files, not41/121.199 cases and the frozen digest are unchanged; original note retained.\",\"value\":\"retained\"}",
+      "kind": "disposition",
+      "ordinal": 24
+    },
+    {
+      "at": 1795182931.5656629,
+      "attempt": 8,
+      "detail": "{\"note\":\"172 supplied-system reference audits completed within frozen bounds; raw per-case classifications, rational errors, rank/substitution methods, steps and bit sizes retained in references.jsonl. No operational solver/reference candidate generation.\",\"value\":\"succeeded\"}",
+      "kind": "complete",
+      "ordinal": 25
+    },
+    {
+      "at": 1795182931.655437,
+      "attempt": 9,
+      "detail": "{\"checks\":[],\"command\":null,\"depends_on\":[\"reference\"],\"id\":\"evaluate\",\"mode\":\"administrative\",\"stage\":\"checking\",\"timeout_seconds\":600,\"units\":5}",
+      "kind": "reserved",
+      "ordinal": 26
+    },
+    {
+      "at": 1795182931.6554592,
+      "attempt": 9,
+      "detail": "{\"note\":\"Evaluate frozen199 records through binary64 original-model/result boundary once; preserve all accepted/refused/missing outcomes and shared invocation charges.\"}",
+      "kind": "administrative_admission",
+      "ordinal": 27
+    },
+    {
+      "at": 1795183029.8727858,
+      "attempt": 9,
+      "detail": "{\"note\":\"Single frozen-target binary64 evaluation pass complete; every199 result retained with explicit qualified, validated, numerical-failure, invalid, limit, unsupported or missing classification. Independent mathematical validation still pending.\",\"value\":\"succeeded\"}",
+      "kind": "complete",
+      "ordinal": 28
+    },
+    {
+      "at": 1795183029.9625092,
+      "attempt": 10,
+      "detail": "{\"checks\":[],\"command\":null,\"depends_on\":[\"evaluate\"],\"id\":\"independent\",\"mode\":\"administrative\",\"stage\":\"checking\",\"timeout_seconds\":600,\"units\":5}",
+      "kind": "reserved",
+      "ordinal": 29
+    },
+    {
+      "at": 1795183029.9625301,
+      "attempt": 10,
+      "detail": "{\"note\":\"Independently check every new claimed LP predicate, residual/stationarity enclosure, objective endpoint and gap directly from original sides with bounded exact offline arithmetic; stop on false claim.\"}",
+      "kind": "administrative_admission",
+      "ordinal": 30
+    },
+    {
+      "at": 1795183186.0962791,
+      "attempt": 10,
+      "detail": "{\"note\":\"All199 outputs checked independently: every claimed original-model predicate/enclosure/endpoint/gap passes; invalid/resource/time/unsupported/missing cases retain no unauthorized conclusion. No target correction or additional evaluation pass required.\",\"value\":\"succeeded\"}",
+      "kind": "complete",
+      "ordinal": 31
+    },
+    {
+      "at": 1795183186.187217,
+      "attempt": 11,
+      "detail": "{\"checks\":[],\"command\":null,\"depends_on\":[\"independent\"],\"id\":\"publication\",\"mode\":\"administrative\",\"stage\":\"publication\",\"timeout_seconds\":600,\"units\":5}",
+      "kind": "reserved",
+      "ordinal": 32
+    },
+    {
+      "at": 1795183186.18724,
+      "attempt": 11,
+      "detail": "{\"note\":\"Publish complete per-case outcomes, accuracy cross-partitions, inherited/new cost boundaries, known failures and bounded assessment for ticket85; no new numerical evidence.\"}",
+      "kind": "administrative_admission",
+      "ordinal": 33
+    },
+    {
+      "at": 1795183454.498358,
+      "attempt": 11,
+      "detail": "{\"note\":\"Published all199 per-case outputs/checks,172 reference audits, accuracy cross-partitions, bounded positive assessment and detailed known/unavailable cost boundaries.26 inaccurate candidates meeting qualified predicates and H6/H7 exact-status counterexamples are explicit. Independent review/closure next, no extra evidence.\",\"value\":\"succeeded\"}",
+      "kind": "complete",
+      "ordinal": 34
+    },
+    {
+      "at": 1795183454.587048,
+      "attempt": 12,
+      "detail": "{\"checks\":[],\"command\":null,\"depends_on\":[\"publication\"],\"id\":\"review\",\"mode\":\"administrative\",\"stage\":\"publication\",\"timeout_seconds\":600,\"units\":5}",
+      "kind": "reserved",
+      "ordinal": 35
+    },
+    {
+      "at": 1795183454.5870762,
+      "attempt": 12,
+      "detail": "{\"note\":\"Independent Standards/Spec review of frozen target, published evidence and retained policies using saved records only; no new numerical evaluation, reference solve or automatic successor. Final closure/packaging within this action.\"}",
+      "kind": "administrative_admission",
+      "ordinal": 36
+    },
+    {
+      "at": 1795183681.610081,
+      "attempt": 12,
+      "detail": "{\"note\":\"Fresh-context Standards and Spec reviews: zero actionable findings. Saved-only static reviews verify all pins/cases/counts/budgets; one parsing-failed static review command and unavailable costs retained. No extra mathematical evaluation, target correction or replay. Close positive bounded predicate assessment; planning remains blocked.\",\"value\":\"succeeded\"}",
+      "kind": "complete",
+      "ordinal": 37
+    },
+    {
+      "at": 1795183681.701084,
+      "attempt": null,
+      "detail": "{\"disposition\":\"positive bounded predicate demonstration; no architectural adoption or planning permission; no automatic retry\"}",
+      "kind": "closed",
+      "ordinal": 38
+    }
+  ],
+  "identity": "e195250f-a218-4677-aa57-4f1cec6a8a27",
+  "observed_at": 1795183711.659039,
+  "observed_monotonic": 2163392.567991291,
+  "plan": {
+    "actions": [
+      {
+        "checks": [],
+        "command": null,
+        "depends_on": [],
+        "id": "orientation",
+        "mode": "administrative",
+        "stage": "import",
+        "timeout_seconds": 600,
+        "units": 8
+      },
+      {
+        "checks": [],
+        "command": null,
+        "depends_on": [
+          "orientation"
+        ],
+        "id": "orientation-correct",
+        "mode": "administrative",
+        "stage": "import",
+        "timeout_seconds": 600,
+        "units": 7
+      },
+      {
+        "checks": [],
+        "command": null,
+        "depends_on": [
+          "orientation"
+        ],
+        "id": "develop-a",
+        "mode": "administrative",
+        "stage": "setup",
+        "timeout_seconds": 900,
+        "units": 10
+      },
+      {
+        "checks": [],
+        "command": null,
+        "depends_on": [
+          "develop-a"
+        ],
+        "id": "develop-b",
+        "mode": "administrative",
+        "stage": "setup",
+        "timeout_seconds": 900,
+        "units": 10
+      },
+      {
+        "checks": [],
+        "command": null,
+        "depends_on": [
+          "develop-b"
+        ],
+        "id": "develop-c",
+        "mode": "administrative",
+        "stage": "setup",
+        "timeout_seconds": 900,
+        "units": 10
+      },
+      {
+        "checks": [],
+        "command": null,
+        "depends_on": [
+          "develop-c"
+        ],
+        "id": "development-checks",
+        "mode": "administrative",
+        "stage": "checking",
+        "timeout_seconds": 900,
+        "units": 5
+      },
+      {
+        "checks": [],
+        "command": null,
+        "depends_on": [
+          "development-checks"
+        ],
+        "id": "build",
+        "mode": "administrative",
+        "stage": "setup",
+        "timeout_seconds": 600,
+        "units": 5
+      },
+      {
+        "checks": [],
+        "command": null,
+        "depends_on": [
+          "build"
+        ],
+        "id": "build-correct",
+        "mode": "administrative",
+        "stage": "setup",
+        "timeout_seconds": 600,
+        "units": 5
+      },
+      {
+        "checks": [],
+        "command": null,
+        "depends_on": [
+          "build"
+        ],
+        "id": "reference",
+        "mode": "administrative",
+        "stage": "reference",
+        "timeout_seconds": 600,
+        "units": 8
+      },
+      {
+        "checks": [],
+        "command": null,
+        "depends_on": [
+          "build"
+        ],
+        "id": "reference-correct",
+        "mode": "administrative",
+        "stage": "reference",
+        "timeout_seconds": 600,
+        "units": 7
+      },
+      {
+        "checks": [],
+        "command": null,
+        "depends_on": [
+          "reference"
+        ],
+        "id": "evaluate",
+        "mode": "administrative",
+        "stage": "checking",
+        "timeout_seconds": 600,
+        "units": 5
+      },
+      {
+        "checks": [],
+        "command": null,
+        "depends_on": [
+          "evaluate"
+        ],
+        "id": "independent",
+        "mode": "administrative",
+        "stage": "checking",
+        "timeout_seconds": 600,
+        "units": 5
+      },
+      {
+        "checks": [],
+        "command": null,
+        "depends_on": [
+          "reference"
+        ],
+        "id": "corrected-evaluation",
+        "mode": "administrative",
+        "stage": "checking",
+        "timeout_seconds": 600,
+        "units": 5
+      },
+      {
+        "checks": [],
+        "command": null,
+        "depends_on": [
+          "independent"
+        ],
+        "id": "publication",
+        "mode": "administrative",
+        "stage": "publication",
+        "timeout_seconds": 600,
+        "units": 5
+      },
+      {
+        "checks": [],
+        "command": null,
+        "depends_on": [
+          "publication"
+        ],
+        "id": "review",
+        "mode": "administrative",
+        "stage": "publication",
+        "timeout_seconds": 600,
+        "units": 5
+      }
+    ],
+    "limits": {
+      "max_actions": 26,
+      "max_failures": 4,
+      "max_units": 100,
+      "wall_seconds": 7200
+    },
+    "name": "qualified-original-lp-eval-v1",
+    "timing_contract": "reservation-to-completion-v2"
+  },
+  "remaining": {
+    "actions": 14,
+    "failure_slots": 4,
+    "units": 17,
+    "wall_seconds": 4910.038860082626
+  },
+  "sha256": "6787ce29b4cfec57db2360e7a78b476878df025fd9f0dae8ee4fe368c8478e19",
+  "stopped": null,
+  "timing_contract": "reservation-to-completion-v2"
+}
