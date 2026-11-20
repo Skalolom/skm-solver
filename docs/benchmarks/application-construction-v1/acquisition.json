@@ -1,0 +1,23 @@
+[
+  {
+    "name": "afiro",
+    "url": "https://raw.githubusercontent.com/coin-or-tools/Data-Netlib/master/afiro.mps.gz",
+    "status": "failed",
+    "error": "<urlopen error [Errno 8] nodename nor servname provided, or not known>",
+    "elapsed_ns": 36094167
+  },
+  {
+    "name": "adlittle",
+    "url": "https://raw.githubusercontent.com/coin-or-tools/Data-Netlib/master/adlittle.mps.gz",
+    "status": "failed",
+    "error": "<urlopen error [Errno 8] nodename nor servname provided, or not known>",
+    "elapsed_ns": 352958
+  },
+  {
+    "name": "sc50b",
+    "url": "https://raw.githubusercontent.com/coin-or-tools/Data-Netlib/master/sc50b.mps.gz",
+    "status": "failed",
+    "error": "<urlopen error [Errno 8] nodename nor servname provided, or not known>",
+    "elapsed_ns": 220042
+  }
+]

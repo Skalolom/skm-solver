@@ -1,0 +1,479 @@
+{
+  "version": "application-construction-investigation-v1",
+  "base": "0e35503efe610327cc9c7c78767664445550d981",
+  "decision": "NegativeSelection",
+  "advance_ticket74": false,
+  "successor_applicability": {
+    "74": "InapplicableForThisChain",
+    "75": "InapplicableForThisChain",
+    "76": "InapplicableForThisChain"
+  },
+  "retained_policy": "combined-comparison-rounded-v1",
+  "backend": "faer 0.24.4 provisional",
+  "experimental_eta_cap": 8,
+  "lp_engine_planning": false,
+  "representative_application_cohort": "NotEstablished",
+  "usable_application_candidates": "Unavailable",
+  "complete_bounded_availability_argument": "NotEstablished",
+  "original_application_models": [
+    {
+      "name": "afiro",
+      "path": "docs/benchmarks/application-construction-v1/afiro.mps.gz",
+      "url": "https://raw.githubusercontent.com/coin-or-tools/Data-Netlib/master/afiro.mps.gz",
+      "sha256": "7bf2faf46c75b9feae51b65354d1b86914b4733a2e71e26c1efe9c817df1554e",
+      "bytes": 573,
+      "decoded_sha256": "04992b87e57e57c1c417c96b846833bfa12e055eeaa623f043c45fc773b5be41",
+      "decoded_bytes": 3327,
+      "constraint_rows": 27,
+      "columns": 32,
+      "matrix_entries": 83,
+      "objective_entries": 5,
+      "row_types": {
+        "E": 8,
+        "L": 19,
+        "N": 1
+      },
+      "sections": [
+        "NAME",
+        "ROWS",
+        "COLUMNS",
+        "RHS",
+        "ENDATA"
+      ],
+      "candidate_information": "Unavailable",
+      "application_representativeness": "NotEstablished",
+      "original_use": "Unavailable",
+      "intended_screening_use": "original sparse benchmark screening only; no construction evaluation",
+      "reference_highs": "Unavailable",
+      "reference_scip": "Unavailable"
+    },
+    {
+      "name": "adlittle",
+      "path": "docs/benchmarks/application-construction-v1/adlittle.mps.gz",
+      "url": "https://raw.githubusercontent.com/coin-or-tools/Data-Netlib/master/adlittle.mps.gz",
+      "sha256": "9c9e7581b9157b13ba6985783f4ece702b478b53b813205d14c807aa6e5233c3",
+      "bytes": 2432,
+      "decoded_sha256": "db211f7bf735518a246a2a0e385ec51abc09cd601da7ae50d6c3fe083cb6f94b",
+      "decoded_bytes": 16835,
+      "constraint_rows": 56,
+      "columns": 97,
+      "matrix_entries": 383,
+      "objective_entries": 82,
+      "row_types": {
+        "N": 1,
+        "L": 40,
+        "E": 15,
+        "G": 1
+      },
+      "sections": [
+        "NAME",
+        "ROWS",
+        "COLUMNS",
+        "RHS",
+        "ENDATA"
+      ],
+      "candidate_information": "Unavailable",
+      "application_representativeness": "NotEstablished",
+      "original_use": "Unavailable",
+      "intended_screening_use": "original sparse benchmark screening only; no construction evaluation",
+      "reference_highs": "Unavailable",
+      "reference_scip": "Unavailable"
+    },
+    {
+      "name": "sc50b",
+      "path": "docs/benchmarks/application-construction-v1/sc50b.mps.gz",
+      "url": "https://raw.githubusercontent.com/coin-or-tools/Data-Netlib/master/sc50b.mps.gz",
+      "sha256": "d1f7547f417bb7499d807d2dae8cfbe6ca4bc790a2a7cd0a9ac05a31ac4e0dbd",
+      "bytes": 701,
+      "decoded_sha256": "bfc47ffcf8f037552130a75142a203dc768d82d15c3b7b9f718c444ffa472f15",
+      "decoded_bytes": 4783,
+      "constraint_rows": 50,
+      "columns": 48,
+      "matrix_entries": 118,
+      "objective_entries": 1,
+      "row_types": {
+        "N": 1,
+        "L": 30,
+        "E": 20
+      },
+      "sections": [
+        "NAME",
+        "ROWS",
+        "COLUMNS",
+        "RHS",
+        "ENDATA"
+      ],
+      "candidate_information": "Unavailable",
+      "application_representativeness": "NotEstablished",
+      "original_use": "Unavailable",
+      "intended_screening_use": "original sparse benchmark screening only; no construction evaluation",
+      "reference_highs": "Unavailable",
+      "reference_scip": "Unavailable"
+    }
+  ],
+  "retained_case_associations": [
+    {
+      "path": "docs/benchmarks/construction-breadth-v2.json",
+      "record": "records[6]",
+      "name": "retained68-near-singular-refusal",
+      "input_sha256": "db11d80ac1a69e7f89c8a7c3de48ba9e9111944413a8a1b8b442b61fc7f22c28",
+      "result_sha256": "ee9cfcfc35511a68bb568017e22d63ff2eda4283d7659c6c2c18dd8758c9e243",
+      "status": "Inconclusive"
+    },
+    {
+      "path": "docs/benchmarks/construction-breadth-v2.json",
+      "record": "records[7]",
+      "name": "retained68-lineality-no-vertex",
+      "input_sha256": "e92d24d413c8ca395bc662d1c38522e92ee8715294a7cbbbd9c407ff1f0c77fe",
+      "result_sha256": "3b07f0742f7be5fd48c3162898176dae71ea65fdf88b1c9b69764737f7b87054",
+      "status": "Inconclusive"
+    },
+    {
+      "path": "docs/benchmarks/construction-breadth-v2.json",
+      "record": "records[16]",
+      "name": "retained69-existing-ray-beyond-prefix",
+      "input_sha256": "5e685463c871784a439d28dae8d1d838d5d46e5529ad878f57aa228bef7472bf",
+      "result_sha256": "81f1b01191b8b7c6995dbdba4b41ccec52249b4dab35da708a555660922584f1",
+      "status": "Inconclusive"
+    },
+    {
+      "path": "docs/benchmarks/construction-breadth-v2.json",
+      "record": "records[47]",
+      "name": "orthogonal-optimal",
+      "input_sha256": "390babf56af0a0aaa6726707eeb1b2631e300f859809c114c08805b2f36afbab",
+      "result_sha256": "7b8f23f03f8ea15ead0236fad7ec3b9f05db5a1da12f2603ab0b08f7152121d1",
+      "status": "Optimal"
+    },
+    {
+      "path": "docs/benchmarks/construction-breadth-v2.json",
+      "record": "records[48]",
+      "name": "orthogonal-ordered",
+      "input_sha256": "523caf9eb315410c82ec479417036ed2a5b0530b2be7c9b5ee1775433c2b591d",
+      "result_sha256": "4621e438e46e5ea42175d828f10838849077cf0d5156e0e2f21218a47bac80b2",
+      "status": "Optimal"
+    },
+    {
+      "path": "docs/benchmarks/construction-breadth-v2.json",
+      "record": "records[49]",
+      "name": "orthogonal-farkas",
+      "input_sha256": "d1e71bc1dd4c74773341b1fa4d1458383b68ae1a22f9cf246a8b7cdaa2f473f2",
+      "result_sha256": "7efdff9fb57623f45d0241f767f323403d16be36bfeabf838f64e1605dd2d95f",
+      "status": "Inconclusive"
+    },
+    {
+      "path": "docs/benchmarks/construction-breadth-v2.json",
+      "record": "records[50]",
+      "name": "orthogonal-ray",
+      "input_sha256": "18467148ebad031e6b8fd186bf80ffa7f333231daf3efb87089589f003159de8",
+      "result_sha256": "2d737cfe18c5b263692802829c238afafd4410772c392f6fb676af7f27855c5a",
+      "status": "Inconclusive"
+    },
+    {
+      "path": "docs/benchmarks/construction-breadth-v2.json",
+      "record": "records[51]",
+      "name": "fill-arrow-optimal",
+      "input_sha256": "3fa3c127362172594d208fee4dddf20cda78f2a2f94deccdae74a00a58cbfa58",
+      "result_sha256": "2349b0446afe7cecda488ace444923ba54f5db7773d622c31a1696d89dfd8390",
+      "status": "Optimal"
+    },
+    {
+      "path": "docs/benchmarks/construction-breadth-v2.json",
+      "record": "records[52]",
+      "name": "fill-arrow-ordered",
+      "input_sha256": "9326cf7c04f50250e31131631381208bd2a2038e778b4489d952e2cabe4b8c67",
+      "result_sha256": "08db70790b0b4ae5aaa5323f7add6a36fd0c8aa48baa3680c1a56ba50d627214",
+      "status": "Optimal"
+    },
+    {
+      "path": "docs/benchmarks/construction-breadth-v2.json",
+      "record": "records[53]",
+      "name": "fill-arrow-farkas",
+      "input_sha256": "199e99554d425c297544f4d91afea65957a221be8418f9dfefca6ab747892732",
+      "result_sha256": "daf47ca314df4b7e2b1eef89e678de0eecb50ce5cee56ddad12adcbadaa0ca7e",
+      "status": "Inconclusive"
+    },
+    {
+      "path": "docs/benchmarks/construction-breadth-v2.json",
+      "record": "records[54]",
+      "name": "fill-arrow-ray",
+      "input_sha256": "0494efafd4e0e2cea750243e217cad7cbe034233249d8287cb3ce9621f3fa053",
+      "result_sha256": "3dba2aa0606473c2c317fdc607e102224a6b5f642f7eca219c4224c690d6b93c",
+      "status": "Inconclusive"
+    },
+    {
+      "path": "docs/benchmarks/construction-breadth-v2.json",
+      "record": "records[55]",
+      "name": "graded-optimal",
+      "input_sha256": "3df57f0e76a2e9a6eb14652c7de882603225327a45f0160b367482e3718553bc",
+      "result_sha256": "ac1989d4123190d4e4e1002460188b7ec45f4e6b51550dd64a3e46845f35a24f",
+      "status": "Inconclusive"
+    },
+    {
+      "path": "docs/benchmarks/construction-breadth-v2.json",
+      "record": "records[56]",
+      "name": "graded-ordered",
+      "input_sha256": "71c7bd7f521912b23d97b4d515320fbc9ca5eee2120920af0ca0538868214c34",
+      "result_sha256": "28c92164e342e78ced2db45c8710cb5edbb8e52cbcb952d39ce873b206515b37",
+      "status": "Inconclusive"
+    },
+    {
+      "path": "docs/benchmarks/construction-breadth-v2.json",
+      "record": "records[57]",
+      "name": "graded-farkas",
+      "input_sha256": "651b2de2748ae20b6a195eca604bfa38309282b2dd1a13c3b2dc38dabf8eca2d",
+      "result_sha256": "c957dcb4b7f1706044ef37bd7a906ba04df913e93e447624deb39be398864786",
+      "status": "Infeasible"
+    },
+    {
+      "path": "docs/benchmarks/construction-breadth-v2.json",
+      "record": "records[58]",
+      "name": "graded-ray",
+      "input_sha256": "06e21ea043be9e90858d00a24251d718d68f2055a29e9be4ea6f403711abafdb",
+      "result_sha256": "7786c74f1a9fb50c7a89a4980c45ebbaa09e57db9eea7b913ee08e79b149c0af",
+      "status": "Unbounded"
+    },
+    {
+      "path": "docs/benchmarks/construction-breadth-v2.json",
+      "record": "records[59]",
+      "name": "dimension-13",
+      "input_sha256": "8857e373c4a84d471400a296ab797d8f3f9157f520177a49eca2709ce4855799",
+      "result_sha256": "2c5ba6e2256a527328bfffaadfef9f8eb4894106dcd5287051d0da5535bb7751",
+      "status": "ResourceLimit"
+    },
+    {
+      "path": "docs/benchmarks/construction-breadth-v2.json",
+      "record": "records[60]",
+      "name": "dimension-65",
+      "input_sha256": "186a1c98eaece990b4c454ff44efdd5cfc01cc6fed7beb1cf8cd3676f603a72f",
+      "result_sha256": "7db3e6a1ef3eba522d3bf8df083da0d9eda8665eeab91d3bad15614a64eabc5f",
+      "status": "ResourceLimit"
+    },
+    {
+      "path": "docs/benchmarks/construction-independent-challenge-v2.json",
+      "record": "new[18]",
+      "name": "orthogonal-cyclic-optimal",
+      "input_sha256": "d13da03ed0c833a792ead87c14c23198a4b3b6bdbe7addf699f9297fe2bd1aa8",
+      "result_sha256": "cd1ea215e56c7dc751fd50b88a39636b5350fb10c3a6a6cb6a8dcc29652578ab",
+      "status": "Optimal"
+    },
+    {
+      "path": "docs/benchmarks/construction-independent-challenge-v2.json",
+      "record": "new[19]",
+      "name": "orthogonal-free-row-contradiction",
+      "input_sha256": "f50704c10d6d0fc683908fcbcfb6fb59ca1c2f2ce96a6f6a4c956b0dea322d8b",
+      "result_sha256": "3790af7571ca32bcbe535515dbfe4e0803f4b3a1fd79b28ab18cd216f42c25eb",
+      "status": "Infeasible"
+    },
+    {
+      "path": "docs/benchmarks/construction-independent-challenge-v2.json",
+      "record": "new[20]",
+      "name": "orthogonal-coupled-ray",
+      "input_sha256": "35050f15c3fae4b53b16e343ef4eb72938da96037768fccd880de340f08cdf4c",
+      "result_sha256": "39e4e2341f2b57a1c22218bcbe7942f84b0c6c287fedda831c6b711551d17d8c",
+      "status": "Inconclusive"
+    },
+    {
+      "path": "docs/benchmarks/construction-independent-challenge-v2.json",
+      "record": "new[21]",
+      "name": "fill-arrow-cyclic-optimal",
+      "input_sha256": "08a9f9fd40c40b2c0f2f5f662a434e0ecdd1334b071336c1886485209842af9b",
+      "result_sha256": "10c26d5d35ea0659d04670aaba8f2525cea51a80eaa014a3be08c0336c5a3698",
+      "status": "Optimal"
+    },
+    {
+      "path": "docs/benchmarks/construction-independent-challenge-v2.json",
+      "record": "new[22]",
+      "name": "fill-arrow-free-row-contradiction",
+      "input_sha256": "175319aff7fbab9693dc9738783d9699f756bf1ed09cace89b224b4384fa45e9",
+      "result_sha256": "eb29e15bdcc7eff39beaa675bc82108cbaa9704cf573bb0e276c844e421b6111",
+      "status": "Infeasible"
+    },
+    {
+      "path": "docs/benchmarks/construction-independent-challenge-v2.json",
+      "record": "new[23]",
+      "name": "fill-arrow-coupled-ray",
+      "input_sha256": "537b3342bffa5ab916881503286b3741b86c72a4864ea1d23369ff8ddb477ee9",
+      "result_sha256": "7a68f06e71d8f40453483e64d601e1b91cc383f6ce4f7624452621135d0b13d5",
+      "status": "Inconclusive"
+    },
+    {
+      "path": "docs/benchmarks/construction-independent-challenge-v2.json",
+      "record": "new[24]",
+      "name": "graded-cyclic-optimal",
+      "input_sha256": "7ef129f8120d87f8e46df910e28e231f720d135eaf94ed0473e13ee88cd778ef",
+      "result_sha256": "4b97a1e59a14cd9cfad8bed52013f31a62c7a47cb88e1b466aac7932a771547d",
+      "status": "Inconclusive"
+    },
+    {
+      "path": "docs/benchmarks/construction-independent-challenge-v2.json",
+      "record": "new[25]",
+      "name": "graded-free-row-contradiction",
+      "input_sha256": "640913c0bd5034a0bbe4a3f7d2d4141026d5993dca78041d71d8cc563cca2616",
+      "result_sha256": "72de0454d7f28ebb7a3a27d2c371f5a3e43a32e2aaabb1508efb082c2fff08d4",
+      "status": "Infeasible"
+    },
+    {
+      "path": "docs/benchmarks/construction-independent-challenge-v2.json",
+      "record": "new[26]",
+      "name": "graded-coupled-ray",
+      "input_sha256": "d36838fb7e66e50921cca567578f48aae28ce8cbd672d9f35246b7458df43e61",
+      "result_sha256": "33c901bf48cb6510a4562781d0b7e24ca2d4886835329ad1297bc3a98badf6be",
+      "status": "Unbounded"
+    },
+    {
+      "path": "docs/benchmarks/construction-independent-challenge-v2.json",
+      "record": "new[27]",
+      "name": "beyond64-optimal",
+      "input_sha256": "6f0af13845ee663651ad2960877381ff4308a39a859b2285676bd33b792f5ad3",
+      "result_sha256": "dcb54fa5f2c0573c689db894f6a5af2874ceed5430e66cdee710590266df1aec",
+      "status": "ResourceLimit"
+    }
+  ],
+  "authority_sha256": {
+    ".scratch/sparse-milp-solver/spec.md": "aa350e961240a5005f7d9568154735ec6f224cc64bfb7492e046fc84daf3f528",
+    "Cargo.lock": "f6ee55b6de3d4b8091df5feba408b23f2698285f35d8712431d11985f0227aeb",
+    "Cargo.toml": "91b2e1cd0781063edcb4b89edda51974cb1884a4eeadf70ec985583ece265078",
+    "docs/adr/0001-own-the-optimization-core-in-rust.md": "a9438eba78f85ed329f52da5255179ee528362a890a07c4a6e76348d29a88b17",
+    "docs/adr/0002-embed-a-library-core-in-python-and-cpp.md": "fcf9f782c2d84d2f15ba38c5362a80730c048006467725e86186f2aa8dbe7ef7",
+    "docs/adr/0003-use-sparse-revised-simplex.md": "4c1b3173bc0d3709d603af6815c09659e9c941ec12d603db6b5aadd3e45696f8",
+    "docs/adr/0004-use-two-sided-row-and-variable-bounds.md": "5c12ac00ddf45d7ade10d745542c195d8c51f42ba41951005f90978a64c6ecfc",
+    "docs/adr/0005-benchmark-on-macos-apple-silicon.md": "845874a86f2ee165be87ade091df666501adce21f9ecd1417f24a5cc97d6de14",
+    "docs/adr/0006-own-imported-model-data.md": "c76653a18889dfe9ee41390a85d4c013b92bbd2b1b8714adeca04aab4711942a",
+    "docs/adr/0007-keep-future-proprietary-releases-possible.md": "6b599933a8f696a061e1242c4c5861cb7e9c1a962999c31919c747383de51ff6",
+    "docs/adr/0008-start-with-eta-basis-updates.md": "5bc440c86e039a5eac49a3cf2fde53fbb728ee5556bccf00ed0a2be615845404",
+    "docs/adr/0009-stage-integer-search-with-bounded-domains.md": "1b53bd8337c183d6c4796b7dbdf7cf7e6f9c3039cb31383ff5cad772592e9ded",
+    "docs/adr/README.md": "e8d58d28447de37dc124a7043845e56bbbea29dc8d240beb9b48b4c943fa7fee",
+    "docs/benchmarks/application-construction-investigation-v1-plan.md": "8b988f19d112f78dd4a3036e0d4d2f12f1b0de9603dbccf55ff080ef0a0143cc",
+    "docs/benchmarks/application-construction-v1/acquisition-escalated.json": "71ed8641adaf116244a5cf4347ebe85b3cb7a13ea49b09cc1ddc8d2d6e5fb39d",
+    "docs/benchmarks/application-construction-v1/acquisition.json": "45d4c46e38b44e185d63b5b8ad15fd9c4d18b7d720c15ed79be0ffb1a42bd441",
+    "docs/benchmarks/application-construction-v1/adlittle.mps.gz": "9c9e7581b9157b13ba6985783f4ece702b478b53b813205d14c807aa6e5233c3",
+    "docs/benchmarks/application-construction-v1/afiro.mps.gz": "7bf2faf46c75b9feae51b65354d1b86914b4733a2e71e26c1efe9c817df1554e",
+    "docs/benchmarks/application-construction-v1/sc50b.mps.gz": "d1f7547f417bb7499d807d2dae8cfbe6ca4bc790a2a7cd0a9ac05a31ac4e0dbd",
+    "docs/benchmarks/construction-breadth-v2.json": "a6b42de64cf2604d46ff0c482f21e02c37fa166c2b97ab44fd18e2ca0e7c9a5e",
+    "docs/benchmarks/construction-disposition-v1.json": "2f95dfc96059ba6e6cd3fb75c44cb4089953216b04521b27305043fbf07de272",
+    "docs/benchmarks/construction-independent-challenge-v2.json": "182889f917ac1eb69ba70b23e6db01fbdaabbd42d7ff41b7a5009aa07473aa11",
+    "docs/construction-architectural-disposition.md": "8b73b5b5225d494a8c0c748c20ad146c7f954894cb5873e814bc4f4d2664065e",
+    "src/acceptance_challenge.rs": "a09d3f5dbbf9594362d7a3afd2657d485ba1056f1a1191c6311d72afba54e004",
+    "src/adopted_lifecycle_probe.rs": "554d78e654ed6b7b973c066dddbe1a94d55dcf68d1022a8ada68596725c3d2af",
+    "src/conditioning_challenge.rs": "9bec9f46f9da057119b6d5d03f00b6d4e4e51d64e0b52c89f1fb475711292fff",
+    "src/connected_signed_probe.rs": "fe6fada20120437bea60fc423a36ddb01dc464a5fb62b5ef6c6060afe11ecace",
+    "src/dependency_controlled_probe.rs": "d3e3a3ca4ca7e60b47e9dc90c8f26580eacf74a34342024b3a3109ab969bbfe2",
+    "src/foundation_benchmark.rs": "70bacad2dc474e3af39232a8abd9444ab549cb43d3b29c97c118eb55178c82d6",
+    "src/fresh_acceptance_probe.rs": "e793237391093c8d6a0ca5764f6f8f68b4fc1e5e924aa6a3f2168a053d6e2262",
+    "src/input_uncertainty_probe.rs": "bb162e08d82f3f4001acfed9b734f99990f4855da3ff464a20de79bd7e976cb4",
+    "src/lifecycle_probe.rs": "a8c989e7f6f2f7c93868f8381085cf0a567ccfa4dacb2496bcdbd906f4f012f1",
+    "src/main.rs": "c210b88d32aa3cdf90b59b650f4eb4c24c44d076fb97f7194f3c9db383208712",
+    "src/planning_gate_probe.rs": "fb01c8e67a00fae38b7bf879a6b3cc9d010a40fd94c3b8dba414bb3ced1334ef",
+    "src/planning_readiness_probe.rs": "38a1117dc23142e3198ed29d0f75216e08d80cb63a756336d1b228c5f3dc5b05",
+    "src/readiness_probe.rs": "1e372c93970e1b436234312c4d53d276d3069bc89584d91011e8f2dba7787ec7",
+    "src/reliability_probe.rs": "de20c00783177d9222c3b03f2c4740b8ab0877a0991723a550fb963c89729210",
+    "src/revised_lifecycle_probe.rs": "94a518a9e85844e35dfb2933e1cf6679d2b62a86853de1c95fbd352ea3f61a86",
+    "src/safeguards_probe.rs": "8e2a0ecb0e0bcfd52a3a8d9572771c5a626aabb5634958bead4ed5f5e1e7589e",
+    "src/signed_accuracy_probe.rs": "01f70df0928e7d4a4b85f9f000c917d56f43c56bcd94b08cdd003fa0f04679af",
+    "src/simplex.rs": "d371af984980c14dc5987f980b7e9861d27c464726cfa5fc6ce443ba392326df",
+    "src/simplex/basis_probe.rs": "baa4dbd84191cf06fc5601f4578caaca82e60caa0d91157fab797abf8888e4a0",
+    "src/simplex/basis_probe/scaling.rs": "5faf9ea21fa403a25f90af40eb71549585c2a304ddb98cd59d24cb863200dd18",
+    "src/simplex/basis_probe/scaling/reliability.rs": "abddabae8e98aaa194dde1fc7b013aa7342640d9e0924d9ee107abf8ea1f727e",
+    "src/simplex/basis_probe/scaling/safeguards.rs": "ee26932561790b936bda345d95c74dade8aae862d95d8ab46bc7552c2f4f12b6",
+    "src/simplex/basis_probe/scaling/safeguards/bounded_basis.rs": "dcc4336fa8b01a10ae5fa14b2848d63aae2cdcbc7b6eadd83fc27f7fb8e1ccc4",
+    "src/simplex/basis_probe/scaling/safeguards/connected_signed.rs": "9928586a8940e7a72c2c7588fd2497b9867486bcdcd72ff2c207d95e63b930d2",
+    "src/simplex/basis_probe/scaling/safeguards/dependency_controlled.rs": "0e9742c7cea46c90858571a13b3496ac356642bb465445c92236cccf5932c032",
+    "src/simplex/basis_probe/scaling/safeguards/fresh_acceptance.rs": "87bb80fae13ffca8d519d5fb2a09bf4ec93fe23fdd6e5f26ca3d56238f68b6bb",
+    "src/simplex/basis_probe/scaling/safeguards/input_uncertainty.rs": "3146e40956ee0b6158a71a9a92c29ecd1dc43552bdba81763a9ea1f8c3a81a49",
+    "src/simplex/basis_probe/scaling/safeguards/online_study.rs": "55ade7cf113f78df98960b5aa5c311a81d606527f00a9160cccfacf00780fc2e",
+    "src/simplex/basis_probe/scaling/safeguards/ordering_equilibration.rs": "5c6f9aa81e3c5ca4d9a59a2caa92c926676ccaf034eae8c9cf780acdb3d1b81d",
+    "src/simplex/basis_probe/scaling/safeguards/recovery_study.rs": "7574b8802ba034eb6a3890004a45edada63fd647e4b887ff2974a6a85c5c4c20",
+    "src/simplex/basis_probe/scaling/safeguards/signed_accuracy.rs": "c54dc701058e6c8a89daede3744c2d0c75b464b5609306f0131fc37395755550",
+    "src/simplex/basis_probe/scaling/safeguards/sparse_signed.rs": "889eec56b09dd9cd37f4e43ac4b45ca3a2ff6b9765252dcc84ee885fe9ed053e",
+    "src/simplex/basis_probe/storage.rs": "f1d24fd088158c98c54e1b44ec2ef0f86dbe9548d068381e7c91d05e53d042ee",
+    "src/sparse_probe.rs": "59e33196f46f76bc5c4138b9a3b4cfeb0dbad36a01721af062529cbaa6e2e733",
+    "src/sparse_signed_probe.rs": "37487ce5003ef5c3ba6b1618350f4f2d8fd60d0855ebb03547c82103c766b977",
+    "src/strong_scale_probe.rs": "1787b86ff448164b5de63ffe112685bf1a7ffd48f87830a81bcad687940d750e",
+    "src/tiny_rhs_probe.rs": "15f3eecd22efe8b36a0b64cc4d87811cdd9046ea06f0e19ab1667a3b7f21618b",
+    "src/wider_acceptance_challenge.rs": "e6833974bef66ffe80bf8edb822ff61fe0cf87f653d5b6979e78b7b589fa4daf",
+    "src/witness_probe.rs": "0e30c03cd7033da0a2c9313215900ee3e90e04bf0c7c3243df941b63577a42d5"
+  },
+  "transitive_retained_authorities_checked": 549,
+  "external_research": {
+    "search_requests": 3,
+    "open_requests": 9,
+    "find_requests": 4,
+    "search_open_limit": 12,
+    "failed_opens": [
+      "https://raw.githubusercontent.com/coin-or-tools/Data-Netlib/master/README",
+      "https://api.github.com/repos/coin-or-tools/Data-Netlib/commits/master"
+    ],
+    "primary_sources": [
+      "https://netlib.org/lp/data/readme",
+      "https://github.com/coin-or-tools/Data-Netlib",
+      "https://raw.githubusercontent.com/coin-or-tools/Data-Netlib/master/LICENSE",
+      "https://web.stanford.edu/~boyd/papers/scs.html",
+      "https://web.stanford.edu/~boyd/papers/pdf/scs_long.pdf",
+      "https://optimization-online.org/wp-content/uploads/2019/12/7507.pdf"
+    ],
+    "search_result_primary_documentation": [
+      "https://soplex.zib.de/doc-4.0.0/html/EXACT.php"
+    ],
+    "queries": [
+      "site.netlib.org lp data afiro adlittle sc50b origin",
+      "homogeneous self dual embedding linear programming rational reconstruction exact iterative refinement SoPlex paper",
+      "afiro adlittle sc50b primal dual solution vectors Netlib site:netlib.org OR site:github.com/ERGO-Code OR site:highs.dev"
+    ]
+  },
+  "acquisition": {
+    "logs": [
+      "docs/benchmarks/application-construction-v1/acquisition.json",
+      "docs/benchmarks/application-construction-v1/acquisition-escalated.json"
+    ],
+    "invocations": 6,
+    "successful_transfers": 3,
+    "failed_dns_invocations": 3,
+    "raw_bytes": 3706,
+    "raw_byte_limit": 16777216,
+    "elapsed_ns": 2808181334,
+    "protocol_deviation": "Three sandbox DNS denials followed by mandatory permission-escalated continuations; one-URL-attempt rule not met. No allowance reset or new models."
+  },
+  "installed_default_environment": {
+    "python": "3.14.6 (main, Jun 10 2026, 10:03:53) [Clang 21.0.0 (clang-2100.0.123.102)]",
+    "scipy": false,
+    "numpy": false,
+    "highspy": false,
+    "pyscipopt": false,
+    "highs_path": null,
+    "scip_path": null
+  },
+  "work": {
+    "construction_calls": 0,
+    "numerical_solves": 0,
+    "reconstructions": 0,
+    "certificate_checks": 0,
+    "reference_solves": 0,
+    "original_model_bit_imports": 0,
+    "new_supported_basis_answers": 0,
+    "resolved_historical_declines": 0,
+    "operational_additions": 0,
+    "operational_losses": 0,
+    "backend_fill_bytes": "Unavailable",
+    "hard_process_memory_bytes": "Unavailable",
+    "complete_research_development_review_cost": "Unavailable"
+  },
+  "analytic_counterexample": {
+    "executed": false,
+    "kind": "bounded-row analytic obstruction; not application evidence",
+    "dimension": 17,
+    "rows": 17,
+    "matrix_entries": 33,
+    "delta_hex": "0x0.0000000000001p-1022",
+    "optimal_final_coordinate": "1/2^17184",
+    "reduced_denominator_bits": 17185,
+    "packet_operand_bit_cap": 16384
+  },
+  "investigation_time": {
+    "declared_start_utc": "2026-11-20 08:37:00 UTC",
+    "stop_utc": "2026-11-20 08:42:39 UTC",
+    "enclosing_upper_bound_seconds": 365,
+    "limit_seconds": 1800,
+    "reason": "Fixed source search complete; missing representative application/candidate evidence and bounded reconstruction bridge. No further research.",
+    "observed_preplan_clock_utc": "2026-11-20 08:36:34 UTC"
+  }
+}

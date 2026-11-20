@@ -1,0 +1,38 @@
+[
+  {
+    "name": "afiro",
+    "url": "https://raw.githubusercontent.com/coin-or-tools/Data-Netlib/master/afiro.mps.gz",
+    "continuation_of": "acquisition.json",
+    "reason": "sandbox DNS denial; no bytes transferred",
+    "status": "acquired",
+    "bytes": 573,
+    "sha256": "7bf2faf46c75b9feae51b65354d1b86914b4733a2e71e26c1efe9c817df1554e",
+    "decoded_bytes": 3327,
+    "decoded_sha256": "04992b87e57e57c1c417c96b846833bfa12e055eeaa623f043c45fc773b5be41",
+    "elapsed_ns": 611816417
+  },
+  {
+    "name": "adlittle",
+    "url": "https://raw.githubusercontent.com/coin-or-tools/Data-Netlib/master/adlittle.mps.gz",
+    "continuation_of": "acquisition.json",
+    "reason": "sandbox DNS denial; no bytes transferred",
+    "status": "acquired",
+    "bytes": 2432,
+    "sha256": "9c9e7581b9157b13ba6985783f4ece702b478b53b813205d14c807aa6e5233c3",
+    "decoded_bytes": 16835,
+    "decoded_sha256": "db211f7bf735518a246a2a0e385ec51abc09cd601da7ae50d6c3fe083cb6f94b",
+    "elapsed_ns": 510896000
+  },
+  {
+    "name": "sc50b",
+    "url": "https://raw.githubusercontent.com/coin-or-tools/Data-Netlib/master/sc50b.mps.gz",
+    "continuation_of": "acquisition.json",
+    "reason": "sandbox DNS denial; no bytes transferred",
+    "status": "acquired",
+    "bytes": 701,
+    "sha256": "d1f7547f417bb7499d807d2dae8cfbe6ca4bc790a2a7cd0a9ac05a31ac4e0dbd",
+    "decoded_bytes": 4783,
+    "decoded_sha256": "bfc47ffcf8f037552130a75142a203dc768d82d15c3b7b9f718c444ffa472f15",
+    "elapsed_ns": 1648801750
+  }
+]
