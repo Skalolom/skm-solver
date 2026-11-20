@@ -1,0 +1,27 @@
+{
+  "calls": [
+    {"call": 1, "open": ["https://netlib.org/lp/data/readme"], "result": "Originator/archive conventions and application-source leads; BLEND textbook variant insufficient."},
+    {"call": 2, "open": ["https://netlib.org/lp/data/readme (line 350)"], "queries": ["Netlib BLEND oil refinery real application Murtagh problem source", "Netlib FORPLAN model forest planning actual application"], "result": "BLEND originator quotation; USDA/operator literature documents FORPLAN generally, not specific Netlib input."},
+    {"call": 3, "queries": ["\"25fv47\" application BP model", "\"FORPLAN\" \"Netlib\" forest instance", "\"Netlib\" \"refinery\" \"SHARE\""], "result": "No sufficient model-specific operational evidence. Do not use unrelated/reposted benchmark tables as operational authority."},
+    {"call": 4, "open": ["https://netlib.org/lp/data/readme (line 455)", "https://raw.githubusercontent.com/ralna/netlib-lp/master/FORPLAN.SIF"], "queries": ["\"25fv47\" \"refinery\"", "\"netlib\" \"electric\" application problem origin", "\"FORPLAN\" \"Fourer\" \"model\""], "result": "Netlib contributor descriptions identify forest application report and refinery book; generic FORPLAN header does not bind an operational forest."},
+    {"call": 5, "open": ["https://raw.githubusercontent.com/ralna/netlib-lp/master/GFRD-PNC.SIF"], "queries": ["\"An Application of Network Programming for National Forest Planning\"", "\"GFRD-PNC\" \"forest\"", "\"SIERRA\" \"Helgason\" forest planning"], "result": "Raw SIF cache miss (charged); primary Bixby/Fourer paper appears via Rice; application report itself unavailable."},
+    {"call": 6, "open": ["https://pure.iiasa.ac.at/id/eprint/2757/1/XB-86-002.pdf", "https://repository.rice.edu/server/api/core/bitstreams/a769d6c0-a73a-4816-bbd8-ff5cf7899e80/content"], "queries": ["\"Helgason\" \"Wong\" \"forest\" 1982 planning Gifford Pinchot"], "result": "IIASA Access Denied and Rice API inaccessible through web tool, both charged. Indexed primary paper Appendix A specifically links STANDATA to actual oil-refining production/blending use."},
+    {"call": 7, "open": ["https://repository.rice.edu/bitstreams/a769d6c0-a73a-4816-bbd8-ff5cf7899e80/download"], "queries": ["\"Finding Embedded Network Rows\" Fourer Gay 1986", "\"STANDATA\" \"oil refining\""], "result": "Rice browser endpoint challenge (charged). Primary paper title, authors, report date and publication DOI identified. Direct Rice API PDF subsequently acquired successfully."}
+  ],
+  "primary_sources_used": [
+    {"url": "https://netlib.org/lp/data/readme", "saved_copy": "../application-evidence-v1/netlib-readme.txt", "locators": "Notes on STANDGUB/STANDATA/STANDMPS; Sources for problems from Bob Fourer", "scope": "Archive's distributions and transformations; does not prove deployed coefficient identity."},
+    {"url": "https://repository.rice.edu/server/api/core/bitstreams/a769d6c0-a73a-4816-bbd8-ff5cf7899e80/content", "saved_copy": "fourer-network-rows-api.pdf", "title": "Finding Embedded Network Rows in Linear Programs I: Extraction Heuristics", "authors": "Robert E. Bixby and Robert Fourer", "identity": "Rice technical report 86-18, August 1986; inner title July 1986", "locators": "Appendix A, Test problems; Table 1-1", "scope": "Contributor's operational-use account; company, dates, business units, original corporate source data and modification details Unavailable."},
+    {"url": "https://pubsonline.informs.org/doi/10.1287/mnsc.34.3.342", "scope": "Published article identity, Management Science 34(3):342–376 (1988), not separately downloaded"}
+  ],
+  "selection": {
+    "first_family": "Petroleum/refinery planning",
+    "rejected": {"BLEND": "Textbook-variant description insufficient for documented operational instance", "GREENBEA/GREENBEB": "2392 rows and 5405 columns exceed predeclared import ceiling", "FORPLAN": "General system use does not link particular Netlib LP to originating use", "25FV47": "No sufficient originating-use link found; contributor/name insufficient"},
+    "first_input": "STANDATA, selected from contributor's specific operational-use description before reference runs",
+    "first_input_limitation": "Paper Table 1-1 has 468 rows including objective and 3686 total coefficients, whereas archived STANDATA has 360 rows including objective and 3038 total coefficients. Do not infer same application LP by name.",
+    "second_input": "STANDMPS, selected before its runs to retain explicit GUB constraints; input NAME itself says STANDMPS (STANDATA)",
+    "second_input_limitation": "467 constraints plus objective / 1075 variables / 3686 matrix-and-objective cells match paper's structural counts, but counts and alias are not mathematical equivalence. The stricter common-row comparison failed; no corrected relationship audit completed before stop.",
+    "bias": "Historical public refinery archive, anonymous operator and incomplete semantics, bounded dimensions, nominal finite Optimal request; no claim of current production/workload representativeness. Forestry and electric-utility leads are not admitted models."
+  },
+  "service_cpu_rss_bytes_elapsed": "Unavailable; seven web invocations charged administratively",
+  "source_extraction": "pdftotext absent. Standard-library zlib decompressed PDF Flate streams and exposed literal text in Appendix A and Table 1-1; a diagnostic, not a general PDF parser. Original PDF retained for independent inspection. No document-tool installation."
+}

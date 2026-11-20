@@ -1,0 +1,21 @@
+SCIP version 10.0.0 [precision: 8 byte] [memory: block] [mode: optimized] [LP solver: SoPlex 8.0.0] [GitHash: NoGitInfo]
+Copyright (c) 2002-2025 Zuse Institute Berlin (ZIB)
+original problem has 32 variables (0 bin, 0 int, 32 cont) and 27 constraints
+presolving:
+presolving (0 rounds: 0 fast, 0 medium, 0 exhaustive):
+ 0 deleted vars, 0 deleted constraints, 0 added constraints, 0 tightened bounds, 0 added holes, 0 changed sides, 0 changed coefficients
+ 0 implications, 0 cliques, 0 implied integral variables (0 bin, 0 int, 0 cont)
+presolved problem has 32 variables (0 bin, 0 int, 32 cont) and 27 constraints
+     27 constraints of type <linear>
+Presolving Time: 0.00
+
+ time | node  | left  |LP iter|LP it/n|mem/heur|mdpt |vars |cons |rows |cuts |sepa|confs|strbr|  dualbound   | primalbound  |  gap   | compl. 
+* 0.0s|     1 |     0 |    14 |     - |    LP  |   0 |  32 |  27 |  27 |   0 |  0 |   0 |   0 |-4.647531e+02 |-4.647531e+02 |   0.00%| unknown
+  0.0s|     1 |     0 |    14 |     - |  1027k |   0 |  32 |  27 |  27 |   0 |  0 |   0 |   0 |-4.647531e+02 |-4.647531e+02 |   0.00%| unknown
+
+SCIP Status        : problem is solved [optimal solution found]
+Solving Time (sec) : 0.00
+Solving Nodes      : 1
+Primal Bound       : -4.64753142857143e+02 (1 solutions)
+Dual Bound         : -4.64753142857143e+02
+Gap                : 0.00 %

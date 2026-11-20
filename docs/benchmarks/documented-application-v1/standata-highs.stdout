@@ -1,0 +1,21 @@
+Running HiGHS 1.12.0 (git hash: 755a8e0): Copyright (c) 2025 HiGHS under MIT licence terms
+LP standata has 359 rows; 1075 cols; 3031 nonzeros
+Coefficient ranges:
+  Matrix  [1e+00, 3e+02]
+  Cost    [1e+00, 1e+02]
+  Bound   [1e+00, 2e+02]
+  RHS     [1e+00, 2e+03]
+Solving LP without presolve or useful basis
+Using EKK dual simplex solver - serial
+  Iteration        Objective     Infeasibilities num(sum)
+          0    -6.9905979277e-11 Pr: 12(371.51) 0s
+         72     1.2576995000e+03 Pr: 0(0) 0s
+
+Model name          : standata
+Model status        : Optimal
+Simplex   iterations: 72
+Objective value     :  1.2576995000e+03
+P-D objective error :  0.0000000000e+00
+HiGHS run time      :          0.00
+Writing the solution to docs/benchmarks/documented-application-v1/standata-highs.sol
+Writing the basis to docs/benchmarks/documented-application-v1/standata-highs.bas

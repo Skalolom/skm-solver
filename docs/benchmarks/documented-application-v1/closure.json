@@ -1,0 +1,33 @@
+{
+  "ticket": 75,
+  "declared_start_utc": "2026-11-20T10:18:34Z",
+  "stop_utc": "2026-11-20T10:30:20Z",
+  "elapsed_seconds_including_post_limit_worker_start": 706,
+  "result": "Negative: no complete documented operational LP with independently checked HiGHS and SCIP candidates established",
+  "decisive_limitation": "STANDATA candidates are checked, but it omits the documented application's GUB constraints. STANDMPS has an audited import, an unresolved source-relationship comparison, an unverified post-limit HiGHS packet, and no SCIP run. Failure allowance exhausted.",
+  "failure_allowance": 12,
+  "failures": [
+    {"ordinal": 1, "category": "discovery", "action": "web open raw.githubusercontent.com/ralna/netlib-lp/master/GFRD-PNC.SIF", "result": "Cache miss"},
+    {"ordinal": 2, "category": "discovery", "action": "web open pure.iiasa.ac.at/id/eprint/2757/1/XB-86-002.pdf", "result": "Anubis Access Denied"},
+    {"ordinal": 3, "category": "discovery", "action": "web open repository.rice.edu/server/api/core/bitstreams/a769d6c0-a73a-4816-bbd8-ff5cf7899e80/content", "result": "Not accessible via web tool; later direct API transport succeeded"},
+    {"ordinal": 4, "category": "transport", "action": "direct Rice download URL in sandbox", "result": "DNS failure; transport.jsonl entry 1"},
+    {"ordinal": 5, "category": "transport", "action": "escalated Rice download URL", "result": "HTTP 202 empty payload; transport API returned success but content unusable"},
+    {"ordinal": 6, "category": "transport", "action": "standata.mps URL", "result": "404; correct gzip URL subsequently fetched within same allowance"},
+    {"ordinal": 7, "category": "discovery", "action": "web open Rice download URL", "result": "JavaScript challenge"},
+    {"ordinal": 8, "category": "source extraction", "action": "pdftotext -layout fourer-network-rows-api.pdf /private/tmp/ticket75-fourer.txt", "result": "Command not found"},
+    {"ordinal": 9, "category": "source extraction", "action": "rg for STANDATA in missing /private/tmp/ticket75-fourer.txt", "result": "Input absent after failed extractor"},
+    {"ordinal": 10, "category": "import", "action": "standmps-import", "result": "Unsupported NAME metadata; preserved stdout/stderr. Narrow alias support added and tested; corrected import succeeded."},
+    {"ordinal": 11, "category": "audit", "action": "standmps-audit", "result": "No model output after failed import; corrected independent audit succeeded."},
+    {"ordinal": 12, "category": "checking", "action": "source-relationship comparison between imported STANDATA and STANDMPS", "result": "Column names, costs and variable bounds matched; assertion that all common named rows were identical failed. No corrected comparison authorized after this stop."}
+  ],
+  "ordinal_note": "Failure list groups closely interleaved web/direct events; transport timestamps are authoritative. All twelve distinct failures are charged. Fixture red tests are software validation, not application evidence attempts.",
+  "administrative_stop_deviation": {
+    "action": "standmps-highs worker launched in same sequential tool batch after comparison failed",
+    "disposition": "Retain and charge fifth worker plus complete outputs. No independent checking of that packet, no subsequent SCIP worker, and no positive gate claim. This is a deviation, not compliance with the failure stop."
+  },
+  "transport_journal_deviation": "Two overlapping fetches both computed attempt=3 before either appended. Six journal records are six charged attempts, never five. Count journal records; URLs/timestamps identify them uniquely.",
+  "research_reopened": false,
+  "ticket_76": "Inapplicable for this attempt",
+  "lp_engine_planning": "Blocked",
+  "tickets_77_to_80": "Remain inapplicable"
+}

@@ -1,0 +1,49 @@
+{
+  "python": "3.9.6 (default, May 22 2026, 11:13:45) \n[Clang 21.0.0 (clang-2100.1.1.101)]",
+  "executable": "/private/tmp/skm-ticket74-reference-env/bin/python",
+  "executable_sha256": "bdea59019a38eb6600cc9e71e984a97fedadc406448431281e7657030f54987e",
+  "platform": "macOS-26.6.2-arm64-arm-64bit",
+  "packages": {
+    "highspy": "1.12.0",
+    "pyscipopt": "6.0.0",
+    "numpy": "2.0.2"
+  },
+  "highs_version": "1.12.0",
+  "scip_version": [
+    10,
+    0,
+    0
+  ],
+  "native_libraries": {
+    "lib/python3.9/site-packages/highspy/_core.cpython-39-darwin.so": "383694a6ee780d45091cc45b74d3f11f125988bc44a23c136812022b6d620bf1",
+    "lib/python3.9/site-packages/numpy/linalg/lapack_lite.cpython-39-darwin.so": "18a754f010e639a6e1e1369bb83fdf3132899cf71f6d54cd013e524be4060b80",
+    "lib/python3.9/site-packages/numpy/linalg/_umath_linalg.cpython-39-darwin.so": "ba1ae8150c3db9fcc6fcdaacc8cefbbf2f693249aab65f949fc711e7f0811ff9",
+    "lib/python3.9/site-packages/numpy/_core/_operand_flag_tests.cpython-39-darwin.so": "5b31aa3363ed7da1ae4ae94343644010e716a83369afb58c603413e264416b54",
+    "lib/python3.9/site-packages/numpy/_core/_multiarray_umath.cpython-39-darwin.so": "190990c26eae9761edd43787c1f7b38067b0dfa84cb4b28525b7be7642ab2e41",
+    "lib/python3.9/site-packages/numpy/_core/_simd.cpython-39-darwin.so": "319e2e09393bc2f304d4250508bfe060e8f5e703996d087378c7c1bd3ea1221a",
+    "lib/python3.9/site-packages/numpy/_core/_rational_tests.cpython-39-darwin.so": "e82eb75a6a95a22adbaca48f8b842f3eba09da08eba06708102c5dc91d1b966b",
+    "lib/python3.9/site-packages/numpy/_core/_umath_tests.cpython-39-darwin.so": "f96b4d537798ffc17f71ef8a4df420bd4f7262925eeeac97ce1b0aa6379f9280",
+    "lib/python3.9/site-packages/numpy/_core/_struct_ufunc_tests.cpython-39-darwin.so": "50e2189c168b8b893a11e12e8fb09508df8e951371d1ed11a96feed0b9faa46f",
+    "lib/python3.9/site-packages/numpy/_core/_multiarray_tests.cpython-39-darwin.so": "99f3f67380e6a75026297272000b9d043c4d46d2bd9f46e761d992ace0c2c3f7",
+    "lib/python3.9/site-packages/numpy/.dylibs/libscipy_openblas64_.dylib": "9d2c4103acfe5b6b89d047c03b49047cdbed15237927cdeee8819c27e61effa4",
+    "lib/python3.9/site-packages/numpy/.dylibs/libgfortran.5.dylib": "5eb02fa55064ff8ae537dbdb1b0ae0b2175c845adbba089bd44616c06ec321eb",
+    "lib/python3.9/site-packages/numpy/.dylibs/libquadmath.0.dylib": "1b341ae276c4adcb30c070b774ec6e68e819c883e897f0de8941d553f7989a0d",
+    "lib/python3.9/site-packages/numpy/.dylibs/libgcc_s.1.1.dylib": "baee2e6118dd54c0852f881d718516d70884de84bfaa085de5d8d8f90baa3b06",
+    "lib/python3.9/site-packages/numpy/fft/_pocketfft_umath.cpython-39-darwin.so": "1d2fdc953210d59e060b26d2163b9a68a3b7b90c1b702d084680b9bc48ca7f68",
+    "lib/python3.9/site-packages/numpy/random/bit_generator.cpython-39-darwin.so": "3b2db7319b58254b566b61358a46918d324daf4381f7bba7f455b42f2550b3e4",
+    "lib/python3.9/site-packages/numpy/random/mtrand.cpython-39-darwin.so": "a2b885de1001202c50a3667aa51f772cbcb4f0d6beddd32eeeac2fc45ed695aa",
+    "lib/python3.9/site-packages/numpy/random/_generator.cpython-39-darwin.so": "f63db269c5c5b9140497d5c0adb1ba7ffc03bb02f88ba8191f5928be59bf7505",
+    "lib/python3.9/site-packages/numpy/random/_pcg64.cpython-39-darwin.so": "3ec62f897c64f212789e186883b6b6b2fc93aa192ad2d55cebc92641a43fdd71",
+    "lib/python3.9/site-packages/numpy/random/_sfc64.cpython-39-darwin.so": "376a52360ad199643819260dc6701e33a2afe5ca9b93131f0a6c836f2a03adc8",
+    "lib/python3.9/site-packages/numpy/random/_mt19937.cpython-39-darwin.so": "91e2308945c047c4fa909a3e798e6579838a6296db26c99b2fe171e6e8df5374",
+    "lib/python3.9/site-packages/numpy/random/_philox.cpython-39-darwin.so": "cb505f967c72e4724bcefa4ab32e22c74f26c6fa84790358b7800f9b6b3b192d",
+    "lib/python3.9/site-packages/numpy/random/_bounded_integers.cpython-39-darwin.so": "7d7d9df1edf35e3e48fd5aec34b2858b5d314fc0db2becee7dcaca535bb8150e",
+    "lib/python3.9/site-packages/numpy/random/_common.cpython-39-darwin.so": "d3d03b1a38da6bfeff9b395ce960f3143d76527a1ea80430eb5517d6cce096d4",
+    "lib/python3.9/site-packages/pyscipopt/scip.cpython-39-darwin.so": "4ce2d542870d1c72c4081c4954eb5751049a2595e7c71a0240c0ce0858f9a518",
+    "lib/python3.9/site-packages/pyscipopt/.dylibs/libscip.10.0.dylib": "dbca950793c8e6b2d687eac2e48d0332e688a258da73af14006e7cfb2eff9d94",
+    "lib/python3.9/site-packages/pyscipopt/.dylibs/libgfortran.5.dylib": "dfe7ebb4f97db07621e7feb10195fa1ca4d3ade0c00a97e7f5d718638768511c",
+    "lib/python3.9/site-packages/pyscipopt/.dylibs/libquadmath.0.dylib": "0e9174f19890f95696cc3e20cddb60edb705a775ae3c027a9b353724e93a1059",
+    "lib/python3.9/site-packages/pyscipopt/.dylibs/libgcc_s.1.1.dylib": "9841da9fa2a968b540f5ca4ada3e9f6470f438d4cb75cbc6ea12b1069de59657"
+  },
+  "hard_process_tree_memory_limit": "Unavailable"
+}
