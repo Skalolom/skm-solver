@@ -1,0 +1,11 @@
+{"type": "start", "scope": "Final tests/checks; separate from frozen run; aggregate development Unavailable"}
+{"type": "launch", "command": ["/opt/homebrew/opt/python@3.14/bin/python3.14", "-m", "unittest", "discover", "-s", "scripts", "-p", "test_*.py"], "output": "docs/benchmarks/construction-independent-challenge-v2-python-tests.log"}
+{"type": "terminal", "command": ["/opt/homebrew/opt/python@3.14/bin/python3.14", "-m", "unittest", "discover", "-s", "scripts", "-p", "test_*.py"], "output": "docs/benchmarks/construction-independent-challenge-v2-python-tests.log", "returncode": 0, "elapsed_ns": 144981800958, "child_high_water_rss_bytes": 2433171456}
+{"type": "launch", "command": ["cargo", "test", "--locked"], "output": "docs/benchmarks/construction-independent-challenge-v2-rust-tests.log"}
+{"type": "terminal", "command": ["cargo", "test", "--locked"], "output": "docs/benchmarks/construction-independent-challenge-v2-rust-tests.log", "returncode": 0, "elapsed_ns": 14409902334, "child_high_water_rss_bytes": 2433171456}
+{"type": "launch", "command": ["cargo", "check", "--locked"], "output": "docs/benchmarks/construction-independent-challenge-v2-cargo-check.log"}
+{"type": "terminal", "command": ["cargo", "check", "--locked"], "output": "docs/benchmarks/construction-independent-challenge-v2-cargo-check.log", "returncode": 0, "elapsed_ns": 77644542, "child_high_water_rss_bytes": 2433171456}
+{"type": "launch", "command": ["cargo", "fmt", "--check"], "output": "docs/benchmarks/construction-independent-challenge-v2-format.log"}
+{"type": "terminal", "command": ["cargo", "fmt", "--check"], "output": "docs/benchmarks/construction-independent-challenge-v2-format.log", "returncode": 0, "elapsed_ns": 297716750, "child_high_water_rss_bytes": 2433171456}
+{"type": "launch", "command": ["cargo", "clippy", "--locked", "--all-targets"], "output": "docs/benchmarks/construction-independent-challenge-v2-clippy.log"}
+{"type": "terminal", "command": ["cargo", "clippy", "--locked", "--all-targets"], "output": "docs/benchmarks/construction-independent-challenge-v2-clippy.log", "returncode": 0, "elapsed_ns": 187929666, "child_high_water_rss_bytes": 2433171456}

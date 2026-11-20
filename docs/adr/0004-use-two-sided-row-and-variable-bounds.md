@@ -1,0 +1,3 @@
+# Use two-sided row and variable bounds
+
+The public mathematical model must express general linear problems consistently across Rust, Python, and C++. Support minimization and maximization, two-sided row bounds `lower <= A*x <= upper`, and individual lower and upper variable bounds, including equality constraints and free variables. This replaces the current implementation's restricted `A*x <= b`, `x >= 0`, `b >= 0` assumptions as the target contract. Accept CSR and CSC sparse input as recorded in [ADR 0006](0006-own-imported-model-data.md); choose the internal normalization and LP representation during implementation.
