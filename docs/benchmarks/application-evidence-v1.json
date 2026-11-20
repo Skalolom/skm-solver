@@ -1,0 +1,661 @@
+{
+  "advance_ticket75": false,
+  "artifacts": {
+    "docs/benchmarks/application-evidence-v1-plan.md": {
+      "bytes": 5610,
+      "sha256": "2af20866244ea695a2d0b0501fe9e1f0df9e28dd31e4ae8af885375e6ad76586"
+    },
+    "docs/benchmarks/application-evidence-v1/adlittle-highs-candidate.json": {
+      "bytes": 13464,
+      "sha256": "ce0180b33943fa51d657d3be54429d2f954b64c5388ab0bd839b92d95ce55545"
+    },
+    "docs/benchmarks/application-evidence-v1/adlittle-highs-settings.json": {
+      "bytes": 2764,
+      "sha256": "0159afcfde4ed3fe0570523a5432a0cc13d2bf7a92442fd80cb8d61e0610a380"
+    },
+    "docs/benchmarks/application-evidence-v1/adlittle-highs.bas": {
+      "bytes": 1426,
+      "sha256": "b8ad6507c03cb1e5cd3a1a4332c4d8e6c7c38dee3b0a01deb3f240bcd8ce4fb7"
+    },
+    "docs/benchmarks/application-evidence-v1/adlittle-highs.sol": {
+      "bytes": 6376,
+      "sha256": "7a4b5241aaa8ecdb90d994a6997cae0025332199131f7c5fc161f344fd6d7dc6"
+    },
+    "docs/benchmarks/application-evidence-v1/adlittle-highs.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/benchmarks/application-evidence-v1/adlittle-highs.stdout": {
+      "bytes": 983,
+      "sha256": "11869021bb923c67f237f92af31722ad6e67e96e56f54c12bfc345604ad2881f"
+    },
+    "docs/benchmarks/application-evidence-v1/adlittle-model.json": {
+      "bytes": 45709,
+      "sha256": "32d0849e14bae4f818f9a795dcd155ab4b70264230aeafd02d6c46d627fad5c0"
+    },
+    "docs/benchmarks/application-evidence-v1/adlittle-scip-candidate.json": {
+      "bytes": 7044,
+      "sha256": "fba3f2918ecfba9bcf1bb5a4302db73a2722987038e96db29cb898f0a7dc567d"
+    },
+    "docs/benchmarks/application-evidence-v1/adlittle-scip-settings.json": {
+      "bytes": 128385,
+      "sha256": "0045d34427b8a80ec04199005d21a77d923b4f90a01afe495f0535fa5f0d954b"
+    },
+    "docs/benchmarks/application-evidence-v1/adlittle-scip.sol": {
+      "bytes": 2997,
+      "sha256": "2d47f556e368e587d6d21a436baaec4f0e0f2c213dc8bbf45e700c36ccc69bd4"
+    },
+    "docs/benchmarks/application-evidence-v1/adlittle-scip.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/benchmarks/application-evidence-v1/adlittle-scip.stdout": {
+      "bytes": 1497,
+      "sha256": "79db9495f7816a227d79fe5e4151351729a13cd56f99ed7f1d0da5c22349dfff"
+    },
+    "docs/benchmarks/application-evidence-v1/adlittle.mps": {
+      "bytes": 16835,
+      "sha256": "db211f7bf735518a246a2a0e385ec51abc09cd601da7ae50d6c3fe083cb6f94b"
+    },
+    "docs/benchmarks/application-evidence-v1/afiro-highs-candidate.json": {
+      "bytes": 5548,
+      "sha256": "fdea4d68d3089c055859db8fa9632958e396ded90cd6ef5521e9e633f34c7ea8"
+    },
+    "docs/benchmarks/application-evidence-v1/afiro-highs-settings.json": {
+      "bytes": 2764,
+      "sha256": "0159afcfde4ed3fe0570523a5432a0cc13d2bf7a92442fd80cb8d61e0610a380"
+    },
+    "docs/benchmarks/application-evidence-v1/afiro-highs.bas": {
+      "bytes": 403,
+      "sha256": "3b6592ce217ea1bdbb0a12a36a0ed8126248d9a996d1523b465056fba5d82c5c"
+    },
+    "docs/benchmarks/application-evidence-v1/afiro-highs.sol": {
+      "bytes": 1584,
+      "sha256": "4a1c7472d04853e4ad039ad569ff78de8766dd87eed518549d6f3659f2386728"
+    },
+    "docs/benchmarks/application-evidence-v1/afiro-highs.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/benchmarks/application-evidence-v1/afiro-highs.stdout": {
+      "bytes": 945,
+      "sha256": "fbc2d3f913b66b8c8abaccfe8257f414e4414a2a1d3d9ecd769f6f2c074f9b87"
+    },
+    "docs/benchmarks/application-evidence-v1/afiro-model.json": {
+      "bytes": 12723,
+      "sha256": "89afa0879b1c3bc6969d15611721c92d9f88bcd6bfe4e76d6927750c12841c99"
+    },
+    "docs/benchmarks/application-evidence-v1/afiro-scip-candidate.json": {
+      "bytes": 3049,
+      "sha256": "40537fdd85b1ed50cbe23ee6325b3e8a194a334ffea6a02b5f1d05a7ec000c10"
+    },
+    "docs/benchmarks/application-evidence-v1/afiro-scip-settings.json": {
+      "bytes": 128385,
+      "sha256": "0045d34427b8a80ec04199005d21a77d923b4f90a01afe495f0535fa5f0d954b"
+    },
+    "docs/benchmarks/application-evidence-v1/afiro-scip.sol": {
+      "bytes": 1076,
+      "sha256": "127e50bf5ffa1c7c2b9932f67e8081d2c6aecf99d0ca1308b53ffc76fa22980f"
+    },
+    "docs/benchmarks/application-evidence-v1/afiro-scip.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/benchmarks/application-evidence-v1/afiro-scip.stdout": {
+      "bytes": 1497,
+      "sha256": "aa386aaa8b2d50ce2ff8f8621aeb6319e5c2ff9399016e784370d47a5449fe6c"
+    },
+    "docs/benchmarks/application-evidence-v1/afiro.mps": {
+      "bytes": 3327,
+      "sha256": "04992b87e57e57c1c417c96b846833bfa12e055eeaa623f043c45fc773b5be41"
+    },
+    "docs/benchmarks/application-evidence-v1/artifacts.json": {
+      "bytes": 1524,
+      "sha256": "9190c22c84e65ee895936960ecb0c138706aa09df2c6948cc8ade040e822ad1b"
+    },
+    "docs/benchmarks/application-evidence-v1/authority-preservation.json": {
+      "bytes": 16578,
+      "sha256": "ffc36a05b995e25ebf5fe4b08894193c053477045ba65dadbd7ac6109459a547"
+    },
+    "docs/benchmarks/application-evidence-v1/candidate-checks.json": {
+      "bytes": 11795,
+      "sha256": "3124a5fd6ac629fafb63f893371f21516c39b72c1d74dcfdc5dfcaea286839e4"
+    },
+    "docs/benchmarks/application-evidence-v1/check-application-candidates-executed.py": {
+      "bytes": 7722,
+      "sha256": "2f4af879ca64926ed2b3d9d527edc92ed9e896eef767bad91f4e32fd89d81a59"
+    },
+    "docs/benchmarks/application-evidence-v1/discarded-python314-selection.json": {
+      "bytes": 1024,
+      "sha256": "0686ba52f5cb73e595749161c1aadfc9dc4659147f8f00bb1d589bbfb610ac25"
+    },
+    "docs/benchmarks/application-evidence-v1/environment.json": {
+      "bytes": 548,
+      "sha256": "a84c16a84ad05ee0368188070f14a0b40886b48c002ef5e1fb0bf39c8c9369f4"
+    },
+    "docs/benchmarks/application-evidence-v1/highspy-1.12.0-cp39-cp39-macosx_11_0_arm64.whl": {
+      "bytes": 2023729,
+      "sha256": "51d186d90db98f3bf43d6279428e897201d91af90a406027ce3b933480075124"
+    },
+    "docs/benchmarks/application-evidence-v1/highspy-api.txt": {
+      "bytes": 35286,
+      "sha256": "8644475451a442fde56e23971d11994de2f57b3d2d451e14aa284f5b37e07143"
+    },
+    "docs/benchmarks/application-evidence-v1/highspy-pypi.json": {
+      "bytes": 64450,
+      "sha256": "6548a7135eb0dc5bbbf9dfee10bee6bbb741757a82a70c86fdb8d7cee9b70e03"
+    },
+    "docs/benchmarks/application-evidence-v1/import-audits.json": {
+      "bytes": 1176,
+      "sha256": "46e0b55476e7289650e3c1fbbf16832d23ab4658ba03032bde4bc88522ab27fe"
+    },
+    "docs/benchmarks/application-evidence-v1/imports.json": {
+      "bytes": 613,
+      "sha256": "13e9d51ba53ca4d248e84b50c0e0559d2642b0838cf9de0143725b6099e644f3"
+    },
+    "docs/benchmarks/application-evidence-v1/netlib-readme.txt": {
+      "bytes": 31854,
+      "sha256": "3e88f372892982e84ab41a65e005ecf1b4fbf19f3e8ada9fcb59a5ae87dd003c"
+    },
+    "docs/benchmarks/application-evidence-v1/numpy-2.0.2-cp39-cp39-macosx_11_0_arm64.whl": {
+      "bytes": 13711512,
+      "sha256": "423e89b23490805d2a5a96fe40ec507407b8ee786d66f7328be214f9679df6dd"
+    },
+    "docs/benchmarks/application-evidence-v1/numpy-api.txt": {
+      "bytes": 86,
+      "sha256": "323d88e01b6a055354655b39a354f9f19ef049a5a37e15f49c297e6b450b8e00"
+    },
+    "docs/benchmarks/application-evidence-v1/numpy-compatible-pypi.json": {
+      "bytes": 90958,
+      "sha256": "ef0553c3a690e5654b782910b976497ed8b9659e05c56fc0d068bf4eb491ad04"
+    },
+    "docs/benchmarks/application-evidence-v1/numpy-pypi.json": {
+      "bytes": 126948,
+      "sha256": "59fab9c1d32b5e9c7bfc48fe8ed49eef8ca586a252924b6ceb5f2111e500ab1a"
+    },
+    "docs/benchmarks/application-evidence-v1/pyscipopt-6.0.0-cp39-cp39-macosx_14_0_arm64.whl": {
+      "bytes": 8369367,
+      "sha256": "793bc91312800f1ebe7a76dfc6a81c32d478e83b6f39bcc87a6175072c4db55e"
+    },
+    "docs/benchmarks/application-evidence-v1/pyscipopt-api.txt": {
+      "bytes": 395845,
+      "sha256": "b8a380b2ddd4a85efa085004cecc3df6476d7c2a8789724874c2bde97dd3f182"
+    },
+    "docs/benchmarks/application-evidence-v1/pyscipopt-pypi.json": {
+      "bytes": 35446,
+      "sha256": "06e02915dea061a6b8f16943fca2638dbb9f9625063b29c70c7ae1a2fcd76a13"
+    },
+    "docs/benchmarks/application-evidence-v1/reference-identity.json": {
+      "bytes": 4778,
+      "sha256": "88bca90ec54003c2c30aeb14ef6c7f958d982a525ab8f5e6dabe4de11e2abac6"
+    },
+    "docs/benchmarks/application-evidence-v1/sc50b-highs-candidate.json": {
+      "bytes": 8909,
+      "sha256": "549d192e677dc682e747144180df09662aeef9d628a8013ee8d4128de79e9f21"
+    },
+    "docs/benchmarks/application-evidence-v1/sc50b-highs-settings.json": {
+      "bytes": 2764,
+      "sha256": "0159afcfde4ed3fe0570523a5432a0cc13d2bf7a92442fd80cb8d61e0610a380"
+    },
+    "docs/benchmarks/application-evidence-v1/sc50b-highs.bas": {
+      "bytes": 1127,
+      "sha256": "99a98d690aa111d17d13367d3785bb66fcc521d02cdeb64d68e2712f5f74f986"
+    },
+    "docs/benchmarks/application-evidence-v1/sc50b-highs.sol": {
+      "bytes": 4349,
+      "sha256": "07eb35d03d6573309663cb03ad3f1ba2537b9ee90dc57c71560aa776275cc94a"
+    },
+    "docs/benchmarks/application-evidence-v1/sc50b-highs.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/benchmarks/application-evidence-v1/sc50b-highs.stdout": {
+      "bytes": 947,
+      "sha256": "6e17029e838f8f36cc4d19fded5cbd9f490ab673769f888480d0a0de7b03cae2"
+    },
+    "docs/benchmarks/application-evidence-v1/sc50b-model.json": {
+      "bytes": 19532,
+      "sha256": "5451e579d8d804327b8c41756b80dbc1fc14c6dd354b03bc66da49518751a237"
+    },
+    "docs/benchmarks/application-evidence-v1/sc50b-scip-candidate.json": {
+      "bytes": 4823,
+      "sha256": "f21ac7ac143b075f2e8d7fd8689b2e2ec14c0b61018bc5f3c3806c5bac05c16d"
+    },
+    "docs/benchmarks/application-evidence-v1/sc50b-scip-settings.json": {
+      "bytes": 128385,
+      "sha256": "0045d34427b8a80ec04199005d21a77d923b4f90a01afe495f0535fa5f0d954b"
+    },
+    "docs/benchmarks/application-evidence-v1/sc50b-scip.sol": {
+      "bytes": 3079,
+      "sha256": "16c0e5eed4aeb710dffcf5d2c9ee50fdd3721187b4f0c27690bc6b6c7c9889ba"
+    },
+    "docs/benchmarks/application-evidence-v1/sc50b-scip.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/benchmarks/application-evidence-v1/sc50b-scip.stdout": {
+      "bytes": 1497,
+      "sha256": "b08dd705ffbcbd25672bc6f4b01aefaa5b335e9a9a4064d0e52376020473653e"
+    },
+    "docs/benchmarks/application-evidence-v1/sc50b.mps": {
+      "bytes": 4783,
+      "sha256": "bfc47ffcf8f037552130a75142a203dc768d82d15c3b7b9f718c444ffa472f15"
+    },
+    "docs/benchmarks/application-evidence-v1/setup.jsonl": {
+      "bytes": 1435,
+      "sha256": "c2a7972acb5308e66809840aaf2c77fbef51070cfb878f82adc26efaddbefea2"
+    },
+    "docs/benchmarks/application-evidence-v1/solves.jsonl": {
+      "bytes": 1572,
+      "sha256": "4ed4728d3536cfb68fce6b6c73f871395557bd80309747fee2d3ca557f655cb4"
+    },
+    "docs/benchmarks/application-evidence-v1/source-discovery.json": {
+      "bytes": 4286,
+      "sha256": "4d071eb5657e901719099f9e1035843cbd674ff3e77bfbcf43069220b12d03c6"
+    },
+    "docs/benchmarks/application-evidence-v1/transport.jsonl": {
+      "bytes": 2912,
+      "sha256": "b63f97cbf172a73f183923ef9c5cdd876fe91d682707faf269f53813d60d5cd2"
+    },
+    "scripts/acquire_application_evidence.py": {
+      "bytes": 2554,
+      "sha256": "e02760b4836b89b48778cbe62c429e4e57f9790b652692bd52cba1df8101d764"
+    },
+    "scripts/audit_application_imports.py": {
+      "bytes": 4956,
+      "sha256": "c14d719ad33dc4c4035ed18071ebd06090af65027c9ef2f89207b83de6513cad"
+    },
+    "scripts/check_application_candidates.py": {
+      "bytes": 7674,
+      "sha256": "d734e27e3c036328b5b0ec656ed0d4aa7f995f8d91d48132a24c7d235cc2a2f5"
+    },
+    "scripts/import_application_models.py": {
+      "bytes": 4977,
+      "sha256": "a45c1b0f6ab91e64513bbae7cb3d14f719135f361359b02813ed380a1ff3365f"
+    },
+    "scripts/run_application_references.py": {
+      "bytes": 9337,
+      "sha256": "64b69b2071225575cdfc9a9c4659b13e8c2ef961ec13b9cc162b3fb9e27a8453"
+    },
+    "scripts/setup_application_references.py": {
+      "bytes": 1467,
+      "sha256": "36c1d229aef670439e35bd880e0e5c0ffdd669aebe03dd30ddd974e9e33e11ef"
+    },
+    "scripts/summarize_application_evidence.py": {
+      "bytes": 6849,
+      "sha256": "913dee36d0b530ba25141883be2612d1d4216f5eb477acbe51be4f962a72272a"
+    }
+  },
+  "base": "e191424",
+  "costs": {
+    "aggregate_process_tree_peak_rss": "Unavailable",
+    "backend_fill": "Unavailable",
+    "candidate_check_elapsed_ns": 16587792,
+    "candidate_check_failures": 2,
+    "charged_candidate_arithmetic_operations": 12982,
+    "discarded_setup_selection": "Python 3.14 / NumPy 2.3.5 metadata selection; no compatible highspy wheel, no install attempted",
+    "encoded_evidence_payload_bytes": 25553844,
+    "environment_inspection_elapsed": "Unavailable",
+    "failed_reference_invocations": 0,
+    "full_authoring_review_cpu_rss": "Unavailable",
+    "hard_arithmetic_instruction_bound": "Unavailable; charged rational wrapper operations exclude parsing/gcd internals/comparisons outside wrappers",
+    "hard_process_tree_memory_limit": "Unavailable",
+    "historical_input_acquisition": "Not recharged or erased: ticket 73 acquisition logs remain authoritative",
+    "import_audit_elapsed_ns": 9797000,
+    "import_elapsed_ns": 3127709,
+    "logical_model_binary_payload_bytes": 16240,
+    "max_logical_checker_reservation_bytes": 1237248,
+    "observed_reference_peak_rss_bytes": 50790400,
+    "reference_enclosing_ns": 2535771749,
+    "reference_invocations": 6,
+    "setup_elapsed_ns": 763200083,
+    "setup_install_build_attempts": 1,
+    "setup_subprocesses": 2,
+    "source_discovery_cpu_rss_bytes_elapsed": "Unavailable",
+    "source_discovery_invocations": 6,
+    "total_failed_transport_setup_solve_candidate_actions": 3,
+    "transport_attempts": 9,
+    "transport_bytes_received": 24454264,
+    "transport_elapsed_ns": 12782108206,
+    "transport_failures": 1
+  },
+  "decision": "Negative: representative application cohort with usable candidate information not established",
+  "decisive_limitations": [
+    "Originating operational uses and maintainer-workload relevance not established for any screened model",
+    "General two-sided-row/variable-bound coverage not established",
+    "SCIP AFIRO and ADLITTLE raw dual captures fail original-model numerical checks"
+  ],
+  "deviations": [
+    "NumPy 2.3.5 metadata fetched before compatible interpreter selection; retained and charged. NumPy not pinned by the plan; final dependency frozen at 2.0.2 before install.",
+    "No end-to-end hard process-memory or whole investigation OS supervisor. The declared investigation/byte/operation ceilings are observed administrative limits unless specific enforcement is demonstrated.",
+    "512-bit checker workspace reservation is checked after the pass; observed peak <=194 bits. It is not a preallocation hard-memory guarantee. The declared 65536-bit operand ceiling is checked by the arithmetic wrapper."
+  ],
+  "investigation": {
+    "closed": true,
+    "enclosing_seconds": 535,
+    "limit_seconds": 3600,
+    "start_utc": "2026-11-20T08:54:21Z",
+    "stop_utc": "2026-11-20T09:03:16Z"
+  },
+  "original_chain_tickets76_to78": "Inapplicable; not reopened",
+  "per_model": [
+    {
+      "application_representative": false,
+      "candidate_checks": [
+        {
+          "arithmetic_operations": 1119,
+          "authority": "Numerical evidence only unless every exact obligation passes; no construction/adoption authority",
+          "candidate_sha256": "fdea4d68d3089c055859db8fa9632958e396ded90cd6ef5521e9e633f34c7ea8",
+          "checker_sha256": "2f4af879ca64926ed2b3d9d527edc92ed9e896eef767bad91f4e32fd89d81a59",
+          "elapsed_ns": 1963083,
+          "exact_obligations": {
+            "multiplier_signs": true,
+            "primal_feasible": false,
+            "stationary": false,
+            "zero_gap": false
+          },
+          "exactly_valid_optimal_witness": false,
+          "formal_dual_objective": "-1046531040495347785/2251799813685248",
+          "formal_dual_objective_float": -464.7531428571429,
+          "logical_workspace_reservation_bytes": 329472,
+          "max_complementarity_residual": "9256850350433961724111634938719/356811923176489970264571492362373784095686656",
+          "max_primal_violation": "1/8796093022208",
+          "max_sign_violation": "0",
+          "max_stationarity_residual": "3/18014398509481984",
+          "model": "afiro",
+          "model_sha256": "89afa0879b1c3bc6969d15611721c92d9f88bcd6bfe4e76d6927750c12841c99",
+          "numerical_obligations": {
+            "multiplier_signs": true,
+            "objective_agreement": true,
+            "objective_gap": true,
+            "primal_feasible": true,
+            "stationary": true
+          },
+          "observed_process_peak_rss_bytes": 20840448,
+          "peak_operand_bits": 154,
+          "primal_objective": "-2356578402003252556355601506328637/5070602400912917605986812821504",
+          "primal_objective_float": -464.7531428571428,
+          "reference": "highs",
+          "reported_objective_error": "151333332378623939/5070602400912917605986812821504",
+          "reported_row_activity_error": "2997507448413693/39614081257132168796771975168",
+          "returned_status": "Optimal",
+          "signed_gap": "315714718777647043/5070602400912917605986812821504",
+          "source_confidence": "Unavailable",
+          "status_request": "Optimal; finite primal and dual, signs, stationarity, gap obligations checked",
+          "usable_approximate_optimal_candidate": true
+        },
+        {
+          "arithmetic_operations": 1065,
+          "authority": "Numerical evidence only unless every exact obligation passes; no construction/adoption authority",
+          "candidate_sha256": "40537fdd85b1ed50cbe23ee6325b3e8a194a334ffea6a02b5f1d05a7ec000c10",
+          "checker_sha256": "2f4af879ca64926ed2b3d9d527edc92ed9e896eef767bad91f4e32fd89d81a59",
+          "elapsed_ns": 1524000,
+          "exact_obligations": {
+            "multiplier_signs": false,
+            "primal_feasible": false,
+            "stationary": false,
+            "zero_gap": false
+          },
+          "exactly_valid_optimal_witness": false,
+          "formal_dual_objective": "0",
+          "formal_dual_objective_float": 0.0,
+          "logical_workspace_reservation_bytes": 329472,
+          "max_complementarity_residual": "246105635351414125/562949953421312",
+          "max_primal_violation": "46695125647950661/633825300114114700748351602688",
+          "max_sign_violation": "1968845082811313/2251799813685248",
+          "max_stationarity_residual": "1/18014398509481984",
+          "model": "afiro",
+          "model_sha256": "89afa0879b1c3bc6969d15611721c92d9f88bcd6bfe4e76d6927750c12841c99",
+          "numerical_obligations": {
+            "multiplier_signs": false,
+            "objective_agreement": true,
+            "objective_gap": false,
+            "primal_feasible": true,
+            "stationary": true
+          },
+          "observed_process_peak_rss_bytes": 20840448,
+          "peak_operand_bits": 154,
+          "primal_objective": "-1178289201001626405719742200296765/2535301200456458802993406410752",
+          "primal_objective_float": -464.75314285714285,
+          "reference": "scip",
+          "reported_objective_error": "92239912818035395/2535301200456458802993406410752",
+          "reported_row_activity_error": "Unavailable",
+          "returned_status": "optimal",
+          "signed_gap": "-1178289201001626405719742200296765/2535301200456458802993406410752",
+          "source_confidence": "Unavailable",
+          "status_request": "Optimal; finite primal and dual, signs, stationarity, gap obligations checked",
+          "usable_approximate_optimal_candidate": false
+        }
+      ],
+      "encoded_model_outputs_bytes": 161301,
+      "import_receipt": {
+        "columns": 32,
+        "elapsed_ns": 1001333,
+        "logical_binary_payload_bytes": 2716,
+        "name": "afiro",
+        "nonzeros": 83,
+        "observed_process_peak_rss_bytes": 20889600,
+        "rows": 27
+      },
+      "intended_use": "Nominal sparse LP construction screening; Optimal candidate request",
+      "name": "afiro",
+      "originating_use": "Unavailable"
+    },
+    {
+      "application_representative": false,
+      "candidate_checks": [
+        {
+          "arithmetic_operations": 3761,
+          "authority": "Numerical evidence only unless every exact obligation passes; no construction/adoption authority",
+          "candidate_sha256": "ce0180b33943fa51d657d3be54429d2f954b64c5388ab0bd839b92d95ce55545",
+          "checker_sha256": "2f4af879ca64926ed2b3d9d527edc92ed9e896eef767bad91f4e32fd89d81a59",
+          "elapsed_ns": 4632875,
+          "exact_obligations": {
+            "multiplier_signs": false,
+            "primal_feasible": false,
+            "stationary": false,
+            "zero_gap": false
+          },
+          "exactly_valid_optimal_witness": false,
+          "formal_dual_objective": "2233193948447138945144408036876353/9903520314283042199192993792",
+          "formal_dual_objective_float": 225494.96316238024,
+          "logical_workspace_reservation_bytes": 1237248,
+          "max_complementarity_residual": "29267436497433118243621942133752545/356811923176489970264571492362373784095686656",
+          "max_primal_violation": "3155/9007199254740992",
+          "max_sign_violation": "13/17592186044416",
+          "max_stationarity_residual": "1537100986341099005/79228162514264337593543950336",
+          "model": "adlittle",
+          "model_sha256": "32d0849e14bae4f818f9a795dcd155ab4b70264230aeafd02d6c46d627fad5c0",
+          "numerical_obligations": {
+            "multiplier_signs": true,
+            "objective_agreement": true,
+            "objective_gap": true,
+            "primal_feasible": true,
+            "stationary": true
+          },
+          "observed_process_peak_rss_bytes": 21069824,
+          "peak_operand_bits": 194,
+          "primal_objective": "1143395301604936131385304354694176647/5070602400912917605986812821504",
+          "primal_objective_float": 225494.96316238045,
+          "reference": "highs",
+          "reported_objective_error": "229036351298339938183/5070602400912917605986812821504",
+          "reported_row_activity_error": "3155/9007199254740992",
+          "returned_status": "Optimal",
+          "signed_gap": "991471367439813483911/5070602400912917605986812821504",
+          "source_confidence": "Unavailable",
+          "status_request": "Optimal; finite primal and dual, signs, stationarity, gap obligations checked",
+          "usable_approximate_optimal_candidate": true
+        },
+        {
+          "arithmetic_operations": 3649,
+          "authority": "Numerical evidence only unless every exact obligation passes; no construction/adoption authority",
+          "candidate_sha256": "fba3f2918ecfba9bcf1bb5a4302db73a2722987038e96db29cb898f0a7dc567d",
+          "checker_sha256": "2f4af879ca64926ed2b3d9d527edc92ed9e896eef767bad91f4e32fd89d81a59",
+          "elapsed_ns": 4157375,
+          "exact_obligations": {
+            "multiplier_signs": false,
+            "primal_feasible": false,
+            "stationary": false,
+            "zero_gap": false
+          },
+          "exactly_valid_optimal_witness": false,
+          "formal_dual_objective": "2321337245866761359406483872536663/9903520314283042199192993792",
+          "formal_dual_objective_float": 234395.1617405061,
+          "logical_workspace_reservation_bytes": 1237248,
+          "max_complementarity_residual": "156573949218633927/17592186044416",
+          "max_primal_violation": "3649/9007199254740992",
+          "max_sign_violation": "1885138566518839/2199023255552",
+          "max_stationarity_residual": "1658965913912097041/2535301200456458802993406410752",
+          "model": "adlittle",
+          "model_sha256": "32d0849e14bae4f818f9a795dcd155ab4b70264230aeafd02d6c46d627fad5c0",
+          "numerical_obligations": {
+            "multiplier_signs": false,
+            "objective_agreement": true,
+            "objective_gap": false,
+            "primal_feasible": true,
+            "stationary": true
+          },
+          "observed_process_peak_rss_bytes": 21102592,
+          "peak_operand_bits": 194,
+          "primal_objective": "1143395301604935426449644905332170755/5070602400912917605986812821504",
+          "primal_objective_float": 225494.9631623803,
+          "reference": "scip",
+          "reported_objective_error": "33177450381992828925/5070602400912917605986812821504",
+          "reported_row_activity_error": "Unavailable",
+          "returned_status": "optimal",
+          "signed_gap": "-45129368278846389566474837406600701/5070602400912917605986812821504",
+          "source_confidence": "Unavailable",
+          "status_request": "Optimal; finite primal and dual, signs, stationarity, gap obligations checked",
+          "usable_approximate_optimal_candidate": false
+        }
+      ],
+      "encoded_model_outputs_bytes": 227480,
+      "import_receipt": {
+        "columns": 97,
+        "elapsed_ns": 1422417,
+        "logical_binary_payload_bytes": 9380,
+        "name": "adlittle",
+        "nonzeros": 383,
+        "observed_process_peak_rss_bytes": 21086208,
+        "rows": 56
+      },
+      "intended_use": "Nominal sparse LP construction screening; Optimal candidate request",
+      "name": "adlittle",
+      "originating_use": "Unavailable"
+    },
+    {
+      "application_representative": false,
+      "candidate_checks": [
+        {
+          "arithmetic_operations": 1744,
+          "authority": "Numerical evidence only unless every exact obligation passes; no construction/adoption authority",
+          "candidate_sha256": "549d192e677dc682e747144180df09662aeef9d628a8013ee8d4128de79e9f21",
+          "checker_sha256": "2f4af879ca64926ed2b3d9d527edc92ed9e896eef767bad91f4e32fd89d81a59",
+          "elapsed_ns": 2273667,
+          "exact_obligations": {
+            "multiplier_signs": true,
+            "primal_feasible": false,
+            "stationary": false,
+            "zero_gap": false
+          },
+          "exactly_valid_optimal_witness": false,
+          "formal_dual_objective": "-5044031582654955825/72057594037927936",
+          "formal_dual_objective_float": -70.0,
+          "logical_workspace_reservation_bytes": 499968,
+          "max_complementarity_residual": "88301051306515709476273413556063/5708990770823839524233143877797980545530986496",
+          "max_primal_violation": "3/35184372088832",
+          "max_sign_violation": "0",
+          "max_stationarity_residual": "931/4611686018427387904",
+          "model": "sc50b",
+          "model_sha256": "5451e579d8d804327b8c41756b80dbc1fc14c6dd354b03bc66da49518751a237",
+          "numerical_obligations": {
+            "multiplier_signs": true,
+            "objective_agreement": true,
+            "objective_gap": true,
+            "primal_feasible": true,
+            "stationary": true
+          },
+          "observed_process_peak_rss_bytes": 21118976,
+          "peak_operand_bits": 194,
+          "primal_objective": "-4925812092436475/70368744177664",
+          "primal_objective_float": -69.99999999999993,
+          "reference": "highs",
+          "reported_objective_error": "0",
+          "reported_row_activity_error": "25/281474976710656",
+          "returned_status": "Optimal",
+          "signed_gap": "5425/72057594037927936",
+          "source_confidence": "Unavailable",
+          "status_request": "Optimal; finite primal and dual, signs, stationarity, gap obligations checked",
+          "usable_approximate_optimal_candidate": true
+        },
+        {
+          "arithmetic_operations": 1644,
+          "authority": "Numerical evidence only unless every exact obligation passes; no construction/adoption authority",
+          "candidate_sha256": "f21ac7ac143b075f2e8d7fd8689b2e2ec14c0b61018bc5f3c3806c5bac05c16d",
+          "checker_sha256": "2f4af879ca64926ed2b3d9d527edc92ed9e896eef767bad91f4e32fd89d81a59",
+          "elapsed_ns": 2036792,
+          "exact_obligations": {
+            "multiplier_signs": true,
+            "primal_feasible": false,
+            "stationary": false,
+            "zero_gap": false
+          },
+          "exactly_valid_optimal_witness": false,
+          "formal_dual_objective": "-1261007895663738675/18014398509481984",
+          "formal_dual_objective_float": -69.99999999999999,
+          "logical_workspace_reservation_bytes": 499968,
+          "max_complementarity_residual": "29259323829072689/5070602400912917605986812821504",
+          "max_primal_violation": "11/140737488355328",
+          "max_sign_violation": "0",
+          "max_stationarity_residual": "1562186120744141/40564819207303340847894502572032",
+          "model": "sc50b",
+          "model_sha256": "5451e579d8d804327b8c41756b80dbc1fc14c6dd354b03bc66da49518751a237",
+          "numerical_obligations": {
+            "multiplier_signs": true,
+            "objective_agreement": true,
+            "objective_gap": true,
+            "primal_feasible": true,
+            "stationary": true
+          },
+          "observed_process_peak_rss_bytes": 21118976,
+          "peak_operand_bits": 194,
+          "primal_objective": "-70",
+          "primal_objective_float": -70.0,
+          "reference": "scip",
+          "reported_objective_error": "0",
+          "reported_row_activity_error": "Unavailable",
+          "returned_status": "optimal",
+          "signed_gap": "-205/18014398509481984",
+          "source_confidence": "Unavailable",
+          "status_request": "Optimal; finite primal and dual, signs, stationarity, gap obligations checked",
+          "usable_approximate_optimal_candidate": true
+        }
+      ],
+      "encoded_model_outputs_bytes": 180195,
+      "import_receipt": {
+        "columns": 48,
+        "elapsed_ns": 703959,
+        "logical_binary_payload_bytes": 4144,
+        "name": "sc50b",
+        "nonzeros": 118,
+        "observed_process_peak_rss_bytes": 21086208,
+        "rows": 50
+      },
+      "intended_use": "Nominal sparse LP construction screening; Optimal candidate request",
+      "name": "sc50b",
+      "originating_use": "Unavailable"
+    }
+  ],
+  "retained": {
+    "backend": "faer 0.24.4 provisional",
+    "construction_calls": 0,
+    "eta_cap": 8,
+    "historical_declines_resolved": 0,
+    "lp_engine_planning": "Blocked",
+    "new_basis_answers": 0,
+    "operational_changes": 0,
+    "policy": "combined-comparison-rounded-v1"
+  },
+  "ticket": 74,
+  "version": "application-evidence-v1"
+}

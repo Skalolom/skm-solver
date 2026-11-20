@@ -1,0 +1,16 @@
+{
+  "declared_start_utc": "2026-11-20 08:54:21 UTC",
+  "python": "3.14.6 (main, Jun 10 2026, 10:03:53) [Clang 21.0.0 (clang-2100.0.123.102)]",
+  "executable": "/opt/homebrew/opt/python@3.14/bin/python3.14",
+  "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "paths": {
+    "uv": "/opt/homebrew/bin/uv",
+    "python3": "/opt/homebrew/bin/python3",
+    "python3.12": null,
+    "python3.13": null,
+    "highs": null,
+    "scip": null
+  },
+  "plan_sha256": "2af20866244ea695a2d0b0501fe9e1f0df9e28dd31e4ae8af885375e6ad76586"
+}

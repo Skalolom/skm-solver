@@ -1,0 +1,22 @@
+[
+  {
+    "filename": "pyscipopt-6.0.0-cp314-cp314-macosx_14_0_arm64.whl",
+    "url": "https://files.pythonhosted.org/packages/93/eb/70ab63103d7227f3ddca48b4838b0de2961792bbd67d6a0528464b3d3b28/pyscipopt-6.0.0-cp314-cp314-macosx_14_0_arm64.whl",
+    "size": 8340725,
+    "digests": {
+      "blake2b_256": "93eb70ab63103d7227f3ddca48b4838b0de2961792bbd67d6a0528464b3d3b28",
+      "md5": "af5c78998cc97aaaed7b9acc52dd70ca",
+      "sha256": "a9f80ad5aafe22adbc953bcc12f075a3a11a5ae01b150ec84f4b977ae2048ae5"
+    }
+  },
+  {
+    "filename": "numpy-2.3.5-cp314-cp314-macosx_11_0_arm64.whl",
+    "url": "https://files.pythonhosted.org/packages/57/d4/51233b1c1b13ecd796311216ae417796b88b0616cfd8a33ae4536330748a/numpy-2.3.5-cp314-cp314-macosx_11_0_arm64.whl",
+    "size": 12264507,
+    "digests": {
+      "blake2b_256": "57d451233b1c1b13ecd796311216ae417796b88b0616cfd8a33ae4536330748a",
+      "md5": "b9b8445aafcf4c1895568f1cdc1af321",
+      "sha256": "052e8c42e0c49d2575621c158934920524f6c5da05a1d3b9bab5d8e259e045f0"
+    }
+  }
+]

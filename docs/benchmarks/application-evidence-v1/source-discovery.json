@@ -1,0 +1,48 @@
+{
+  "scope": "Ticket 74 only; tool requests retained here, direct transfers in transport.jsonl",
+  "invocations": [
+    {
+      "number": 1,
+      "searches": ["Netlib AFIRO ADLITTLE SC50B original application paper mill refinery", "site.pypi.org/project/highspy/1.12.0/", "site.pypi.org/project/pyscipopt/6.0.0/"],
+      "outcome": "Package release history and benchmark tables found; no originating application established. Only primary PyPI sources used for package identity."
+    },
+    {
+      "number": 2,
+      "searches": ["\"afiro\" \"paper\" \"model\"", "\"adl ittle\" refinery LP", "\"adlittle\" \"origin\"", "\"sc50b\" \"application\""],
+      "outcome": "No originating application established. Includes mistyped adl ittle query; discarded, not refunded. Numerous unrelated SC50B results excluded."
+    },
+    {
+      "number": 3,
+      "opens": ["https://netlib.org/lp/data/readme", "https://www.netlib.org/lp/data/afiro", "https://www.netlib.org/lp/data/adlittle"],
+      "searches": ["\"afiro\" \"refinery\" linear programming", "\"adlittle\" \"fuel\" linear programming", "\"sc50b\" \"economic\" linear programming"],
+      "outcome": "Netlib contributor history, compressed original listings and objective table. No originating operational use established. Guessed industry words were search hypotheses only, never asserted provenance."
+    },
+    {
+      "number": 4,
+      "searches": ["\"afiro\" linear program application origin", "\"adlittle\" linear program application problem origin", "\"SC50B\" \"Gould\" origin"],
+      "finds": [{"url":"https://netlib.org/lp/data/readme", "pattern":"AFIRO"}, {"url":"https://netlib.org/lp/data/readme", "pattern":"Gould"}],
+      "outcome": "SOL collection history and numerical-method studies; no operational use established. Contributor identities supported by Netlib readme."
+    },
+    {
+      "number": 5,
+      "opens": ["https://netlib.org/lp/data/readme (line 330)", "https://raw.githubusercontent.com/ralna/netlib-lp/master/AFIRO.SIF", "https://raw.githubusercontent.com/ralna/netlib-lp/master/ADLITTLE.SIF", "https://raw.githubusercontent.com/ralna/netlib-lp/master/SC50B.SIF"],
+      "outcome": "SIF headers name contributors and Netlib as source, without application semantics. Readme associates SC sources with NPL but does not identify SC50B's originating use. The oil-refinery description is for BLEND, not evidence for these three models."
+    },
+    {
+      "number": 6,
+      "searches": ["\"afiro\" \"application\" \"Saunders\" original model", "\"adlittle\" \"application\" \"Little\" programming", "\"SC50\" \"Schittkowski\" linear programming"],
+      "opens": ["https://pyscipopt.readthedocs.io/en/latest/tutorials/constypes.html", "https://ergo-code.github.io/HiGHS/dev/interfaces/python/example-py/"],
+      "outcome": "Further contributor/benchmark references and unrelated names; no originating use established. Current official interface docs consulted for orientation; executed APIs are pinned by archived wheel source/stubs and runtime identities, not these mutable docs."
+    }
+  ],
+  "primary_evidence": [
+    {"url":"https://netlib.org/lp/data/readme", "saved":"netlib-readme.txt", "locators":"PROBLEM SUMMARY TABLE; HEARTY THANKS; Concerning the problems he supplied, Nick Gould", "supports":"contributor chain, distributed minimization convention, counts; not operational representativeness"},
+    {"url":"https://raw.githubusercontent.com/ralna/netlib-lp/master/AFIRO.SIF", "excerpt":"An LP, contributed by Michael Saunders.", "supports":"contributor and Netlib source only"},
+    {"url":"https://raw.githubusercontent.com/ralna/netlib-lp/master/ADLITTLE.SIF", "excerpt":"An LP, contributed by Michael Saunders.", "supports":"contributor and Netlib source only"},
+    {"url":"https://raw.githubusercontent.com/ralna/netlib-lp/master/SC50B.SIF", "excerpt":"An LP, contributed by Nick Gould.", "supports":"contributor and Netlib source only"}
+  ],
+  "limitations": "Request descriptions and outcomes, not a complete copy of all search results. Search infrastructure bytes, CPU, RSS and per-call elapsed times are Unavailable. No conclusion that application descriptions do not exist elsewhere.",
+  "stop_utc": "2026-11-20T09:03:16Z",
+  "new_web_invocations": 6,
+  "invocation_limit": 12
+}

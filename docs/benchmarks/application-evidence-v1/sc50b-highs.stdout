@@ -1,0 +1,21 @@
+Running HiGHS 1.12.0 (git hash: 755a8e0): Copyright (c) 2025 HiGHS under MIT licence terms
+LP sc50b has 50 rows; 48 cols; 118 nonzeros
+Coefficient ranges:
+  Matrix  [3e-01, 3e+00]
+  Cost    [1e+00, 1e+00]
+  Bound   [0e+00, 0e+00]
+  RHS     [3e+02, 3e+02]
+Solving LP without presolve or useful basis
+Using EKK dual simplex solver - serial
+  Iteration        Objective     Infeasibilities num(sum)
+          0    -9.9999843003e-01 Ph1: 2(2.1); Du: 1(0.999998) 0s
+         48    -7.0000000000e+01 Pr: 0(0) 0s
+
+Model name          : sc50b
+Model status        : Optimal
+Simplex   iterations: 48
+Objective value     : -7.0000000000e+01
+P-D objective error :  6.0471722192e-16
+HiGHS run time      :          0.00
+Writing the solution to /Users/eugenetalygin/repo-self/skm-solver/docs/benchmarks/application-evidence-v1/sc50b-highs.sol
+Writing the basis to /Users/eugenetalygin/repo-self/skm-solver/docs/benchmarks/application-evidence-v1/sc50b-highs.bas

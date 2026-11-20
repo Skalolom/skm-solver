@@ -1,0 +1,32 @@
+[
+  {
+    "name": "afiro",
+    "audit": "Passed",
+    "decimal_rounding_cells_checked": 150,
+    "complete_coefficients_bounds_objective_order": true,
+    "source_confidence": "Unavailable; saved-source equivalence only",
+    "elapsed_ns": 1657208,
+    "observed_process_peak_rss_bytes": 20840448,
+    "auditor_sha256": "c14d719ad33dc4c4035ed18071ebd06090af65027c9ef2f89207b83de6513cad"
+  },
+  {
+    "name": "adlittle",
+    "audit": "Passed",
+    "decimal_rounding_cells_checked": 551,
+    "complete_coefficients_bounds_objective_order": true,
+    "source_confidence": "Unavailable; saved-source equivalence only",
+    "elapsed_ns": 5858375,
+    "observed_process_peak_rss_bytes": 21053440,
+    "auditor_sha256": "c14d719ad33dc4c4035ed18071ebd06090af65027c9ef2f89207b83de6513cad"
+  },
+  {
+    "name": "sc50b",
+    "audit": "Passed",
+    "decimal_rounding_cells_checked": 236,
+    "complete_coefficients_bounds_objective_order": true,
+    "source_confidence": "Unavailable; saved-source equivalence only",
+    "elapsed_ns": 2281417,
+    "observed_process_peak_rss_bytes": 21053440,
+    "auditor_sha256": "c14d719ad33dc4c4035ed18071ebd06090af65027c9ef2f89207b83de6513cad"
+  }
+]

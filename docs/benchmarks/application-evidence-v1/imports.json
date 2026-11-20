@@ -1,0 +1,29 @@
+[
+  {
+    "columns": 32,
+    "elapsed_ns": 1001333,
+    "logical_binary_payload_bytes": 2716,
+    "name": "afiro",
+    "nonzeros": 83,
+    "observed_process_peak_rss_bytes": 20889600,
+    "rows": 27
+  },
+  {
+    "columns": 97,
+    "elapsed_ns": 1422417,
+    "logical_binary_payload_bytes": 9380,
+    "name": "adlittle",
+    "nonzeros": 383,
+    "observed_process_peak_rss_bytes": 21086208,
+    "rows": 56
+  },
+  {
+    "columns": 48,
+    "elapsed_ns": 703959,
+    "logical_binary_payload_bytes": 4144,
+    "name": "sc50b",
+    "nonzeros": 118,
+    "observed_process_peak_rss_bytes": 21086208,
+    "rows": 50
+  }
+]

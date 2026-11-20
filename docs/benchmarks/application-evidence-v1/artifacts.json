@@ -1,0 +1,32 @@
+[
+  {
+    "filename": "highspy-1.12.0-cp39-cp39-macosx_11_0_arm64.whl",
+    "url": "https://files.pythonhosted.org/packages/85/3c/9fda9545bce4f1ff7330ed0f2eda06270372c307527a23cf305a69b29a8a/highspy-1.12.0-cp39-cp39-macosx_11_0_arm64.whl",
+    "size": 2023729,
+    "digests": {
+      "blake2b_256": "853c9fda9545bce4f1ff7330ed0f2eda06270372c307527a23cf305a69b29a8a",
+      "md5": "dde28dc3a08c30d25e5fa04ca832e884",
+      "sha256": "51d186d90db98f3bf43d6279428e897201d91af90a406027ce3b933480075124"
+    }
+  },
+  {
+    "filename": "pyscipopt-6.0.0-cp39-cp39-macosx_14_0_arm64.whl",
+    "url": "https://files.pythonhosted.org/packages/4d/40/3ff3d6316d03a706b9db91a9ffc6c0f47b481b8b8cbef710bceaf557cf27/pyscipopt-6.0.0-cp39-cp39-macosx_14_0_arm64.whl",
+    "size": 8369367,
+    "digests": {
+      "blake2b_256": "4d403ff3d6316d03a706b9db91a9ffc6c0f47b481b8b8cbef710bceaf557cf27",
+      "md5": "189c39f545662f2d783c1d5e7a833858",
+      "sha256": "793bc91312800f1ebe7a76dfc6a81c32d478e83b6f39bcc87a6175072c4db55e"
+    }
+  },
+  {
+    "filename": "numpy-2.0.2-cp39-cp39-macosx_11_0_arm64.whl",
+    "url": "https://files.pythonhosted.org/packages/39/bc/fd298f308dcd232b56a4031fd6ddf11c43f9917fbc937e53762f7b5a3bb1/numpy-2.0.2-cp39-cp39-macosx_11_0_arm64.whl",
+    "size": 13711512,
+    "digests": {
+      "blake2b_256": "39bcfd298f308dcd232b56a4031fd6ddf11c43f9917fbc937e53762f7b5a3bb1",
+      "md5": "47347c028f6ccf47d6a22724111fc96f",
+      "sha256": "423e89b23490805d2a5a96fe40ec507407b8ee786d66f7328be214f9679df6dd"
+    }
+  }
+]
