@@ -1,0 +1,151 @@
+{
+  "attempts": [
+    {
+      "action": "first",
+      "completed": 1795176415.1436002,
+      "deadline": 1795176416.1089652,
+      "deadline_monotonic": 2156096.988332125,
+      "dependencies": "{}",
+      "detail": "validated output",
+      "disposition": "retained",
+      "exit_code": 0,
+      "ordinal": 1,
+      "pid": 2422,
+      "reserved": 1795176414.1089652,
+      "reserved_monotonic": 2156094.988332125,
+      "started": 1795176414.1112509,
+      "state": "succeeded",
+      "units": 1
+    },
+    {
+      "action": "second",
+      "completed": 1795176415.2190888,
+      "deadline": 1795176416.1827998,
+      "deadline_monotonic": 2156097.062166458,
+      "dependencies": "{}",
+      "detail": "validated output",
+      "disposition": "retained",
+      "exit_code": 0,
+      "ordinal": 2,
+      "pid": 2425,
+      "reserved": 1795176414.1827998,
+      "reserved_monotonic": 2156095.062166458,
+      "started": 1795176414.184937,
+      "state": "succeeded",
+      "units": 1
+    }
+  ],
+  "closed": null,
+  "created": 1795176414.044663,
+  "created_monotonic": 2156094.924031166,
+  "deadline": 1795176444.044663,
+  "deadline_monotonic": 2156124.924031166,
+  "events": [
+    {
+      "at": 1795176414.109113,
+      "attempt": 1,
+      "detail": "{\"checks\":[{\"kind\":\"nonempty\",\"source\":\"stdout\"}],\"command\":[\"/opt/homebrew/opt/python@3.14/bin/python3.14\",\"-c\",\"import time; print('partial', flush=True); time.sleep(1)\"],\"depends_on\":[],\"id\":\"first\",\"stage\":\"import\",\"timeout_seconds\":2,\"units\":1}",
+      "kind": "reserved",
+      "ordinal": 1
+    },
+    {
+      "at": 1795176414.11136,
+      "attempt": 1,
+      "detail": "{\"pid\":2422}",
+      "kind": "started",
+      "ordinal": 2
+    },
+    {
+      "at": 1795176414.182938,
+      "attempt": 2,
+      "detail": "{\"checks\":[{\"kind\":\"nonempty\",\"source\":\"stdout\"}],\"command\":[\"/opt/homebrew/opt/python@3.14/bin/python3.14\",\"-c\",\"import time; print('partial', flush=True); time.sleep(1)\"],\"depends_on\":[],\"id\":\"second\",\"stage\":\"import\",\"timeout_seconds\":2,\"units\":1}",
+      "kind": "reserved",
+      "ordinal": 3
+    },
+    {
+      "at": 1795176414.185045,
+      "attempt": 2,
+      "detail": "{\"pid\":2425}",
+      "kind": "started",
+      "ordinal": 4
+    },
+    {
+      "at": 1795176414.2557812,
+      "attempt": null,
+      "detail": "{\"action\":\"first\",\"reason\":\"action already pending\"}",
+      "kind": "refused",
+      "ordinal": 5
+    },
+    {
+      "at": 1795176415.14399,
+      "attempt": 1,
+      "detail": "{\"detail\":\"validated output\",\"exit_code\":0,\"outcome\":\"succeeded\"}",
+      "kind": "completed",
+      "ordinal": 6
+    },
+    {
+      "at": 1795176415.2194612,
+      "attempt": 2,
+      "detail": "{\"detail\":\"validated output\",\"exit_code\":0,\"outcome\":\"succeeded\"}",
+      "kind": "completed",
+      "ordinal": 7
+    }
+  ],
+  "identity": "26859dbd-1839-4787-8020-977cb733c1ff",
+  "plan": {
+    "actions": [
+      {
+        "checks": [
+          {
+            "kind": "nonempty",
+            "source": "stdout"
+          }
+        ],
+        "command": [
+          "/opt/homebrew/opt/python@3.14/bin/python3.14",
+          "-c",
+          "import time; print('partial', flush=True); time.sleep(1)"
+        ],
+        "depends_on": [],
+        "id": "first",
+        "stage": "import",
+        "timeout_seconds": 2,
+        "units": 1
+      },
+      {
+        "checks": [
+          {
+            "kind": "nonempty",
+            "source": "stdout"
+          }
+        ],
+        "command": [
+          "/opt/homebrew/opt/python@3.14/bin/python3.14",
+          "-c",
+          "import time; print('partial', flush=True); time.sleep(1)"
+        ],
+        "depends_on": [],
+        "id": "second",
+        "stage": "import",
+        "timeout_seconds": 2,
+        "units": 1
+      }
+    ],
+    "limits": {
+      "max_actions": 3,
+      "max_failures": 3,
+      "max_units": 10,
+      "wall_seconds": 30
+    },
+    "name": "controlled-fixture"
+  },
+  "remaining": {
+    "actions": 1,
+    "failure_slots": 3,
+    "units": 8,
+    "wall_seconds": 28.673014879226685
+  },
+  "sha256": "4d7fcf4539a49013b3321b7daf1c38aa2969f107a09968560f3d13f9c6572c0c",
+  "stopped": null,
+  "timing_contract": "reservation-to-completion-v2"
+}

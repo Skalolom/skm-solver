@@ -1,0 +1,167 @@
+{
+  "attempts": [
+    {
+      "action": "approval",
+      "completed": 1795176407.9718359,
+      "deadline": 1795176407.755713,
+      "deadline_monotonic": 2156088.635108541,
+      "dependencies": "{}",
+      "detail": "administrative action deadline reached",
+      "disposition": "escalated",
+      "exit_code": null,
+      "ordinal": 1,
+      "pid": null,
+      "reserved": 1795176407.555713,
+      "reserved_monotonic": 2156088.435108541,
+      "started": null,
+      "state": "timed_out",
+      "units": 1
+    }
+  ],
+  "closed": "synthetic overdue approval stopped",
+  "created": 1795176407.4317179,
+  "created_monotonic": 2156088.311114,
+  "deadline": 1795176437.4317179,
+  "deadline_monotonic": 2156118.311114,
+  "events": [
+    {
+      "at": 1795176407.55585,
+      "attempt": 1,
+      "detail": "{\"checks\":[],\"command\":null,\"depends_on\":[],\"id\":\"approval\",\"mode\":\"administrative\",\"stage\":\"import\",\"timeout_seconds\":0.2,\"units\":1}",
+      "kind": "reserved",
+      "ordinal": 1
+    },
+    {
+      "at": 1795176407.555873,
+      "attempt": 1,
+      "detail": "{\"note\":\"waiting for synthetic permission\"}",
+      "kind": "administrative_admission",
+      "ordinal": 2
+    },
+    {
+      "at": 1795176407.9719648,
+      "attempt": 1,
+      "detail": "{\"reason\":\"administrative action deadline reached\"}",
+      "kind": "deadline_observed",
+      "ordinal": 3
+    },
+    {
+      "at": 1795176407.97201,
+      "attempt": null,
+      "detail": "{\"reason\":\"administrative action deadline reached\"}",
+      "kind": "stopped",
+      "ordinal": 4
+    },
+    {
+      "at": 1795176407.972023,
+      "attempt": null,
+      "detail": "{\"action\":\"publish\",\"reason\":\"administrative action deadline reached\"}",
+      "kind": "refused",
+      "ordinal": 5
+    },
+    {
+      "at": 1795176408.0977159,
+      "attempt": 1,
+      "detail": "{\"note\":\"no added allowance\",\"value\":\"escalated\"}",
+      "kind": "disposition",
+      "ordinal": 6
+    },
+    {
+      "at": 1795176408.160713,
+      "attempt": null,
+      "detail": "{\"action\":\"approval\",\"reason\":\"administrative action deadline reached\"}",
+      "kind": "refused",
+      "ordinal": 7
+    },
+    {
+      "at": 1795176408.223957,
+      "attempt": null,
+      "detail": "{\"action\":\"next\",\"reason\":\"administrative action deadline reached\"}",
+      "kind": "refused",
+      "ordinal": 8
+    },
+    {
+      "at": 1795176408.2863948,
+      "attempt": 1,
+      "detail": "{\"note\":\"no external tool started\",\"value\":\"failed\"}",
+      "kind": "late_attestation",
+      "ordinal": 9
+    },
+    {
+      "at": 1795176408.41257,
+      "attempt": null,
+      "detail": "{\"disposition\":\"synthetic overdue approval stopped\"}",
+      "kind": "closed",
+      "ordinal": 10
+    }
+  ],
+  "identity": "4854a54d-f98f-4e0e-a95d-f6a1e7fd3b54",
+  "plan": {
+    "actions": [
+      {
+        "checks": [],
+        "command": null,
+        "depends_on": [],
+        "id": "approval",
+        "mode": "administrative",
+        "stage": "import",
+        "timeout_seconds": 0.2,
+        "units": 1
+      },
+      {
+        "checks": [
+          {
+            "kind": "nonempty",
+            "source": "stdout"
+          }
+        ],
+        "command": [
+          "/opt/homebrew/opt/python@3.14/bin/python3.14",
+          "-c",
+          "open('/Users/eugenetalygin/repo-self/skm-solver/docs/benchmarks/administrative-deadlines-v1/fixtures/test_administrative_deadline_pending_approval_blocks_publication_and_retry/forbidden', 'w').write('started')"
+        ],
+        "depends_on": [
+          "approval"
+        ],
+        "id": "publish",
+        "stage": "publication",
+        "timeout_seconds": 2,
+        "units": 1
+      },
+      {
+        "checks": [
+          {
+            "kind": "nonempty",
+            "source": "stdout"
+          }
+        ],
+        "command": [
+          "/opt/homebrew/opt/python@3.14/bin/python3.14",
+          "-c",
+          "print('fixture')"
+        ],
+        "depends_on": [],
+        "id": "next",
+        "stage": "import",
+        "timeout_seconds": 2,
+        "units": 1
+      }
+    ],
+    "limits": {
+      "max_actions": 10,
+      "max_failures": 5,
+      "max_units": 10,
+      "wall_seconds": 30
+    },
+    "name": "controlled-fixture"
+  },
+  "remaining": {
+    "actions": 9,
+    "failure_slots": 4,
+    "units": 9,
+    "wall_seconds": 28.893858909606934
+  },
+  "sha256": "3d3261e4d4f9977efb27e319aaeaac7ebad83c46f0ca7faa39e4bdf41fa3c1f9",
+  "stopped": "administrative action deadline reached",
+  "timing_contract": "reservation-to-completion-v2"
+}

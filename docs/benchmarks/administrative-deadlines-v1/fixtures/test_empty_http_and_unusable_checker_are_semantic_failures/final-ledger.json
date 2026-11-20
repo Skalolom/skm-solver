@@ -1,0 +1,147 @@
+{
+  "attempts": [
+    {
+      "action": "http",
+      "completed": 1795176413.000326,
+      "deadline": 1795176414.972029,
+      "deadline_monotonic": 2156095.85140075,
+      "dependencies": "{}",
+      "detail": "empty or absent output: stdout",
+      "disposition": "retained",
+      "exit_code": 0,
+      "ordinal": 1,
+      "pid": 2398,
+      "reserved": 1795176412.972029,
+      "reserved_monotonic": 2156093.85140075,
+      "started": 1795176412.9741209,
+      "state": "failed",
+      "units": 1
+    },
+    {
+      "action": "checker",
+      "completed": 1795176413.028658,
+      "deadline": 1795176415.000843,
+      "deadline_monotonic": 2156095.880214791,
+      "dependencies": "{}",
+      "detail": "JSON semantic check failed: stdout",
+      "disposition": "retained",
+      "exit_code": 0,
+      "ordinal": 2,
+      "pid": 2399,
+      "reserved": 1795176413.000843,
+      "reserved_monotonic": 2156093.880214791,
+      "started": 1795176413.002323,
+      "state": "failed",
+      "units": 1
+    }
+  ],
+  "closed": null,
+  "created": 1795176412.9107919,
+  "created_monotonic": 2156093.790165458,
+  "deadline": 1795176442.9107919,
+  "deadline_monotonic": 2156123.790165458,
+  "events": [
+    {
+      "at": 1795176412.972173,
+      "attempt": 1,
+      "detail": "{\"checks\":[{\"kind\":\"nonempty\",\"source\":\"stdout\"}],\"command\":[\"/opt/homebrew/opt/python@3.14/bin/python3.14\",\"-c\",\"pass\"],\"depends_on\":[],\"id\":\"http\",\"stage\":\"acquisition\",\"timeout_seconds\":2,\"units\":1}",
+      "kind": "reserved",
+      "ordinal": 1
+    },
+    {
+      "at": 1795176412.9742231,
+      "attempt": 1,
+      "detail": "{\"pid\":2398}",
+      "kind": "started",
+      "ordinal": 2
+    },
+    {
+      "at": 1795176413.000414,
+      "attempt": 1,
+      "detail": "{\"detail\":\"empty or absent output: stdout\",\"exit_code\":0,\"outcome\":\"failed\"}",
+      "kind": "completed",
+      "ordinal": 3
+    },
+    {
+      "at": 1795176413.000921,
+      "attempt": 2,
+      "detail": "{\"checks\":[{\"equals\":{\"usable\":true},\"kind\":\"json\",\"source\":\"stdout\"}],\"command\":[\"/opt/homebrew/opt/python@3.14/bin/python3.14\",\"-c\",\"print('{\\\"usable\\\": false}')\"],\"depends_on\":[],\"id\":\"checker\",\"stage\":\"checking\",\"timeout_seconds\":2,\"units\":1}",
+      "kind": "reserved",
+      "ordinal": 4
+    },
+    {
+      "at": 1795176413.0024462,
+      "attempt": 2,
+      "detail": "{\"pid\":2399}",
+      "kind": "started",
+      "ordinal": 5
+    },
+    {
+      "at": 1795176413.0287511,
+      "attempt": 2,
+      "detail": "{\"detail\":\"JSON semantic check failed: stdout\",\"exit_code\":0,\"outcome\":\"failed\"}",
+      "kind": "completed",
+      "ordinal": 6
+    }
+  ],
+  "identity": "2fc6acef-af18-42f9-9a80-87b8cc79c4c8",
+  "plan": {
+    "actions": [
+      {
+        "checks": [
+          {
+            "kind": "nonempty",
+            "source": "stdout"
+          }
+        ],
+        "command": [
+          "/opt/homebrew/opt/python@3.14/bin/python3.14",
+          "-c",
+          "pass"
+        ],
+        "depends_on": [],
+        "id": "http",
+        "stage": "acquisition",
+        "timeout_seconds": 2,
+        "units": 1
+      },
+      {
+        "checks": [
+          {
+            "equals": {
+              "usable": true
+            },
+            "kind": "json",
+            "source": "stdout"
+          }
+        ],
+        "command": [
+          "/opt/homebrew/opt/python@3.14/bin/python3.14",
+          "-c",
+          "print('{\"usable\": false}')"
+        ],
+        "depends_on": [],
+        "id": "checker",
+        "stage": "checking",
+        "timeout_seconds": 2,
+        "units": 1
+      }
+    ],
+    "limits": {
+      "max_actions": 10,
+      "max_failures": 2,
+      "max_units": 10,
+      "wall_seconds": 30
+    },
+    "name": "controlled-fixture"
+  },
+  "remaining": {
+    "actions": 8,
+    "failure_slots": 0,
+    "units": 8,
+    "wall_seconds": 29.755945920944214
+  },
+  "sha256": "d33a3aa6bc60dfc7d5f6585aba3e78faf073cbd72df278540c2077fc69ec714c",
+  "stopped": null,
+  "timing_contract": "reservation-to-completion-v2"
+}

@@ -1,0 +1,153 @@
+{
+  "attempts": [
+    {
+      "action": "review",
+      "completed": 1795176407.128191,
+      "deadline": 1795176406.912996,
+      "deadline_monotonic": 2156087.792395125,
+      "dependencies": "{}",
+      "detail": "administrative action deadline reached",
+      "disposition": "retained",
+      "exit_code": null,
+      "ordinal": 1,
+      "pid": null,
+      "reserved": 1795176406.712996,
+      "reserved_monotonic": 2156087.592395125,
+      "started": null,
+      "state": "timed_out",
+      "units": 3
+    }
+  ],
+  "closed": null,
+  "created": 1795176406.650475,
+  "created_monotonic": 2156087.529874125,
+  "deadline": 1795176436.650475,
+  "deadline_monotonic": 2156117.529874125,
+  "events": [
+    {
+      "at": 1795176406.7131379,
+      "attempt": 1,
+      "detail": "{\"checks\":[],\"command\":null,\"depends_on\":[],\"id\":\"review\",\"mode\":\"administrative\",\"stage\":\"import\",\"timeout_seconds\":0.2,\"units\":3}",
+      "kind": "reserved",
+      "ordinal": 1
+    },
+    {
+      "at": 1795176406.713161,
+      "attempt": 1,
+      "detail": "{\"note\":\"external work reserved\"}",
+      "kind": "administrative_admission",
+      "ordinal": 2
+    },
+    {
+      "at": 1795176407.128314,
+      "attempt": 1,
+      "detail": "{\"reason\":\"administrative action deadline reached\"}",
+      "kind": "deadline_observed",
+      "ordinal": 3
+    },
+    {
+      "at": 1795176407.1283588,
+      "attempt": null,
+      "detail": "{\"reason\":\"administrative action deadline reached\"}",
+      "kind": "stopped",
+      "ordinal": 4
+    },
+    {
+      "at": 1795176407.1283798,
+      "attempt": 1,
+      "detail": "{\"note\":\"late synthetic receipt retained\",\"value\":\"succeeded\"}",
+      "kind": "late_attestation",
+      "ordinal": 5
+    },
+    {
+      "at": 1795176407.189829,
+      "attempt": null,
+      "detail": "{\"action\":\"dependent\",\"reason\":\"administrative action deadline reached\"}",
+      "kind": "refused",
+      "ordinal": 6
+    },
+    {
+      "at": 1795176407.190579,
+      "attempt": null,
+      "detail": "{\"action\":\"next\",\"reason\":\"administrative action deadline reached\"}",
+      "kind": "refused",
+      "ordinal": 7
+    },
+    {
+      "at": 1795176407.253042,
+      "attempt": null,
+      "detail": "{\"action\":\"review\",\"reason\":\"administrative action deadline reached\"}",
+      "kind": "refused",
+      "ordinal": 8
+    }
+  ],
+  "identity": "c1d0905f-6f75-43c0-a8a1-c2ba8cd4ea42",
+  "plan": {
+    "actions": [
+      {
+        "checks": [],
+        "command": null,
+        "depends_on": [],
+        "id": "review",
+        "mode": "administrative",
+        "stage": "import",
+        "timeout_seconds": 0.2,
+        "units": 3
+      },
+      {
+        "checks": [
+          {
+            "kind": "nonempty",
+            "source": "stdout"
+          }
+        ],
+        "command": [
+          "/opt/homebrew/opt/python@3.14/bin/python3.14",
+          "-c",
+          "open('/Users/eugenetalygin/repo-self/skm-solver/docs/benchmarks/administrative-deadlines-v1/fixtures/test_administrative_deadline_late_success_stops_all_launches/forbidden', 'w').write('started')"
+        ],
+        "depends_on": [
+          "review"
+        ],
+        "id": "dependent",
+        "stage": "import",
+        "timeout_seconds": 2,
+        "units": 1
+      },
+      {
+        "checks": [
+          {
+            "kind": "nonempty",
+            "source": "stdout"
+          }
+        ],
+        "command": [
+          "/opt/homebrew/opt/python@3.14/bin/python3.14",
+          "-c",
+          "print('fixture')"
+        ],
+        "depends_on": [],
+        "id": "next",
+        "stage": "import",
+        "timeout_seconds": 2,
+        "units": 1
+      }
+    ],
+    "limits": {
+      "max_actions": 10,
+      "max_failures": 5,
+      "max_units": 10,
+      "wall_seconds": 30
+    },
+    "name": "controlled-fixture"
+  },
+  "remaining": {
+    "actions": 9,
+    "failure_slots": 4,
+    "units": 7,
+    "wall_seconds": 29.271725177764893
+  },
+  "sha256": "1e4fd85996aaa27e43748600e57b41c872fec9d6678e46309c10a2708351c3a9",
+  "stopped": "administrative action deadline reached",
+  "timing_contract": "reservation-to-completion-v2"
+}

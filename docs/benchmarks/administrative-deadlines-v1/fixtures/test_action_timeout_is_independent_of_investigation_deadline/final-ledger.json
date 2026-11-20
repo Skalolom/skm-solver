@@ -1,0 +1,88 @@
+{
+  "attempts": [
+    {
+      "action": "slow",
+      "completed": 1795176406.299391,
+      "deadline": 1795176406.293442,
+      "deadline_monotonic": 2156087.172843208,
+      "dependencies": "{}",
+      "detail": "action timeout or investigation deadline",
+      "disposition": "retained",
+      "exit_code": -9,
+      "ordinal": 1,
+      "pid": 2321,
+      "reserved": 1795176406.143442,
+      "reserved_monotonic": 2156087.022843208,
+      "started": 1795176406.1454122,
+      "state": "timed_out",
+      "units": 1
+    }
+  ],
+  "closed": null,
+  "created": 1795176406.081868,
+  "created_monotonic": 2156086.961270208,
+  "deadline": 1795176436.081868,
+  "deadline_monotonic": 2156116.961270208,
+  "events": [
+    {
+      "at": 1795176406.143569,
+      "attempt": 1,
+      "detail": "{\"checks\":[{\"kind\":\"nonempty\",\"source\":\"stdout\"}],\"command\":[\"/opt/homebrew/opt/python@3.14/bin/python3.14\",\"-c\",\"import time; print('partial', flush=True); time.sleep(5)\"],\"depends_on\":[],\"id\":\"slow\",\"stage\":\"import\",\"timeout_seconds\":0.15,\"units\":1}",
+      "kind": "reserved",
+      "ordinal": 1
+    },
+    {
+      "at": 1795176406.145507,
+      "attempt": 1,
+      "detail": "{\"pid\":2321}",
+      "kind": "started",
+      "ordinal": 2
+    },
+    {
+      "at": 1795176406.2996,
+      "attempt": 1,
+      "detail": "{\"detail\":\"action timeout or investigation deadline\",\"exit_code\":-9,\"outcome\":\"timed_out\"}",
+      "kind": "completed",
+      "ordinal": 3
+    }
+  ],
+  "identity": "413a5574-d7a3-4a94-abed-ef4b21a8e2f0",
+  "plan": {
+    "actions": [
+      {
+        "checks": [
+          {
+            "kind": "nonempty",
+            "source": "stdout"
+          }
+        ],
+        "command": [
+          "/opt/homebrew/opt/python@3.14/bin/python3.14",
+          "-c",
+          "import time; print('partial', flush=True); time.sleep(5)"
+        ],
+        "depends_on": [],
+        "id": "slow",
+        "stage": "import",
+        "timeout_seconds": 0.15,
+        "units": 1
+      }
+    ],
+    "limits": {
+      "max_actions": 10,
+      "max_failures": 2,
+      "max_units": 10,
+      "wall_seconds": 30
+    },
+    "name": "controlled-fixture"
+  },
+  "remaining": {
+    "actions": 9,
+    "failure_slots": 1,
+    "units": 9,
+    "wall_seconds": 29.634761810302734
+  },
+  "sha256": "eed71aa94f897c325a81b1baea97d13601bd593df064947088c226ea6d6da5e1",
+  "stopped": null,
+  "timing_contract": "reservation-to-completion-v2"
+}

@@ -1,0 +1,6 @@
+test_administrative_deadline_late_success_stops_all_launches (test_investigation_control.InvestigationControlTests.test_administrative_deadline_late_success_stops_all_launches) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.696s
+
+OK

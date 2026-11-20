@@ -1,0 +1,9 @@
+test_administrative_deadline_conflicting_declarations_are_rejected (test_investigation_control.InvestigationControlTests.test_administrative_deadline_conflicting_declarations_are_rejected) ... ok
+test_administrative_deadline_late_success_stops_all_launches (test_investigation_control.InvestigationControlTests.test_administrative_deadline_late_success_stops_all_launches) ... ok
+test_administrative_deadline_pending_approval_blocks_publication_and_retry (test_investigation_control.InvestigationControlTests.test_administrative_deadline_pending_approval_blocks_publication_and_retry) ... ok
+test_administrative_deadline_shared_wait_and_timely_path (test_investigation_control.InvestigationControlTests.test_administrative_deadline_shared_wait_and_timely_path) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 3.054s
+
+OK

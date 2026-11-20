@@ -29,9 +29,20 @@ class InvestigationControlTests(unittest.TestCase):
                 (self.root / 'final-ledger.json').write_text(json.dumps(self.cli('status', self.store), indent=2))
         self.addCleanup(save_ledger)
 
-    def cli(self, *args, ok=True):
+    def cli(self, *args, ok=True, clock_step_seconds=None):
         started = time.monotonic_ns()
-        result = subprocess.run([sys.executable, str(CLI), *map(str, args)],
+        command = [sys.executable, str(CLI), *map(str, args)]
+        if clock_step_seconds is not None:
+            # Mock only the OS clock boundary; run the real public CLI unchanged.
+            wrapper = self.root / 'clock-boundary.py'
+            wrapper.write_text("import runpy, time\n"
+                               "original = time.time\ncalls = 0\n"
+                               "def clock():\n    global calls\n    calls += 1\n"
+                               f"    return original() + (0 if calls == 1 else {clock_step_seconds!r})\n"
+                               "time.time = clock\n"
+                               f"runpy.run_path({str(CLI.resolve())!r}, run_name='__main__')\n")
+            command = [sys.executable, str(wrapper), *map(str, args)]
+        result = subprocess.run(command,
                                 capture_output=True, text=True, timeout=15)
         with (self.root / 'cli.jsonl').open('a') as stream:
             stream.write(json.dumps(dict(args=list(map(str, args)), exit_code=result.returncode,
@@ -178,6 +189,121 @@ class InvestigationControlTests(unittest.TestCase):
         self.assertEqual(final['remaining']['units'], 7)
         self.assertEqual(final['remaining']['failure_slots'], 1)
         self.assertEqual(final['attempts'][0]['state'], 'failed')
+
+    def test_administrative_deadline_late_success_stops_all_launches(self):
+        marker = self.root / 'forbidden'
+        self.init([self.action('review', command=None, checks=[], mode='administrative',
+                               timeout_seconds=.2, units=3),
+                   self.action('dependent', f"open({str(marker)!r}, 'w').write('started')",
+                               depends_on=['review']), self.action('next')], max_failures=5)
+        admission = self.cli('admit', self.store, 'review', '--note', 'external work reserved')
+        time.sleep(.3)  # Synthetic external work exceeded its reservation deadline.
+        late = self.cli('complete', self.store, 1, '--outcome', 'succeeded',
+                        '--note', 'late synthetic receipt retained', ok=False)
+        self.assertIn('deadline', late['reason'])
+        result = self.cli('sequence', self.store, 'dependent', 'next', ok=False)
+        self.assertEqual([a['outcome'] for a in result['results']], ['refused', 'refused'])
+        self.assertFalse(marker.exists())
+        self.cli('admit', self.store, 'review', '--note', 'escalation cannot reset stop', ok=False)
+        state = self.cli('status', self.store)
+        self.assertEqual(state['timing_contract'], 'reservation-to-completion-v2')
+        self.assertEqual(state['attempts'][0]['state'], 'timed_out')
+        self.assertEqual(state['attempts'][0]['reserved'], admission['reserved'])
+        self.assertEqual(state['attempts'][0]['deadline'], admission['action_deadline'])
+        self.assertEqual(state['remaining']['units'], 7)
+        self.assertEqual(state['remaining']['failure_slots'], 4)
+        self.assertTrue(state['stopped'])
+        self.assertTrue(any(e['kind'] == 'late_attestation' and
+                            'late synthetic receipt retained' in e['detail'] for e in state['events']))
+
+    def test_administrative_deadline_pending_approval_blocks_publication_and_retry(self):
+        marker = self.root / 'forbidden'
+        self.init([self.action('approval', command=None, checks=[], mode='administrative',
+                               timeout_seconds=.2),
+                   self.action('publish', f"open({str(marker)!r}, 'w').write('started')",
+                               stage='publication', depends_on=['approval']), self.action('next')],
+                  max_failures=5)
+        original = self.cli('status', self.store)
+        self.cli('admit', self.store, 'approval', '--note', 'waiting for synthetic permission')
+        time.sleep(.3)
+        # Admission must discover expiry itself, without a preceding status/complete.
+        self.cli('run', self.store, 'publish', ok=False)
+        state = self.cli('status', self.store)
+        self.assertEqual(state['attempts'][0]['state'], 'timed_out')
+        self.assertTrue(state['stopped'])
+        self.assertEqual(state['plan'], original['plan'])
+        self.assertEqual(state['sha256'], original['sha256'])
+        self.cli('disposition', self.store, 1, '--value', 'escalated', '--note', 'no added allowance')
+        self.cli('admit', self.store, 'approval', '--note', 'retry must be refused', ok=False)
+        self.cli('run', self.store, 'next', ok=False)
+        self.cli('complete', self.store, 1, '--outcome', 'failed', '--note', 'no external tool started')
+        self.cli('complete', self.store, 1, '--outcome', 'succeeded', '--note', 'duplicate', ok=False)
+        self.cli('close', self.store, '--disposition', 'synthetic overdue approval stopped')
+        final = self.cli('status', self.store)
+        self.assertEqual(len(final['attempts']), 1)
+        self.assertEqual(final['remaining']['units'], 9)
+        self.assertEqual(sum(e['kind'] == 'deadline_observed' for e in final['events']), 1)
+        self.assertFalse(marker.exists())
+
+    def test_administrative_deadline_shared_wait_and_timely_path(self):
+        self.init([self.action('approval', command=None, checks=[], mode='administrative',
+                               timeout_seconds=10), self.action('publish', depends_on=['approval'])],
+                  wall_seconds=.5, max_failures=5)
+        admission = self.cli('admit', self.store, 'approval', '--note', 'shared deadline caps approval')
+        self.assertLessEqual(admission['action_deadline'], time.time() + .5)
+        time.sleep(.6)
+        self.cli('complete', self.store, 1, '--outcome', 'succeeded', '--note', 'late approval', ok=False)
+        self.cli('run', self.store, 'publish', ok=False)
+        final = self.cli('status', self.store)
+        self.assertEqual(final['remaining']['wall_seconds'], 0)
+        self.assertEqual(final['attempts'][0]['state'], 'timed_out')
+        self.assertEqual(len(final['attempts']), 1)
+
+        # An independent timely fixture has a distinct identity, not a reset.
+        (self.root / 'shared-plan.json').write_bytes((self.root / 'plan.json').read_bytes())
+        self.store = self.root / 'timely-investigation'
+        self.init([self.action('review', command=None, checks=[], mode='administrative',
+                               timeout_seconds=5), self.action('publish', depends_on=['review'])])
+        self.cli('admit', self.store, 'review', '--note', 'timely synthetic reservation')
+        self.cli('complete', self.store, 1, '--outcome', 'succeeded', '--note', 'timely receipt')
+        self.cli('run', self.store, 'publish')
+        timely = self.cli('status', self.store)
+        self.assertEqual([a['state'] for a in timely['attempts']], ['succeeded', 'succeeded'])
+        self.assertIsNone(timely['stopped'])
+        self.assertNotEqual(timely['identity'], final['identity'])
+        (self.root / 'shared-deadline-ledger.json').write_text(json.dumps(final, indent=2))
+
+    def test_administrative_deadline_conflicting_declarations_are_rejected(self):
+        action = self.action('review', command=None, checks=[], mode='administrative')
+        plan = dict(name='conflicting-fields', timing_contract='reservation-to-completion-v2',
+                    limits=dict(max_actions=3, max_failures=3, max_units=3, wall_seconds=30),
+                    actions=[action])
+        path = self.root / 'plan.json'
+        for field, value in [('approval_wait_seconds', 900), ('work_timeout_seconds', 300)]:
+            with self.subTest(field=field):
+                action[field] = value
+                path.write_text(json.dumps(plan))
+                self.cli('init', self.store, path, ok=False)
+                self.assertFalse(self.store.exists())
+                del action[field]
+        plan['timing_contract'] = 'external-work-only'
+        path.write_text(json.dumps(plan))
+        self.cli('init', self.store, path, ok=False)
+        self.assertFalse(self.store.exists())
+
+    def test_administrative_deadline_crossed_during_completion_cannot_succeed(self):
+        self.init([self.action('review', command=None, checks=[], mode='administrative',
+                               timeout_seconds=.5), self.action('publish', depends_on=['review'])])
+        self.cli('admit', self.store, 'review', '--note', 'reservation before clock boundary')
+        self.cli('complete', self.store, 1, '--outcome', 'succeeded',
+                 '--note', 'deadline crossed while recording completion',
+                 clock_step_seconds=1, ok=False)
+        self.cli('run', self.store, 'publish', ok=False)
+        state = self.cli('status', self.store)
+        self.assertEqual(state['attempts'][0]['state'], 'timed_out')
+        self.assertGreaterEqual(state['attempts'][0]['completed'], state['attempts'][0]['deadline'])
+        self.assertTrue(state['stopped'])
+        self.assertEqual(len(state['attempts']), 1)
 
     def test_deadline_bounds_group_and_blocks_next_launch(self):
         marker = self.root / 'escaped-work'

@@ -1,0 +1,90 @@
+{
+  "attempts": [
+    {
+      "action": "slow",
+      "completed": 1795176713.490797,
+      "deadline": 1795176723.463789,
+      "deadline_monotonic": 2156404.341874708,
+      "dependencies": "{}",
+      "detail": "signal 15",
+      "disposition": "retained",
+      "exit_code": -9,
+      "ordinal": 1,
+      "pid": 3607,
+      "reserved": 1795176713.463789,
+      "reserved_monotonic": 2156394.341874708,
+      "started": 1795176713.466114,
+      "state": "interrupted",
+      "units": 1
+    }
+  ],
+  "closed": null,
+  "created": 1795176713.4009469,
+  "created_monotonic": 2156394.27903325,
+  "deadline": 1795176743.4009469,
+  "deadline_monotonic": 2156424.27903325,
+  "events": [
+    {
+      "at": 1795176713.4639318,
+      "attempt": 1,
+      "detail": "{\"checks\":[{\"kind\":\"nonempty\",\"source\":\"stdout\"}],\"command\":[\"/opt/homebrew/opt/python@3.14/bin/python3.14\",\"-c\",\"import time; print('partial', flush=True); print('diagnostic', file=__import__('sys').stderr, flush=True); time.sleep(30)\"],\"depends_on\":[],\"id\":\"slow\",\"stage\":\"import\",\"timeout_seconds\":10,\"units\":1}",
+      "kind": "reserved",
+      "ordinal": 1
+    },
+    {
+      "at": 1795176713.466231,
+      "attempt": 1,
+      "detail": "{\"pid\":3607}",
+      "kind": "started",
+      "ordinal": 2
+    },
+    {
+      "at": 1795176713.490885,
+      "attempt": 1,
+      "detail": "{\"detail\":\"signal 15\",\"exit_code\":-9,\"outcome\":\"interrupted\"}",
+      "kind": "completed",
+      "ordinal": 3
+    }
+  ],
+  "identity": "769a48ab-99a0-47f4-942f-df0bd911ebc7",
+  "observed_at": 1795176713.616897,
+  "observed_monotonic": 2156394.494981625,
+  "plan": {
+    "actions": [
+      {
+        "checks": [
+          {
+            "kind": "nonempty",
+            "source": "stdout"
+          }
+        ],
+        "command": [
+          "/opt/homebrew/opt/python@3.14/bin/python3.14",
+          "-c",
+          "import time; print('partial', flush=True); print('diagnostic', file=__import__('sys').stderr, flush=True); time.sleep(30)"
+        ],
+        "depends_on": [],
+        "id": "slow",
+        "stage": "import",
+        "timeout_seconds": 10,
+        "units": 1
+      }
+    ],
+    "limits": {
+      "max_actions": 10,
+      "max_failures": 3,
+      "max_units": 10,
+      "wall_seconds": 30
+    },
+    "name": "controlled-fixture"
+  },
+  "remaining": {
+    "actions": 9,
+    "failure_slots": 2,
+    "units": 9,
+    "wall_seconds": 29.78404974937439
+  },
+  "sha256": "e98e5a4b975d6c55aa4f012ff1b4383460b187f3cc10c90132c061714cf6aedd",
+  "stopped": null,
+  "timing_contract": "reservation-to-completion-v2"
+}

@@ -1,0 +1,1692 @@
+{
+  "scope": "Ticket 79 only: retained tooling fixtures and enclosing measured development/check commands",
+  "completed_utc": "2026-11-20T12:14:35.192845+00:00",
+  "measured_development_check_launches": 17,
+  "failed_check_launches": 3,
+  "failed_labels": [
+    "red-late",
+    "types-1",
+    "red-completion-boundary"
+  ],
+  "unmeasured_failed_authoring_patch_context_operations": 3,
+  "sum_enclosing_command_elapsed_seconds": 337.16046245908365,
+  "elapsed_note": "Some checks overlapped; summed durations are not investigation elapsed time. Nested receipts not added.",
+  "child_user_seconds": 317.74039799999997,
+  "child_system_seconds": 15.216457,
+  "observed_completed_child_maxrss_bytes": 2410168320,
+  "observed_simultaneous_process_tree_peak_bytes": "Unavailable",
+  "enforced_process_memory_limit_bytes": "Unavailable",
+  "complete_authoring_review_cpu_memory_and_elapsed": "Unavailable",
+  "logical_application_payload_bytes": "Unavailable (synthetic tooling only)",
+  "stores": [
+    {
+      "path": "completion-boundary/test_administrative_deadline_crossed_during_completion_cannot_succeed/investigation/ledger.sqlite3",
+      "attempts": 1,
+      "units": 1,
+      "outcomes": {
+        "timed_out": 1
+      }
+    },
+    {
+      "path": "final-fixtures/test_action_timeout_is_independent_of_investigation_deadline/investigation/ledger.sqlite3",
+      "attempts": 1,
+      "units": 1,
+      "outcomes": {
+        "timed_out": 1
+      }
+    },
+    {
+      "path": "final-fixtures/test_administrative_deadline_crossed_during_completion_cannot_succeed/investigation/ledger.sqlite3",
+      "attempts": 1,
+      "units": 1,
+      "outcomes": {
+        "timed_out": 1
+      }
+    },
+    {
+      "path": "final-fixtures/test_administrative_deadline_late_success_stops_all_launches/investigation/ledger.sqlite3",
+      "attempts": 1,
+      "units": 3,
+      "outcomes": {
+        "timed_out": 1
+      }
+    },
+    {
+      "path": "final-fixtures/test_administrative_deadline_pending_approval_blocks_publication_and_retry/investigation/ledger.sqlite3",
+      "attempts": 1,
+      "units": 1,
+      "outcomes": {
+        "timed_out": 1
+      }
+    },
+    {
+      "path": "final-fixtures/test_administrative_deadline_shared_wait_and_timely_path/investigation/ledger.sqlite3",
+      "attempts": 1,
+      "units": 1,
+      "outcomes": {
+        "timed_out": 1
+      }
+    },
+    {
+      "path": "final-fixtures/test_administrative_deadline_shared_wait_and_timely_path/timely-investigation/ledger.sqlite3",
+      "attempts": 2,
+      "units": 2,
+      "outcomes": {
+        "succeeded": 2
+      }
+    },
+    {
+      "path": "final-fixtures/test_administrative_reservation_retry_dispositions_and_closed_identity/investigation/ledger.sqlite3",
+      "attempts": 3,
+      "units": 3,
+      "outcomes": {
+        "failed": 1,
+        "succeeded": 2
+      }
+    },
+    {
+      "path": "final-fixtures/test_close_cancels_running_group_and_refuses_sequence_tail/investigation/ledger.sqlite3",
+      "attempts": 1,
+      "units": 1,
+      "outcomes": {
+        "interrupted": 1
+      }
+    },
+    {
+      "path": "final-fixtures/test_deadline_bounds_group_and_blocks_next_launch/investigation/ledger.sqlite3",
+      "attempts": 1,
+      "units": 1,
+      "outcomes": {
+        "timed_out": 1
+      }
+    },
+    {
+      "path": "final-fixtures/test_empty_http_and_unusable_checker_are_semantic_failures/investigation/ledger.sqlite3",
+      "attempts": 2,
+      "units": 2,
+      "outcomes": {
+        "failed": 2
+      }
+    },
+    {
+      "path": "final-fixtures/test_failed_import_and_extraction_block_dependents/investigation/ledger.sqlite3",
+      "attempts": 2,
+      "units": 2,
+      "outcomes": {
+        "failed": 2
+      }
+    },
+    {
+      "path": "final-fixtures/test_failure_ceiling_blocks_later_command_in_same_sequence/investigation/ledger.sqlite3",
+      "attempts": 1,
+      "units": 1,
+      "outcomes": {
+        "failed": 1
+      }
+    },
+    {
+      "path": "final-fixtures/test_interruption_keeps_partial_captures_and_charges_retry/investigation/ledger.sqlite3",
+      "attempts": 1,
+      "units": 1,
+      "outcomes": {
+        "interrupted": 1
+      }
+    },
+    {
+      "path": "final-fixtures/test_overlapping_reservations_have_unique_ordinals_and_hold_allowance/investigation/ledger.sqlite3",
+      "attempts": 2,
+      "units": 2,
+      "outcomes": {
+        "succeeded": 2
+      }
+    },
+    {
+      "path": "final-fixtures/test_pending_and_failed_new_prerequisite_invalidate_old_success/investigation/ledger.sqlite3",
+      "attempts": 4,
+      "units": 4,
+      "outcomes": {
+        "failed": 1,
+        "succeeded": 3
+      }
+    },
+    {
+      "path": "final-fixtures/test_rejects_unknown_declared_ceiling/investigation/ledger.sqlite3",
+      "attempts": 0,
+      "units": 0,
+      "outcomes": {}
+    },
+    {
+      "path": "final-fixtures/test_sigkill_leaves_reservation_charged_even_after_manual_child_cleanup/investigation/ledger.sqlite3",
+      "attempts": 1,
+      "units": 1,
+      "outcomes": {
+        "running": 1
+      }
+    },
+    {
+      "path": "final-fixtures/test_stale_files_and_capture_overwrite_are_refused_and_still_charged/investigation/ledger.sqlite3",
+      "attempts": 2,
+      "units": 2,
+      "outcomes": {
+        "failed": 2
+      }
+    },
+    {
+      "path": "final-fixtures/test_units_action_ceiling_and_failed_retries_never_refund/investigation/ledger.sqlite3",
+      "attempts": 2,
+      "units": 6,
+      "outcomes": {
+        "failed": 2
+      }
+    },
+    {
+      "path": "fixtures/test_action_timeout_is_independent_of_investigation_deadline/investigation/ledger.sqlite3",
+      "attempts": 1,
+      "units": 1,
+      "outcomes": {
+        "timed_out": 1
+      }
+    },
+    {
+      "path": "fixtures/test_administrative_deadline_late_success_stops_all_launches/investigation/ledger.sqlite3",
+      "attempts": 1,
+      "units": 3,
+      "outcomes": {
+        "timed_out": 1
+      }
+    },
+    {
+      "path": "fixtures/test_administrative_deadline_pending_approval_blocks_publication_and_retry/investigation/ledger.sqlite3",
+      "attempts": 1,
+      "units": 1,
+      "outcomes": {
+        "timed_out": 1
+      }
+    },
+    {
+      "path": "fixtures/test_administrative_deadline_shared_wait_and_timely_path/investigation/ledger.sqlite3",
+      "attempts": 1,
+      "units": 1,
+      "outcomes": {
+        "timed_out": 1
+      }
+    },
+    {
+      "path": "fixtures/test_administrative_deadline_shared_wait_and_timely_path/timely-investigation/ledger.sqlite3",
+      "attempts": 2,
+      "units": 2,
+      "outcomes": {
+        "succeeded": 2
+      }
+    },
+    {
+      "path": "fixtures/test_administrative_reservation_retry_dispositions_and_closed_identity/investigation/ledger.sqlite3",
+      "attempts": 3,
+      "units": 3,
+      "outcomes": {
+        "failed": 1,
+        "succeeded": 2
+      }
+    },
+    {
+      "path": "fixtures/test_close_cancels_running_group_and_refuses_sequence_tail/investigation/ledger.sqlite3",
+      "attempts": 1,
+      "units": 1,
+      "outcomes": {
+        "interrupted": 1
+      }
+    },
+    {
+      "path": "fixtures/test_deadline_bounds_group_and_blocks_next_launch/investigation/ledger.sqlite3",
+      "attempts": 1,
+      "units": 1,
+      "outcomes": {
+        "timed_out": 1
+      }
+    },
+    {
+      "path": "fixtures/test_empty_http_and_unusable_checker_are_semantic_failures/investigation/ledger.sqlite3",
+      "attempts": 2,
+      "units": 2,
+      "outcomes": {
+        "failed": 2
+      }
+    },
+    {
+      "path": "fixtures/test_failed_import_and_extraction_block_dependents/investigation/ledger.sqlite3",
+      "attempts": 2,
+      "units": 2,
+      "outcomes": {
+        "failed": 2
+      }
+    },
+    {
+      "path": "fixtures/test_failure_ceiling_blocks_later_command_in_same_sequence/investigation/ledger.sqlite3",
+      "attempts": 1,
+      "units": 1,
+      "outcomes": {
+        "failed": 1
+      }
+    },
+    {
+      "path": "fixtures/test_interruption_keeps_partial_captures_and_charges_retry/investigation/ledger.sqlite3",
+      "attempts": 1,
+      "units": 1,
+      "outcomes": {
+        "interrupted": 1
+      }
+    },
+    {
+      "path": "fixtures/test_overlapping_reservations_have_unique_ordinals_and_hold_allowance/investigation/ledger.sqlite3",
+      "attempts": 2,
+      "units": 2,
+      "outcomes": {
+        "succeeded": 2
+      }
+    },
+    {
+      "path": "fixtures/test_pending_and_failed_new_prerequisite_invalidate_old_success/investigation/ledger.sqlite3",
+      "attempts": 4,
+      "units": 4,
+      "outcomes": {
+        "failed": 1,
+        "succeeded": 3
+      }
+    },
+    {
+      "path": "fixtures/test_rejects_unknown_declared_ceiling/investigation/ledger.sqlite3",
+      "attempts": 0,
+      "units": 0,
+      "outcomes": {}
+    },
+    {
+      "path": "fixtures/test_sigkill_leaves_reservation_charged_even_after_manual_child_cleanup/investigation/ledger.sqlite3",
+      "attempts": 1,
+      "units": 1,
+      "outcomes": {
+        "running": 1
+      }
+    },
+    {
+      "path": "fixtures/test_stale_files_and_capture_overwrite_are_refused_and_still_charged/investigation/ledger.sqlite3",
+      "attempts": 2,
+      "units": 2,
+      "outcomes": {
+        "failed": 2
+      }
+    },
+    {
+      "path": "fixtures/test_units_action_ceiling_and_failed_retries_never_refund/investigation/ledger.sqlite3",
+      "attempts": 2,
+      "units": 6,
+      "outcomes": {
+        "failed": 2
+      }
+    },
+    {
+      "path": "legacy-synthetic/ledger.sqlite3",
+      "attempts": 1,
+      "units": 1,
+      "outcomes": {
+        "succeeded": 1
+      }
+    },
+    {
+      "path": "original-demo/investigation/ledger.sqlite3",
+      "attempts": 12,
+      "units": 12,
+      "outcomes": {
+        "failed": 3,
+        "succeeded": 9
+      }
+    }
+  ],
+  "retained_synthetic_admitted_attempts": 71,
+  "retained_synthetic_charged_units": 83,
+  "earlier_temporary_development_fixture_attempts": 8,
+  "earlier_temporary_development_fixture_units": 14,
+  "earlier_fixture_note": "Red-late: 1 attempt/3 units; green-late: 1/3; green-deadlines: 5/7; red-completion-boundary: 1/1. Ledgers were temporary and are Unavailable; counts reconstructed from the retained test commands/scenarios, never added to a later store.",
+  "total_synthetic_admitted_attempts": 79,
+  "total_synthetic_charged_units": 97,
+  "encoded_regular_file_bytes_excluding_this_report": 1655573,
+  "storage_note": "Snapshot of capture directory regular-file contents, including scripts/notes. Excludes this report, edited solver-tool source outside directory, Git data, build/cache output and filesystem allocation.",
+  "files": {
+    "check_legacy.py": {
+      "encoded_bytes": 2403,
+      "sha256": "63bf0694f6547505dbac9dbd15fcf994e404883479d84cf67f4ada9cd691f41c"
+    },
+    "checks.jsonl": {
+      "encoded_bytes": 6270,
+      "sha256": "56e2f0f398a4f74556409fb4bc2a1c570dc61be08cecbd0bd8f735f43d13105a"
+    },
+    "compatibility.stderr": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "compatibility.stdout": {
+      "encoded_bytes": 67,
+      "sha256": "141a7af2774e0a85a2469f7c0230141d116ac4b014f037ec031653fc0e330d4f"
+    },
+    "completion-boundary/test_administrative_deadline_crossed_during_completion_cannot_succeed/cli.jsonl": {
+      "encoded_bytes": 8597,
+      "sha256": "252c976e7f2fb366b301bb6ba7b9b024745e0f2c383501421039c3b3c2f96115"
+    },
+    "completion-boundary/test_administrative_deadline_crossed_during_completion_cannot_succeed/clock-boundary.py": {
+      "encoded_bytes": 276,
+      "sha256": "76a80e730b04fd05e1210f5b34cfaa902c9f72ef4ee4bc8e39fe5dc262ba7c30"
+    },
+    "completion-boundary/test_administrative_deadline_crossed_during_completion_cannot_succeed/final-ledger.json": {
+      "encoded_bytes": 3367,
+      "sha256": "cbc122575b5265e82ee93a915d539972db8b3de6453b6ce6b44d7f564fdc99cf"
+    },
+    "completion-boundary/test_administrative_deadline_crossed_during_completion_cannot_succeed/investigation/ledger.sqlite3": {
+      "encoded_bytes": 20480,
+      "sha256": "3dafe14c7603e2232ed3a9edfc437382c7a767484fc2b7cd39c9e8a2eed7fb1d"
+    },
+    "completion-boundary/test_administrative_deadline_crossed_during_completion_cannot_succeed/plan.json": {
+      "encoded_bytes": 517,
+      "sha256": "bc8cbe328c7aa119c8c3ef676c0edf6e3a353104deb34ddd8677b7c414ac1313"
+    },
+    "final-fixtures/test_action_timeout_is_independent_of_investigation_deadline/cli.jsonl": {
+      "encoded_bytes": 5951,
+      "sha256": "aef72695b42a3721fe69b909b25c32abb1001ded86a52e1daacdb6adc24eeb9d"
+    },
+    "final-fixtures/test_action_timeout_is_independent_of_investigation_deadline/final-ledger.json": {
+      "encoded_bytes": 2526,
+      "sha256": "d7a98dbc999fb309ad0a810794314e0d7c4cd70ffffe7df5d7a03f28323e0127"
+    },
+    "final-fixtures/test_action_timeout_is_independent_of_investigation_deadline/investigation/captures/000001.stderr": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "final-fixtures/test_action_timeout_is_independent_of_investigation_deadline/investigation/captures/000001.stdout": {
+      "encoded_bytes": 8,
+      "sha256": "95aebb28195b8d737effe0df18d71d39c8d8ba6569286fd3930fbc9f9767181e"
+    },
+    "final-fixtures/test_action_timeout_is_independent_of_investigation_deadline/investigation/ledger.sqlite3": {
+      "encoded_bytes": 20480,
+      "sha256": "37606f15e009927619fff55b6358d5dcc876bd505a058f252023740995fd4f9f"
+    },
+    "final-fixtures/test_action_timeout_is_independent_of_investigation_deadline/plan.json": {
+      "encoded_bytes": 401,
+      "sha256": "3ffa67f2d6d790e40cad1418389d08a108dddfefcb55cffe393b5e19113fa664"
+    },
+    "final-fixtures/test_administrative_deadline_conflicting_declarations_are_rejected/cli.jsonl": {
+      "encoded_bytes": 1579,
+      "sha256": "33f4c2dce842fbd7ba6d9988fcecc8a3cde917246d79c2e87a8577be5fd4b864"
+    },
+    "final-fixtures/test_administrative_deadline_conflicting_declarations_are_rejected/plan.json": {
+      "encoded_bytes": 315,
+      "sha256": "3b1f4e868a15d13220535feb6c311a6c09dc11569789247c0ad29b2c6328e4a1"
+    },
+    "final-fixtures/test_administrative_deadline_crossed_during_completion_cannot_succeed/cli.jsonl": {
+      "encoded_bytes": 8540,
+      "sha256": "ab81d124f0b34fbcbbdcc5dafa8b953055d5cb6639e898b7735af074cf31e3b7"
+    },
+    "final-fixtures/test_administrative_deadline_crossed_during_completion_cannot_succeed/clock-boundary.py": {
+      "encoded_bytes": 276,
+      "sha256": "76a80e730b04fd05e1210f5b34cfaa902c9f72ef4ee4bc8e39fe5dc262ba7c30"
+    },
+    "final-fixtures/test_administrative_deadline_crossed_during_completion_cannot_succeed/final-ledger.json": {
+      "encoded_bytes": 3358,
+      "sha256": "01d0bfa332c62586e3125250f5ffa7555b6cd89729de4f08ca9aa21e2131d6e3"
+    },
+    "final-fixtures/test_administrative_deadline_crossed_during_completion_cannot_succeed/investigation/ledger.sqlite3": {
+      "encoded_bytes": 20480,
+      "sha256": "8cec0d55255b8f663b8f35dedbe0aa2d0e5b9fa1265fd0a766724a571704b63b"
+    },
+    "final-fixtures/test_administrative_deadline_crossed_during_completion_cannot_succeed/plan.json": {
+      "encoded_bytes": 517,
+      "sha256": "bc8cbe328c7aa119c8c3ef676c0edf6e3a353104deb34ddd8677b7c414ac1313"
+    },
+    "final-fixtures/test_administrative_deadline_late_success_stops_all_launches/cli.jsonl": {
+      "encoded_bytes": 10365,
+      "sha256": "e3feef461c0b4b60a2b9296dc3ca82de71e064a0b13a838fc58919d69849006e"
+    },
+    "final-fixtures/test_administrative_deadline_late_success_stops_all_launches/final-ledger.json": {
+      "encoded_bytes": 4250,
+      "sha256": "86903745d632888b8c962da07aa2f84e57e951ce9125448ac4b64759af65210a"
+    },
+    "final-fixtures/test_administrative_deadline_late_success_stops_all_launches/investigation/ledger.sqlite3": {
+      "encoded_bytes": 20480,
+      "sha256": "50a31ca46790233e9b6112a284e6fa3b8955748d40e2124c1995952ed1e33ad3"
+    },
+    "final-fixtures/test_administrative_deadline_late_success_stops_all_launches/plan.json": {
+      "encoded_bytes": 932,
+      "sha256": "1fde11144efc57bfb6f701c8db9587d87261e1c23de6dbe6d63fd1fed8e7ac12"
+    },
+    "final-fixtures/test_administrative_deadline_pending_approval_blocks_publication_and_retry/cli.jsonl": {
+      "encoded_bytes": 18005,
+      "sha256": "5d47774ea86bccc6e9151e62b57e44a7f85f4926e8b902cd93ecec401136235a"
+    },
+    "final-fixtures/test_administrative_deadline_pending_approval_blocks_publication_and_retry/final-ledger.json": {
+      "encoded_bytes": 4682,
+      "sha256": "c10a307a6863474ed93059534449f8efee828ccd2776fa2a7591cf352f89f5cb"
+    },
+    "final-fixtures/test_administrative_deadline_pending_approval_blocks_publication_and_retry/investigation/ledger.sqlite3": {
+      "encoded_bytes": 20480,
+      "sha256": "2baf9f55c3a18cc198045cbb6a189c088cb00544d3b2a989d13fe0c7b4ed00dc"
+    },
+    "final-fixtures/test_administrative_deadline_pending_approval_blocks_publication_and_retry/plan.json": {
+      "encoded_bytes": 953,
+      "sha256": "92b2c12284dd8793aaaf756aea02a92151df4619c11590caa41b1b3095f3037d"
+    },
+    "final-fixtures/test_administrative_deadline_shared_wait_and_timely_path/cli.jsonl": {
+      "encoded_bytes": 14271,
+      "sha256": "ff7e495d9cd7a238d6b16746c226ae090db0e06b6b3fcf2897455f0df57221ad"
+    },
+    "final-fixtures/test_administrative_deadline_shared_wait_and_timely_path/final-ledger.json": {
+      "encoded_bytes": 3795,
+      "sha256": "b1da0d8a7f9d8dd4c28a08a444eb8b10fc07693ce788bbac84d2677fc9c70df4"
+    },
+    "final-fixtures/test_administrative_deadline_shared_wait_and_timely_path/investigation/ledger.sqlite3": {
+      "encoded_bytes": 20480,
+      "sha256": "254bd957c34e96594b8db36ae731023a9f0b7d990ddfcbc4416e0248c7b16489"
+    },
+    "final-fixtures/test_administrative_deadline_shared_wait_and_timely_path/plan.json": {
+      "encoded_bytes": 515,
+      "sha256": "e7e67300fd986fc1f3aca464b7a15a6b11686e88ad053b466db0f15fb4a92687"
+    },
+    "final-fixtures/test_administrative_deadline_shared_wait_and_timely_path/shared-deadline-ledger.json": {
+      "encoded_bytes": 3186,
+      "sha256": "123dc4fd13b67ef6416123c626427746bf1b3d0ebd603f4efad1a63a23d2c50c"
+    },
+    "final-fixtures/test_administrative_deadline_shared_wait_and_timely_path/shared-plan.json": {
+      "encoded_bytes": 521,
+      "sha256": "8c70c0ef9060f99bd8fdcba3c999d8a14995603258902cafe205ef2b972ff4f8"
+    },
+    "final-fixtures/test_administrative_deadline_shared_wait_and_timely_path/timely-investigation/captures/000002.stderr": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "final-fixtures/test_administrative_deadline_shared_wait_and_timely_path/timely-investigation/captures/000002.stdout": {
+      "encoded_bytes": 8,
+      "sha256": "e80b71cd14d3cbd65f4173abcbfcf01a545dbca32a72d575108b553a648cc96f"
+    },
+    "final-fixtures/test_administrative_deadline_shared_wait_and_timely_path/timely-investigation/ledger.sqlite3": {
+      "encoded_bytes": 20480,
+      "sha256": "6d0d5fbeab576f3f69d95313947b48e3c82bce376fc4d541e2abf70ab58aa8d5"
+    },
+    "final-fixtures/test_administrative_reservation_retry_dispositions_and_closed_identity/cli.jsonl": {
+      "encoded_bytes": 18270,
+      "sha256": "4d8fb312537e17f1d75bb02aa6ca5c8b586decc94709844fe4911287fd5192df"
+    },
+    "final-fixtures/test_administrative_reservation_retry_dispositions_and_closed_identity/final-ledger.json": {
+      "encoded_bytes": 5670,
+      "sha256": "85af30b6161816992d3df56fee787ba2ecc527fcc519bddd0df31acf2f252ea6"
+    },
+    "final-fixtures/test_administrative_reservation_retry_dispositions_and_closed_identity/investigation/captures/000003.stderr": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "final-fixtures/test_administrative_reservation_retry_dispositions_and_closed_identity/investigation/captures/000003.stdout": {
+      "encoded_bytes": 8,
+      "sha256": "e80b71cd14d3cbd65f4173abcbfcf01a545dbca32a72d575108b553a648cc96f"
+    },
+    "final-fixtures/test_administrative_reservation_retry_dispositions_and_closed_identity/investigation/ledger.sqlite3": {
+      "encoded_bytes": 20480,
+      "sha256": "1ea814792fd15b3197acb48e26355e44efadb162d95813c7950a5545f366b764"
+    },
+    "final-fixtures/test_administrative_reservation_retry_dispositions_and_closed_identity/plan.json": {
+      "encoded_bytes": 511,
+      "sha256": "a84befe7ac616d37642085455507de1b99eda8b13e1b2085cd4609622bdc05d9"
+    },
+    "final-fixtures/test_close_cancels_running_group_and_refuses_sequence_tail/cli.jsonl": {
+      "encoded_bytes": 9313,
+      "sha256": "5133f186d98b999694afc10c680107c5948aa279adc0453f6715a8fe46ee2296"
+    },
+    "final-fixtures/test_close_cancels_running_group_and_refuses_sequence_tail/final-ledger.json": {
+      "encoded_bytes": 3246,
+      "sha256": "d548a846a51bc905eaf04df58c271c27a19ef23cad8b8b10dff66e7e99cd48ed"
+    },
+    "final-fixtures/test_close_cancels_running_group_and_refuses_sequence_tail/investigation/captures/000001.stderr": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "final-fixtures/test_close_cancels_running_group_and_refuses_sequence_tail/investigation/captures/000001.stdout": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "final-fixtures/test_close_cancels_running_group_and_refuses_sequence_tail/investigation/ledger.sqlite3": {
+      "encoded_bytes": 20480,
+      "sha256": "625b60611ef6614c67d3fe2eb71279f6576370712c247e33eb7c67e974198894"
+    },
+    "final-fixtures/test_close_cancels_running_group_and_refuses_sequence_tail/plan.json": {
+      "encoded_bytes": 599,
+      "sha256": "c1e7937bea017eb0d2d9352bfd22ad0709f1d7316569a9bf2257252888474666"
+    },
+    "final-fixtures/test_close_cancels_running_group_and_refuses_sequence_tail/runner-1.stderr": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "final-fixtures/test_close_cancels_running_group_and_refuses_sequence_tail/runner-1.stdout": {
+      "encoded_bytes": 199,
+      "sha256": "0eac4838ceafc1832ac41d456df5b31f558afd10e93ea806e7d795db173499d8"
+    },
+    "final-fixtures/test_deadline_bounds_group_and_blocks_next_launch/cli.jsonl": {
+      "encoded_bytes": 8355,
+      "sha256": "6fa4d51f1e572eb5c7665b9975275c2c9a9a6987740c7bba5bc66ac00c8e1512"
+    },
+    "final-fixtures/test_deadline_bounds_group_and_blocks_next_launch/final-ledger.json": {
+      "encoded_bytes": 3896,
+      "sha256": "9349c5e2d5e095eb9338dbb8eae9a727adfbaa4f5a0bbacc20b79ef465fb1a3a"
+    },
+    "final-fixtures/test_deadline_bounds_group_and_blocks_next_launch/investigation/captures/000001.stderr": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "final-fixtures/test_deadline_bounds_group_and_blocks_next_launch/investigation/captures/000001.stdout": {
+      "encoded_bytes": 8,
+      "sha256": "95aebb28195b8d737effe0df18d71d39c8d8ba6569286fd3930fbc9f9767181e"
+    },
+    "final-fixtures/test_deadline_bounds_group_and_blocks_next_launch/investigation/ledger.sqlite3": {
+      "encoded_bytes": 20480,
+      "sha256": "e9889a7891121d1c45d35e760959b8e7d2ee06e534ae087399559fa00d69f46f"
+    },
+    "final-fixtures/test_deadline_bounds_group_and_blocks_next_launch/plan.json": {
+      "encoded_bytes": 917,
+      "sha256": "529bae55f962b6e699964f808f4080cb05bed6225810b91596a2ca5a5a42938b"
+    },
+    "final-fixtures/test_declared_output_ownership_prevents_cross_action_races/cli.jsonl": {
+      "encoded_bytes": 2128,
+      "sha256": "03c5686150fe3cec1c6a00bc8d926f327d9983d16273010eb5591d241ff9fd1b"
+    },
+    "final-fixtures/test_declared_output_ownership_prevents_cross_action_races/race.json": {
+      "encoded_bytes": 720,
+      "sha256": "26df7ae0615765fbe27a4e4c121b805898c1df5eac2cf83a16b974ffa8517339"
+    },
+    "final-fixtures/test_empty_http_and_unusable_checker_are_semantic_failures/cli.jsonl": {
+      "encoded_bytes": 8722,
+      "sha256": "c4e3f61e0d1801c8060fcd6a8ea8eb894bcd963592f75b402abb56def340bd0b"
+    },
+    "final-fixtures/test_empty_http_and_unusable_checker_are_semantic_failures/final-ledger.json": {
+      "encoded_bytes": 4156,
+      "sha256": "bd1c90b5952c6f055a3c5b3aca555839fe2cbc18d13671658ceb3c39903eeee1"
+    },
+    "final-fixtures/test_empty_http_and_unusable_checker_are_semantic_failures/investigation/captures/000001.stderr": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "final-fixtures/test_empty_http_and_unusable_checker_are_semantic_failures/investigation/captures/000001.stdout": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "final-fixtures/test_empty_http_and_unusable_checker_are_semantic_failures/investigation/captures/000002.stderr": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "final-fixtures/test_empty_http_and_unusable_checker_are_semantic_failures/investigation/captures/000002.stdout": {
+      "encoded_bytes": 18,
+      "sha256": "bb2c64a5042d1f1610e7c989302572b754faf7d395ec1b52bff96994ae415714"
+    },
+    "final-fixtures/test_empty_http_and_unusable_checker_are_semantic_failures/investigation/ledger.sqlite3": {
+      "encoded_bytes": 20480,
+      "sha256": "90a162cca2f9bc00bf78b49615d2ce2f105d37d228a8c7787a64966c19c44d4a"
+    },
+    "final-fixtures/test_empty_http_and_unusable_checker_are_semantic_failures/plan.json": {
+      "encoded_bytes": 620,
+      "sha256": "ad0863cb1d8bf945e4d18a6c51230650a345d5bdcc768b50dfa6da27df04da78"
+    },
+    "final-fixtures/test_failed_import_and_extraction_block_dependents/cli.jsonl": {
+      "encoded_bytes": 11101,
+      "sha256": "061bb81a4ec251331f8a901f2cc90fce0009aaf3af7136275d6f59ecebebfbee"
+    },
+    "final-fixtures/test_failed_import_and_extraction_block_dependents/final-ledger.json": {
+      "encoded_bytes": 5629,
+      "sha256": "392b2894b1cd753b94afbeb851b1e4f2772aa1aefe25a0cc2729a6adc8aac2f3"
+    },
+    "final-fixtures/test_failed_import_and_extraction_block_dependents/investigation/captures/000001.stderr": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "final-fixtures/test_failed_import_and_extraction_block_dependents/investigation/captures/000001.stdout": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "final-fixtures/test_failed_import_and_extraction_block_dependents/investigation/captures/000002.stderr": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "final-fixtures/test_failed_import_and_extraction_block_dependents/investigation/captures/000002.stdout": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "final-fixtures/test_failed_import_and_extraction_block_dependents/investigation/ledger.sqlite3": {
+      "encoded_bytes": 20480,
+      "sha256": "c0234070daf148fcf1e0c6b880f197737e1134b5dbcf2b4fcbf4d000c6eef7bf"
+    },
+    "final-fixtures/test_failed_import_and_extraction_block_dependents/plan.json": {
+      "encoded_bytes": 1423,
+      "sha256": "25503670d6b91808042163492c44710342609b0fc586c6ffa5ea8343cbef1e63"
+    },
+    "final-fixtures/test_failure_ceiling_blocks_later_command_in_same_sequence/cli.jsonl": {
+      "encoded_bytes": 7003,
+      "sha256": "d77d4183fbb5d49b979f4bb2eb5e8cb58a5222d3f1fd7511cf03830d78853ecd"
+    },
+    "final-fixtures/test_failure_ceiling_blocks_later_command_in_same_sequence/final-ledger.json": {
+      "encoded_bytes": 3184,
+      "sha256": "558b780ab33010ace7fa09c760dd405e076e6ac4220306ba8d7e63ea8c752e1a"
+    },
+    "final-fixtures/test_failure_ceiling_blocks_later_command_in_same_sequence/investigation/captures/000001.stderr": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "final-fixtures/test_failure_ceiling_blocks_later_command_in_same_sequence/investigation/captures/000001.stdout": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "final-fixtures/test_failure_ceiling_blocks_later_command_in_same_sequence/investigation/ledger.sqlite3": {
+      "encoded_bytes": 20480,
+      "sha256": "5d9679891e07bbd6d5d3f457050099de23fbae7cf30b233a2bcfadfad3f1dbc8"
+    },
+    "final-fixtures/test_failure_ceiling_blocks_later_command_in_same_sequence/plan.json": {
+      "encoded_bytes": 772,
+      "sha256": "3242093817047e99dba191c17261053fd68b9a45d89d3163786df8d18b27991d"
+    },
+    "final-fixtures/test_interruption_keeps_partial_captures_and_charges_retry/cli.jsonl": {
+      "encoded_bytes": 7977,
+      "sha256": "3852bbe18213b2d2c2ed157eb7270dcd5fd92b42a43359fa750baa6cda77006d"
+    },
+    "final-fixtures/test_interruption_keeps_partial_captures_and_charges_retry/final-ledger.json": {
+      "encoded_bytes": 2602,
+      "sha256": "bbc40c528dfc11b79ba6477073821ff5f597529c5bcc431f8abf4b532776d939"
+    },
+    "final-fixtures/test_interruption_keeps_partial_captures_and_charges_retry/investigation/captures/000001.stderr": {
+      "encoded_bytes": 11,
+      "sha256": "d8bcbfa307f670d5532559fc030ee82ff7be48160c1fff837950e0d7528d0a4c"
+    },
+    "final-fixtures/test_interruption_keeps_partial_captures_and_charges_retry/investigation/captures/000001.stdout": {
+      "encoded_bytes": 8,
+      "sha256": "95aebb28195b8d737effe0df18d71d39c8d8ba6569286fd3930fbc9f9767181e"
+    },
+    "final-fixtures/test_interruption_keeps_partial_captures_and_charges_retry/investigation/ledger.sqlite3": {
+      "encoded_bytes": 20480,
+      "sha256": "4c7f863912fd0a273ba7e32c5436565a761c562a1b908023a1f26d7179379724"
+    },
+    "final-fixtures/test_interruption_keeps_partial_captures_and_charges_retry/plan.json": {
+      "encoded_bytes": 464,
+      "sha256": "faaa15759c10d7a8d0b37ba94ea4ad336d0352478eb38c038eb88b88cff27cc4"
+    },
+    "final-fixtures/test_interruption_keeps_partial_captures_and_charges_retry/runner-1.stderr": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "final-fixtures/test_interruption_keeps_partial_captures_and_charges_retry/runner-1.stdout": {
+      "encoded_bytes": 92,
+      "sha256": "65b0a3689d15e50bcbe2c24369c37d738a092df81043b73c3c5cee7db44870cc"
+    },
+    "final-fixtures/test_overlapping_reservations_have_unique_ordinals_and_hold_allowance/cli.jsonl": {
+      "encoded_bytes": 14921,
+      "sha256": "8fe63bd9173b2973dc37010adb6819765ceb573223a0252e131bc5bd5421c2dd"
+    },
+    "final-fixtures/test_overlapping_reservations_have_unique_ordinals_and_hold_allowance/final-ledger.json": {
+      "encoded_bytes": 4353,
+      "sha256": "97d2c6ef294328eb8c63bde0339f968f7c4bd99fdc83b3e9cb742bc6165f3110"
+    },
+    "final-fixtures/test_overlapping_reservations_have_unique_ordinals_and_hold_allowance/investigation/captures/000001.stderr": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "final-fixtures/test_overlapping_reservations_have_unique_ordinals_and_hold_allowance/investigation/captures/000001.stdout": {
+      "encoded_bytes": 8,
+      "sha256": "95aebb28195b8d737effe0df18d71d39c8d8ba6569286fd3930fbc9f9767181e"
+    },
+    "final-fixtures/test_overlapping_reservations_have_unique_ordinals_and_hold_allowance/investigation/captures/000002.stderr": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "final-fixtures/test_overlapping_reservations_have_unique_ordinals_and_hold_allowance/investigation/captures/000002.stdout": {
+      "encoded_bytes": 8,
+      "sha256": "95aebb28195b8d737effe0df18d71d39c8d8ba6569286fd3930fbc9f9767181e"
+    },
+    "final-fixtures/test_overlapping_reservations_have_unique_ordinals_and_hold_allowance/investigation/ledger.sqlite3": {
+      "encoded_bytes": 20480,
+      "sha256": "58f0c11d856338aefb07952a432df8032230a9dba1548ca369f3aa13e8c73b8b"
+    },
+    "final-fixtures/test_overlapping_reservations_have_unique_ordinals_and_hold_allowance/plan.json": {
+      "encoded_bytes": 668,
+      "sha256": "f427e554a002323c145c081f266fff2cf1c6c25ff75d3fb567e0e850c1d4fe66"
+    },
+    "final-fixtures/test_overlapping_reservations_have_unique_ordinals_and_hold_allowance/runner-1.stderr": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "final-fixtures/test_overlapping_reservations_have_unique_ordinals_and_hold_allowance/runner-1.stdout": {
+      "encoded_bytes": 100,
+      "sha256": "82114e824cb706f06b15b4864378ea76f711a220c7c6ffee51c0d78d27716838"
+    },
+    "final-fixtures/test_overlapping_reservations_have_unique_ordinals_and_hold_allowance/runner-2.stderr": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "final-fixtures/test_overlapping_reservations_have_unique_ordinals_and_hold_allowance/runner-2.stdout": {
+      "encoded_bytes": 100,
+      "sha256": "adda5cdc7e13c5b1bdd1e0c24d9f871a9949b1de28b73a7e304b433dcadcb6a1"
+    },
+    "final-fixtures/test_pending_and_failed_new_prerequisite_invalidate_old_success/cli.jsonl": {
+      "encoded_bytes": 16821,
+      "sha256": "bae1c8d143c3bf8b6cc96c7d2319020c863aa6a943be4faad04631a6995658ba"
+    },
+    "final-fixtures/test_pending_and_failed_new_prerequisite_invalidate_old_success/final-ledger.json": {
+      "encoded_bytes": 6433,
+      "sha256": "e0a91506714728297c9428ea584b72a5ef929a669565bfa40ae45047bb434932"
+    },
+    "final-fixtures/test_pending_and_failed_new_prerequisite_invalidate_old_success/investigation/captures/000004.stderr": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "final-fixtures/test_pending_and_failed_new_prerequisite_invalidate_old_success/investigation/captures/000004.stdout": {
+      "encoded_bytes": 8,
+      "sha256": "e80b71cd14d3cbd65f4173abcbfcf01a545dbca32a72d575108b553a648cc96f"
+    },
+    "final-fixtures/test_pending_and_failed_new_prerequisite_invalidate_old_success/investigation/ledger.sqlite3": {
+      "encoded_bytes": 20480,
+      "sha256": "db1b5b0d4ec3feceaecf39d54f161b011809899bd84ca159b6dc332b61919faa"
+    },
+    "final-fixtures/test_pending_and_failed_new_prerequisite_invalidate_old_success/plan.json": {
+      "encoded_bytes": 517,
+      "sha256": "4b0654a51b8527c785ec2d66bd1d592f5eb8174955b61043e836f5673b76579d"
+    },
+    "final-fixtures/test_rejects_unknown_declared_ceiling/cli.jsonl": {
+      "encoded_bytes": 2295,
+      "sha256": "4a8e9ea95c03c7847103e8a506d383e981cdb7c7c965ec4390e5a2df8d197694"
+    },
+    "final-fixtures/test_rejects_unknown_declared_ceiling/final-ledger.json": {
+      "encoded_bytes": 1197,
+      "sha256": "e380573726a1bb5612b74243a734f220249c20904e00c6d38ff5f0f3a8939d9a"
+    },
+    "final-fixtures/test_rejects_unknown_declared_ceiling/investigation/ledger.sqlite3": {
+      "encoded_bytes": 20480,
+      "sha256": "e4528d0abc16a6b85d23bae4bbb0a05a4dddf8ed4999fcdc38e024f2f2639d0b"
+    },
+    "final-fixtures/test_rejects_unknown_declared_ceiling/other.json": {
+      "encoded_bytes": 385,
+      "sha256": "75a104e6301145fed91b5cf105a717369559eae3330ddc6fd53ea5f6e353f97e"
+    },
+    "final-fixtures/test_rejects_unknown_declared_ceiling/plan.json": {
+      "encoded_bytes": 358,
+      "sha256": "674fe8bb8096fe5db0309a3c44871654b956fa5083ce7d1308cdb15a5d865dcf"
+    },
+    "final-fixtures/test_sigkill_leaves_reservation_charged_even_after_manual_child_cleanup/cli.jsonl": {
+      "encoded_bytes": 9729,
+      "sha256": "e85b9b14cc346534f85491f0317328414201c7e68545159c54f8915dea85995b"
+    },
+    "final-fixtures/test_sigkill_leaves_reservation_charged_even_after_manual_child_cleanup/final-ledger.json": {
+      "encoded_bytes": 2887,
+      "sha256": "c8c94d649560a6c30835d8e5ba67372b78f5584f9f16332aba07e80a008095c2"
+    },
+    "final-fixtures/test_sigkill_leaves_reservation_charged_even_after_manual_child_cleanup/investigation/captures/000001.stderr": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "final-fixtures/test_sigkill_leaves_reservation_charged_even_after_manual_child_cleanup/investigation/captures/000001.stdout": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "final-fixtures/test_sigkill_leaves_reservation_charged_even_after_manual_child_cleanup/investigation/ledger.sqlite3": {
+      "encoded_bytes": 20480,
+      "sha256": "35bb10c2aaf569a22d7e76d1762315f3fc84fda4528dba495f10af282c3e1fc9"
+    },
+    "final-fixtures/test_sigkill_leaves_reservation_charged_even_after_manual_child_cleanup/plan.json": {
+      "encoded_bytes": 370,
+      "sha256": "646953d67da696e7d2064adb4a0d23bd9b3a187924d0c6933ccbc9bf38ad4fd4"
+    },
+    "final-fixtures/test_sigkill_leaves_reservation_charged_even_after_manual_child_cleanup/runner-1.stderr": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "final-fixtures/test_sigkill_leaves_reservation_charged_even_after_manual_child_cleanup/runner-1.stdout": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "final-fixtures/test_stale_files_and_capture_overwrite_are_refused_and_still_charged/cli.jsonl": {
+      "encoded_bytes": 9757,
+      "sha256": "35e62a8d4b94510c434aafceea89ce076d54d6a220c62c2005cb61521319a44c"
+    },
+    "final-fixtures/test_stale_files_and_capture_overwrite_are_refused_and_still_charged/final-ledger.json": {
+      "encoded_bytes": 4325,
+      "sha256": "c9959a30d1e854cb72e5e05c509aaa79dc7fa7a6ddc41b7556d57999ef916b31"
+    },
+    "final-fixtures/test_stale_files_and_capture_overwrite_are_refused_and_still_charged/investigation/captures/000001.stderr": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "final-fixtures/test_stale_files_and_capture_overwrite_are_refused_and_still_charged/investigation/captures/000001.stdout": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "final-fixtures/test_stale_files_and_capture_overwrite_are_refused_and_still_charged/investigation/captures/000002.stdout": {
+      "encoded_bytes": 25,
+      "sha256": "b4be20478acd9f7f3b7f1816c63217b123d93a6aef70b4bc51163950afd19800"
+    },
+    "final-fixtures/test_stale_files_and_capture_overwrite_are_refused_and_still_charged/investigation/ledger.sqlite3": {
+      "encoded_bytes": 20480,
+      "sha256": "d1d99ee050bceff5f7837ff8e62cce19c95f2666bdf566ace820953f0d0ad96f"
+    },
+    "final-fixtures/test_stale_files_and_capture_overwrite_are_refused_and_still_charged/investigation/work/result.json": {
+      "encoded_bytes": 10,
+      "sha256": "6b3cc13e3e876581eb29ab400e6ae3d28678c81f46cc7e92526d65d4bda86eba"
+    },
+    "final-fixtures/test_stale_files_and_capture_overwrite_are_refused_and_still_charged/plan.json": {
+      "encoded_bytes": 650,
+      "sha256": "766426009f20dd3a4d62f761fbe5b6fe73c93f35d8d46e6adab2ef787ccc1dd0"
+    },
+    "final-fixtures/test_units_action_ceiling_and_failed_retries_never_refund/cli.jsonl": {
+      "encoded_bytes": 13315,
+      "sha256": "f727ba0bd9ec22146905a4c21fb56202dac36be203211ee02c658968c33a1f6d"
+    },
+    "final-fixtures/test_units_action_ceiling_and_failed_retries_never_refund/final-ledger.json": {
+      "encoded_bytes": 4348,
+      "sha256": "3cf834048ec5124191c7ad0531b30f271c70b0b71650ffedb16848bccac26fc9"
+    },
+    "final-fixtures/test_units_action_ceiling_and_failed_retries_never_refund/investigation/captures/000001.stderr": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "final-fixtures/test_units_action_ceiling_and_failed_retries_never_refund/investigation/captures/000001.stdout": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "final-fixtures/test_units_action_ceiling_and_failed_retries_never_refund/investigation/captures/000002.stderr": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "final-fixtures/test_units_action_ceiling_and_failed_retries_never_refund/investigation/captures/000002.stdout": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "final-fixtures/test_units_action_ceiling_and_failed_retries_never_refund/investigation/ledger.sqlite3": {
+      "encoded_bytes": 20480,
+      "sha256": "258b919037587a02b8bf516a10c5fef77da6fed3b5f3414f45dac60a1d0076f0"
+    },
+    "final-fixtures/test_units_action_ceiling_and_failed_retries_never_refund/plan.json": {
+      "encoded_bytes": 587,
+      "sha256": "7eab9fff2381f9dc888d1ed6097cf5799e2c9bf08b50cc38a4a7b73c0539e513"
+    },
+    "fixtures/test_action_timeout_is_independent_of_investigation_deadline/cli.jsonl": {
+      "encoded_bytes": 5773,
+      "sha256": "50d500cc036fecdd0114e0df6da96436a8176faa17cb8d3a44ad834691f32fb2"
+    },
+    "fixtures/test_action_timeout_is_independent_of_investigation_deadline/final-ledger.json": {
+      "encoded_bytes": 2454,
+      "sha256": "ed47a9fc3d2d9f8c6269ef165252771470725524b96a2f4629138bead1d29e6e"
+    },
+    "fixtures/test_action_timeout_is_independent_of_investigation_deadline/investigation/captures/000001.stderr": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "fixtures/test_action_timeout_is_independent_of_investigation_deadline/investigation/captures/000001.stdout": {
+      "encoded_bytes": 8,
+      "sha256": "95aebb28195b8d737effe0df18d71d39c8d8ba6569286fd3930fbc9f9767181e"
+    },
+    "fixtures/test_action_timeout_is_independent_of_investigation_deadline/investigation/ledger.sqlite3": {
+      "encoded_bytes": 20480,
+      "sha256": "a01d12483f0aff11dd9ff6dd2a530da6f939ae80fbdd8555caf4dcb0c8de7f16"
+    },
+    "fixtures/test_action_timeout_is_independent_of_investigation_deadline/plan.json": {
+      "encoded_bytes": 401,
+      "sha256": "3ffa67f2d6d790e40cad1418389d08a108dddfefcb55cffe393b5e19113fa664"
+    },
+    "fixtures/test_administrative_deadline_conflicting_declarations_are_rejected/cli.jsonl": {
+      "encoded_bytes": 1543,
+      "sha256": "8fa8ad1fb1637fe466a864ba33696065651912850fb4d1d747e7a34a72c2e128"
+    },
+    "fixtures/test_administrative_deadline_conflicting_declarations_are_rejected/plan.json": {
+      "encoded_bytes": 315,
+      "sha256": "3b1f4e868a15d13220535feb6c311a6c09dc11569789247c0ad29b2c6328e4a1"
+    },
+    "fixtures/test_administrative_deadline_late_success_stops_all_launches/cli.jsonl": {
+      "encoded_bytes": 10144,
+      "sha256": "e334754f24b049fa774c988af12a53418229bc8bdd8d91b179225c5a031fa6db"
+    },
+    "fixtures/test_administrative_deadline_late_success_stops_all_launches/final-ledger.json": {
+      "encoded_bytes": 4163,
+      "sha256": "9707ee7b0777b8a3f2c60ccedefe1d8145d3f6a0677421cd46f6707bd7921110"
+    },
+    "fixtures/test_administrative_deadline_late_success_stops_all_launches/investigation/ledger.sqlite3": {
+      "encoded_bytes": 20480,
+      "sha256": "baa5662bc5c616cb8837b1378a269fdd22997b337522bd04ee8107b48334030d"
+    },
+    "fixtures/test_administrative_deadline_late_success_stops_all_launches/plan.json": {
+      "encoded_bytes": 926,
+      "sha256": "cbf5b9a38649a6a25c2091eae6cf0e8bc53eeb37e6fb6a1f9cd201d8caa16d85"
+    },
+    "fixtures/test_administrative_deadline_pending_approval_blocks_publication_and_retry/cli.jsonl": {
+      "encoded_bytes": 17567,
+      "sha256": "88b6310c406f68d8ee93a11200588a77c0cf921ea1fd559bbb32e719f332b5dd"
+    },
+    "fixtures/test_administrative_deadline_pending_approval_blocks_publication_and_retry/final-ledger.json": {
+      "encoded_bytes": 4591,
+      "sha256": "5a203219c8b982a4e36eec198fd55cea356ba1234c0246258dcfa547bedf616b"
+    },
+    "fixtures/test_administrative_deadline_pending_approval_blocks_publication_and_retry/investigation/ledger.sqlite3": {
+      "encoded_bytes": 20480,
+      "sha256": "ce99da50dfe492d34d962e737b5edaa32f7b31829a951eb352f6bdd1942f1718"
+    },
+    "fixtures/test_administrative_deadline_pending_approval_blocks_publication_and_retry/plan.json": {
+      "encoded_bytes": 947,
+      "sha256": "43005f81a7e2ada8596bcca53e03d376da3e28e1455e24530959e1a60fbfaba9"
+    },
+    "fixtures/test_administrative_deadline_shared_wait_and_timely_path/cli.jsonl": {
+      "encoded_bytes": 13969,
+      "sha256": "8230768e9d21f413abe9f722555420fd96f805bf0e9193bc192e7d52f3e39772"
+    },
+    "fixtures/test_administrative_deadline_shared_wait_and_timely_path/final-ledger.json": {
+      "encoded_bytes": 3721,
+      "sha256": "8739dc808e0980ed038486ccbb62fdc2c793e994bb0b608508ef5b22890149e0"
+    },
+    "fixtures/test_administrative_deadline_shared_wait_and_timely_path/investigation/ledger.sqlite3": {
+      "encoded_bytes": 20480,
+      "sha256": "ecadced2c433f502ce1fa820e4baaf3266cbb8c19f78ed3353448454f8a35693"
+    },
+    "fixtures/test_administrative_deadline_shared_wait_and_timely_path/plan.json": {
+      "encoded_bytes": 515,
+      "sha256": "e7e67300fd986fc1f3aca464b7a15a6b11686e88ad053b466db0f15fb4a92687"
+    },
+    "fixtures/test_administrative_deadline_shared_wait_and_timely_path/shared-deadline-ledger.json": {
+      "encoded_bytes": 3109,
+      "sha256": "179a6e5de3b45cb5e2d5d85da666d07a0a294984c3eeee9163dae4b17c99a001"
+    },
+    "fixtures/test_administrative_deadline_shared_wait_and_timely_path/shared-plan.json": {
+      "encoded_bytes": 521,
+      "sha256": "8c70c0ef9060f99bd8fdcba3c999d8a14995603258902cafe205ef2b972ff4f8"
+    },
+    "fixtures/test_administrative_deadline_shared_wait_and_timely_path/timely-investigation/captures/000002.stderr": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "fixtures/test_administrative_deadline_shared_wait_and_timely_path/timely-investigation/captures/000002.stdout": {
+      "encoded_bytes": 8,
+      "sha256": "e80b71cd14d3cbd65f4173abcbfcf01a545dbca32a72d575108b553a648cc96f"
+    },
+    "fixtures/test_administrative_deadline_shared_wait_and_timely_path/timely-investigation/ledger.sqlite3": {
+      "encoded_bytes": 20480,
+      "sha256": "2299905275c6e4ed7d32b98c225380e49cd243f588f6953f194ef41743cb982f"
+    },
+    "fixtures/test_administrative_reservation_retry_dispositions_and_closed_identity/cli.jsonl": {
+      "encoded_bytes": 17971,
+      "sha256": "734a4df037d8e91cbe257a35712d27910d24914193345f2095373ab415ce3c69"
+    },
+    "fixtures/test_administrative_reservation_retry_dispositions_and_closed_identity/final-ledger.json": {
+      "encoded_bytes": 5604,
+      "sha256": "9246ed46ef93902ab4c3ea25258f01b7c23a431608818ae968c4d107693f0851"
+    },
+    "fixtures/test_administrative_reservation_retry_dispositions_and_closed_identity/investigation/captures/000003.stderr": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "fixtures/test_administrative_reservation_retry_dispositions_and_closed_identity/investigation/captures/000003.stdout": {
+      "encoded_bytes": 8,
+      "sha256": "e80b71cd14d3cbd65f4173abcbfcf01a545dbca32a72d575108b553a648cc96f"
+    },
+    "fixtures/test_administrative_reservation_retry_dispositions_and_closed_identity/investigation/ledger.sqlite3": {
+      "encoded_bytes": 20480,
+      "sha256": "e0576e1309c9ba0acf94e0aa2a065957b37d380f55bf13b55f2c78495edfa884"
+    },
+    "fixtures/test_administrative_reservation_retry_dispositions_and_closed_identity/plan.json": {
+      "encoded_bytes": 511,
+      "sha256": "a84befe7ac616d37642085455507de1b99eda8b13e1b2085cd4609622bdc05d9"
+    },
+    "fixtures/test_close_cancels_running_group_and_refuses_sequence_tail/cli.jsonl": {
+      "encoded_bytes": 9064,
+      "sha256": "16820c08c7109401d768cd1c8d322fd6069e403e3d555c770674cc9dbcfc81af"
+    },
+    "fixtures/test_close_cancels_running_group_and_refuses_sequence_tail/final-ledger.json": {
+      "encoded_bytes": 3172,
+      "sha256": "9f7d46a229bd0541b19c8fa70ceebcdb966cf6c63a706d3b5ca36793b7c5c2cd"
+    },
+    "fixtures/test_close_cancels_running_group_and_refuses_sequence_tail/investigation/captures/000001.stderr": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "fixtures/test_close_cancels_running_group_and_refuses_sequence_tail/investigation/captures/000001.stdout": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "fixtures/test_close_cancels_running_group_and_refuses_sequence_tail/investigation/ledger.sqlite3": {
+      "encoded_bytes": 20480,
+      "sha256": "862419626fb158f969d44ce58eab2e1a9114c55d17a7a54690b0a32d34456a79"
+    },
+    "fixtures/test_close_cancels_running_group_and_refuses_sequence_tail/plan.json": {
+      "encoded_bytes": 599,
+      "sha256": "c1e7937bea017eb0d2d9352bfd22ad0709f1d7316569a9bf2257252888474666"
+    },
+    "fixtures/test_close_cancels_running_group_and_refuses_sequence_tail/runner-1.stderr": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "fixtures/test_close_cancels_running_group_and_refuses_sequence_tail/runner-1.stdout": {
+      "encoded_bytes": 199,
+      "sha256": "0eac4838ceafc1832ac41d456df5b31f558afd10e93ea806e7d795db173499d8"
+    },
+    "fixtures/test_deadline_bounds_group_and_blocks_next_launch/cli.jsonl": {
+      "encoded_bytes": 8148,
+      "sha256": "1c9eb1d465a6ea99d572c96f91e8d814bd3c779c3de6dcef89d576c47e9a7236"
+    },
+    "fixtures/test_deadline_bounds_group_and_blocks_next_launch/final-ledger.json": {
+      "encoded_bytes": 3807,
+      "sha256": "042be032c720765caa36ca88ca53b0251d3948eec08f9cd67cb7856ddfbdfa98"
+    },
+    "fixtures/test_deadline_bounds_group_and_blocks_next_launch/investigation/captures/000001.stderr": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "fixtures/test_deadline_bounds_group_and_blocks_next_launch/investigation/captures/000001.stdout": {
+      "encoded_bytes": 8,
+      "sha256": "95aebb28195b8d737effe0df18d71d39c8d8ba6569286fd3930fbc9f9767181e"
+    },
+    "fixtures/test_deadline_bounds_group_and_blocks_next_launch/investigation/ledger.sqlite3": {
+      "encoded_bytes": 20480,
+      "sha256": "b1c4fd06b8c4a356f7cb322c1a92ead2ec39cea41e17eae978056f615379ee58"
+    },
+    "fixtures/test_deadline_bounds_group_and_blocks_next_launch/plan.json": {
+      "encoded_bytes": 911,
+      "sha256": "467b61210f8f0cfb5dddbde4cceaa6ca2d0300e9ab5fbefde2b288bdb02bfaf5"
+    },
+    "fixtures/test_declared_output_ownership_prevents_cross_action_races/cli.jsonl": {
+      "encoded_bytes": 2080,
+      "sha256": "9e30ad5d2e5db5d4030d4b5e90e767f3d7629c733f3f0253d6c63b7b530057b2"
+    },
+    "fixtures/test_declared_output_ownership_prevents_cross_action_races/race.json": {
+      "encoded_bytes": 720,
+      "sha256": "26df7ae0615765fbe27a4e4c121b805898c1df5eac2cf83a16b974ffa8517339"
+    },
+    "fixtures/test_empty_http_and_unusable_checker_are_semantic_failures/cli.jsonl": {
+      "encoded_bytes": 8547,
+      "sha256": "f5bd7f445b9152e97dd64ad74d69d12b4c8fa7f2cba5c038b2b5482d811015fe"
+    },
+    "fixtures/test_empty_http_and_unusable_checker_are_semantic_failures/final-ledger.json": {
+      "encoded_bytes": 4083,
+      "sha256": "1e786e82f5b8a842577c65b6d621bdd7d47a6df9d4eff03dae00160ddad2e6c7"
+    },
+    "fixtures/test_empty_http_and_unusable_checker_are_semantic_failures/investigation/captures/000001.stderr": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "fixtures/test_empty_http_and_unusable_checker_are_semantic_failures/investigation/captures/000001.stdout": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "fixtures/test_empty_http_and_unusable_checker_are_semantic_failures/investigation/captures/000002.stderr": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "fixtures/test_empty_http_and_unusable_checker_are_semantic_failures/investigation/captures/000002.stdout": {
+      "encoded_bytes": 18,
+      "sha256": "bb2c64a5042d1f1610e7c989302572b754faf7d395ec1b52bff96994ae415714"
+    },
+    "fixtures/test_empty_http_and_unusable_checker_are_semantic_failures/investigation/ledger.sqlite3": {
+      "encoded_bytes": 20480,
+      "sha256": "7a333bc26b94fca21c0d918c3b16f87b692b6661a962cd5bc2f9d8b943c7e80c"
+    },
+    "fixtures/test_empty_http_and_unusable_checker_are_semantic_failures/plan.json": {
+      "encoded_bytes": 620,
+      "sha256": "ad0863cb1d8bf945e4d18a6c51230650a345d5bdcc768b50dfa6da27df04da78"
+    },
+    "fixtures/test_failed_import_and_extraction_block_dependents/cli.jsonl": {
+      "encoded_bytes": 10890,
+      "sha256": "910bf0d271d203b8ef002fe12c573304b0f2ec149050facf0f2bdb10eddfb8a0"
+    },
+    "fixtures/test_failed_import_and_extraction_block_dependents/final-ledger.json": {
+      "encoded_bytes": 5538,
+      "sha256": "206771c473680e4ee51860a8a0184207ece57e0bf02bfacb077d67a011f777d8"
+    },
+    "fixtures/test_failed_import_and_extraction_block_dependents/investigation/captures/000001.stderr": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "fixtures/test_failed_import_and_extraction_block_dependents/investigation/captures/000001.stdout": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "fixtures/test_failed_import_and_extraction_block_dependents/investigation/captures/000002.stderr": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "fixtures/test_failed_import_and_extraction_block_dependents/investigation/captures/000002.stdout": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "fixtures/test_failed_import_and_extraction_block_dependents/investigation/ledger.sqlite3": {
+      "encoded_bytes": 20480,
+      "sha256": "06fe45fcee334eabea95e8932edfb3f01ddf8b6b52d9bbd3c36b398264bc3cd6"
+    },
+    "fixtures/test_failed_import_and_extraction_block_dependents/plan.json": {
+      "encoded_bytes": 1411,
+      "sha256": "bda68b145e70ae88d856e2037e7753e28eba7fe8228b3ddc7e552ce9c3f5a768"
+    },
+    "fixtures/test_failure_ceiling_blocks_later_command_in_same_sequence/cli.jsonl": {
+      "encoded_bytes": 6806,
+      "sha256": "c5a133293fdb261b0aeb56416c5912e7bb50714191f1e046e6b91b49984134b7"
+    },
+    "fixtures/test_failure_ceiling_blocks_later_command_in_same_sequence/final-ledger.json": {
+      "encoded_bytes": 3099,
+      "sha256": "4ae9fca837464077db0c20a46a8bfbdcb9b4699b65fdbb868042f789e1b2bf20"
+    },
+    "fixtures/test_failure_ceiling_blocks_later_command_in_same_sequence/investigation/captures/000001.stderr": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "fixtures/test_failure_ceiling_blocks_later_command_in_same_sequence/investigation/captures/000001.stdout": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "fixtures/test_failure_ceiling_blocks_later_command_in_same_sequence/investigation/ledger.sqlite3": {
+      "encoded_bytes": 20480,
+      "sha256": "cf6f097a7033a546013808f28eef71db6d3b7b90d3ecf2044a65c654a0ab8769"
+    },
+    "fixtures/test_failure_ceiling_blocks_later_command_in_same_sequence/plan.json": {
+      "encoded_bytes": 766,
+      "sha256": "a2feccc3048a38b02848786e1f44a740d7f23f22acc804c7365313a487632bef"
+    },
+    "fixtures/test_interruption_keeps_partial_captures_and_charges_retry/cli.jsonl": {
+      "encoded_bytes": 7706,
+      "sha256": "ca5a62f54bf7f098f9bd5e68e9862f896f4203f66241fd1fef9521eaad5bb70f"
+    },
+    "fixtures/test_interruption_keeps_partial_captures_and_charges_retry/final-ledger.json": {
+      "encoded_bytes": 2520,
+      "sha256": "bca99de5013298d8d36ac5d0d33ea3aea5456b4a00800adf7377033e5b7f778d"
+    },
+    "fixtures/test_interruption_keeps_partial_captures_and_charges_retry/investigation/captures/000001.stderr": {
+      "encoded_bytes": 11,
+      "sha256": "d8bcbfa307f670d5532559fc030ee82ff7be48160c1fff837950e0d7528d0a4c"
+    },
+    "fixtures/test_interruption_keeps_partial_captures_and_charges_retry/investigation/captures/000001.stdout": {
+      "encoded_bytes": 8,
+      "sha256": "95aebb28195b8d737effe0df18d71d39c8d8ba6569286fd3930fbc9f9767181e"
+    },
+    "fixtures/test_interruption_keeps_partial_captures_and_charges_retry/investigation/ledger.sqlite3": {
+      "encoded_bytes": 20480,
+      "sha256": "f604580b7da32cc30fe45dc978648abfac8a923227947e29a0bae668b34d5fe1"
+    },
+    "fixtures/test_interruption_keeps_partial_captures_and_charges_retry/plan.json": {
+      "encoded_bytes": 464,
+      "sha256": "faaa15759c10d7a8d0b37ba94ea4ad336d0352478eb38c038eb88b88cff27cc4"
+    },
+    "fixtures/test_interruption_keeps_partial_captures_and_charges_retry/runner-1.stderr": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "fixtures/test_interruption_keeps_partial_captures_and_charges_retry/runner-1.stdout": {
+      "encoded_bytes": 92,
+      "sha256": "65b0a3689d15e50bcbe2c24369c37d738a092df81043b73c3c5cee7db44870cc"
+    },
+    "fixtures/test_overlapping_reservations_have_unique_ordinals_and_hold_allowance/cli.jsonl": {
+      "encoded_bytes": 14580,
+      "sha256": "9dde870fad489719fffd036ab073659f2345a38e86a0cbee0b57d2bf6ffedd28"
+    },
+    "fixtures/test_overlapping_reservations_have_unique_ordinals_and_hold_allowance/final-ledger.json": {
+      "encoded_bytes": 4277,
+      "sha256": "7e2c62b95921bcab12e14eac9365a773f1ea977725e8d6e90d84da81ec4d634d"
+    },
+    "fixtures/test_overlapping_reservations_have_unique_ordinals_and_hold_allowance/investigation/captures/000001.stderr": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "fixtures/test_overlapping_reservations_have_unique_ordinals_and_hold_allowance/investigation/captures/000001.stdout": {
+      "encoded_bytes": 8,
+      "sha256": "95aebb28195b8d737effe0df18d71d39c8d8ba6569286fd3930fbc9f9767181e"
+    },
+    "fixtures/test_overlapping_reservations_have_unique_ordinals_and_hold_allowance/investigation/captures/000002.stderr": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "fixtures/test_overlapping_reservations_have_unique_ordinals_and_hold_allowance/investigation/captures/000002.stdout": {
+      "encoded_bytes": 8,
+      "sha256": "95aebb28195b8d737effe0df18d71d39c8d8ba6569286fd3930fbc9f9767181e"
+    },
+    "fixtures/test_overlapping_reservations_have_unique_ordinals_and_hold_allowance/investigation/ledger.sqlite3": {
+      "encoded_bytes": 20480,
+      "sha256": "b31cde06aa3fc23f83ae77bb64ed93b6d44454b6a0e231844dd2cc0bfd13fea2"
+    },
+    "fixtures/test_overlapping_reservations_have_unique_ordinals_and_hold_allowance/plan.json": {
+      "encoded_bytes": 668,
+      "sha256": "f427e554a002323c145c081f266fff2cf1c6c25ff75d3fb567e0e850c1d4fe66"
+    },
+    "fixtures/test_overlapping_reservations_have_unique_ordinals_and_hold_allowance/runner-1.stderr": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "fixtures/test_overlapping_reservations_have_unique_ordinals_and_hold_allowance/runner-1.stdout": {
+      "encoded_bytes": 100,
+      "sha256": "82114e824cb706f06b15b4864378ea76f711a220c7c6ffee51c0d78d27716838"
+    },
+    "fixtures/test_overlapping_reservations_have_unique_ordinals_and_hold_allowance/runner-2.stderr": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "fixtures/test_overlapping_reservations_have_unique_ordinals_and_hold_allowance/runner-2.stdout": {
+      "encoded_bytes": 100,
+      "sha256": "adda5cdc7e13c5b1bdd1e0c24d9f871a9949b1de28b73a7e304b433dcadcb6a1"
+    },
+    "fixtures/test_pending_and_failed_new_prerequisite_invalidate_old_success/cli.jsonl": {
+      "encoded_bytes": 16594,
+      "sha256": "3c0f425fe3ef28c49c30bb8a4e7d9ae8a3ce7ccaf40c3c8aab97bdb178eeff91"
+    },
+    "fixtures/test_pending_and_failed_new_prerequisite_invalidate_old_success/final-ledger.json": {
+      "encoded_bytes": 6357,
+      "sha256": "8157e70da3b7a3e2a3ad32134350d91326c28449dbbfa6c6faaece0d81f32f9a"
+    },
+    "fixtures/test_pending_and_failed_new_prerequisite_invalidate_old_success/investigation/captures/000004.stderr": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "fixtures/test_pending_and_failed_new_prerequisite_invalidate_old_success/investigation/captures/000004.stdout": {
+      "encoded_bytes": 8,
+      "sha256": "e80b71cd14d3cbd65f4173abcbfcf01a545dbca32a72d575108b553a648cc96f"
+    },
+    "fixtures/test_pending_and_failed_new_prerequisite_invalidate_old_success/investigation/ledger.sqlite3": {
+      "encoded_bytes": 20480,
+      "sha256": "14a70dd6b42063db1842ce50a547085b17b653a67cbd1141a2850bd580546068"
+    },
+    "fixtures/test_pending_and_failed_new_prerequisite_invalidate_old_success/plan.json": {
+      "encoded_bytes": 517,
+      "sha256": "4b0654a51b8527c785ec2d66bd1d592f5eb8174955b61043e836f5673b76579d"
+    },
+    "fixtures/test_rejects_unknown_declared_ceiling/cli.jsonl": {
+      "encoded_bytes": 2185,
+      "sha256": "6ac14c9aa80d407e023fd873f0f89e3b17f17bb307555e3227f4cd0afe7ad6cc"
+    },
+    "fixtures/test_rejects_unknown_declared_ceiling/final-ledger.json": {
+      "encoded_bytes": 1119,
+      "sha256": "01d46f1795065c1412eddc92119a8aee93d04049d9a7b22469fcd6c2a4b7498c"
+    },
+    "fixtures/test_rejects_unknown_declared_ceiling/investigation/ledger.sqlite3": {
+      "encoded_bytes": 20480,
+      "sha256": "6eef38c5acfc0d41b4b8e02a667b98cced61f4f1529e2c43aba37114f84cc9fd"
+    },
+    "fixtures/test_rejects_unknown_declared_ceiling/other.json": {
+      "encoded_bytes": 385,
+      "sha256": "75a104e6301145fed91b5cf105a717369559eae3330ddc6fd53ea5f6e353f97e"
+    },
+    "fixtures/test_rejects_unknown_declared_ceiling/plan.json": {
+      "encoded_bytes": 358,
+      "sha256": "674fe8bb8096fe5db0309a3c44871654b956fa5083ce7d1308cdb15a5d865dcf"
+    },
+    "fixtures/test_sigkill_leaves_reservation_charged_even_after_manual_child_cleanup/cli.jsonl": {
+      "encoded_bytes": 9428,
+      "sha256": "c6395546e0b881ee160e320e3157a9dc182ac6ed8e96057eb245eed7cca3dc63"
+    },
+    "fixtures/test_sigkill_leaves_reservation_charged_even_after_manual_child_cleanup/final-ledger.json": {
+      "encoded_bytes": 2799,
+      "sha256": "1ef572af5bb8191f528de723584f2257a40a50a4fc485a6322353cb7dcbc3af5"
+    },
+    "fixtures/test_sigkill_leaves_reservation_charged_even_after_manual_child_cleanup/investigation/captures/000001.stderr": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "fixtures/test_sigkill_leaves_reservation_charged_even_after_manual_child_cleanup/investigation/captures/000001.stdout": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "fixtures/test_sigkill_leaves_reservation_charged_even_after_manual_child_cleanup/investigation/ledger.sqlite3": {
+      "encoded_bytes": 20480,
+      "sha256": "c8916e02916dc6a084a1ac2693512088dae40855c6973772da41c42a6285af23"
+    },
+    "fixtures/test_sigkill_leaves_reservation_charged_even_after_manual_child_cleanup/plan.json": {
+      "encoded_bytes": 370,
+      "sha256": "646953d67da696e7d2064adb4a0d23bd9b3a187924d0c6933ccbc9bf38ad4fd4"
+    },
+    "fixtures/test_sigkill_leaves_reservation_charged_even_after_manual_child_cleanup/runner-1.stderr": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "fixtures/test_sigkill_leaves_reservation_charged_even_after_manual_child_cleanup/runner-1.stdout": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "fixtures/test_stale_files_and_capture_overwrite_are_refused_and_still_charged/cli.jsonl": {
+      "encoded_bytes": 9527,
+      "sha256": "60c3fa62f9ec2a66b5b247d015bc9b6e87e544c46dc09daf25eb2c5e0c6f54ee"
+    },
+    "fixtures/test_stale_files_and_capture_overwrite_are_refused_and_still_charged/final-ledger.json": {
+      "encoded_bytes": 4231,
+      "sha256": "8ee3e4ac67112e70b2b78ef132f5220681ff30792329245ce4b5e0d8a57950fa"
+    },
+    "fixtures/test_stale_files_and_capture_overwrite_are_refused_and_still_charged/investigation/captures/000001.stderr": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "fixtures/test_stale_files_and_capture_overwrite_are_refused_and_still_charged/investigation/captures/000001.stdout": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "fixtures/test_stale_files_and_capture_overwrite_are_refused_and_still_charged/investigation/captures/000002.stdout": {
+      "encoded_bytes": 25,
+      "sha256": "b4be20478acd9f7f3b7f1816c63217b123d93a6aef70b4bc51163950afd19800"
+    },
+    "fixtures/test_stale_files_and_capture_overwrite_are_refused_and_still_charged/investigation/ledger.sqlite3": {
+      "encoded_bytes": 20480,
+      "sha256": "8b4ec1a7f8874ac420ae37344b22620d8e8a83f4f03f6ff76fdd62f4fc25bd38"
+    },
+    "fixtures/test_stale_files_and_capture_overwrite_are_refused_and_still_charged/investigation/work/result.json": {
+      "encoded_bytes": 10,
+      "sha256": "6b3cc13e3e876581eb29ab400e6ae3d28678c81f46cc7e92526d65d4bda86eba"
+    },
+    "fixtures/test_stale_files_and_capture_overwrite_are_refused_and_still_charged/plan.json": {
+      "encoded_bytes": 650,
+      "sha256": "766426009f20dd3a4d62f761fbe5b6fe73c93f35d8d46e6adab2ef787ccc1dd0"
+    },
+    "fixtures/test_units_action_ceiling_and_failed_retries_never_refund/cli.jsonl": {
+      "encoded_bytes": 13048,
+      "sha256": "3d8e22f09336b6aca85b747f399dd2afea481189ac51d28a0e5cd20447c37aed"
+    },
+    "fixtures/test_units_action_ceiling_and_failed_retries_never_refund/final-ledger.json": {
+      "encoded_bytes": 4270,
+      "sha256": "ae9b060f3c6ef6f245b2e5837b3d03342e3f7a4bef3ef2195034de5eb48b3629"
+    },
+    "fixtures/test_units_action_ceiling_and_failed_retries_never_refund/investigation/captures/000001.stderr": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "fixtures/test_units_action_ceiling_and_failed_retries_never_refund/investigation/captures/000001.stdout": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "fixtures/test_units_action_ceiling_and_failed_retries_never_refund/investigation/captures/000002.stderr": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "fixtures/test_units_action_ceiling_and_failed_retries_never_refund/investigation/captures/000002.stdout": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "fixtures/test_units_action_ceiling_and_failed_retries_never_refund/investigation/ledger.sqlite3": {
+      "encoded_bytes": 20480,
+      "sha256": "ade150e8d1df6574bc887a52dec2b693ce7524dbc18cb99568f9c5096cf6b66b"
+    },
+    "fixtures/test_units_action_ceiling_and_failed_retries_never_refund/plan.json": {
+      "encoded_bytes": 587,
+      "sha256": "7eab9fff2381f9dc888d1ed6097cf5799e2c9bf08b50cc38a4a7b73c0539e513"
+    },
+    "green-completion-boundary.stderr": {
+      "encoded_bytes": 299,
+      "sha256": "2880141ce6d67c5a9bb20c36ccb7dde6eac607e0d414bf7b95de02cba50f0f9a"
+    },
+    "green-completion-boundary.stdout": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "green-deadlines.stderr": {
+      "encoded_bytes": 866,
+      "sha256": "07f4d9b75ad1eb213c46c5b73851a661804e7cced82e4fbc06f8ed06f459e29f"
+    },
+    "green-deadlines.stdout": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "green-late.stderr": {
+      "encoded_bytes": 281,
+      "sha256": "4f9d12eb9b1af9ec9d358b1a27895677a9a648cef2280cc04cd67902a8d8b93b"
+    },
+    "green-late.stdout": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "historical-compatibility.json": {
+      "encoded_bytes": 380,
+      "sha256": "e75b65321c3c3178b5e918da3f6e4792f74111d3bc950a5d2b655afb814347b3"
+    },
+    "legacy-cli.jsonl": {
+      "encoded_bytes": 30243,
+      "sha256": "537191beab421983978bec1de587cb1a55286c2c1c78f8fc092ffc100828f06d"
+    },
+    "legacy-final-ledger.json": {
+      "encoded_bytes": 2126,
+      "sha256": "d5f8e13fcded90a413671a53f8fab20becc6ab783ab9b258b2bf891cc67ec419"
+    },
+    "legacy-plan.json": {
+      "encoded_bytes": 286,
+      "sha256": "a6d2410df5ea03e4873c9bdf238663c44da426bd36560069c6af3bd77ab7a4bd"
+    },
+    "legacy-synthetic/ledger.sqlite3": {
+      "encoded_bytes": 20480,
+      "sha256": "b11fec1761feadefe943f649e13909c24ef65c0a980a7b463d5df08c4357abd5"
+    },
+    "measure_check.py": {
+      "encoded_bytes": 1223,
+      "sha256": "a0d005259ab4f9e32072aa99388049c40b5fa73ef69d271ef004aa3bc1888432"
+    },
+    "original-demo/cli.jsonl": {
+      "encoded_bytes": 53897,
+      "sha256": "ac7f5fdc0c258d3ab52e1be9508c49eee2c8ad76d9e68f890f3ff875d82d36b6"
+    },
+    "original-demo/cost.json": {
+      "encoded_bytes": 5658,
+      "sha256": "31305e269ba20d00e96bd8de7180f5fe5ebdb48e7c48265f92785904810a8372"
+    },
+    "original-demo/final-ledger.json": {
+      "encoded_bytes": 25346,
+      "sha256": "cb161fe8d8732e1159c5c84831db88745385b569381a5de4aca95f75683d9248"
+    },
+    "original-demo/investigation/captures/000002.stderr": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "original-demo/investigation/captures/000002.stdout": {
+      "encoded_bytes": 21,
+      "sha256": "889f6f7414a74275392b9849c4bc790ac2044a48aee001714b685da4a61ea198"
+    },
+    "original-demo/investigation/captures/000003.stderr": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "original-demo/investigation/captures/000003.stdout": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "original-demo/investigation/captures/000004.stderr": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "original-demo/investigation/captures/000004.stdout": {
+      "encoded_bytes": 17,
+      "sha256": "b2c70bba7bf0ef43959341e03b923efd23fed1a0b3ed1895736736d88a5b39b0"
+    },
+    "original-demo/investigation/captures/000005.stderr": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "original-demo/investigation/captures/000005.stdout": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "original-demo/investigation/captures/000006.stderr": {
+      "encoded_bytes": 23,
+      "sha256": "e6d07e429faeaf5981ff4596643445f7eec1cfed7b800bf299499c833242dc91"
+    },
+    "original-demo/investigation/captures/000006.stdout": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "original-demo/investigation/captures/000007.stderr": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "original-demo/investigation/captures/000007.stdout": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "original-demo/investigation/captures/000008.stderr": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "original-demo/investigation/captures/000008.stdout": {
+      "encoded_bytes": 16,
+      "sha256": "9dde5bc155dc5d74a288a51bc904d041b852427056efbca2c0a7e35708be003f"
+    },
+    "original-demo/investigation/captures/000009.stderr": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "original-demo/investigation/captures/000009.stdout": {
+      "encoded_bytes": 20,
+      "sha256": "5531aeb17b0044448a9a27d50b0a9be0fc1c34d08c5335dd233906d162ecef16"
+    },
+    "original-demo/investigation/captures/000010.stderr": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "original-demo/investigation/captures/000010.stdout": {
+      "encoded_bytes": 18,
+      "sha256": "bb2c64a5042d1f1610e7c989302572b754faf7d395ec1b52bff96994ae415714"
+    },
+    "original-demo/investigation/captures/000011.stderr": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "original-demo/investigation/captures/000011.stdout": {
+      "encoded_bytes": 17,
+      "sha256": "3e54b711c2c3cac6dd25e37bedc48d2486ecb3d29de19701af9032ba5d356cb9"
+    },
+    "original-demo/investigation/captures/000012.stderr": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "original-demo/investigation/captures/000012.stdout": {
+      "encoded_bytes": 33,
+      "sha256": "f7963a6e1c317e227072c3856958ac478b398f087b46ee02cf53414dc96ef17e"
+    },
+    "original-demo/investigation/ledger.sqlite3": {
+      "encoded_bytes": 28672,
+      "sha256": "2a029505cefb1f745594aebb8b1a1604a4a9c06b97c6e1b786ec8fbc443a9fcd"
+    },
+    "original-demo/investigation/work/acquisition-attempted": {
+      "encoded_bytes": 20,
+      "sha256": "8fdc7d7f45bec55cc9372acb02e522d686421cd05cc2c62c693141d7ee3eb2bb"
+    },
+    "original-demo/investigation/work/check-attempted": {
+      "encoded_bytes": 24,
+      "sha256": "78e8415a2de458a171ec6b8e3126976fa4a6ef05de2c799358d4c4322b1eb18e"
+    },
+    "original-demo/investigation/work/imported.json": {
+      "encoded_bytes": 18,
+      "sha256": "73f719e9b7d62897cbdf6575b78829c92ea42c7b40d92f63404e0cb138d130e3"
+    },
+    "original-demo/plan.json": {
+      "encoded_bytes": 4822,
+      "sha256": "07e1d005fc07d9645b2af95622b3b68de4a68db4006e6e8fc1e9afbf4d7c4ec4"
+    },
+    "original-demo.stderr": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "original-demo.stdout": {
+      "encoded_bytes": 1000,
+      "sha256": "e46278b5abc2407a0ae15662bc29be95027adf2b0d945d5f8a926412a59beab3"
+    },
+    "plan.json": {
+      "encoded_bytes": 1603,
+      "sha256": "d2b4999ac7f0d8ed43bcbafc30aba6fcfc4c821d5cdf46268392a2ba44c9858c"
+    },
+    "python-suite-final.stderr": {
+      "encoded_bytes": 47280,
+      "sha256": "8cd90fd4df40e9c05e3b8a116a30a19e5765208c0d7384f3ebb83dcecd5270a8"
+    },
+    "python-suite-final.stdout": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "python-suite.stderr": {
+      "encoded_bytes": 47078,
+      "sha256": "a53c440b509cc5167f4c3c8b9bfeed39bc897e9df140eb5ac512ed20f381fc5a"
+    },
+    "python-suite.stdout": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "red-completion-boundary.stderr": {
+      "encoded_bytes": 1564,
+      "sha256": "73afde9a248aa92043a9d865947d64625083fb6a0b0e1fa5e36a0eb8c2ff8394"
+    },
+    "red-completion-boundary.stdout": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "red-late.stderr": {
+      "encoded_bytes": 1305,
+      "sha256": "2e8607c10d0e822d3cad61e68a54aba138ecab29f3fd9e7074e89bbc68124b1d"
+    },
+    "red-late.stdout": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "rust-check.stderr": {
+      "encoded_bytes": 538,
+      "sha256": "84774aac509e4545d866d9e717b0117b00ffc4590a6aade1228051025e2792d8"
+    },
+    "rust-check.stdout": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "rust-clippy.stderr": {
+      "encoded_bytes": 618,
+      "sha256": "3ab69db50852d1ed533b81e1ac04072638bb604551d14e8a600f7c1869f85a31"
+    },
+    "rust-clippy.stdout": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "rust-format.stderr": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "rust-format.stdout": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "rust-suite.stderr": {
+      "encoded_bytes": 627,
+      "sha256": "8910cec7981a207609d8a66e3cee4193bf10af2d4ee3253ab5a0a4169d4aa930"
+    },
+    "rust-suite.stdout": {
+      "encoded_bytes": 10732,
+      "sha256": "bef269238c62941f809e8ffa693acda3b2715249413a127b5b8776ad3aa823b0"
+    },
+    "summarize.py": {
+      "encoded_bytes": 4317,
+      "sha256": "2d896f0e6360e3a481dd16f00dadecbe46993b6488bdc94c446d2358bb0d2c23"
+    },
+    "types-1.stderr": {
+      "encoded_bytes": 189,
+      "sha256": "66e1330d4817e26902ccbfc73c49673ff0abee6be3c5bc2fc0e6c5b2381f6fb7"
+    },
+    "types-1.stdout": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "types-2.stderr": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "types-2.stdout": {
+      "encoded_bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    "types-final.stderr": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "types-final.stdout": {
+      "encoded_bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    "types-reviewed.stderr": {
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "types-reviewed.stdout": {
+      "encoded_bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    "validation.md": {
+      "encoded_bytes": 9106,
+      "sha256": "cebe17231a874f097320a001c9d52da48ff45f14c333d3628b545f821372c87e"
+    }
+  },
+  "final_source_sha256": {
+    "scripts/investigation_control.py": "8c870f1d45ade8b6e0034348edefc10266b0199b0fa793ccc4ffb185096c8c40",
+    "scripts/test_investigation_control.py": "121cd104683e3050894dd747e8a88f8eef642e0322b29ce87bb5e48c42305627"
+  },
+  "unmeasured_publication_operations": "This summary, file reads/edits, Git checks/commit and agent review are administrative; their CPU/RSS and exact counts are Unavailable. No additional synthetic attempt is admitted."
+}

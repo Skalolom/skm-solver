@@ -1,0 +1,88 @@
+{
+  "attempts": [
+    {
+      "action": "slow",
+      "completed": 1795176413.8673742,
+      "deadline": 1795176423.840065,
+      "deadline_monotonic": 2156104.71943275,
+      "dependencies": "{}",
+      "detail": "signal 15",
+      "disposition": "retained",
+      "exit_code": -9,
+      "ordinal": 1,
+      "pid": 2416,
+      "reserved": 1795176413.840065,
+      "reserved_monotonic": 2156094.71943275,
+      "started": 1795176413.842304,
+      "state": "interrupted",
+      "units": 1
+    }
+  ],
+  "closed": null,
+  "created": 1795176413.777049,
+  "created_monotonic": 2156094.65641825,
+  "deadline": 1795176443.777049,
+  "deadline_monotonic": 2156124.65641825,
+  "events": [
+    {
+      "at": 1795176413.840207,
+      "attempt": 1,
+      "detail": "{\"checks\":[{\"kind\":\"nonempty\",\"source\":\"stdout\"}],\"command\":[\"/opt/homebrew/opt/python@3.14/bin/python3.14\",\"-c\",\"import time; print('partial', flush=True); print('diagnostic', file=__import__('sys').stderr, flush=True); time.sleep(30)\"],\"depends_on\":[],\"id\":\"slow\",\"stage\":\"import\",\"timeout_seconds\":10,\"units\":1}",
+      "kind": "reserved",
+      "ordinal": 1
+    },
+    {
+      "at": 1795176413.842438,
+      "attempt": 1,
+      "detail": "{\"pid\":2416}",
+      "kind": "started",
+      "ordinal": 2
+    },
+    {
+      "at": 1795176413.8674612,
+      "attempt": 1,
+      "detail": "{\"detail\":\"signal 15\",\"exit_code\":-9,\"outcome\":\"interrupted\"}",
+      "kind": "completed",
+      "ordinal": 3
+    }
+  ],
+  "identity": "b5fea985-998b-4d95-8132-4a43e1f3b1d8",
+  "plan": {
+    "actions": [
+      {
+        "checks": [
+          {
+            "kind": "nonempty",
+            "source": "stdout"
+          }
+        ],
+        "command": [
+          "/opt/homebrew/opt/python@3.14/bin/python3.14",
+          "-c",
+          "import time; print('partial', flush=True); print('diagnostic', file=__import__('sys').stderr, flush=True); time.sleep(30)"
+        ],
+        "depends_on": [],
+        "id": "slow",
+        "stage": "import",
+        "timeout_seconds": 10,
+        "units": 1
+      }
+    ],
+    "limits": {
+      "max_actions": 10,
+      "max_failures": 3,
+      "max_units": 10,
+      "wall_seconds": 30
+    },
+    "name": "controlled-fixture"
+  },
+  "remaining": {
+    "actions": 9,
+    "failure_slots": 2,
+    "units": 9,
+    "wall_seconds": 29.78475522994995
+  },
+  "sha256": "e98e5a4b975d6c55aa4f012ff1b4383460b187f3cc10c90132c061714cf6aedd",
+  "stopped": null,
+  "timing_contract": "reservation-to-completion-v2"
+}

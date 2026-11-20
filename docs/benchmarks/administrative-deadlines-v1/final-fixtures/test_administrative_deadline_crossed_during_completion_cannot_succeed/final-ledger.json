@@ -1,0 +1,123 @@
+{
+  "attempts": [
+    {
+      "action": "review",
+      "completed": 1795176707.021157,
+      "deadline": 1795176706.455762,
+      "deadline_monotonic": 2156387.333879333,
+      "dependencies": "{}",
+      "detail": "administrative action deadline reached during completion",
+      "disposition": "retained",
+      "exit_code": null,
+      "ordinal": 1,
+      "pid": null,
+      "reserved": 1795176705.955762,
+      "reserved_monotonic": 2156386.833879333,
+      "started": null,
+      "state": "timed_out",
+      "units": 1
+    }
+  ],
+  "closed": null,
+  "created": 1795176705.89477,
+  "created_monotonic": 2156386.772887541,
+  "deadline": 1795176735.89477,
+  "deadline_monotonic": 2156416.772887541,
+  "events": [
+    {
+      "at": 1795176705.95589,
+      "attempt": 1,
+      "detail": "{\"checks\":[],\"command\":null,\"depends_on\":[],\"id\":\"review\",\"mode\":\"administrative\",\"stage\":\"import\",\"timeout_seconds\":0.5,\"units\":1}",
+      "kind": "reserved",
+      "ordinal": 1
+    },
+    {
+      "at": 1795176705.955914,
+      "attempt": 1,
+      "detail": "{\"note\":\"reservation before clock boundary\"}",
+      "kind": "administrative_admission",
+      "ordinal": 2
+    },
+    {
+      "at": 1795176707.02128,
+      "attempt": 1,
+      "detail": "{\"reason\":\"administrative action deadline reached during completion\"}",
+      "kind": "deadline_observed",
+      "ordinal": 3
+    },
+    {
+      "at": 1795176707.021328,
+      "attempt": null,
+      "detail": "{\"reason\":\"administrative action deadline reached during completion\"}",
+      "kind": "stopped",
+      "ordinal": 4
+    },
+    {
+      "at": 1795176707.0213451,
+      "attempt": 1,
+      "detail": "{\"note\":\"deadline crossed while recording completion\",\"value\":\"succeeded\"}",
+      "kind": "late_attestation",
+      "ordinal": 5
+    },
+    {
+      "at": 1795176706.084037,
+      "attempt": null,
+      "detail": "{\"action\":\"publish\",\"reason\":\"administrative action deadline reached during completion\"}",
+      "kind": "refused",
+      "ordinal": 6
+    }
+  ],
+  "identity": "52460f1c-c5a1-400c-9557-157c16159c35",
+  "observed_at": 1795176706.2088199,
+  "observed_monotonic": 2156387.086936291,
+  "plan": {
+    "actions": [
+      {
+        "checks": [],
+        "command": null,
+        "depends_on": [],
+        "id": "review",
+        "mode": "administrative",
+        "stage": "import",
+        "timeout_seconds": 0.5,
+        "units": 1
+      },
+      {
+        "checks": [
+          {
+            "kind": "nonempty",
+            "source": "stdout"
+          }
+        ],
+        "command": [
+          "/opt/homebrew/opt/python@3.14/bin/python3.14",
+          "-c",
+          "print('fixture')"
+        ],
+        "depends_on": [
+          "review"
+        ],
+        "id": "publish",
+        "stage": "import",
+        "timeout_seconds": 2,
+        "units": 1
+      }
+    ],
+    "limits": {
+      "max_actions": 10,
+      "max_failures": 2,
+      "max_units": 10,
+      "wall_seconds": 30
+    },
+    "name": "controlled-fixture"
+  },
+  "remaining": {
+    "actions": 9,
+    "failure_slots": 1,
+    "units": 9,
+    "wall_seconds": 29.68595004081726
+  },
+  "sha256": "c7e1691bd235c0ed8a9e301986893b92194fcf73384b57dfa84a657a715a8272",
+  "stopped": "administrative action deadline reached during completion",
+  "timing_contract": "reservation-to-completion-v2"
+}

@@ -1,0 +1,50 @@
+{
+  "attempts": [],
+  "closed": null,
+  "created": 1795176715.808814,
+  "created_monotonic": 2156396.686889208,
+  "deadline": 1795176745.808814,
+  "deadline_monotonic": 2156426.686889208,
+  "events": [],
+  "identity": "5702bea1-16d1-42d0-a377-fb002741662f",
+  "observed_at": 1795176715.91863,
+  "observed_monotonic": 2156396.796705416,
+  "plan": {
+    "actions": [
+      {
+        "checks": [
+          {
+            "kind": "nonempty",
+            "source": "stdout"
+          }
+        ],
+        "command": [
+          "/opt/homebrew/opt/python@3.14/bin/python3.14",
+          "-c",
+          "print('fixture')"
+        ],
+        "depends_on": [],
+        "id": "good",
+        "stage": "import",
+        "timeout_seconds": 2,
+        "units": 1
+      }
+    ],
+    "limits": {
+      "max_actions": 10,
+      "max_failures": 2,
+      "max_units": 10,
+      "wall_seconds": 30
+    },
+    "name": "controlled-fixture"
+  },
+  "remaining": {
+    "actions": 10,
+    "failure_slots": 2,
+    "units": 10,
+    "wall_seconds": 29.890183791983873
+  },
+  "sha256": "59d3707fbfa060d98d5c99652566fca4936be741bebdb5f01124de3204823daf",
+  "stopped": null,
+  "timing_contract": "reservation-to-completion-v2"
+}

@@ -1,0 +1,158 @@
+{
+  "attempts": [
+    {
+      "action": "bad",
+      "completed": 1795176417.198921,
+      "deadline": 1795176419.1707149,
+      "deadline_monotonic": 2156100.050069291,
+      "dependencies": "{}",
+      "detail": "process exit",
+      "disposition": "corrected",
+      "exit_code": 1,
+      "ordinal": 1,
+      "pid": 2465,
+      "reserved": 1795176417.1707149,
+      "reserved_monotonic": 2156098.050069291,
+      "started": 1795176417.172758,
+      "state": "failed",
+      "units": 3
+    },
+    {
+      "action": "bad",
+      "completed": 1795176417.22701,
+      "deadline": 1795176419.199432,
+      "deadline_monotonic": 2156100.078786333,
+      "dependencies": "{}",
+      "detail": "process exit",
+      "disposition": "retained",
+      "exit_code": 1,
+      "ordinal": 2,
+      "pid": 2466,
+      "reserved": 1795176417.199432,
+      "reserved_monotonic": 2156098.078786333,
+      "started": 1795176417.200939,
+      "state": "failed",
+      "units": 3
+    }
+  ],
+  "closed": null,
+  "created": 1795176417.1084669,
+  "created_monotonic": 2156097.987821583,
+  "deadline": 1795176447.1084669,
+  "deadline_monotonic": 2156127.987821583,
+  "events": [
+    {
+      "at": 1795176417.170848,
+      "attempt": 1,
+      "detail": "{\"checks\":[{\"kind\":\"nonempty\",\"source\":\"stdout\"}],\"command\":[\"/opt/homebrew/opt/python@3.14/bin/python3.14\",\"-c\",\"raise SystemExit(1)\"],\"depends_on\":[],\"id\":\"bad\",\"stage\":\"import\",\"timeout_seconds\":2,\"units\":3}",
+      "kind": "reserved",
+      "ordinal": 1
+    },
+    {
+      "at": 1795176417.172857,
+      "attempt": 1,
+      "detail": "{\"pid\":2465}",
+      "kind": "started",
+      "ordinal": 2
+    },
+    {
+      "at": 1795176417.1990132,
+      "attempt": 1,
+      "detail": "{\"detail\":\"process exit\",\"exit_code\":1,\"outcome\":\"failed\"}",
+      "kind": "completed",
+      "ordinal": 3
+    },
+    {
+      "at": 1795176417.1995058,
+      "attempt": 2,
+      "detail": "{\"checks\":[{\"kind\":\"nonempty\",\"source\":\"stdout\"}],\"command\":[\"/opt/homebrew/opt/python@3.14/bin/python3.14\",\"-c\",\"raise SystemExit(1)\"],\"depends_on\":[],\"id\":\"bad\",\"stage\":\"import\",\"timeout_seconds\":2,\"units\":3}",
+      "kind": "reserved",
+      "ordinal": 4
+    },
+    {
+      "at": 1795176417.201032,
+      "attempt": 2,
+      "detail": "{\"pid\":2466}",
+      "kind": "started",
+      "ordinal": 5
+    },
+    {
+      "at": 1795176417.227115,
+      "attempt": 2,
+      "detail": "{\"detail\":\"process exit\",\"exit_code\":1,\"outcome\":\"failed\"}",
+      "kind": "completed",
+      "ordinal": 6
+    },
+    {
+      "at": 1795176417.22753,
+      "attempt": null,
+      "detail": "{\"action\":\"good\",\"reason\":\"unit allowance exhausted\"}",
+      "kind": "refused",
+      "ordinal": 7
+    },
+    {
+      "at": 1795176417.354471,
+      "attempt": 1,
+      "detail": "{\"note\":\"retry is new work\",\"value\":\"corrected\"}",
+      "kind": "disposition",
+      "ordinal": 8
+    }
+  ],
+  "identity": "44e83f03-4411-416e-a797-2ebab0b83424",
+  "plan": {
+    "actions": [
+      {
+        "checks": [
+          {
+            "kind": "nonempty",
+            "source": "stdout"
+          }
+        ],
+        "command": [
+          "/opt/homebrew/opt/python@3.14/bin/python3.14",
+          "-c",
+          "raise SystemExit(1)"
+        ],
+        "depends_on": [],
+        "id": "bad",
+        "stage": "import",
+        "timeout_seconds": 2,
+        "units": 3
+      },
+      {
+        "checks": [
+          {
+            "kind": "nonempty",
+            "source": "stdout"
+          }
+        ],
+        "command": [
+          "/opt/homebrew/opt/python@3.14/bin/python3.14",
+          "-c",
+          "print('fixture')"
+        ],
+        "depends_on": [],
+        "id": "good",
+        "stage": "import",
+        "timeout_seconds": 2,
+        "units": 1
+      }
+    ],
+    "limits": {
+      "max_actions": 10,
+      "max_failures": 5,
+      "max_units": 6,
+      "wall_seconds": 30
+    },
+    "name": "controlled-fixture"
+  },
+  "remaining": {
+    "actions": 8,
+    "failure_slots": 3,
+    "units": 0,
+    "wall_seconds": 29.62741780281067
+  },
+  "sha256": "83ab3aaec9298cbbcd6061b819821fc4796b10d96ef41354139faf2220097bc3",
+  "stopped": null,
+  "timing_contract": "reservation-to-completion-v2"
+}

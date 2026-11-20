@@ -1,0 +1,122 @@
+{
+  "attempts": [
+    {
+      "action": "slow",
+      "completed": 1795176711.199944,
+      "deadline": 1795176711.182517,
+      "deadline_monotonic": 2156392.060613833,
+      "dependencies": "{}",
+      "detail": "action timeout or investigation deadline",
+      "disposition": "retained",
+      "exit_code": -9,
+      "ordinal": 1,
+      "pid": 3574,
+      "reserved": 1795176710.847372,
+      "reserved_monotonic": 2156391.725468541,
+      "started": 1795176710.8494039,
+      "state": "timed_out",
+      "units": 1
+    }
+  ],
+  "closed": null,
+  "created": 1795176710.782517,
+  "created_monotonic": 2156391.660613833,
+  "deadline": 1795176711.182517,
+  "deadline_monotonic": 2156392.060613833,
+  "events": [
+    {
+      "at": 1795176710.8475158,
+      "attempt": 1,
+      "detail": "{\"checks\":[{\"kind\":\"nonempty\",\"source\":\"stdout\"}],\"command\":[\"/opt/homebrew/opt/python@3.14/bin/python3.14\",\"-c\",\"import subprocess, sys, time; subprocess.Popen([sys.executable, '-c', \\\"import time; time.sleep(.8); open('/Users/eugenetalygin/repo-self/skm-solver/docs/benchmarks/administrative-deadlines-v1/final-fixtures/test_deadline_bounds_group_and_blocks_next_launch/escaped-work', 'w').write('escaped')\\\"]); print('partial', flush=True); time.sleep(30)\"],\"depends_on\":[],\"id\":\"slow\",\"stage\":\"import\",\"timeout_seconds\":10,\"units\":1}",
+      "kind": "reserved",
+      "ordinal": 1
+    },
+    {
+      "at": 1795176710.849498,
+      "attempt": 1,
+      "detail": "{\"pid\":3574}",
+      "kind": "started",
+      "ordinal": 2
+    },
+    {
+      "at": 1795176711.199719,
+      "attempt": null,
+      "detail": "{\"reason\":\"investigation deadline reached\"}",
+      "kind": "stopped",
+      "ordinal": 3
+    },
+    {
+      "at": 1795176711.200053,
+      "attempt": 1,
+      "detail": "{\"detail\":\"action timeout or investigation deadline\",\"exit_code\":-9,\"outcome\":\"timed_out\"}",
+      "kind": "completed",
+      "ordinal": 4
+    },
+    {
+      "at": 1795176711.202107,
+      "attempt": null,
+      "detail": "{\"action\":\"later\",\"reason\":\"investigation deadline reached\"}",
+      "kind": "refused",
+      "ordinal": 5
+    }
+  ],
+  "identity": "6abb2142-98c9-450a-a4a9-aa5e4b85cde0",
+  "observed_at": 1795176712.297004,
+  "observed_monotonic": 2156393.175094625,
+  "plan": {
+    "actions": [
+      {
+        "checks": [
+          {
+            "kind": "nonempty",
+            "source": "stdout"
+          }
+        ],
+        "command": [
+          "/opt/homebrew/opt/python@3.14/bin/python3.14",
+          "-c",
+          "import subprocess, sys, time; subprocess.Popen([sys.executable, '-c', \"import time; time.sleep(.8); open('/Users/eugenetalygin/repo-self/skm-solver/docs/benchmarks/administrative-deadlines-v1/final-fixtures/test_deadline_bounds_group_and_blocks_next_launch/escaped-work', 'w').write('escaped')\"]); print('partial', flush=True); time.sleep(30)"
+        ],
+        "depends_on": [],
+        "id": "slow",
+        "stage": "import",
+        "timeout_seconds": 10,
+        "units": 1
+      },
+      {
+        "checks": [
+          {
+            "kind": "nonempty",
+            "source": "stdout"
+          }
+        ],
+        "command": [
+          "/opt/homebrew/opt/python@3.14/bin/python3.14",
+          "-c",
+          "print('fixture')"
+        ],
+        "depends_on": [],
+        "id": "later",
+        "stage": "import",
+        "timeout_seconds": 2,
+        "units": 1
+      }
+    ],
+    "limits": {
+      "max_actions": 10,
+      "max_failures": 2,
+      "max_units": 10,
+      "wall_seconds": 0.4
+    },
+    "name": "controlled-fixture"
+  },
+  "remaining": {
+    "actions": 9,
+    "failure_slots": 1,
+    "units": 9,
+    "wall_seconds": 0
+  },
+  "sha256": "d07627c40fccc8969bc8bfe1130172f728643a7a0a52ed9e09aed2ae4d2b050e",
+  "stopped": "investigation deadline reached",
+  "timing_contract": "reservation-to-completion-v2"
+}

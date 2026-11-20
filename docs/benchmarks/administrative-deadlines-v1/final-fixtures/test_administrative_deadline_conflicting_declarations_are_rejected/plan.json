@@ -1,0 +1,1 @@
+{"name": "conflicting-fields", "timing_contract": "external-work-only", "limits": {"max_actions": 3, "max_failures": 3, "max_units": 3, "wall_seconds": 30}, "actions": [{"id": "review", "stage": "import", "command": null, "timeout_seconds": 2, "units": 1, "depends_on": [], "checks": [], "mode": "administrative"}]}

@@ -1,0 +1,23 @@
+{
+  "ticket": 79,
+  "scope": "Synthetic CLI deadline fixtures only; no application evidence or reference work",
+  "declaration_recorded_utc": "2026-11-20T12:02:07Z",
+  "start_note": "Exact initial authoring start unavailable; elapsed validation begins at the first retained command receipt. Three-hour administrative wall allowance begins at the first task commentary.",
+  "limits": {
+    "elapsed_seconds": 10800,
+    "development_and_check_launches": 60,
+    "synthetic_admitted_attempts": 100,
+    "failed_development_and_check_runs": 20,
+    "new_retained_artifact_bytes": 33554432
+  },
+  "failure_policy": "Retain expected red tests and all failed checks; corrections use remaining allowances. Stop at any ceiling; never replenish this attempt.",
+  "timing_contract": "reservation-to-completion-v2",
+  "timing": {
+    "action_deadline": "reservation + timeout_seconds, capped by investigation deadline",
+    "approval_coordination_and_external_work": "All count from reservation; completion must be recorded before both deadlines",
+    "expiry": "now >= either deadline, or persisted clock inconsistency; administrative expiry latches investigation stop",
+    "prose_conflicts": "Reject unsupported or conflicting machine-readable timing fields before store creation; this contract is authoritative for this tooling validation"
+  },
+  "administrative_limits": ["development time/count/failures", "artifact storage", "external stopping and receipt truth"],
+  "unavailable": ["complete authoring/review CPU and memory", "simultaneous process-tree peak memory", "universal hard memory containment"]
+}

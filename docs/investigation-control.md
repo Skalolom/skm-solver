@@ -6,6 +6,10 @@ gate. Use `scripts/investigation_control.py` to admit a **predeclared finite
 sequence of evidence work**, with a shared ledger and validated dependencies.
 The implementation uses Python's standard library and POSIX process groups.
 
+For new stores, see the [ticket-79 timing contract](administrative-action-deadlines.md).
+It adds reservation-to-completion deadlines and a latched stop after overdue
+administrative work. The ticket-76 captures below retain their original contract.
+
 ## Reproduce the controlled workflow
 
 From the repository root, choose new output directories:

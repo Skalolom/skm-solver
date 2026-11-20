@@ -1,0 +1,228 @@
+{
+  "attempts": [
+    {
+      "action": "source",
+      "completed": 1795176415.546358,
+      "deadline": 1795176417.4834812,
+      "deadline_monotonic": 2156098.362841625,
+      "dependencies": "{}",
+      "detail": "operator attest",
+      "disposition": "retained",
+      "exit_code": null,
+      "ordinal": 1,
+      "pid": null,
+      "reserved": 1795176415.4834812,
+      "reserved_monotonic": 2156096.362841625,
+      "started": null,
+      "state": "succeeded",
+      "units": 1
+    },
+    {
+      "action": "source",
+      "completed": 1795176415.734974,
+      "deadline": 1795176417.608774,
+      "deadline_monotonic": 2156098.48813475,
+      "dependencies": "{}",
+      "detail": "failed retry",
+      "disposition": "retained",
+      "exit_code": null,
+      "ordinal": 2,
+      "pid": null,
+      "reserved": 1795176415.608774,
+      "reserved_monotonic": 2156096.48813475,
+      "started": null,
+      "state": "failed",
+      "units": 1
+    },
+    {
+      "action": "source",
+      "completed": 1795176415.922357,
+      "deadline": 1795176417.860393,
+      "deadline_monotonic": 2156098.739752625,
+      "dependencies": "{}",
+      "detail": "corrected attest",
+      "disposition": "retained",
+      "exit_code": null,
+      "ordinal": 3,
+      "pid": null,
+      "reserved": 1795176415.860393,
+      "reserved_monotonic": 2156096.739752625,
+      "started": null,
+      "state": "succeeded",
+      "units": 1
+    },
+    {
+      "action": "dependent",
+      "completed": 1795176416.013824,
+      "deadline": 1795176417.985408,
+      "deadline_monotonic": 2156098.86476725,
+      "dependencies": "{\"source\":3}",
+      "detail": "validated output",
+      "disposition": "retained",
+      "exit_code": 0,
+      "ordinal": 4,
+      "pid": 2439,
+      "reserved": 1795176415.985408,
+      "reserved_monotonic": 2156096.86476725,
+      "started": 1795176415.9875379,
+      "state": "succeeded",
+      "units": 1
+    }
+  ],
+  "closed": null,
+  "created": 1795176415.423059,
+  "created_monotonic": 2156096.302420375,
+  "deadline": 1795176445.423059,
+  "deadline_monotonic": 2156126.302420375,
+  "events": [
+    {
+      "at": 1795176415.483617,
+      "attempt": 1,
+      "detail": "{\"checks\":[],\"command\":null,\"depends_on\":[],\"id\":\"source\",\"mode\":\"administrative\",\"stage\":\"import\",\"timeout_seconds\":2,\"units\":1}",
+      "kind": "reserved",
+      "ordinal": 1
+    },
+    {
+      "at": 1795176415.483639,
+      "attempt": 1,
+      "detail": "{\"note\":\"first\"}",
+      "kind": "administrative_admission",
+      "ordinal": 2
+    },
+    {
+      "at": 1795176415.546475,
+      "attempt": 1,
+      "detail": "{\"note\":\"operator attest\",\"value\":\"succeeded\"}",
+      "kind": "complete",
+      "ordinal": 3
+    },
+    {
+      "at": 1795176415.608911,
+      "attempt": 2,
+      "detail": "{\"checks\":[],\"command\":null,\"depends_on\":[],\"id\":\"source\",\"mode\":\"administrative\",\"stage\":\"import\",\"timeout_seconds\":2,\"units\":1}",
+      "kind": "reserved",
+      "ordinal": 4
+    },
+    {
+      "at": 1795176415.608932,
+      "attempt": 2,
+      "detail": "{\"note\":\"retry\"}",
+      "kind": "administrative_admission",
+      "ordinal": 5
+    },
+    {
+      "at": 1795176415.672302,
+      "attempt": null,
+      "detail": "{\"action\":\"dependent\",\"reason\":\"dependency source has no latest validated success\"}",
+      "kind": "refused",
+      "ordinal": 6
+    },
+    {
+      "at": 1795176415.735094,
+      "attempt": 2,
+      "detail": "{\"note\":\"failed retry\",\"value\":\"failed\"}",
+      "kind": "complete",
+      "ordinal": 7
+    },
+    {
+      "at": 1795176415.7972329,
+      "attempt": null,
+      "detail": "{\"action\":\"dependent\",\"reason\":\"dependency source has no latest validated success\"}",
+      "kind": "refused",
+      "ordinal": 8
+    },
+    {
+      "at": 1795176415.860523,
+      "attempt": 3,
+      "detail": "{\"checks\":[],\"command\":null,\"depends_on\":[],\"id\":\"source\",\"mode\":\"administrative\",\"stage\":\"import\",\"timeout_seconds\":2,\"units\":1}",
+      "kind": "reserved",
+      "ordinal": 9
+    },
+    {
+      "at": 1795176415.860544,
+      "attempt": 3,
+      "detail": "{\"note\":\"correction\"}",
+      "kind": "administrative_admission",
+      "ordinal": 10
+    },
+    {
+      "at": 1795176415.922472,
+      "attempt": 3,
+      "detail": "{\"note\":\"corrected attest\",\"value\":\"succeeded\"}",
+      "kind": "complete",
+      "ordinal": 11
+    },
+    {
+      "at": 1795176415.9855502,
+      "attempt": 4,
+      "detail": "{\"checks\":[{\"kind\":\"nonempty\",\"source\":\"stdout\"}],\"command\":[\"/opt/homebrew/opt/python@3.14/bin/python3.14\",\"-c\",\"print('fixture')\"],\"depends_on\":[\"source\"],\"id\":\"dependent\",\"stage\":\"import\",\"timeout_seconds\":2,\"units\":1}",
+      "kind": "reserved",
+      "ordinal": 12
+    },
+    {
+      "at": 1795176415.9876459,
+      "attempt": 4,
+      "detail": "{\"pid\":2439}",
+      "kind": "started",
+      "ordinal": 13
+    },
+    {
+      "at": 1795176416.013911,
+      "attempt": 4,
+      "detail": "{\"detail\":\"validated output\",\"exit_code\":0,\"outcome\":\"succeeded\"}",
+      "kind": "completed",
+      "ordinal": 14
+    }
+  ],
+  "identity": "7967ec46-aa01-4d6b-997e-53b889affcef",
+  "plan": {
+    "actions": [
+      {
+        "checks": [],
+        "command": null,
+        "depends_on": [],
+        "id": "source",
+        "mode": "administrative",
+        "stage": "import",
+        "timeout_seconds": 2,
+        "units": 1
+      },
+      {
+        "checks": [
+          {
+            "kind": "nonempty",
+            "source": "stdout"
+          }
+        ],
+        "command": [
+          "/opt/homebrew/opt/python@3.14/bin/python3.14",
+          "-c",
+          "print('fixture')"
+        ],
+        "depends_on": [
+          "source"
+        ],
+        "id": "dependent",
+        "stage": "import",
+        "timeout_seconds": 2,
+        "units": 1
+      }
+    ],
+    "limits": {
+      "max_actions": 10,
+      "max_failures": 3,
+      "max_units": 10,
+      "wall_seconds": 30
+    },
+    "name": "controlled-fixture"
+  },
+  "remaining": {
+    "actions": 6,
+    "failure_slots": 2,
+    "units": 6,
+    "wall_seconds": 29.276899814605713
+  },
+  "sha256": "464d646768af8b8b36bd29d7b64911f55441188c595af4bc17495d13f87954df",
+  "stopped": null,
+  "timing_contract": "reservation-to-completion-v2"
+}

@@ -1,0 +1,121 @@
+{
+  "attempts": [
+    {
+      "action": "approval",
+      "completed": 1795176409.365493,
+      "deadline": 1795176409.090543,
+      "deadline_monotonic": 2156089.969934166,
+      "dependencies": "{}",
+      "detail": "investigation deadline reached",
+      "disposition": "retained",
+      "exit_code": null,
+      "ordinal": 1,
+      "pid": null,
+      "reserved": 1795176408.652995,
+      "reserved_monotonic": 2156089.532384875,
+      "started": null,
+      "state": "timed_out",
+      "units": 1
+    }
+  ],
+  "closed": null,
+  "created": 1795176408.590543,
+  "created_monotonic": 2156089.469934166,
+  "deadline": 1795176409.090543,
+  "deadline_monotonic": 2156089.969934166,
+  "events": [
+    {
+      "at": 1795176408.653127,
+      "attempt": 1,
+      "detail": "{\"checks\":[],\"command\":null,\"depends_on\":[],\"id\":\"approval\",\"mode\":\"administrative\",\"stage\":\"import\",\"timeout_seconds\":10,\"units\":1}",
+      "kind": "reserved",
+      "ordinal": 1
+    },
+    {
+      "at": 1795176408.653151,
+      "attempt": 1,
+      "detail": "{\"note\":\"shared deadline caps approval\"}",
+      "kind": "administrative_admission",
+      "ordinal": 2
+    },
+    {
+      "at": 1795176409.365621,
+      "attempt": 1,
+      "detail": "{\"reason\":\"investigation deadline reached\"}",
+      "kind": "deadline_observed",
+      "ordinal": 3
+    },
+    {
+      "at": 1795176409.365667,
+      "attempt": null,
+      "detail": "{\"reason\":\"investigation deadline reached\"}",
+      "kind": "stopped",
+      "ordinal": 4
+    },
+    {
+      "at": 1795176409.3656871,
+      "attempt": 1,
+      "detail": "{\"note\":\"late approval\",\"value\":\"succeeded\"}",
+      "kind": "late_attestation",
+      "ordinal": 5
+    },
+    {
+      "at": 1795176409.429473,
+      "attempt": null,
+      "detail": "{\"action\":\"publish\",\"reason\":\"investigation deadline reached\"}",
+      "kind": "refused",
+      "ordinal": 6
+    }
+  ],
+  "identity": "5477fa5d-af58-4032-86e5-6aed22841b48",
+  "plan": {
+    "actions": [
+      {
+        "checks": [],
+        "command": null,
+        "depends_on": [],
+        "id": "approval",
+        "mode": "administrative",
+        "stage": "import",
+        "timeout_seconds": 10,
+        "units": 1
+      },
+      {
+        "checks": [
+          {
+            "kind": "nonempty",
+            "source": "stdout"
+          }
+        ],
+        "command": [
+          "/opt/homebrew/opt/python@3.14/bin/python3.14",
+          "-c",
+          "print('fixture')"
+        ],
+        "depends_on": [
+          "approval"
+        ],
+        "id": "publish",
+        "stage": "import",
+        "timeout_seconds": 2,
+        "units": 1
+      }
+    ],
+    "limits": {
+      "max_actions": 10,
+      "max_failures": 5,
+      "max_units": 10,
+      "wall_seconds": 0.5
+    },
+    "name": "controlled-fixture"
+  },
+  "remaining": {
+    "actions": 9,
+    "failure_slots": 4,
+    "units": 9,
+    "wall_seconds": 0
+  },
+  "sha256": "61ef61f06e4836f4d436ceea44b6d50bc80e3a0ffb9061986c44b733c2142a38",
+  "stopped": "investigation deadline reached",
+  "timing_contract": "reservation-to-completion-v2"
+}

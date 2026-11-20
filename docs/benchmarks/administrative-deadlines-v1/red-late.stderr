@@ -1,0 +1,19 @@
+test_administrative_deadline_late_success_stops_all_launches (test_investigation_control.InvestigationControlTests.test_administrative_deadline_late_success_stops_all_launches) ... FAIL
+
+======================================================================
+FAIL: test_administrative_deadline_late_success_stops_all_launches (test_investigation_control.InvestigationControlTests.test_administrative_deadline_late_success_stops_all_launches)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/eugenetalygin/repo-self/skm-solver/scripts/test_investigation_control.py", line 190, in test_administrative_deadline_late_success_stops_all_launches
+    late = self.cli('complete', self.store, 1, '--outcome', 'succeeded',
+                    '--note', 'late synthetic receipt retained', ok=False)
+  File "/Users/eugenetalygin/repo-self/skm-solver/scripts/test_investigation_control.py", line 42, in cli
+    self.assertNotEqual(result.returncode, 0, result.stdout)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 == 0 : {"operation":"complete","ordinal":1,"outcome":"recorded","value":"succeeded"}
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.551s
+
+FAILED (failures=1)

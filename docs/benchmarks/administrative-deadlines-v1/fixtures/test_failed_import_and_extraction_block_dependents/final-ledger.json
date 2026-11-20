@@ -1,0 +1,198 @@
+{
+  "attempts": [
+    {
+      "action": "import",
+      "completed": 1795176413.2973151,
+      "deadline": 1795176415.2690072,
+      "deadline_monotonic": 2156096.148377541,
+      "dependencies": "{}",
+      "detail": "process exit",
+      "disposition": "retained",
+      "exit_code": 1,
+      "ordinal": 1,
+      "pid": 2404,
+      "reserved": 1795176413.2690072,
+      "reserved_monotonic": 2156094.148377541,
+      "started": 1795176413.271138,
+      "state": "failed",
+      "units": 1
+    },
+    {
+      "action": "extract",
+      "completed": 1795176413.3261728,
+      "deadline": 1795176415.298243,
+      "deadline_monotonic": 2156096.177613166,
+      "dependencies": "{}",
+      "detail": "process exit",
+      "disposition": "retained",
+      "exit_code": 1,
+      "ordinal": 2,
+      "pid": 2405,
+      "reserved": 1795176413.298243,
+      "reserved_monotonic": 2156094.177613166,
+      "started": 1795176413.29986,
+      "state": "failed",
+      "units": 1
+    }
+  ],
+  "closed": null,
+  "created": 1795176413.206997,
+  "created_monotonic": 2156094.086368458,
+  "deadline": 1795176443.206997,
+  "deadline_monotonic": 2156124.086368458,
+  "events": [
+    {
+      "at": 1795176413.269139,
+      "attempt": 1,
+      "detail": "{\"checks\":[{\"kind\":\"nonempty\",\"source\":\"stdout\"}],\"command\":[\"/opt/homebrew/opt/python@3.14/bin/python3.14\",\"-c\",\"raise SystemExit(1)\"],\"depends_on\":[],\"id\":\"import\",\"stage\":\"import\",\"timeout_seconds\":2,\"units\":1}",
+      "kind": "reserved",
+      "ordinal": 1
+    },
+    {
+      "at": 1795176413.271245,
+      "attempt": 1,
+      "detail": "{\"pid\":2404}",
+      "kind": "started",
+      "ordinal": 2
+    },
+    {
+      "at": 1795176413.297411,
+      "attempt": 1,
+      "detail": "{\"detail\":\"process exit\",\"exit_code\":1,\"outcome\":\"failed\"}",
+      "kind": "completed",
+      "ordinal": 3
+    },
+    {
+      "at": 1795176413.297865,
+      "attempt": null,
+      "detail": "{\"action\":\"solve\",\"reason\":\"dependency import has no latest validated success\"}",
+      "kind": "refused",
+      "ordinal": 4
+    },
+    {
+      "at": 1795176413.2983098,
+      "attempt": 2,
+      "detail": "{\"checks\":[{\"kind\":\"nonempty\",\"source\":\"stdout\"}],\"command\":[\"/opt/homebrew/opt/python@3.14/bin/python3.14\",\"-c\",\"raise SystemExit(1)\"],\"depends_on\":[],\"id\":\"extract\",\"stage\":\"import\",\"timeout_seconds\":2,\"units\":1}",
+      "kind": "reserved",
+      "ordinal": 5
+    },
+    {
+      "at": 1795176413.299983,
+      "attempt": 2,
+      "detail": "{\"pid\":2405}",
+      "kind": "started",
+      "ordinal": 6
+    },
+    {
+      "at": 1795176413.326266,
+      "attempt": 2,
+      "detail": "{\"detail\":\"process exit\",\"exit_code\":1,\"outcome\":\"failed\"}",
+      "kind": "completed",
+      "ordinal": 7
+    },
+    {
+      "at": 1795176413.326655,
+      "attempt": null,
+      "detail": "{\"action\":\"search\",\"reason\":\"dependency extract has no latest validated success\"}",
+      "kind": "refused",
+      "ordinal": 8
+    }
+  ],
+  "identity": "4d679b51-84c2-4436-942d-ca3fe709f08c",
+  "plan": {
+    "actions": [
+      {
+        "checks": [
+          {
+            "kind": "nonempty",
+            "source": "stdout"
+          }
+        ],
+        "command": [
+          "/opt/homebrew/opt/python@3.14/bin/python3.14",
+          "-c",
+          "raise SystemExit(1)"
+        ],
+        "depends_on": [],
+        "id": "import",
+        "stage": "import",
+        "timeout_seconds": 2,
+        "units": 1
+      },
+      {
+        "checks": [
+          {
+            "kind": "nonempty",
+            "source": "stdout"
+          }
+        ],
+        "command": [
+          "/opt/homebrew/opt/python@3.14/bin/python3.14",
+          "-c",
+          "open('/Users/eugenetalygin/repo-self/skm-solver/docs/benchmarks/administrative-deadlines-v1/fixtures/test_failed_import_and_extraction_block_dependents/forbidden', 'w').write('started')"
+        ],
+        "depends_on": [
+          "import"
+        ],
+        "id": "solve",
+        "stage": "import",
+        "timeout_seconds": 2,
+        "units": 1
+      },
+      {
+        "checks": [
+          {
+            "kind": "nonempty",
+            "source": "stdout"
+          }
+        ],
+        "command": [
+          "/opt/homebrew/opt/python@3.14/bin/python3.14",
+          "-c",
+          "raise SystemExit(1)"
+        ],
+        "depends_on": [],
+        "id": "extract",
+        "stage": "import",
+        "timeout_seconds": 2,
+        "units": 1
+      },
+      {
+        "checks": [
+          {
+            "kind": "nonempty",
+            "source": "stdout"
+          }
+        ],
+        "command": [
+          "/opt/homebrew/opt/python@3.14/bin/python3.14",
+          "-c",
+          "open('/Users/eugenetalygin/repo-self/skm-solver/docs/benchmarks/administrative-deadlines-v1/fixtures/test_failed_import_and_extraction_block_dependents/forbidden', 'w').write('started')"
+        ],
+        "depends_on": [
+          "extract"
+        ],
+        "id": "search",
+        "stage": "import",
+        "timeout_seconds": 2,
+        "units": 1
+      }
+    ],
+    "limits": {
+      "max_actions": 10,
+      "max_failures": 4,
+      "max_units": 10,
+      "wall_seconds": 30
+    },
+    "name": "controlled-fixture"
+  },
+  "remaining": {
+    "actions": 8,
+    "failure_slots": 2,
+    "units": 8,
+    "wall_seconds": 29.752943666651845
+  },
+  "sha256": "9a628b97c9420d09c363d1facb886b4b3dd237c7ea5d8eb0d3a094f141f3274e",
+  "stopped": null,
+  "timing_contract": "reservation-to-completion-v2"
+}

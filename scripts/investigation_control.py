@@ -16,6 +16,7 @@ import uuid
 
 STAGES = {'discovery', 'acquisition', 'setup', 'import', 'reference', 'checking', 'publication'}
 PENDING = {'reserved', 'running'}
+TIMING_CONTRACT = 'reservation-to-completion-v2'
 
 
 def canonical(value):
@@ -23,8 +24,10 @@ def canonical(value):
 
 
 def validate_plan(plan):
-    if set(plan) != {'name', 'limits', 'actions'}:
-        raise ValueError('declare exactly name, limits and actions')
+    if set(plan) - {'timing_contract'} != {'name', 'limits', 'actions'}:
+        raise ValueError('declare name, limits, actions and optional timing_contract only')
+    if plan.get('timing_contract', TIMING_CONTRACT) != TIMING_CONTRACT:
+        raise ValueError('unsupported timing_contract')
     if not isinstance(plan.get('name'), str) or not plan['name'].strip():
         raise ValueError('name must be nonempty')
     limits = plan['limits']
@@ -112,21 +115,22 @@ def initialize(root, plan_path):
         db.executescript('''
             CREATE TABLE investigation (identity TEXT, declaration TEXT, sha256 TEXT,
                 created REAL, deadline REAL, created_monotonic REAL, deadline_monotonic REAL,
-                closed TEXT);
+                closed TEXT, timing_contract TEXT, stopped TEXT);
             CREATE TABLE attempts (ordinal INTEGER PRIMARY KEY AUTOINCREMENT,
                 action TEXT, state TEXT, units INTEGER, reserved REAL, started REAL,
                 completed REAL, pid INTEGER, exit_code INTEGER, detail TEXT,
-                disposition TEXT, dependencies TEXT);
+                disposition TEXT, dependencies TEXT, reserved_monotonic REAL,
+                deadline REAL, deadline_monotonic REAL);
             CREATE TABLE events (ordinal INTEGER PRIMARY KEY AUTOINCREMENT,
                 at REAL, attempt INTEGER, kind TEXT, detail TEXT);
         ''')
         now = time.time()
         monotonic = time.monotonic()
         declaration = canonical(plan)
-        db.execute('INSERT INTO investigation VALUES (?, ?, ?, ?, ?, ?, ?, NULL)',
+        db.execute('INSERT INTO investigation VALUES (?, ?, ?, ?, ?, ?, ?, NULL, ?, NULL)',
                    (str(uuid.uuid4()), declaration, hashlib.sha256(declaration.encode()).hexdigest(),
                     now, now + plan['limits']['wall_seconds'], monotonic,
-                    monotonic + plan['limits']['wall_seconds']))
+                    monotonic + plan['limits']['wall_seconds'], TIMING_CONTRACT))
     return {'outcome': 'initialized', 'store': str(root)}
 
 
@@ -152,21 +156,53 @@ def event(db, attempt, kind, detail):
                (time.time(), attempt, kind, canonical(detail)))
 
 
-def snapshot(db):
+def expire_administrative(db, attempt, observed_at, reason):
+    # The observation is not an attestation about the external finish time.
+    db.execute("""UPDATE attempts SET state='timed_out', completed=?, detail=?,
+                  disposition=CASE WHEN disposition='pending' THEN 'retained' ELSE disposition END
+                  WHERE ordinal=?""", (observed_at, reason, attempt['ordinal']))
+    attempt.update(state='timed_out', completed=observed_at, detail=reason)
+    if attempt['disposition'] == 'pending':
+        attempt['disposition'] = 'retained'
+    event(db, attempt['ordinal'], 'deadline_observed', dict(reason=reason))
+
+
+def latch_stop(db, reason):
+    updated = db.execute('UPDATE investigation SET stopped=? WHERE stopped IS NULL', (reason,))
+    if updated.rowcount:
+        event(db, None, 'stopped', dict(reason=reason))
+
+
+def observe_deadlines_and_snapshot(db):
     inv = dict(db.execute('SELECT * FROM investigation').fetchone())
     plan = json.loads(inv.pop('declaration'))
     if hashlib.sha256(canonical(plan).encode()).hexdigest() != inv['sha256']:
         raise ValueError('declaration identity mismatch')
     attempts = [dict(row) for row in db.execute('SELECT * FROM attempts ORDER BY ordinal')]
-    pending = sum(row['state'] in PENDING for row in attempts)
-    failures = sum(row['state'] not in PENDING | {'succeeded'} for row in attempts)
     limits = plan['limits']
     # Detect a clock/boot epoch change and fail closed rather than extend a deadline.
     now, monotonic = time.time(), time.monotonic()
     clock_changed = abs((now - monotonic) - (inv['created'] - inv['created_monotonic'])) > 1
     wall_remaining = 0 if clock_changed else max(0, min(inv['deadline'] - now,
                                                         inv['deadline_monotonic'] - monotonic))
-    return dict(inv, plan=plan, attempts=attempts,
+    if inv.get('timing_contract') == TIMING_CONTRACT:
+        reason = 'persisted clock inconsistency' if clock_changed else (
+            'investigation deadline reached' if wall_remaining <= 0 else None)
+        stop_reason = reason
+        administrative = {a['id'] for a in plan['actions'] if a.get('mode') == 'administrative'}
+        for attempt in attempts:
+            if attempt['action'] in administrative and attempt['state'] in PENDING and (
+                    reason or now >= attempt['deadline'] or monotonic >= attempt['deadline_monotonic']):
+                detail = reason or 'administrative action deadline reached'
+                # Keep reservation/deadlines and admission charges unchanged.
+                expire_administrative(db, attempt, now, detail)
+                stop_reason = detail
+        if stop_reason and inv['stopped'] is None:
+            inv['stopped'] = stop_reason
+            latch_stop(db, stop_reason)
+    pending = sum(row['state'] in PENDING for row in attempts)
+    failures = sum(row['state'] not in PENDING | {'succeeded'} for row in attempts)
+    return dict(inv, plan=plan, attempts=attempts, observed_at=now, observed_monotonic=monotonic,
                 remaining=dict(actions=limits['max_actions'] - len(attempts),
                                units=limits['max_units'] - sum(row['units'] for row in attempts),
                                failure_slots=limits['max_failures'] - failures - pending,
@@ -186,7 +222,7 @@ def dependencies(state, action):
 
 def reserve(root, action_id, administrative=False, note=None):
     with transaction(root) as db:
-        state = snapshot(db)
+        state = observe_deadlines_and_snapshot(db)
         action = next((a for a in state['plan']['actions'] if a['id'] == action_id), None)
         remaining = state['remaining']
         reason = None
@@ -196,6 +232,8 @@ def reserve(root, action_id, administrative=False, note=None):
             reason = 'use admit for administrative actions and run for subprocesses'
         elif state['closed'] is not None:
             reason = 'investigation closed'
+        elif state.get('stopped') is not None:
+            reason = state['stopped']
         elif remaining['wall_seconds'] <= 0:
             reason = 'investigation deadline reached'
         elif remaining['actions'] <= 0:
@@ -216,22 +254,43 @@ def reserve(root, action_id, administrative=False, note=None):
             event(db, None, 'refused', dict(action=action_id, reason=reason))
             return {'outcome': 'refused', 'action': action_id, 'reason': reason}
         assert action is not None  # The undeclared-action case returned above.
-        ordinal = db.execute('''INSERT INTO attempts(action, state, units, reserved, dependencies, disposition)
-                                VALUES (?, 'reserved', ?, ?, ?, 'pending')''',
-                             (action_id, action['units'], time.time(), canonical(resolved))).lastrowid
+        # Admission is evaluated and timestamped at this transaction's clock observation.
+        now, monotonic = state['observed_at'], state['observed_monotonic']
+        if state.get('timing_contract') == TIMING_CONTRACT:
+            deadline = min(state['deadline'], now + action['timeout_seconds'])
+            deadline_monotonic = min(state['deadline_monotonic'], monotonic + action['timeout_seconds'])
+            ordinal = db.execute('''INSERT INTO attempts(action, state, units, reserved, dependencies,
+                                    disposition, reserved_monotonic, deadline, deadline_monotonic)
+                                    VALUES (?, 'reserved', ?, ?, ?, 'pending', ?, ?, ?)''',
+                                 (action_id, action['units'], now, canonical(resolved), monotonic,
+                                  deadline, deadline_monotonic)).lastrowid
+        else:
+            deadline, deadline_monotonic = state['deadline'], state['deadline_monotonic']
+            ordinal = db.execute('''INSERT INTO attempts(action, state, units, reserved, dependencies, disposition)
+                                    VALUES (?, 'reserved', ?, ?, ?, 'pending')''',
+                                 (action_id, action['units'], now, canonical(resolved))).lastrowid
         event(db, ordinal, 'reserved', action)
         if administrative:
             event(db, ordinal, 'administrative_admission', dict(note=note))
         return dict(outcome='reserved', ordinal=ordinal, action=action,
-                    deadline=state['deadline'], deadline_monotonic=state['deadline_monotonic'])
+                    reserved=now, action_deadline=deadline,
+                    deadline=deadline, deadline_monotonic=deadline_monotonic)
 
 
 def finish(root, ordinal, outcome, detail, exit_code=None):
     with transaction(root) as db:
+        state = observe_deadlines_and_snapshot(db)
+        attempt = next(a for a in state['attempts'] if a['ordinal'] == ordinal)
+        completed, completed_monotonic = time.time(), time.monotonic()
+        if outcome == 'succeeded' and state.get('timing_contract') == TIMING_CONTRACT:
+            if completed >= attempt['deadline'] or completed_monotonic >= attempt['deadline_monotonic']:
+                outcome, detail = 'timed_out', 'action deadline reached before validation completion'
+            elif state.get('stopped') or state['closed'] is not None:
+                outcome, detail = 'interrupted', 'investigation stopped before validation completion'
         updated = db.execute('''UPDATE attempts SET state=?, completed=?, exit_code=?, detail=?,
                                 disposition=CASE WHEN disposition='pending' THEN 'retained' ELSE disposition END
                                 WHERE ordinal=? AND state IN ('reserved', 'running')''',
-                             (outcome, time.time(), exit_code, detail, ordinal))
+                             (outcome, completed, exit_code, detail, ordinal))
         if updated.rowcount != 1:
             raise ValueError('attempt is absent or already completed')
         event(db, ordinal, 'completed', dict(outcome=outcome, detail=detail, exit_code=exit_code))
@@ -240,7 +299,7 @@ def finish(root, ordinal, outcome, detail, exit_code=None):
 
 def administer(root, operation, ordinal=None, value=None, note=None):
     with transaction(root) as db:
-        state = snapshot(db)
+        state = observe_deadlines_and_snapshot(db)
         if operation == 'close':
             if state['closed'] is not None:
                 raise ValueError('investigation already closed')
@@ -252,15 +311,32 @@ def administer(root, operation, ordinal=None, value=None, note=None):
                 raise ValueError('unknown attempt')
             if operation == 'complete':
                 action = next(a for a in state['plan']['actions'] if a['id'] == attempt['action'])
+                completed, completed_monotonic = time.time(), time.monotonic()
+                if action.get('mode') == 'administrative' and attempt['state'] in PENDING \
+                        and state.get('timing_contract') == TIMING_CONTRACT and (
+                            completed >= attempt['deadline']
+                            or completed_monotonic >= attempt['deadline_monotonic']):
+                    reason = 'administrative action deadline reached during completion'
+                    expire_administrative(db, attempt, completed, reason)
+                    latch_stop(db, reason)
+                if action.get('mode') == 'administrative' and attempt['state'] == 'timed_out':
+                    if db.execute("SELECT 1 FROM events WHERE attempt=? AND kind='late_attestation'",
+                                  (ordinal,)).fetchone():
+                        raise ValueError('late attestation already recorded')
+                    event(db, ordinal, 'late_attestation', dict(value=value, note=note))
+                    return dict(outcome='refused' if value == 'succeeded' else 'recorded',
+                                ordinal=ordinal, value='timed_out', requested_outcome=value,
+                                reason='administrative deadline reached; late receipt retained')
                 if action.get('mode') != 'administrative' or attempt['state'] not in PENDING:
                     raise ValueError('only pending administrative actions accept attestations')
                 if value == 'succeeded' and (state['closed'] is not None
+                                           or state.get('stopped') is not None
                                            or state['remaining']['wall_seconds'] <= 0):
                     raise ValueError('closed/expired administrative work must be failed or interrupted')
                 db.execute('''UPDATE attempts SET state=?, completed=?, detail=?,
                               disposition=CASE WHEN disposition='pending' THEN 'retained' ELSE disposition END
                               WHERE ordinal=?''',
-                           (value, time.time(), note, ordinal))
+                           (value, completed, note, ordinal))
             elif operation == 'disposition':
                 db.execute('UPDATE attempts SET disposition=? WHERE ordinal=?', (value, ordinal))
             event(db, ordinal, operation, dict(value=value, note=note))
@@ -306,10 +382,13 @@ def run(root, action_id, cancellation):
         with prefix.with_suffix('.stdout').open('xb') as stdout, \
                 prefix.with_suffix('.stderr').open('xb') as stderr:
             with transaction(root) as db:
-                current = snapshot(db)
+                current = observe_deadlines_and_snapshot(db)
                 failures = sum(a['state'] not in PENDING | {'succeeded'}
                                for a in current['attempts'])
-                if cancellation or current['closed'] is not None or current['remaining']['wall_seconds'] <= 0 \
+                if cancellation or current['closed'] is not None or current.get('stopped') is not None \
+                        or current['remaining']['wall_seconds'] <= 0 \
+                        or time.time() >= receipt['deadline'] \
+                        or time.monotonic() >= receipt['deadline_monotonic'] \
                         or failures >= current['plan']['limits']['max_failures']:
                     raise ValueError('stop condition reached between reservation and launch')
                 pinned = json.loads(next(a['dependencies'] for a in current['attempts']
@@ -338,8 +417,10 @@ def run(root, action_id, cancellation):
                     try:
                         with sqlite3.connect(f'{(root / "ledger.sqlite3").as_uri()}?mode=ro',
                                              uri=True, timeout=.01) as reader:
-                            if reader.execute('SELECT closed FROM investigation').fetchone()[0] is not None:
-                                outcome, detail = 'interrupted', 'investigation closed; group cancelled'
+                            reader.row_factory = sqlite3.Row
+                            investigation = dict(reader.execute('SELECT * FROM investigation').fetchone())
+                            if investigation['closed'] is not None or investigation.get('stopped') is not None:
+                                outcome, detail = 'interrupted', 'investigation closed/stopped; group cancelled'
                     except sqlite3.OperationalError:
                         pass  # Retry closure read after checking the duration again.
                 if outcome:
@@ -414,7 +495,7 @@ def main():
             result = initialize(args.root, args.plan)
         elif args.operation == 'status':
             with transaction(args.root) as db:
-                result = snapshot(db)
+                result = observe_deadlines_and_snapshot(db)
                 result['events'] = [dict(row) for row in db.execute('SELECT * FROM events ORDER BY ordinal')]
         elif args.operation == 'admit':
             if not args.note.strip():

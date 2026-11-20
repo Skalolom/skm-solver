@@ -1,0 +1,21 @@
+{
+  "scope": "synthetic CLI workflow only; excludes development, review and test suites",
+  "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "python": "3.14.6 (main, Jun 10 2026, 10:03:53) [Clang 21.0.0 (clang-2100.0.123.102)]",
+  "elapsed_ns": 1856286333,
+  "cli_invocations": 24,
+  "admitted_attempts": 12,
+  "failed_attempts": 3,
+  "charged_declared_units": 12,
+  "child_user_seconds": 1.312138,
+  "child_system_seconds": 0.345454,
+  "observed_completed_children_maxrss_bytes": 32538624,
+  "observed_simultaneous_process_tree_peak_bytes": "Unavailable",
+  "enforced_process_memory_limit_bytes": "Unavailable",
+  "logical_application_payload_bytes": "Unavailable (synthetic tooling fixtures)",
+  "encoded_regular_file_bytes_excluding_this_report": 112964,
+  "source_sha256": {
+    "investigation_control.py": "b18fa0cdca01868dffceb46ae6152cc28fb73c3bb12f91850f69c66dddf4de56",
+    "demonstrate_investigation_control.py": "7a742414199ea8051592a11b8f4b6c417fd2167003a611f68f6aad8e1ca11902"
+  }
+}

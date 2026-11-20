@@ -1,0 +1,104 @@
+{
+  "attempts": [
+    {
+      "action": "slow",
+      "completed": null,
+      "deadline": 1795176726.0334961,
+      "deadline_monotonic": 2156406.911570375,
+      "dependencies": "{}",
+      "detail": null,
+      "disposition": "interrupted",
+      "exit_code": null,
+      "ordinal": 1,
+      "pid": 3639,
+      "reserved": 1795176716.0334961,
+      "reserved_monotonic": 2156396.911570375,
+      "started": 1795176716.0356889,
+      "state": "running",
+      "units": 1
+    }
+  ],
+  "closed": "unresolved interrupted reservation retained",
+  "created": 1795176715.9702091,
+  "created_monotonic": 2156396.848284125,
+  "deadline": 1795176745.9702091,
+  "deadline_monotonic": 2156426.848284125,
+  "events": [
+    {
+      "at": 1795176716.033653,
+      "attempt": 1,
+      "detail": "{\"checks\":[{\"kind\":\"nonempty\",\"source\":\"stdout\"}],\"command\":[\"/opt/homebrew/opt/python@3.14/bin/python3.14\",\"-c\",\"import time; time.sleep(30)\"],\"depends_on\":[],\"id\":\"slow\",\"stage\":\"import\",\"timeout_seconds\":10,\"units\":1}",
+      "kind": "reserved",
+      "ordinal": 1
+    },
+    {
+      "at": 1795176716.035799,
+      "attempt": 1,
+      "detail": "{\"pid\":3639}",
+      "kind": "started",
+      "ordinal": 2
+    },
+    {
+      "at": 1795176716.103989,
+      "attempt": null,
+      "detail": "{\"action\":\"slow\",\"reason\":\"failure allowance exhausted or reserved by pending work\"}",
+      "kind": "refused",
+      "ordinal": 3
+    },
+    {
+      "at": 1795176716.16764,
+      "attempt": 1,
+      "detail": "{\"note\":\"operator killed original child group after runner SIGKILL\",\"value\":\"interrupted\"}",
+      "kind": "disposition",
+      "ordinal": 4
+    },
+    {
+      "at": 1795176716.2299871,
+      "attempt": null,
+      "detail": "{\"disposition\":\"unresolved interrupted reservation retained\"}",
+      "kind": "closed",
+      "ordinal": 5
+    }
+  ],
+  "identity": "d5a22187-4b40-4348-8e33-d4de5f321145",
+  "observed_at": 1795176716.355694,
+  "observed_monotonic": 2156397.233767416,
+  "plan": {
+    "actions": [
+      {
+        "checks": [
+          {
+            "kind": "nonempty",
+            "source": "stdout"
+          }
+        ],
+        "command": [
+          "/opt/homebrew/opt/python@3.14/bin/python3.14",
+          "-c",
+          "import time; time.sleep(30)"
+        ],
+        "depends_on": [],
+        "id": "slow",
+        "stage": "import",
+        "timeout_seconds": 10,
+        "units": 1
+      }
+    ],
+    "limits": {
+      "max_actions": 10,
+      "max_failures": 1,
+      "max_units": 10,
+      "wall_seconds": 30
+    },
+    "name": "controlled-fixture"
+  },
+  "remaining": {
+    "actions": 9,
+    "failure_slots": 0,
+    "units": 9,
+    "wall_seconds": 29.61451506614685
+  },
+  "sha256": "f3a1e0cf795c217d13fbfd624c5722fed9d9241f88c60c968329f6b87cdedbf0",
+  "stopped": null,
+  "timing_contract": "reservation-to-completion-v2"
+}

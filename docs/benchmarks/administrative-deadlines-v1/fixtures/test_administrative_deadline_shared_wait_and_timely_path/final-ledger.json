@@ -1,0 +1,138 @@
+{
+  "attempts": [
+    {
+      "action": "review",
+      "completed": 1795176409.669806,
+      "deadline": 1795176414.606246,
+      "deadline_monotonic": 2156095.48563275,
+      "dependencies": "{}",
+      "detail": "timely receipt",
+      "disposition": "retained",
+      "exit_code": null,
+      "ordinal": 1,
+      "pid": null,
+      "reserved": 1795176409.606246,
+      "reserved_monotonic": 2156090.48563275,
+      "started": null,
+      "state": "succeeded",
+      "units": 1
+    },
+    {
+      "action": "publish",
+      "completed": 1795176409.76107,
+      "deadline": 1795176411.732749,
+      "deadline_monotonic": 2156092.612134291,
+      "dependencies": "{\"review\":1}",
+      "detail": "validated output",
+      "disposition": "retained",
+      "exit_code": 0,
+      "ordinal": 2,
+      "pid": 2356,
+      "reserved": 1795176409.732749,
+      "reserved_monotonic": 2156090.612134291,
+      "started": 1795176409.7347991,
+      "state": "succeeded",
+      "units": 1
+    }
+  ],
+  "closed": null,
+  "created": 1795176409.544229,
+  "created_monotonic": 2156090.423616375,
+  "deadline": 1795176439.544229,
+  "deadline_monotonic": 2156120.423616375,
+  "events": [
+    {
+      "at": 1795176409.606378,
+      "attempt": 1,
+      "detail": "{\"checks\":[],\"command\":null,\"depends_on\":[],\"id\":\"review\",\"mode\":\"administrative\",\"stage\":\"import\",\"timeout_seconds\":5,\"units\":1}",
+      "kind": "reserved",
+      "ordinal": 1
+    },
+    {
+      "at": 1795176409.6064,
+      "attempt": 1,
+      "detail": "{\"note\":\"timely synthetic reservation\"}",
+      "kind": "administrative_admission",
+      "ordinal": 2
+    },
+    {
+      "at": 1795176409.669939,
+      "attempt": 1,
+      "detail": "{\"note\":\"timely receipt\",\"value\":\"succeeded\"}",
+      "kind": "complete",
+      "ordinal": 3
+    },
+    {
+      "at": 1795176409.7328918,
+      "attempt": 2,
+      "detail": "{\"checks\":[{\"kind\":\"nonempty\",\"source\":\"stdout\"}],\"command\":[\"/opt/homebrew/opt/python@3.14/bin/python3.14\",\"-c\",\"print('fixture')\"],\"depends_on\":[\"review\"],\"id\":\"publish\",\"stage\":\"import\",\"timeout_seconds\":2,\"units\":1}",
+      "kind": "reserved",
+      "ordinal": 4
+    },
+    {
+      "at": 1795176409.734897,
+      "attempt": 2,
+      "detail": "{\"pid\":2356}",
+      "kind": "started",
+      "ordinal": 5
+    },
+    {
+      "at": 1795176409.761156,
+      "attempt": 2,
+      "detail": "{\"detail\":\"validated output\",\"exit_code\":0,\"outcome\":\"succeeded\"}",
+      "kind": "completed",
+      "ordinal": 6
+    }
+  ],
+  "identity": "dc898d73-acfc-422b-a427-8b3f2032d017",
+  "plan": {
+    "actions": [
+      {
+        "checks": [],
+        "command": null,
+        "depends_on": [],
+        "id": "review",
+        "mode": "administrative",
+        "stage": "import",
+        "timeout_seconds": 5,
+        "units": 1
+      },
+      {
+        "checks": [
+          {
+            "kind": "nonempty",
+            "source": "stdout"
+          }
+        ],
+        "command": [
+          "/opt/homebrew/opt/python@3.14/bin/python3.14",
+          "-c",
+          "print('fixture')"
+        ],
+        "depends_on": [
+          "review"
+        ],
+        "id": "publish",
+        "stage": "import",
+        "timeout_seconds": 2,
+        "units": 1
+      }
+    ],
+    "limits": {
+      "max_actions": 10,
+      "max_failures": 2,
+      "max_units": 10,
+      "wall_seconds": 30
+    },
+    "name": "controlled-fixture"
+  },
+  "remaining": {
+    "actions": 8,
+    "failure_slots": 2,
+    "units": 8,
+    "wall_seconds": 29.657278060913086
+  },
+  "sha256": "c0255ff079dadf3d5e40e160d6dd0782830940cab76297e8f29541cc113efd94",
+  "stopped": null,
+  "timing_contract": "reservation-to-completion-v2"
+}

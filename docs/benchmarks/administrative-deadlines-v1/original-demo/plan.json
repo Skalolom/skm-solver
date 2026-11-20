@@ -1,0 +1,227 @@
+{
+  "name": "ticket-76-synthetic-tooling-validation",
+  "limits": {
+    "max_actions": 12,
+    "max_failures": 4,
+    "max_units": 12,
+    "wall_seconds": 30
+  },
+  "actions": [
+    {
+      "id": "source-review",
+      "stage": "discovery",
+      "command": null,
+      "mode": "administrative",
+      "checks": [],
+      "depends_on": [],
+      "units": 1,
+      "timeout_seconds": 3
+    },
+    {
+      "id": "discovery",
+      "stage": "discovery",
+      "command": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-c",
+        "print('synthetic provenance')"
+      ],
+      "depends_on": [
+        "source-review"
+      ],
+      "units": 1,
+      "timeout_seconds": 3,
+      "checks": [
+        {
+          "source": "stdout",
+          "kind": "nonempty"
+        }
+      ]
+    },
+    {
+      "id": "acquire",
+      "stage": "acquisition",
+      "command": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-c",
+        "from pathlib import Path; p=Path('acquisition-attempted'); print('synthetic source') if p.exists() else p.write_text('empty first response')"
+      ],
+      "depends_on": [
+        "discovery"
+      ],
+      "units": 1,
+      "timeout_seconds": 3,
+      "checks": [
+        {
+          "source": "stdout",
+          "kind": "nonempty"
+        }
+      ]
+    },
+    {
+      "id": "setup",
+      "stage": "setup",
+      "command": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-c",
+        "pass"
+      ],
+      "depends_on": [
+        "acquire"
+      ],
+      "units": 1,
+      "timeout_seconds": 3,
+      "checks": [
+        {
+          "source": "stdout",
+          "kind": "exit"
+        }
+      ]
+    },
+    {
+      "id": "import-bad",
+      "stage": "import",
+      "command": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-c",
+        "raise SystemExit('fixture import failure')"
+      ],
+      "depends_on": [
+        "setup"
+      ],
+      "units": 1,
+      "timeout_seconds": 3,
+      "checks": [
+        {
+          "source": "stdout",
+          "kind": "nonempty"
+        }
+      ]
+    },
+    {
+      "id": "audit-bad",
+      "stage": "checking",
+      "command": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-c",
+        "print('FORBIDDEN')"
+      ],
+      "depends_on": [
+        "import-bad"
+      ],
+      "units": 1,
+      "timeout_seconds": 3,
+      "checks": [
+        {
+          "source": "stdout",
+          "kind": "nonempty"
+        }
+      ]
+    },
+    {
+      "id": "import-corrected",
+      "stage": "import",
+      "command": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-c",
+        "from pathlib import Path; Path('imported.json').write_text('{\"imported\": true}')"
+      ],
+      "depends_on": [
+        "setup"
+      ],
+      "units": 1,
+      "timeout_seconds": 3,
+      "checks": [
+        {
+          "source": "imported.json",
+          "kind": "json",
+          "equals": {
+            "imported": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "audit",
+      "stage": "checking",
+      "command": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-c",
+        "print('synthetic audit')"
+      ],
+      "depends_on": [
+        "import-corrected"
+      ],
+      "units": 1,
+      "timeout_seconds": 3,
+      "checks": [
+        {
+          "source": "stdout",
+          "kind": "nonempty"
+        }
+      ]
+    },
+    {
+      "id": "reference",
+      "stage": "reference",
+      "command": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-c",
+        "print('synthetic candidate')"
+      ],
+      "depends_on": [
+        "audit"
+      ],
+      "units": 1,
+      "timeout_seconds": 3,
+      "checks": [
+        {
+          "source": "stdout",
+          "kind": "nonempty"
+        }
+      ]
+    },
+    {
+      "id": "check",
+      "stage": "checking",
+      "command": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-c",
+        "from pathlib import Path; import json; p=Path('check-attempted'); print(json.dumps({'usable': p.exists()})); p.write_text('retry consumes allowance')"
+      ],
+      "depends_on": [
+        "reference"
+      ],
+      "units": 1,
+      "timeout_seconds": 3,
+      "checks": [
+        {
+          "source": "stdout",
+          "kind": "json",
+          "equals": {
+            "usable": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "publish",
+      "stage": "publication",
+      "command": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-c",
+        "print('tooling fixture disposition only')"
+      ],
+      "depends_on": [
+        "check"
+      ],
+      "units": 1,
+      "timeout_seconds": 3,
+      "checks": [
+        {
+          "source": "stdout",
+          "kind": "nonempty"
+        }
+      ]
+    }
+  ]
+}

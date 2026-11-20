@@ -1,0 +1,1 @@
+{"name": "controlled-fixture", "limits": {"max_actions": 10, "max_failures": 2, "max_units": 10, "wall_seconds": 30}, "actions": [{"id": "good", "stage": "import", "command": ["/opt/homebrew/opt/python@3.14/bin/python3.14", "-c", "print('fixture')"], "timeout_seconds": 2, "units": 1, "depends_on": [], "checks": [{"source": "stdout", "kind": "nonempty"}]}]}

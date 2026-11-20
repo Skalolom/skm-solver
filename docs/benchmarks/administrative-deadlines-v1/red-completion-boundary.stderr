@@ -1,0 +1,23 @@
+test_administrative_deadline_crossed_during_completion_cannot_succeed (test_investigation_control.InvestigationControlTests.test_administrative_deadline_crossed_during_completion_cannot_succeed) ... FAIL
+
+======================================================================
+FAIL: test_administrative_deadline_crossed_during_completion_cannot_succeed (test_investigation_control.InvestigationControlTests.test_administrative_deadline_crossed_during_completion_cannot_succeed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/eugenetalygin/repo-self/skm-solver/scripts/test_investigation_control.py", line 298, in test_administrative_deadline_crossed_during_completion_cannot_succeed
+    self.cli('complete', self.store, 1, '--outcome', 'succeeded',
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+             '--note', 'deadline crossed while recording completion',
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+             clock_step_seconds=1, ok=False)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/eugenetalygin/repo-self/skm-solver/scripts/test_investigation_control.py", line 53, in cli
+    self.assertNotEqual(result.returncode, 0, result.stdout)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 == 0 : {"operation":"complete","ordinal":1,"outcome":"recorded","value":"succeeded"}
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.209s
+
+FAILED (failures=1)
