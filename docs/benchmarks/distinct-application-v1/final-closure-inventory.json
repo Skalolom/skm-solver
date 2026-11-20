@@ -1,0 +1,98 @@
+{
+  "scope": "Final closure packaging inventory; excludes this report and later Git objects; no new application evidence",
+  "observed_utc": "2026-11-20T13:03:33Z",
+  "encoded_regular_file_bytes_excluding_this_report": 1594642,
+  "files": {
+    "cli.jsonl": {
+      "bytes": 14811,
+      "sha256": "fa20ea6721eb3824baecf9c7cf9197231929ef2b42450f490e57c9d3031d6807"
+    },
+    "closure-cost.json": {
+      "bytes": 3507,
+      "sha256": "38c87fe5451eb4644b802bf10dcaf5bbf12cf1d54ec202cf067e2229c62a3e8a"
+    },
+    "declaration.md": {
+      "bytes": 5368,
+      "sha256": "02f343ed0aa155387aada5b8a8d288b1b0f3eaf275e3e9925327e0459413da0c"
+    },
+    "discovery-1.json": {
+      "bytes": 847,
+      "sha256": "d910b87155439dcfce46ae75b977a9d149c7ed31609174e42d60c07e6ca5e1fd"
+    },
+    "discovery-2.json": {
+      "bytes": 1107,
+      "sha256": "64a0450e068ea0e9e452cbdf3e8828e82a5a5a9871d64350ef183456ae8372fc"
+    },
+    "document-reuse.json": {
+      "bytes": 1828,
+      "sha256": "2796ce291652893e524b34a08079f1be5e3ebff39ca382bd3b1a8fcc6177c1b9"
+    },
+    "external-receipts.jsonl": {
+      "bytes": 90425,
+      "sha256": "554d637afe908f4953ea53116879ca629f8dbf9e7791311534793ddada22b212"
+    },
+    "final-ledger.json": {
+      "bytes": 11571,
+      "sha256": "8118ede0706c6348b951eacb7aa3bf7c3bee11bf85b823739fdb78015ff5b99d"
+    },
+    "fourer-network-rows-api.pdf": {
+      "bytes": 933172,
+      "sha256": "708169e693ecbce88caa087c9ab4db96c47661cd5728be8ce51cd2d7d7fad03c"
+    },
+    "investigation/ledger.sqlite3": {
+      "bytes": 20480,
+      "sha256": "dfc2154f75e3dabe36eec88a874a300b7a1e18801e362985660791ab0a1d3dc7"
+    },
+    "netlib-readme.txt": {
+      "bytes": 31854,
+      "sha256": "3e88f372892982e84ab41a65e005ecf1b4fbf19f3e8ada9fcb59a5ae87dd003c"
+    },
+    "paper-shipping-diagnostic.json": {
+      "bytes": 460030,
+      "sha256": "34b978dfaf00ca8f62f22412a42644fab1a67aecb33a8e1543ca9765da10826e"
+    },
+    "plan.json": {
+      "bytes": 3985,
+      "sha256": "ac95f15ad1914e3306b7fa53b7c2e28ca1c384e34157158bf81a41fa6fd9b6c6"
+    },
+    "receipt-export.json": {
+      "bytes": 792,
+      "sha256": "ff5b6df92c2c21037f3bb4f331703613a008b9ef86a111ddb992981cd8214284"
+    },
+    "reuse.json": {
+      "bytes": 2679,
+      "sha256": "f187f53ada2ef3b7aa40c0979931a0f0c0271a291ac1cb66e35f6ea3e4946790"
+    },
+    "review.md": {
+      "bytes": 2585,
+      "sha256": "ec25ef0b02331ed46b0d96e541dec017d23f96d2692e4d71e9a800f723afbf61"
+    },
+    "source-assessment.json": {
+      "bytes": 2935,
+      "sha256": "ea11f0a28ef8a1135e2584213d877e40030ab338f6c4e7a46c304efcb8ac3450"
+    },
+    "transport.jsonl": {
+      "bytes": 1871,
+      "sha256": "9240e15be9fe6acf806aa09b0bb71bc9fa45f6588fea3a05f837700457204b83"
+    },
+    "unwrapped-work.json": {
+      "bytes": 3489,
+      "sha256": "652bd9c731c95e6bc8d24bded83d742b46f2c85310c96aa22eea8fbac78d168f"
+    },
+    "web-followup-search.json": {
+      "bytes": 71,
+      "sha256": "1048ddaf93c0dfa7b1304db3ffef722f4a37db0018ad2c63d0062118c5d92b42"
+    },
+    "web-primary-open.json": {
+      "bytes": 1235,
+      "sha256": "824ef655c7757321542e7ea51c851c5fee7e0fe0c649246050ee7abbf82f318b"
+    }
+  },
+  "logical_application_storage": "Unavailable: no admitted model",
+  "hard_storage_or_process_memory_limit": "Unavailable;32MiB storage allowance administratively observed",
+  "authoring_review_cpu_rss": "Unavailable",
+  "ledger_attempts": 4,
+  "ledger_units": 23,
+  "closure_review": "Standards 0 findings; Spec 1 initial retention finding resolved, 0 remaining",
+  "closed_ledger_unchanged": true
+}

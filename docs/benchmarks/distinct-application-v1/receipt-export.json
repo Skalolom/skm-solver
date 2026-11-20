@@ -1,0 +1,24 @@
+{
+  "scope": "Export of existing root-session tool calls and outputs only; no repeated external tools, requests, imports or solvers",
+  "session_id": "01a1f904-8089-7b93-9668-edf5e1234bd9",
+  "source_file": "/Users/eugenetalygin/.codex/sessions/2026/11/20/rollout-2026-11-20T15-53-04-01a1f904-8089-7b93-9668-edf5e1234bd9.jsonl",
+  "source_record_ordinals": [
+    70,
+    74,
+    78,
+    81,
+    85,
+    88,
+    92,
+    96,
+    100,
+    103,
+    107,
+    111
+  ],
+  "web_calls": 6,
+  "output_receipts": 6,
+  "export_sha256": "554d637afe908f4953ea53116879ca629f8dbf9e7791311534793ddada22b212",
+  "exported_utc": "2026-11-20T13:02:16Z",
+  "metadata_policy": "Timestamp, source ordinal, record type and raw call input/output preserved; unrelated session content and internal metadata excluded"
+}

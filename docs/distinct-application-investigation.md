@@ -52,11 +52,14 @@ Search responses and the archive exposed benchmark outcomes incidentally.
 They were not selection criteria, evidence of identity, or admitted candidates.
 The [first batch](benchmarks/distinct-application-v1/discovery-1.json) records
 three queries; the [second](benchmarks/distinct-application-v1/discovery-2.json)
-records four queries, an empty result and an inaccessible primary URL. Saved
-raw tool receipts cover the primary-page open and follow-up search. The first
-search and remaining page/find receipts survive in the session transcript;
-the packet retains their locators and summaries, not complete raw responses.
-This receipt limitation is explicit and does not strengthen the conclusion.
+records four queries, an empty result and an inaccessible primary URL. The
+[raw external receipts](benchmarks/distinct-application-v1/external-receipts.jsonl)
+retain all six original web-call inputs and outputs, including unsuccessful
+responses. They were exported from the existing session during closure review;
+no external request was repeated. The
+[export receipt](benchmarks/distinct-application-v1/receipt-export.json) pins
+source ordinals, session identity and export digest. These are tool-visible
+responses, not independent captures of remote HTTP/server internals.
 
 ## Reuse and unavailable downstream evidence
 
@@ -152,8 +155,12 @@ not permission to initialize a successor or rerun evidence. No mathematical
 reproduction command is supplied because no model was admitted. No new tests
 or TDD seam were needed: no executable code changed. Full software suites
 were not launched as the declared validation action after the evidence stop.
-Review checks document/ledger consistency and preservation without re-solving
-any historical application.
+The [closure review](benchmarks/distinct-application-v1/review.md) records
+independent Standards and Spec reviews and read-only consistency checks. One
+receipt-retention finding was resolved; neither axis has remaining findings.
+The [final packaging inventory](benchmarks/distinct-application-v1/final-closure-inventory.json)
+adds the existing-receipt export and review records to the storage cutoff. No
+historical application was re-solved.
 
 All prior negatives, ticket 80's GUB mapping and unresolved sign, historical
 inputs/candidates/charges, the parent specification and ADRs remain unchanged.
