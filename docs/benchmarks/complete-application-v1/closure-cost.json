@@ -1,0 +1,271 @@
+{
+  "cutoff_unix": 1795185373.904028,
+  "excluded": [
+    "closure-cost.json itself",
+    "subsequent review and final packaging records",
+    "Git storage and existing target/cache files"
+  ],
+  "files": [
+    {
+      "path": "closure-failures.txt",
+      "bytes": 1357,
+      "sha256": "418af456cbac2361ece988b27cc11d77237b7b6103bb287be1ad2400712ae620"
+    },
+    {
+      "path": "declaration.md",
+      "bytes": 7353,
+      "sha256": "26cf4f331d1109a78b982b59068f6a73d1f81e45932c2c19d961d711031fb332"
+    },
+    {
+      "path": "discovery-1-followlinks.json",
+      "bytes": 22062,
+      "sha256": "1d6f467e8d062c56f35ec33a5d0753ca0af205994cba40a4b7fbd1b1d7af6c1a"
+    },
+    {
+      "path": "discovery-1.json",
+      "bytes": 25164,
+      "sha256": "624c1b34be52a8c60acda8c5ef96884350af120ec2f744b954291c50f77a5cd6"
+    },
+    {
+      "path": "discovery-2-followlinks.json",
+      "bytes": 23764,
+      "sha256": "7ea705d1776a70530cd6b36e078386843711ef05965655afb4f5cfed58506fa6"
+    },
+    {
+      "path": "discovery-2.json",
+      "bytes": 24309,
+      "sha256": "8e200df84c4339afe005d84e8abf8e8855ecf9f0d8059a4b697f1d67f5b2f363"
+    },
+    {
+      "path": "document-reuse.json",
+      "bytes": 3743,
+      "sha256": "1eee47b7f95e5d09c1f3b2906b57ec9b3cc11455c2f62e55b6dc4bd389eebb52"
+    },
+    {
+      "path": "final-ledger.json",
+      "bytes": 10246,
+      "sha256": "750ac02960a079b25f6f47ac092cf0bd0fafeeb85322a4f9c6bf9b005ef2d896"
+    },
+    {
+      "path": "fourer-network-rows-api.pdf",
+      "bytes": 933172,
+      "sha256": "708169e693ecbce88caa087c9ab4db96c47661cd5728be8ce51cd2d7d7fad03c"
+    },
+    {
+      "path": "history-document-reuse.json",
+      "bytes": 1828,
+      "sha256": "2796ce291652893e524b34a08079f1be5e3ebff39ca382bd3b1a8fcc6177c1b9"
+    },
+    {
+      "path": "history-final-ledger.json",
+      "bytes": 11571,
+      "sha256": "8118ede0706c6348b951eacb7aa3bf7c3bee11bf85b823739fdb78015ff5b99d"
+    },
+    {
+      "path": "history-source-assessment.json",
+      "bytes": 2935,
+      "sha256": "ea11f0a28ef8a1135e2584213d877e40030ab338f6c4e7a46c304efcb8ac3450"
+    },
+    {
+      "path": "investigation/ledger.sqlite3",
+      "bytes": 20480,
+      "sha256": "1d995950ccb0260baf8ef288bfdbfd76acfa1fad4a5218dea940c9f806b448ab"
+    },
+    {
+      "path": "netlib-readme.txt",
+      "bytes": 31854,
+      "sha256": "3e88f372892982e84ab41a65e005ecf1b4fbf19f3e8ada9fcb59a5ae87dd003c"
+    },
+    {
+      "path": "plan.json",
+      "bytes": 3755,
+      "sha256": "435ddc9d5f3919071e5cee90c03097a8b370d68cce7d1c58b2f0345cbb99c3d0"
+    },
+    {
+      "path": "primary-diagnostic.json",
+      "bytes": 37880,
+      "sha256": "de9180a7c77d25482b60fcf35337faf9224c6772be6a84cef35a1adba0c0e7cc"
+    },
+    {
+      "path": "python-suite.stderr",
+      "bytes": 2644,
+      "sha256": "2c6e55858040ee07a21e17f3cc835099dd0aad7aef39964ed2fff793a0ccf5a9"
+    },
+    {
+      "path": "python-suite.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "rust-check.stderr",
+      "bytes": 592,
+      "sha256": "104d62be3902b17dcc29fae3a703bfdaa0c07ea500e87c46292b47536c36f6e0"
+    },
+    {
+      "path": "rust-check.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "rust-clippy.stderr",
+      "bytes": 618,
+      "sha256": "02104024ede95b9ac12487a6cd292a7e8c7848211357a7c6fad9b2373a656776"
+    },
+    {
+      "path": "rust-clippy.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "rust-format.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "rust-format.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "rust-suite.stderr",
+      "bytes": 627,
+      "sha256": "ff83095e527b67210177c62f1d73144c2d57656e3f05049fd216f4b24ad29297"
+    },
+    {
+      "path": "rust-suite.stdout",
+      "bytes": 10732,
+      "sha256": "0ffbde1e96c80689c8572a83c57d4e2d1f6a9b791ab27e98e9ea04c1c5ebb243"
+    },
+    {
+      "path": "software-validation.json",
+      "bytes": 2192,
+      "sha256": "e7bb41d1b4cde009aadcb1c46624d32a31dc7d4dd7172720e7c338f0a6f20350"
+    },
+    {
+      "path": "source-assessment.json",
+      "bytes": 4701,
+      "sha256": "bc6924edc27231349a2391c1f2286c810721d8d78f504a7c9469ee011f33ea1f"
+    },
+    {
+      "path": "tooling-history.json",
+      "bytes": 3161,
+      "sha256": "1c02e874daf1cd159f5ffef574298f4b609ef4c85ca06a836db570b31aa67a28"
+    },
+    {
+      "path": "transport.jsonl",
+      "bytes": 1871,
+      "sha256": "9240e15be9fe6acf806aa09b0bb71bc9fa45f6588fea3a05f837700457204b83"
+    },
+    {
+      "path": "types-retry.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "types-retry.stdout",
+      "bytes": 390272,
+      "sha256": "12160c0201f2beadc77f0f3b112a79de6c218f98643f8059e0ae12657547e789"
+    },
+    {
+      "path": "types.stderr",
+      "bytes": 189,
+      "sha256": "66e1330d4817e26902ccbfc73c49673ff0abee6be3c5bc2fc0e6c5b2381f6fb7"
+    },
+    {
+      "path": "types.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "unwrapped-work.json",
+      "bytes": 3489,
+      "sha256": "652bd9c731c95e6bc8d24bded83d742b46f2c85310c96aa22eea8fbac78d168f"
+    }
+  ],
+  "encoded_regular_file_bytes": 1582561,
+  "logical_model_payload_bytes": "Unavailable: no model admitted",
+  "evidence": {
+    "actions": 5,
+    "units": 34,
+    "failed_actions": 1,
+    "reservation_completion_seconds": [
+      {
+        "action": "tooling-history",
+        "seconds": 25.652782678604126
+      },
+      {
+        "action": "primary-assessment",
+        "seconds": 26.127477169036865
+      },
+      {
+        "action": "source-discovery",
+        "seconds": 20.52093505859375
+      },
+      {
+        "action": "source-followup",
+        "seconds": 42.236140966415405
+      },
+      {
+        "action": "provenance-gate",
+        "seconds": 49.64309096336365
+      }
+    ],
+    "snapshot_after_init_seconds": 164.5430929660797,
+    "new_original_file_transfer_bytes": 0,
+    "web_network_bytes": "Unavailable; encoded responses inventoried",
+    "new_setup_builds": 0,
+    "new_imports": 0,
+    "new_reference_runs": 0,
+    "new_candidate_checks": 0
+  },
+  "closure_validation": {
+    "scope": "Software only; no new application evidence",
+    "initial_batch": "software-validation.json",
+    "retry": {
+      "argv": [
+        "uvx",
+        "--offline",
+        "ty",
+        "check"
+      ],
+      "escalated": true,
+      "exit_code": 1,
+      "diagnostics": 346,
+      "stdout": "types-retry.stdout",
+      "stderr": "types-retry.stderr",
+      "elapsed_seconds": "Unavailable",
+      "approval_wait_seconds": "Unavailable"
+    },
+    "failed_commands": 3,
+    "declared_failure_allowance": 2,
+    "control_failure": "Independent batch plus escalated retry exceeded closure failure cap. No further verification launches; read-only review/disposition/commit bookkeeping only."
+  },
+  "memory": {
+    "authoring_review_cpu_seconds": "Unavailable",
+    "authoring_review_peak_rss_bytes": "Unavailable",
+    "simultaneous_process_tree_peak_rss_bytes": "Unavailable",
+    "service_memory": "Unavailable",
+    "demonstrated_hard_memory_limit": "Unavailable"
+  },
+  "storage_limit": {
+    "evidence_packet_bytes": 67108864,
+    "closure_output_bytes": 16777216,
+    "kind": "Administrative observation only, no universal OS containment"
+  },
+  "closure_bookkeeping": {
+    "failed_staging_attempts": 1,
+    "escalated_staging_retries": 1,
+    "unsuccessful_command_captures_including_validation": 4,
+    "declared_failure_allowance": 2,
+    "stopping_control_criterion": "Partial, unchecked; unresolved historical deviation",
+    "remaining_activity": "Read-only record packaging and requested commit only; no further validation or evidence",
+    "operator_command_accounting": "12 top-level exec_command capture groups planned through commit, including both review captures. Nested software argv/results listed separately; this grouping is not a hard subprocess launch limit. No clean closure-control compliance claim."
+  },
+  "review": {
+    "standards_findings": 0,
+    "spec_findings": 1,
+    "response": "Criterion unchecked; original failure-cap breach retained unresolved",
+    "scope_limit": "Each review capture truncated; parent supplied existing excerpts; no new evidence"
+  },
+  "closed_evidence_stop_preserved": true
+}

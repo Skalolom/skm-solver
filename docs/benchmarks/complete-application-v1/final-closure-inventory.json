@@ -1,0 +1,221 @@
+{
+  "cutoff_unix": 1795185560.051105,
+  "files": [
+    {
+      "path": ".scratch/sparse-milp-solver/issues/86-establish-one-complete-documented-application-lp-in-a-fresh-bounded-attempt.md",
+      "encoded_bytes": 7642,
+      "sha256": "ad156dcaa69e851bf884b06d650efe521ff40f412c7770b621b589598275b653"
+    },
+    {
+      "path": ".scratch/sparse-milp-solver/issues/87-expand-the-new-complete-application-example-into-a-documented-cohort.md",
+      "encoded_bytes": 5962,
+      "sha256": "96fc2ad45338154a2a366b12d4deeb56e10edbc5024c52aec31f9d6f7ccf1d7a"
+    },
+    {
+      "path": "docs/benchmarks/complete-application-v1/closure-cost.json",
+      "encoded_bytes": 8755,
+      "sha256": "258abf51ba2be4e95da3ca7c3204db2c34bfaf8534d810a57ad7fe0e00b50802"
+    },
+    {
+      "path": "docs/benchmarks/complete-application-v1/closure-failures.txt",
+      "encoded_bytes": 1852,
+      "sha256": "217bd4343cf11b7b4e2f61f565ea6f450ea6cda92b6a116932576f2c7a33cd90"
+    },
+    {
+      "path": "docs/benchmarks/complete-application-v1/declaration.md",
+      "encoded_bytes": 7353,
+      "sha256": "26cf4f331d1109a78b982b59068f6a73d1f81e45932c2c19d961d711031fb332"
+    },
+    {
+      "path": "docs/benchmarks/complete-application-v1/discovery-1-followlinks.json",
+      "encoded_bytes": 22062,
+      "sha256": "1d6f467e8d062c56f35ec33a5d0753ca0af205994cba40a4b7fbd1b1d7af6c1a"
+    },
+    {
+      "path": "docs/benchmarks/complete-application-v1/discovery-1.json",
+      "encoded_bytes": 25164,
+      "sha256": "624c1b34be52a8c60acda8c5ef96884350af120ec2f744b954291c50f77a5cd6"
+    },
+    {
+      "path": "docs/benchmarks/complete-application-v1/discovery-2-followlinks.json",
+      "encoded_bytes": 23764,
+      "sha256": "7ea705d1776a70530cd6b36e078386843711ef05965655afb4f5cfed58506fa6"
+    },
+    {
+      "path": "docs/benchmarks/complete-application-v1/discovery-2.json",
+      "encoded_bytes": 24309,
+      "sha256": "8e200df84c4339afe005d84e8abf8e8855ecf9f0d8059a4b697f1d67f5b2f363"
+    },
+    {
+      "path": "docs/benchmarks/complete-application-v1/document-reuse.json",
+      "encoded_bytes": 3743,
+      "sha256": "1eee47b7f95e5d09c1f3b2906b57ec9b3cc11455c2f62e55b6dc4bd389eebb52"
+    },
+    {
+      "path": "docs/benchmarks/complete-application-v1/final-ledger.json",
+      "encoded_bytes": 10246,
+      "sha256": "750ac02960a079b25f6f47ac092cf0bd0fafeeb85322a4f9c6bf9b005ef2d896"
+    },
+    {
+      "path": "docs/benchmarks/complete-application-v1/fourer-network-rows-api.pdf",
+      "encoded_bytes": 933172,
+      "sha256": "708169e693ecbce88caa087c9ab4db96c47661cd5728be8ce51cd2d7d7fad03c"
+    },
+    {
+      "path": "docs/benchmarks/complete-application-v1/history-document-reuse.json",
+      "encoded_bytes": 1828,
+      "sha256": "2796ce291652893e524b34a08079f1be5e3ebff39ca382bd3b1a8fcc6177c1b9"
+    },
+    {
+      "path": "docs/benchmarks/complete-application-v1/history-final-ledger.json",
+      "encoded_bytes": 11571,
+      "sha256": "8118ede0706c6348b951eacb7aa3bf7c3bee11bf85b823739fdb78015ff5b99d"
+    },
+    {
+      "path": "docs/benchmarks/complete-application-v1/history-source-assessment.json",
+      "encoded_bytes": 2935,
+      "sha256": "ea11f0a28ef8a1135e2584213d877e40030ab338f6c4e7a46c304efcb8ac3450"
+    },
+    {
+      "path": "docs/benchmarks/complete-application-v1/investigation/ledger.sqlite3",
+      "encoded_bytes": 20480,
+      "sha256": "1d995950ccb0260baf8ef288bfdbfd76acfa1fad4a5218dea940c9f806b448ab"
+    },
+    {
+      "path": "docs/benchmarks/complete-application-v1/netlib-readme.txt",
+      "encoded_bytes": 31854,
+      "sha256": "3e88f372892982e84ab41a65e005ecf1b4fbf19f3e8ada9fcb59a5ae87dd003c"
+    },
+    {
+      "path": "docs/benchmarks/complete-application-v1/plan.json",
+      "encoded_bytes": 3755,
+      "sha256": "435ddc9d5f3919071e5cee90c03097a8b370d68cce7d1c58b2f0345cbb99c3d0"
+    },
+    {
+      "path": "docs/benchmarks/complete-application-v1/primary-diagnostic.json",
+      "encoded_bytes": 37880,
+      "sha256": "de9180a7c77d25482b60fcf35337faf9224c6772be6a84cef35a1adba0c0e7cc"
+    },
+    {
+      "path": "docs/benchmarks/complete-application-v1/python-suite.stderr",
+      "encoded_bytes": 2644,
+      "sha256": "2c6e55858040ee07a21e17f3cc835099dd0aad7aef39964ed2fff793a0ccf5a9"
+    },
+    {
+      "path": "docs/benchmarks/complete-application-v1/python-suite.stdout",
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/benchmarks/complete-application-v1/review.md",
+      "encoded_bytes": 3505,
+      "sha256": "a1d3656a1b161fada6f831ea03f8bafbaa78c55731b9d9dc4ceedbb41482c15c"
+    },
+    {
+      "path": "docs/benchmarks/complete-application-v1/rust-check.stderr",
+      "encoded_bytes": 592,
+      "sha256": "104d62be3902b17dcc29fae3a703bfdaa0c07ea500e87c46292b47536c36f6e0"
+    },
+    {
+      "path": "docs/benchmarks/complete-application-v1/rust-check.stdout",
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/benchmarks/complete-application-v1/rust-clippy.stderr",
+      "encoded_bytes": 618,
+      "sha256": "02104024ede95b9ac12487a6cd292a7e8c7848211357a7c6fad9b2373a656776"
+    },
+    {
+      "path": "docs/benchmarks/complete-application-v1/rust-clippy.stdout",
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/benchmarks/complete-application-v1/rust-format.stderr",
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/benchmarks/complete-application-v1/rust-format.stdout",
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/benchmarks/complete-application-v1/rust-suite.stderr",
+      "encoded_bytes": 627,
+      "sha256": "ff83095e527b67210177c62f1d73144c2d57656e3f05049fd216f4b24ad29297"
+    },
+    {
+      "path": "docs/benchmarks/complete-application-v1/rust-suite.stdout",
+      "encoded_bytes": 10732,
+      "sha256": "0ffbde1e96c80689c8572a83c57d4e2d1f6a9b791ab27e98e9ea04c1c5ebb243"
+    },
+    {
+      "path": "docs/benchmarks/complete-application-v1/software-validation.json",
+      "encoded_bytes": 2192,
+      "sha256": "e7bb41d1b4cde009aadcb1c46624d32a31dc7d4dd7172720e7c338f0a6f20350"
+    },
+    {
+      "path": "docs/benchmarks/complete-application-v1/source-assessment.json",
+      "encoded_bytes": 4701,
+      "sha256": "bc6924edc27231349a2391c1f2286c810721d8d78f504a7c9469ee011f33ea1f"
+    },
+    {
+      "path": "docs/benchmarks/complete-application-v1/tooling-history.json",
+      "encoded_bytes": 3161,
+      "sha256": "1c02e874daf1cd159f5ffef574298f4b609ef4c85ca06a836db570b31aa67a28"
+    },
+    {
+      "path": "docs/benchmarks/complete-application-v1/transport.jsonl",
+      "encoded_bytes": 1871,
+      "sha256": "9240e15be9fe6acf806aa09b0bb71bc9fa45f6588fea3a05f837700457204b83"
+    },
+    {
+      "path": "docs/benchmarks/complete-application-v1/types-retry.stderr",
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/benchmarks/complete-application-v1/types-retry.stdout",
+      "encoded_bytes": 390272,
+      "sha256": "12160c0201f2beadc77f0f3b112a79de6c218f98643f8059e0ae12657547e789"
+    },
+    {
+      "path": "docs/benchmarks/complete-application-v1/types.stderr",
+      "encoded_bytes": 189,
+      "sha256": "66e1330d4817e26902ccbfc73c49673ff0abee6be3c5bc2fc0e6c5b2381f6fb7"
+    },
+    {
+      "path": "docs/benchmarks/complete-application-v1/types.stdout",
+      "encoded_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/benchmarks/complete-application-v1/unwrapped-work.json",
+      "encoded_bytes": 3489,
+      "sha256": "652bd9c731c95e6bc8d24bded83d742b46f2c85310c96aa22eea8fbac78d168f"
+    },
+    {
+      "path": "docs/complete-application-investigation.md",
+      "encoded_bytes": 12767,
+      "sha256": "857adf1accc4748b22e220d55f1aae657032bdf0e5ccbb5df3e2fade93b1350a"
+    }
+  ],
+  "total_encoded_regular_file_bytes": 1621687,
+  "excluded": [
+    "This inventory itself",
+    "Git object/index storage",
+    "Generated target and existing tool caches",
+    "Unrelated user files"
+  ],
+  "logical_model_payload": "Unavailable: no model admitted",
+  "evidence_closed": "Closed inconclusive ticket86: required operational-request/full-version provenance unresolved; no automatic retry or successor",
+  "closure_elapsed_seconds_at_cutoff": 778.0511660575867,
+  "closure_failure_cap_met": false,
+  "closure_failures": 4,
+  "verification_after_failure_cap": "None; no diagnosis or retry",
+  "post_cap_work": "Read-only review, disposition packaging and requested commit; retained as procedural deviation, not retroactive compliance",
+  "observed_memory": "Unavailable",
+  "hard_memory_containment": "Unavailable"
+}

@@ -1,0 +1,47 @@
+{
+  "baseline": "ba1fc65abacd88300b82b101796ba7c4b550ebd6",
+  "files": [
+    {
+      "path": "docs/benchmarks/documented-application-v1/fourer-network-rows-api.pdf",
+      "sha256": "708169e693ecbce88caa087c9ab4db96c47661cd5728be8ce51cd2d7d7fad03c",
+      "encoded_bytes": 933172,
+      "baseline_matches": true
+    },
+    {
+      "path": "docs/benchmarks/application-evidence-v1/netlib-readme.txt",
+      "sha256": "3e88f372892982e84ab41a65e005ecf1b4fbf19f3e8ada9fcb59a5ae87dd003c",
+      "encoded_bytes": 31854,
+      "baseline_matches": true
+    },
+    {
+      "path": "docs/benchmarks/documented-application-v1/transport.jsonl",
+      "sha256": "9240e15be9fe6acf806aa09b0bb71bc9fa45f6588fea3a05f837700457204b83",
+      "encoded_bytes": 1871,
+      "baseline_matches": true
+    },
+    {
+      "path": "docs/benchmarks/documented-application-v1/unwrapped-work.json",
+      "sha256": "652bd9c731c95e6bc8d24bded83d742b46f2c85310c96aa22eea8fbac78d168f",
+      "encoded_bytes": 3489,
+      "baseline_matches": true
+    }
+  ],
+  "new_transfer_bytes": 0,
+  "reuse_charge": {
+    "action": "acquire-document",
+    "units": 5
+  },
+  "original_acquisition": {
+    "failed_dns_ns": 23261958,
+    "empty_http202_ns": 652731333,
+    "successful_api_ns": 5296516334,
+    "successful_api_bytes": 933172,
+    "duplicate_historical_ordinal": "3; unchanged"
+  },
+  "other_historical_failures": "Original transport.jsonl/unwrapped-work.json retained unchanged; unrelated refinery candidate packets not copied",
+  "extraction": "stdlib re/zlib diagnostic; no PDF parser/rendering installation; visual confirmation Unavailable",
+  "failed_inspections": [
+    "zsh glob failed: no matches for documented-application-v1/*journal*; no dependent read ran",
+    "command -v pdftotext returned 1; separate module/tool inventory confirmed absent"
+  ]
+}

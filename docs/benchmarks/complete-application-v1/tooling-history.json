@@ -1,0 +1,74 @@
+{
+  "baseline": "d75c2d4b7ef3d7529e31d508dc6999d22e0dc72a",
+  "files": [
+    {
+      "path": "scripts/investigation_control.py",
+      "sha256": "8c870f1d45ade8b6e0034348edefc10266b0199b0fa793ccc4ffb185096c8c40",
+      "encoded_bytes": 28705,
+      "reason": "Tooling/provenance-history inspection only; no candidate/model reuse"
+    },
+    {
+      "path": "scripts/documented_application.py",
+      "sha256": "62192991462db725687d3d174ae8f4e0627a030843cc631fdb12f354a9be297c",
+      "encoded_bytes": 7146,
+      "reason": "Tooling/provenance-history inspection only; no candidate/model reuse"
+    },
+    {
+      "path": "scripts/run_application_references.py",
+      "sha256": "64b69b2071225575cdfc9a9c4659b13e8c2ef961ec13b9cc162b3fb9e27a8453",
+      "encoded_bytes": 9337,
+      "reason": "Tooling/provenance-history inspection only; no candidate/model reuse"
+    },
+    {
+      "path": "scripts/check_application_candidates.py",
+      "sha256": "d734e27e3c036328b5b0ec656ed0d4aa7f995f8d91d48132a24c7d235cc2a2f5",
+      "encoded_bytes": 7674,
+      "reason": "Tooling/provenance-history inspection only; no candidate/model reuse"
+    },
+    {
+      "path": "docs/benchmarks/distinct-application-v1/source-assessment.json",
+      "sha256": "ea11f0a28ef8a1135e2584213d877e40030ab338f6c4e7a46c304efcb8ac3450",
+      "encoded_bytes": 2935,
+      "reason": "Tooling/provenance-history inspection only; no candidate/model reuse"
+    },
+    {
+      "path": "docs/benchmarks/distinct-application-v1/document-reuse.json",
+      "sha256": "2796ce291652893e524b34a08079f1be5e3ebff39ca382bd3b1a8fcc6177c1b9",
+      "encoded_bytes": 1828,
+      "reason": "Tooling/provenance-history inspection only; no candidate/model reuse"
+    },
+    {
+      "path": "docs/benchmarks/distinct-application-v1/reuse.json",
+      "sha256": "f187f53ada2ef3b7aa40c0979931a0f0c0271a291ac1cb66e35f6ea3e4946790",
+      "encoded_bytes": 2679,
+      "reason": "Tooling/provenance-history inspection only; no candidate/model reuse"
+    },
+    {
+      "path": "docs/benchmarks/distinct-application-v1/final-ledger.json",
+      "sha256": "8118ede0706c6348b951eacb7aa3bf7c3bee11bf85b823739fdb78015ff5b99d",
+      "encoded_bytes": 11571,
+      "reason": "Tooling/provenance-history inspection only; no candidate/model reuse"
+    }
+  ],
+  "charge": {
+    "action": "tooling-history",
+    "units": 8
+  },
+  "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "python": "3.14.6 (main, Jun 10 2026, 10:03:53) [Clang 21.0.0 (clang-2100.0.123.102)]",
+  "python_executable": "/opt/homebrew/opt/python@3.14/bin/python3.14",
+  "historical_costs": "Original ticket-76/79 tooling validation and ticket-82 closed ledger remain at their immutable paths; prior script authoring CPU/RSS Unavailable. No historical charges refunded.",
+  "new_setup_builds": 0,
+  "importer_limit": "2048 rows/columns, narrow syntax; not run or bypassed",
+  "references": "Existing script inspected only; hardcoded older artifact directory, not admitted for new runs",
+  "tools": {
+    "pdftotext": null,
+    "pdftoppm": null,
+    "mutool": null
+  },
+  "modules": {
+    "pypdf": false,
+    "pdfplumber": false,
+    "fitz": false
+  }
+}

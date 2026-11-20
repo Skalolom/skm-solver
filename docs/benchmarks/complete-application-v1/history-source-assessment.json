@@ -1,0 +1,42 @@
+{
+  "result": "negative/inconclusive complete-example attempt",
+  "selected_lineage": "Fourer packaged-baked-goods distribution; provisional archive target SHIP04S",
+  "selection_basis": "Frozen priority, archive availability and primary description of SHIP12L; not benchmark outcomes",
+  "primary_document": {
+    "file": "fourer-network-rows-api.pdf",
+    "sha256": "708169e693ecbce88caa087c9ab4db96c47661cd5728be8ce51cd2d7d7fad03c",
+    "locator": "Rice technical report 86-18, Appendix A, printed page 59",
+    "described_version": "SHIP12L",
+    "described_application": "12-commodity distribution for a producer of packaged baked goods; production/transshipment restrictions"
+  },
+  "archive_target": {
+    "name": "SHIP04S",
+    "url": "https://www.netlib.org/lp/data/ship04s",
+    "input_acquired": false,
+    "decoded": false,
+    "imported": false
+  },
+  "established": [
+    "Primary document describes a packaged-baked-goods application, materially distinct from oil refining",
+    "Archive identifies SHIP04S and consulting contributor Fourer",
+    "Saved primary document and archive notes match baseline bytes"
+  ],
+  "unavailable": [
+    "Independently assessable SHIP04S-to-SHIP12L formulation/version relationship",
+    "Original operator data, row/column business semantics and complete operational request for SHIP04S",
+    "Proof that selecting SHIP04S preserves the documented intended commodity/domain rather than narrowing it",
+    "Complete acquired/decoded original SHIP04S input and source-to-import equivalence",
+    "Pinned HiGHS/SCIP candidate packets for an admitted formulation",
+    "Independent original-coordinate candidate checks"
+  ],
+  "obstruction": "The primary application description is for SHIP12L, not the frozen target SHIP04S. No row/column/domain transformation or version linkage was established in the two declared discovery batches. Similar names and shared contributor are insufficient identity evidence; substituting SHIP12L after source selection would exceed the frozen target scope.",
+  "source_confidence": "High for retained document identity; limited for generic shipping-family origin; Unavailable for target formulation identity and operational-use equivalence",
+  "workload_relevance": "Historical distribution application is relevant in domain only; no current workload representation established",
+  "selection_bias": "Public Netlib lineage, archive accessibility and anticipated narrow-importer fit; frozen priority excludes other domains; incidental objective/status snippets ignored",
+  "status_obligations": "Unavailable: no admitted intended-status model or new candidate. No numerical status assertion.",
+  "new_setup_builds": 0,
+  "new_imports": 0,
+  "new_reference_runs": 0,
+  "new_candidate_checks": 0,
+  "policy": "Stop on unresolved required provenance. No source/model switch, retry, constructor or successor cycle. Ticket 83 inapplicable for this attempt."
+}

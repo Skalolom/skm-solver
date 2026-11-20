@@ -1,0 +1,183 @@
+{
+  "name": "ticket-86-complete-application-v1-2026-11-20",
+  "timing_contract": "reservation-to-completion-v2",
+  "limits": {
+    "max_actions": 20,
+    "max_failures": 4,
+    "max_units": 140,
+    "wall_seconds": 5400
+  },
+  "actions": [
+    {
+      "id": "tooling-history",
+      "stage": "setup",
+      "mode": "administrative",
+      "command": null,
+      "checks": [],
+      "units": 8,
+      "timeout_seconds": 600,
+      "depends_on": []
+    },
+    {
+      "id": "primary-assessment",
+      "stage": "acquisition",
+      "mode": "administrative",
+      "command": null,
+      "checks": [],
+      "units": 8,
+      "timeout_seconds": 600,
+      "depends_on": [
+        "tooling-history"
+      ]
+    },
+    {
+      "id": "source-discovery",
+      "stage": "discovery",
+      "mode": "administrative",
+      "command": null,
+      "checks": [],
+      "units": 5,
+      "timeout_seconds": 300,
+      "depends_on": [
+        "primary-assessment"
+      ]
+    },
+    {
+      "id": "source-followup",
+      "stage": "discovery",
+      "mode": "administrative",
+      "command": null,
+      "checks": [],
+      "units": 5,
+      "timeout_seconds": 300,
+      "depends_on": [
+        "source-discovery"
+      ]
+    },
+    {
+      "id": "provenance-gate",
+      "stage": "checking",
+      "mode": "administrative",
+      "command": null,
+      "checks": [],
+      "units": 8,
+      "timeout_seconds": 600,
+      "depends_on": [
+        "primary-assessment",
+        "source-discovery"
+      ]
+    },
+    {
+      "id": "acquire-input",
+      "stage": "acquisition",
+      "mode": "administrative",
+      "command": null,
+      "checks": [],
+      "units": 5,
+      "timeout_seconds": 300,
+      "depends_on": [
+        "provenance-gate"
+      ]
+    },
+    {
+      "id": "setup-references",
+      "stage": "setup",
+      "mode": "administrative",
+      "command": null,
+      "checks": [],
+      "units": 12,
+      "timeout_seconds": 900,
+      "depends_on": [
+        "acquire-input"
+      ]
+    },
+    {
+      "id": "import",
+      "stage": "import",
+      "mode": "administrative",
+      "command": null,
+      "checks": [],
+      "units": 10,
+      "timeout_seconds": 900,
+      "depends_on": [
+        "acquire-input"
+      ]
+    },
+    {
+      "id": "audit",
+      "stage": "checking",
+      "mode": "administrative",
+      "command": null,
+      "checks": [],
+      "units": 12,
+      "timeout_seconds": 900,
+      "depends_on": [
+        "import",
+        "provenance-gate"
+      ]
+    },
+    {
+      "id": "highs",
+      "stage": "reference",
+      "mode": "administrative",
+      "command": null,
+      "checks": [],
+      "units": 8,
+      "timeout_seconds": 600,
+      "depends_on": [
+        "audit",
+        "setup-references"
+      ]
+    },
+    {
+      "id": "scip",
+      "stage": "reference",
+      "mode": "administrative",
+      "command": null,
+      "checks": [],
+      "units": 8,
+      "timeout_seconds": 600,
+      "depends_on": [
+        "audit",
+        "setup-references"
+      ]
+    },
+    {
+      "id": "check-candidates",
+      "stage": "checking",
+      "mode": "administrative",
+      "command": null,
+      "checks": [],
+      "units": 12,
+      "timeout_seconds": 900,
+      "depends_on": [
+        "highs",
+        "scip"
+      ]
+    },
+    {
+      "id": "encode",
+      "stage": "checking",
+      "mode": "administrative",
+      "command": null,
+      "checks": [],
+      "units": 5,
+      "timeout_seconds": 300,
+      "depends_on": [
+        "check-candidates"
+      ]
+    },
+    {
+      "id": "publication",
+      "stage": "publication",
+      "mode": "administrative",
+      "command": null,
+      "checks": [],
+      "units": 8,
+      "timeout_seconds": 600,
+      "depends_on": [
+        "encode"
+      ]
+    }
+  ]
+}

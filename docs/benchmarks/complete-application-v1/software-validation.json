@@ -1,0 +1,88 @@
+{
+  "started_unix": 1795184835.681754,
+  "completed_unix": 1795184992.058799,
+  "commands": [
+    {
+      "name": "rust-check",
+      "argv": [
+        "cargo",
+        "check"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.29625424975529313,
+      "scope": "Software regression only, no new application evidence",
+      "cpu_seconds": "Unavailable",
+      "peak_rss_bytes": "Unavailable"
+    },
+    {
+      "name": "rust-format",
+      "argv": [
+        "cargo",
+        "fmt",
+        "--check"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.40129233384504914,
+      "scope": "Software regression only, no new application evidence",
+      "cpu_seconds": "Unavailable",
+      "peak_rss_bytes": "Unavailable"
+    },
+    {
+      "name": "rust-clippy",
+      "argv": [
+        "cargo",
+        "clippy",
+        "--all-targets"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.4012928339652717,
+      "scope": "Software regression only, no new application evidence",
+      "cpu_seconds": "Unavailable",
+      "peak_rss_bytes": "Unavailable"
+    },
+    {
+      "name": "rust-suite",
+      "argv": [
+        "cargo",
+        "test"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 14.200321499723941,
+      "scope": "Software regression only, no new application evidence",
+      "cpu_seconds": "Unavailable",
+      "peak_rss_bytes": "Unavailable"
+    },
+    {
+      "name": "python-suite",
+      "argv": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts",
+        "-p",
+        "test_*.py"
+      ],
+      "exit_code": 1,
+      "elapsed_seconds": 156.37316616578028,
+      "scope": "Software regression only, no new application evidence",
+      "cpu_seconds": "Unavailable",
+      "peak_rss_bytes": "Unavailable"
+    },
+    {
+      "name": "types",
+      "argv": [
+        "uvx",
+        "--offline",
+        "ty",
+        "check"
+      ],
+      "exit_code": 2,
+      "elapsed_seconds": 0.08014883287250996,
+      "scope": "Software regression only, no new application evidence",
+      "cpu_seconds": "Unavailable",
+      "peak_rss_bytes": "Unavailable"
+    }
+  ]
+}

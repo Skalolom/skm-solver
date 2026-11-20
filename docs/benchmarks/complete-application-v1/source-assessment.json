@@ -1,0 +1,50 @@
+{
+  "result": "Closed inconclusive: required operational-request/full-version provenance unresolved",
+  "target": "Complete Netlib SHIP12L continuous LP",
+  "intended_request": "Minimize published distribution operating cost over the complete unchanged originating application domain",
+  "established": [
+    "The primary authors explicitly say their test MPS files were distributed through Netlib. This is positive documentary lineage evidence beyond coincident names, dimensions or contributors.",
+    "Appendix A names SHIP12L, its 12-commodity packaged-baked-goods producer application and production/transshipment restrictions.",
+    "Netlib attributes SHIP12L to Fourer consulting, reports extra free-row removal and declares the archive minimization convention."
+  ],
+  "unresolved": [
+    "The examined primary description does not identify the objective units/components or establish its correspondence to the complete distribution operating-cost request frozen here. That correspondence remains an inference.",
+    "No complete dated application formulation/data or independently checkable version/change record connecting the archived coefficients, domain and objective to that operational request was located in the two declared discovery batches. The explicit test-MPS-to-Netlib statement remains positive source lineage evidence.",
+    "No original-to-archive or source-to-import coefficient, bound, objective and coordinate audit was performed."
+  ],
+  "not_an_obstruction": "The primary table has 14 free rows and Netlib reports extra free rows removed. Removing genuinely nonconstraining rows preserves feasibility; this does not prove inequivalence. A named customer, modern workload, identical dimensions, byte-identical layout or reconstruction of free rows is not imposed as a mathematical-equivalence requirement.",
+  "decision": "Decline complete-formulation admission at the frozen provenance gate. Merely solving an archived benchmark would weaken the intended operational request. Stop without substitution, replenishment, retry or successor.",
+  "source_confidence": {
+    "primary_document_bytes": "High: pinned retained SHA-256",
+    "originating_domain_and_Netlib_lineage": "Supported by explicit primary/archive statements",
+    "complete_operational_request_and_dated_version": "Unavailable",
+    "visual_PDF_verification": "Unavailable: only limited diagnostic literal extraction; no installed PDF parser/renderer"
+  },
+  "selection_bias": "One historical public distribution lineage selected before new outcomes. No current-workload or general-domain coverage claim. Numerical benchmark snippets were exposed incidentally and were not selection, identity or candidate evidence.",
+  "discovery": {
+    "batch1": {"searches": 4, "opens": 4},
+    "batch2": {"searches": 4, "opens": 5},
+    "raw_receipts": ["discovery-1.json", "discovery-1-followlinks.json", "discovery-2.json", "discovery-2-followlinks.json"],
+    "unsuccessful_subrequests": ["Two API opens inaccessible", "Two alternate-URL opens returned JavaScript challenge"],
+    "accounting": "Discovery actions succeeded at capturing the bounded scope, not at establishing admission. Unsuccessful subrequests retained within those charged actions. The required-evidence failure is the provenance-gate action."
+  },
+  "positive_path": {
+    "input_acquisition": "Not launched",
+    "import_and_original_coefficients_bounds_objective_decimal_bits_defaults_order_maps": "Unavailable for an admitted new example",
+    "source_to_import_audit_and_transformations": "Unavailable; not launched",
+    "reference_setup_build": "Not launched",
+    "highs_and_scip": "Unavailable; not launched",
+    "settings_executables_dependencies_candidates_basis_start_ray": "Unavailable for this request",
+    "independent_rows_bounds_signs_stationarity_objectives_status_obligations": "Unavailable; not launched",
+    "approximate_candidate": "Not established",
+    "exact_witness": "Not established",
+    "bounded_owned_construction": "Not established or authorized",
+    "normal_transpose_basis_answers": "Not established"
+  },
+  "reused_candidates": [],
+  "new_original_file_transfer_bytes": 0,
+  "web_service_transfer_bytes": "Unavailable; retained tool-response encoding is measured separately",
+  "new_reference_runs": 0,
+  "new_imports": 0,
+  "authoring_failure": "The first gate-assessment Python heredoc failed with SyntaxError before executing any statement or creating its diagnostic/assessment files. The gate failed and closed on already observed evidence. This file is corrected post-close disposition bookkeeping, with no new source inspection or evidence launch. Original error retained in closure-failures.txt."
+}

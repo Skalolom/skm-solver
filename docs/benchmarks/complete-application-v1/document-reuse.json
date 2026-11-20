@@ -1,0 +1,61 @@
+{
+  "files": [
+    {
+      "source": "docs/benchmarks/distinct-application-v1/fourer-network-rows-api.pdf",
+      "retained": "docs/benchmarks/complete-application-v1/fourer-network-rows-api.pdf",
+      "sha256": "708169e693ecbce88caa087c9ab4db96c47661cd5728be8ce51cd2d7d7fad03c",
+      "encoded_bytes": 933172,
+      "reason": "Primary/archival source assessment and unchanged historical charges; not admission of old model/candidates"
+    },
+    {
+      "source": "docs/benchmarks/distinct-application-v1/netlib-readme.txt",
+      "retained": "docs/benchmarks/complete-application-v1/netlib-readme.txt",
+      "sha256": "3e88f372892982e84ab41a65e005ecf1b4fbf19f3e8ada9fcb59a5ae87dd003c",
+      "encoded_bytes": 31854,
+      "reason": "Primary/archival source assessment and unchanged historical charges; not admission of old model/candidates"
+    },
+    {
+      "source": "docs/benchmarks/distinct-application-v1/transport.jsonl",
+      "retained": "docs/benchmarks/complete-application-v1/transport.jsonl",
+      "sha256": "9240e15be9fe6acf806aa09b0bb71bc9fa45f6588fea3a05f837700457204b83",
+      "encoded_bytes": 1871,
+      "reason": "Primary/archival source assessment and unchanged historical charges; not admission of old model/candidates"
+    },
+    {
+      "source": "docs/benchmarks/distinct-application-v1/unwrapped-work.json",
+      "retained": "docs/benchmarks/complete-application-v1/unwrapped-work.json",
+      "sha256": "652bd9c731c95e6bc8d24bded83d742b46f2c85310c96aa22eea8fbac78d168f",
+      "encoded_bytes": 3489,
+      "reason": "Primary/archival source assessment and unchanged historical charges; not admission of old model/candidates"
+    },
+    {
+      "source": "docs/benchmarks/distinct-application-v1/document-reuse.json",
+      "retained": "docs/benchmarks/complete-application-v1/history-document-reuse.json",
+      "sha256": "2796ce291652893e524b34a08079f1be5e3ebff39ca382bd3b1a8fcc6177c1b9",
+      "encoded_bytes": 1828,
+      "reason": "Primary/archival source assessment and unchanged historical charges; not admission of old model/candidates"
+    },
+    {
+      "source": "docs/benchmarks/distinct-application-v1/source-assessment.json",
+      "retained": "docs/benchmarks/complete-application-v1/history-source-assessment.json",
+      "sha256": "ea11f0a28ef8a1135e2584213d877e40030ab338f6c4e7a46c304efcb8ac3450",
+      "encoded_bytes": 2935,
+      "reason": "Primary/archival source assessment and unchanged historical charges; not admission of old model/candidates"
+    },
+    {
+      "source": "docs/benchmarks/distinct-application-v1/final-ledger.json",
+      "retained": "docs/benchmarks/complete-application-v1/history-final-ledger.json",
+      "sha256": "8118ede0706c6348b951eacb7aa3bf7c3bee11bf85b823739fdb78015ff5b99d",
+      "encoded_bytes": 11571,
+      "reason": "Primary/archival source assessment and unchanged historical charges; not admission of old model/candidates"
+    }
+  ],
+  "charge": {
+    "action": "primary-assessment",
+    "units": 8
+  },
+  "new_transfer_bytes": 0,
+  "historical_costs": "Unchanged retained transport/unwrapped work, ticket82 final ledger and reuse receipt. Failed DNS 23261958 ns; empty HTTP202 652731333 ns; successful transfer 5296516334 ns / 933172 bytes; original duplicate ordinal retained. Earlier authoring/setup/RSS Unavailable.",
+  "early_diagnostic_read": "Prior ticket82 paper-shipping-diagnostic.json was displayed during reserved tooling-history before primary-assessment reservation; historical inspection charged to tooling-history, not a fresh PDF extraction or newly admitted primary proof. Original PDF first read here under ordinal2.",
+  "limitations": "No installed PDF parser/renderer, no installation performed; diagnostic extraction only"
+}

@@ -1,0 +1,46 @@
+{
+  "scope": "Commands executed before closure without the later subprocess wrapper. Missing timing/RSS is Unavailable, not zero. These records publish existing observations; they are not reruns.",
+  "reference_reuse": {
+    "historical_identity_sha256": "88bca90ec54003c2c30aeb14ef6c7f958d982a525ab8f5e6dabe4de11e2abac6",
+    "python_executable_sha256": "bdea59019a38eb6600cc9e71e984a97fedadc406448431281e7657030f54987e",
+    "native_library_hashes": "Every entry in reference-identity.json compared successfully with reused environment",
+    "wheel_hashes": "All three saved wheel digests matched historical artifacts.json",
+    "runtime_output": "Python 3.9.6; highspy 1.12.0; PySCIPOpt 6.0.0; NumPy 2.0.2; HiGHS 1.12.0; SCIP 10.0.0; SoPlex 8.0.0; SCIP GitHash NoGitInfo",
+    "platform": "macOS-26.6.2-arm64",
+    "enclosing_tool_observed_seconds": 0.366487334,
+    "inner_elapsed_cpu_rss": "Unavailable",
+    "new_setup_install_build_attempts": 0
+  },
+  "environment_inspection_subprocesses": [
+    "rg for SCIP getter definitions in installed scip.pxi",
+    "sed of installed getDualsolLinear/getVarRedcost implementation",
+    "Wheel/native/executable digest verification and runtime identity subprocess",
+    "pdftotext invocation (not installed; charged failure)",
+    "Python importlib.util inventory: pypdf, fitz, pdfplumber all absent",
+    "Pinned SCIP getParams and setModifiable documentation inspection"
+  ],
+  "unwrapped_source_extraction": [
+    {"command": "pdftotext -layout docs/benchmarks/documented-application-v1/fourer-network-rows-api.pdf /private/tmp/ticket75-fourer.txt", "exit": 127, "stderr": "zsh:1: command not found: pdftotext"},
+    {"command": "rg -n -C 6 'STANDATA|Appendix A|oil refining|GIFFPINC' /private/tmp/ticket75-fourer.txt", "exit": 2, "stderr": "Input file absent"},
+    {"command": "Standard-library re/zlib PDF Flate stream extraction to /private/tmp/ticket75-pdf-streams.txt", "result": "221 stream blocks found; 150 zlib-decodable, 71 non-Flate blocks skipped. Literal text for Appendix A and Table 1-1 inspected. Not a universal PDF parser; authoritative PDF bytes retained."}
+  ],
+  "source_relationship_attempt": {
+    "started_utc": "2026-11-20T10:30:20Z",
+    "elapsed_ns": "Unavailable",
+    "checks_in_order": [
+      "assert a['column_names'] == b['column_names']",
+      "assert a['model']['c'] == b['model']['c'] and a['model']['bounds'] == b['model']['bounds']",
+      "old = dict(zip(a['row_names'], a['model']['rows']))",
+      "new = dict(zip(b['row_names'], b['model']['rows']))",
+      "assert all(new[n] == r for n, r in old.items())"
+    ],
+    "result": "AssertionError on final common-row assertion, exit 1. No claim that this strict condition is a necessary condition for mathematical equivalence. No revised comparison after closure."
+  },
+  "other_unwrapped_work": [
+    "Decode each admitted gzip to identical MPS bytes; decode/read spans separately Unavailable",
+    "Copy historical AFIRO/ADLITTLE frozen models and MPS inputs byte-for-byte for new capture diagnostics; no new imports",
+    "Copy verified historical reference-identity.json",
+    "Preserve initial importer/auditor source snapshots before NAME annotation correction"
+  ],
+  "packaging_allowance_scope": "Publication/manifest encoding passes (at most 8). Import, worker and checker serialization are nested within their own admitted action spans, not separately counted again as publication passes. Exact interactive encoding time Unavailable."
+}
