@@ -1,0 +1,12 @@
+{
+  "command": [
+    "cargo",
+    "clippy",
+    "--locked",
+    "--all-targets"
+  ],
+  "exit_code": 0,
+  "elapsed_ns": 241334500,
+  "resource_observations": "cargo-clippy-escalated.stderr",
+  "scope": "Repository validation only; nested timings are not added twice"
+}

@@ -1,0 +1,298 @@
+{
+  "closed_negative": true,
+  "one_complete_documented_application_established": false,
+  "advance_ticket81": false,
+  "actions": 16,
+  "failed_admissions": [
+    {
+      "ordinal": 2,
+      "action": "primary-source-review",
+      "state": "failed",
+      "detail": "Netlib web inspection succeeded; curl decoder acquisition failed DNS exit 6, raw stderr retained. Compound tooling probe exited 1 after unmatched text search; no dependent work launched. No refund."
+    },
+    {
+      "ordinal": 4,
+      "action": "decoder-development",
+      "state": "failed",
+      "detail": "Two builds and two setup decodes succeeded; TDD tracer failed as expected because mapping CLI is absent. Full build/decode receipts and red stdout/stderr retained. Corrective implementation requires fresh admission; 32 units remain charged."
+    },
+    {
+      "ordinal": 10,
+      "action": "validation",
+      "state": "failed",
+      "detail": "Synthetic mapping regression passed; offline ty command failed cache access with sandbox Operation not permitted. Raw receipts retained; no type-check success claimed. Escalated continuation requires fresh admission; all 24 units charged."
+    },
+    {
+      "ordinal": 11,
+      "action": "validation",
+      "state": "failed",
+      "detail": "Escalated offline ty ran and identified one dictionary-inference type error in the new mapping auditor (members inferred as list|string). No full suite launched; raw diagnostic retained. Corrective typing needs fresh admission, no refund."
+    },
+    {
+      "ordinal": 12,
+      "action": "validation",
+      "state": "failed",
+      "detail": "Full Python suite 290 tests (78 existing skips) and Rust 113 tests passed; fmt/clippy child commands passed. All four /usr/bin/time -l wrappers exited 1 after sandbox kern.clockrate denial. Preserve child successes and overall failed commands distinctly; retry needs fresh escalated admission. Type-only correction and executed-source archive retained."
+    }
+  ],
+  "charged_units": 304,
+  "ceilings": {
+    "max_actions": 24,
+    "max_failures": 6,
+    "max_units": 384,
+    "wall_seconds": 7200
+  },
+  "elapsed_reservation_to_closure_observation_seconds": 1370.9373569488525,
+  "all_completed_before_action_wall_deadline": true,
+  "administrative_timeout_events": 0,
+  "stage_spans_seconds": [
+    {
+      "ordinal": 1,
+      "action": "inventory",
+      "state": "succeeded",
+      "units": 12,
+      "seconds": 27.231501817703247
+    },
+    {
+      "ordinal": 2,
+      "action": "primary-source-review",
+      "state": "failed",
+      "units": 12,
+      "seconds": 21.968199014663696
+    },
+    {
+      "ordinal": 3,
+      "action": "primary-source-review",
+      "state": "succeeded",
+      "units": 12,
+      "seconds": 209.96490478515625
+    },
+    {
+      "ordinal": 4,
+      "action": "decoder-development",
+      "state": "failed",
+      "units": 32,
+      "seconds": 132.40452003479004
+    },
+    {
+      "ordinal": 5,
+      "action": "decoder-development",
+      "state": "succeeded",
+      "units": 32,
+      "seconds": 17.489678859710693
+    },
+    {
+      "ordinal": 6,
+      "action": "decode-and-audit",
+      "state": "succeeded",
+      "units": 20,
+      "seconds": 40.88434982299805
+    },
+    {
+      "ordinal": 7,
+      "action": "reference-reuse",
+      "state": "succeeded",
+      "units": 16,
+      "seconds": 36.25587320327759
+    },
+    {
+      "ordinal": 8,
+      "action": "candidate-check",
+      "state": "succeeded",
+      "units": 16,
+      "seconds": 68.01435708999634
+    },
+    {
+      "ordinal": 9,
+      "action": "formulation-assessment",
+      "state": "succeeded",
+      "units": 16,
+      "seconds": 30.054778337478638
+    },
+    {
+      "ordinal": 10,
+      "action": "validation",
+      "state": "failed",
+      "units": 24,
+      "seconds": 13.115540981292725
+    },
+    {
+      "ordinal": 11,
+      "action": "validation",
+      "state": "failed",
+      "units": 24,
+      "seconds": 63.68640112876892
+    },
+    {
+      "ordinal": 12,
+      "action": "validation",
+      "state": "failed",
+      "units": 24,
+      "seconds": 285.20103883743286
+    },
+    {
+      "ordinal": 13,
+      "action": "validation",
+      "state": "succeeded",
+      "units": 24,
+      "seconds": 196.39000391960144
+    },
+    {
+      "ordinal": 14,
+      "action": "review",
+      "state": "succeeded",
+      "units": 24,
+      "seconds": 160.52010416984558
+    },
+    {
+      "ordinal": 15,
+      "action": "publication",
+      "state": "succeeded",
+      "units": 12,
+      "seconds": 20.20536494255066
+    },
+    {
+      "ordinal": 16,
+      "action": "commit",
+      "state": "succeeded",
+      "units": 4,
+      "seconds": 46.611438035964966
+    }
+  ],
+  "frozen_referenced_dependency_bytes": 32465607,
+  "post_build_observed_referenced_executable_bytes": 3192520,
+  "logical_admitted_model_bytes": 94628,
+  "new_candidate_check_operations": 74150,
+  "max_candidate_check_operand_bits": 122,
+  "largest_candidate_logical_workspace_bytes": 12031488,
+  "validation": [
+    {
+      "capture": "cargo-full",
+      "command": [
+        "cargo",
+        "test",
+        "--locked"
+      ],
+      "exit_code": 1,
+      "elapsed_ns": 14108479459,
+      "resource_observations": "cargo-full.stderr",
+      "scope": "Repository validation only; nested timings are not added twice",
+      "observed_max_rss_bytes": "Unavailable"
+    },
+    {
+      "capture": "cargo-fmt",
+      "command": [
+        "cargo",
+        "fmt",
+        "--check"
+      ],
+      "exit_code": 1,
+      "elapsed_ns": 240397708,
+      "resource_observations": "cargo-fmt.stderr",
+      "scope": "Repository validation only; nested timings are not added twice",
+      "observed_max_rss_bytes": "Unavailable"
+    },
+    {
+      "capture": "cargo-clippy",
+      "command": [
+        "cargo",
+        "clippy",
+        "--locked",
+        "--all-targets"
+      ],
+      "exit_code": 1,
+      "elapsed_ns": 185365083,
+      "resource_observations": "cargo-clippy.stderr",
+      "scope": "Repository validation only; nested timings are not added twice",
+      "observed_max_rss_bytes": "Unavailable"
+    },
+    {
+      "capture": "python-full",
+      "command": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts",
+        "-p",
+        "test_*.py"
+      ],
+      "exit_code": 1,
+      "elapsed_ns": 157449530875,
+      "resource_observations": "python-full.stderr",
+      "scope": "Repository validation only; nested timings are not added twice",
+      "observed_max_rss_bytes": "Unavailable"
+    },
+    {
+      "capture": "cargo-full-escalated",
+      "command": [
+        "cargo",
+        "test",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "elapsed_ns": 14047024208,
+      "resource_observations": "cargo-full-escalated.stderr",
+      "scope": "Repository validation only; nested timings are not added twice",
+      "observed_max_rss_bytes": 42385408
+    },
+    {
+      "capture": "cargo-fmt-escalated",
+      "command": [
+        "cargo",
+        "fmt",
+        "--check"
+      ],
+      "exit_code": 0,
+      "elapsed_ns": 187333834,
+      "resource_observations": "cargo-fmt-escalated.stderr",
+      "scope": "Repository validation only; nested timings are not added twice",
+      "observed_max_rss_bytes": 53592064
+    },
+    {
+      "capture": "cargo-clippy-escalated",
+      "command": [
+        "cargo",
+        "clippy",
+        "--locked",
+        "--all-targets"
+      ],
+      "exit_code": 0,
+      "elapsed_ns": 241334500,
+      "resource_observations": "cargo-clippy-escalated.stderr",
+      "scope": "Repository validation only; nested timings are not added twice",
+      "observed_max_rss_bytes": 42319872
+    },
+    {
+      "capture": "python-full-escalated",
+      "command": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts",
+        "-p",
+        "test_*.py"
+      ],
+      "exit_code": 0,
+      "elapsed_ns": 159182050000,
+      "resource_observations": "python-full-escalated.stderr",
+      "scope": "Repository validation only; nested timings are not added twice",
+      "observed_max_rss_bytes": 2520612864
+    }
+  ],
+  "new_decoder_builds": 2,
+  "new_decodes": 2,
+  "new_imports": 0,
+  "new_independent_import_audits": 2,
+  "new_reference_runs": 0,
+  "new_candidate_checks": 2,
+  "successful_downloaded_source_bytes": 31941,
+  "hard_memory_limit": "Unavailable",
+  "simultaneous_process_tree_peak": "Unavailable",
+  "full_authoring_review_cpu_rss": "Unavailable",
+  "post_closure_packaging": "Export final ledger/costs/file inventory, write closure prose, stage and amend exact task paths; saved metadata only, no application numerical evidence. Final amend duration and CPU/RSS Unavailable. No store reopened or allowance replenished.",
+  "nested_cost_policy": "Nested child solver/audit/check/validation times are included in stage spans, not added again."
+}

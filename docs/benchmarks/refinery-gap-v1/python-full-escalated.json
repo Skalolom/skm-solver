@@ -1,0 +1,16 @@
+{
+  "command": [
+    "/opt/homebrew/opt/python@3.14/bin/python3.14",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "scripts",
+    "-p",
+    "test_*.py"
+  ],
+  "exit_code": 0,
+  "elapsed_ns": 159182050000,
+  "resource_observations": "python-full-escalated.stderr",
+  "scope": "Repository validation only; nested timings are not added twice"
+}

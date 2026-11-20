@@ -1,0 +1,23 @@
+sssss.sssss.....................ssssssssss......ssss..............................s..............ssssss....sss.......sssss............................sss.......ssss.........ssss.....................................sssss.........ssssss....................ssss............sssss..ssss....ssss.
+----------------------------------------------------------------------
+Ran 290 tests in 158.475s
+
+OK (skipped=78)
+      159.16 real       147.21 user         7.40 sys
+          2520612864  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             2176813  page reclaims
+               16130  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   1  signals received
+                1948  voluntary context switches
+               34553  involuntary context switches
+       2740726351810  instructions retired
+        526044390745  cycles elapsed
+          2021017928  peak memory footprint

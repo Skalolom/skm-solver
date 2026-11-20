@@ -1,0 +1,2 @@
+scripts/audit_standgub_mapping.py:130:13: error[missing-union-attribute] Attribute `append` is not defined on `str` in union `Unknown | list[Unknown] | str`
+Found 1 diagnostic

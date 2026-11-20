@@ -1,0 +1,490 @@
+{
+  "closed": true,
+  "artifacts": [
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/acquisition-escalated.stderr",
+      "sha256": "7419b910b4b5b1496c9ba7deb7bb3e80d38bd6bd4c47aa0d9f7076f0690956c0",
+      "encoded_bytes": 396
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/acquisition-escalated.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "encoded_bytes": 0
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/acquisition.stderr",
+      "sha256": "65b61398a96a916ebf99253f1562140a7d0c7f34f6bc65c2c42578f226b85608",
+      "encoded_bytes": 282
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/acquisition.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "encoded_bytes": 0
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/acquisitions.json",
+      "sha256": "e477177339ad881e74eddb51d7d624f8aa359ebc9f565ec1a85d2453e03d83b3",
+      "encoded_bytes": 1183
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/build-0.stderr",
+      "sha256": "e463abab6a17fe920f0af95ef43d07449a242f17a0caea2c757c9d7913d533da",
+      "encoded_bytes": 3466
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/build-0.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "encoded_bytes": 0
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/build-1.stderr",
+      "sha256": "0bd320dcea6fded16828bc70db90a9eb96713e058d9ce35765a086fdbd815319",
+      "encoded_bytes": 235
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/build-1.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "encoded_bytes": 0
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/build-tool-identities.json",
+      "sha256": "429e24d70ac265b73f7e1950633100b6720ba9bc2a5c933a45133b64fcdd0dae",
+      "encoded_bytes": 1161
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/builds.json",
+      "sha256": "2c3836f4e8c18bc62373308328f6c9301b4ee2179a3970a304966a8b705ec159",
+      "encoded_bytes": 751
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/cargo-check.stderr",
+      "sha256": "5bf3894561ef7d522435e0d1d95f9cf5ad262956ffa2326453cc2725fb09f5f0",
+      "encoded_bytes": 538
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/cargo-check.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "encoded_bytes": 0
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/cargo-clippy-escalated.json",
+      "sha256": "461ca69dbf9324617e586428942cfddc94e148bc808d36ae40c6e12ee46c73d2",
+      "encoded_bytes": 268
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/cargo-clippy-escalated.stderr",
+      "sha256": "99f99db45f7c572a2d6d492d65c287faf4963531062601921077180bb64f92c0",
+      "encoded_bytes": 1395
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/cargo-clippy-escalated.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "encoded_bytes": 0
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/cargo-clippy.json",
+      "sha256": "a502216f684d490d77d1d328d5b98613762d774d470cabce8c06764e37947e39",
+      "encoded_bytes": 258
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/cargo-clippy.stderr",
+      "sha256": "256c59d33e92e15d512c595213770757d9761bb977804d63eccb3a41fa3414fc",
+      "encoded_bytes": 724
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/cargo-clippy.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "encoded_bytes": 0
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/cargo-fmt-escalated.json",
+      "sha256": "298fefdcd70ee1f78b27be1df2c19de54dce80f594926f8cf9083f86994acfe9",
+      "encoded_bytes": 240
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/cargo-fmt-escalated.stderr",
+      "sha256": "f47659be4a24ad59dd8342e29d658bb3cabd964f6a1a3b5f25c177db6adcfc31",
+      "encoded_bytes": 777
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/cargo-fmt-escalated.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "encoded_bytes": 0
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/cargo-fmt.json",
+      "sha256": "9bcbaca6a8c363b316a762897a71145d5a0522752b7b5a96404ddce7d19d27c7",
+      "encoded_bytes": 230
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/cargo-fmt.stderr",
+      "sha256": "2eec34fa03b5656744443f0ba909b8d56368ffe203089c867b7baa985967ea8c",
+      "encoded_bytes": 106
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/cargo-fmt.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "encoded_bytes": 0
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/cargo-full-escalated.json",
+      "sha256": "97c472f70723825024942dede7ec32babc2806c0088119dc9e285b0638a3068a",
+      "encoded_bytes": 245
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/cargo-full-escalated.stderr",
+      "sha256": "504caab4467fbce1ca709ac23e8941993b03f1e6af1fe7f5c03ed807fc6475b1",
+      "encoded_bytes": 1404
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/cargo-full-escalated.stdout",
+      "sha256": "bd8e58f4c36652fc97f1495f85b0e9371732117bfc4ff9a8fa5ad0c0d5702fb2",
+      "encoded_bytes": 10732
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/cargo-full.json",
+      "sha256": "94ed3ee879ea00ae330d82e26ab1f135a340606c8b79c81c6da90d336e8a4175",
+      "encoded_bytes": 235
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/cargo-full.stderr",
+      "sha256": "b591a676b40bfa1ad802b73a3dffb6a6638a887dc40e60268010db7b189ef877",
+      "encoded_bytes": 733
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/cargo-full.stdout",
+      "sha256": "4b8410f728e47649150b69ac381e810fa49b7621ba698ed793c26e5053dbe89c",
+      "encoded_bytes": 10732
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/costs.json",
+      "sha256": "4b5b9836b79e2f0326b185657efc50f71ea7b33666d172a7ffa37654fe9f1a9a",
+      "encoded_bytes": 8995
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/declaration.md",
+      "sha256": "8d81349af2dbf01f932333d0cbd2da45940d8d4e51d33c13a852c0680b8812ba",
+      "encoded_bytes": 3424
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/decode-c.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "encoded_bytes": 0
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/decode-fortran.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "encoded_bytes": 0
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/decode-receipts.json",
+      "sha256": "bca43b5595a196a5b9469a6d47e722d08d99e7236097ac30f28be0384443e641",
+      "encoded_bytes": 1215
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/emps-c",
+      "sha256": "66a2850cc87e267c4c58f18f3b6319b949bc87b8c2c4daf4f4a46cfb44c59cca",
+      "encoded_bytes": 52712
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/emps-fortran",
+      "sha256": "83d78c45369a8f24c2f07b466a51581ec2bf5d5a54cd04093abeb2b0a9defb77",
+      "encoded_bytes": 51792
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/emps.c",
+      "sha256": "fee41f544f6873a5e12bc598947828dc9964ef0676162e4df55e915760e2be22",
+      "encoded_bytes": 13945
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/emps.f",
+      "sha256": "cf167e9f957f5e39cc31851eb857d806678749f926a5869e2733fb52cf775038",
+      "encoded_bytes": 17996
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/executed-mapping-auditor.py",
+      "sha256": "e1f888e81f771970da1d4dcd0bd3732934a5f2b6022acffd0ffa93053d2c5ef1",
+      "encoded_bytes": 11275
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/final-ledger.json",
+      "sha256": "b6c677b960bfa8c1bf8898a8091918634a168a676d7c0135a8092610d620d133",
+      "encoded_bytes": 29142
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/fortran-acquisition.stderr",
+      "sha256": "cde5d9652afa394280d7c51ea774cc5ffd966ecafea69688098941b746575268",
+      "encoded_bytes": 396
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/fortran-acquisition.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "encoded_bytes": 0
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/inventory.json",
+      "sha256": "d184cb82555aa06c5f89442093db6c01734938adc46b050ac22b1abccd769da6",
+      "encoded_bytes": 89855
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/investigation/ledger.sqlite3",
+      "sha256": "5ee97054e32065bf505e909ee37b1248544ba2016888055c8ea241710bae1114",
+      "encoded_bytes": 45056
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/mapping-audit.json",
+      "sha256": "38d25b2ed3f88fbe08626cd2e95be094b4bf4471cbc757c1b9e18ab4fed6b3a7",
+      "encoded_bytes": 165336
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/mapping-audit.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "encoded_bytes": 0
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/mapping-audit.stdout",
+      "sha256": "fafc9ebdf5699249a8487f01d32ffd06f63d560305ae136bf1fb224a76736ef5",
+      "encoded_bytes": 71
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/plan.json",
+      "sha256": "25a5061874c3ad43749ba167fde624cc0a1e4fa46eaaf3eb4f6c44840b429c15",
+      "encoded_bytes": 2992
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/preservation-verification.json",
+      "sha256": "f171bd7af9941b1cac6e31097a024ac69501085c4d02ed14fec6a89ec7af44c9",
+      "encoded_bytes": 269
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/python-full-escalated.json",
+      "sha256": "1905aaef15f4e58e0df0c1f77c535b7c488d5679c22de0cf447237542a9ef101",
+      "encoded_bytes": 352
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/python-full-escalated.stderr",
+      "sha256": "99077a8e5507615f0449bc8818bf876b5bbea30ee5508bdd69cf0d59202c54b3",
+      "encoded_bytes": 1182
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/python-full-escalated.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "encoded_bytes": 0
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/python-full.json",
+      "sha256": "98ab894fae4b372c5ae385adfd1a7f138bee4edb0883fade73cd592f470ba3ba",
+      "encoded_bytes": 342
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/python-full.stderr",
+      "sha256": "6ee2b16a4ee58bcc72e77d54f52312d68ec6eed6d3ce6511bb9fe2e30b701f4b",
+      "encoded_bytes": 511
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/python-full.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "encoded_bytes": 0
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/reference-reuse.json",
+      "sha256": "fd3b0ffb7bdd5284004ff40ada993e7b8cd01dfd3d3fb4bf6afe16c05462a9be",
+      "encoded_bytes": 6618
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/report.md",
+      "sha256": "10d5a00ff11ee806911f14f505a9d391bf10cfb92251118ba29148576dc04fdb",
+      "encoded_bytes": 13970
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/repository-metadata.json",
+      "sha256": "564a01df2c7070dcdb50dac6fdb399c8f069b078a457d479f625bf1ae8d45ff9",
+      "encoded_bytes": 746
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/reviews.json",
+      "sha256": "536e7db8f4aab227a25b4bd02ed1f5101e23e0d6e2ce79f22a233abf57140378",
+      "encoded_bytes": 880
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/reviews.md",
+      "sha256": "7f11aec02baa6710898c2b2bccefe4cc6131db08eb7edf4f686921c06718db3b",
+      "encoded_bytes": 1166
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/run-validation.py",
+      "sha256": "54594004ce7a3e3912bb2abaabd4357ca86319b26e6febb9d30b416738e1e5f7",
+      "encoded_bytes": 1538
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/sign-assessment.md",
+      "sha256": "db769164987949600488784299e5444504ddc19d2e42c7a1b184afe89b414db5",
+      "encoded_bytes": 3196
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/source-review.md",
+      "sha256": "fbaf336f736cca860286f05c2225d1f0c17085f572e7638d91ff65f576715d9e",
+      "encoded_bytes": 2320
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/standata-import-audit.json",
+      "sha256": "198fb2d94c11f1e321c43db5ab69215fe2fded781333fe22aa90470bf470c619",
+      "encoded_bytes": 531
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/standata-import-audit.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "encoded_bytes": 0
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/standata-import-audit.stdout",
+      "sha256": "e0539010662469512caa0d0a17c0d9d29a45d5101fe621d44d2f308657e43f4d",
+      "encoded_bytes": 511
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/standgub-c.mps",
+      "sha256": "ebcbae194dd1ae894617cc6e8a115bed5e263fc5c84f202a229e047e5493ca20",
+      "encoded_bytes": 111339
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/standgub-fortran.mps",
+      "sha256": "fbe4e61f5544cdade1a12a8eabbd7116fd2e869ec522e4a36f13484c98be8785",
+      "encoded_bytes": 119996
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/standmps-highs-check.json",
+      "sha256": "dad8197d2bd768e77cddbb6288c1c9e1aa7f21aa9cc61557bc9620160ad99546",
+      "encoded_bytes": 2148
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/standmps-highs-check.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "encoded_bytes": 0
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/standmps-highs-check.stdout",
+      "sha256": "aed1b14e75c503fee261b61dfb0a2bec2fcc9244c96a1ab84b2b682fabb9529c",
+      "encoded_bytes": 2038
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/standmps-import-audit.json",
+      "sha256": "97f69ac26a5fcef6fccc62c976503786e88b946d1fa907f02b16634dab52662e",
+      "encoded_bytes": 531
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/standmps-import-audit.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "encoded_bytes": 0
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/standmps-import-audit.stdout",
+      "sha256": "4dc35bfc840a804750ff9c0a777972f2b82ecdc1ae16c69b87641d12004b9e5a",
+      "encoded_bytes": 511
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/standmps-scip-check.json",
+      "sha256": "c8b2846729e2d3b13c67eb24f894821d035b01e059fe07908774a5cdcbcd88cb",
+      "encoded_bytes": 2134
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/standmps-scip-check.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "encoded_bytes": 0
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/standmps-scip-check.stdout",
+      "sha256": "277ccfdfe735ad64a4418c15988781982ca5889036364904e81c6ad000737770",
+      "encoded_bytes": 2024
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/targeted-corrected.stderr",
+      "sha256": "ed9c33f731b5b25013d096bbff4fbc40e27ef3516530f5af64340b165fe4d335",
+      "encoded_bytes": 275
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/targeted-corrected.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "encoded_bytes": 0
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/targeted.stderr",
+      "sha256": "3367405fe8fbefc63793bd1214e2d60604b0e841b0488d6f3e0ff2a50d83e26f",
+      "encoded_bytes": 275
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/targeted.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "encoded_bytes": 0
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/tdd-green.stderr",
+      "sha256": "186eb415967c6ee2b50d674d3fdf36109cdf8e3b6ee8317f8724e788332f1c39",
+      "encoded_bytes": 275
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/tdd-green.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "encoded_bytes": 0
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/tdd-red.stderr",
+      "sha256": "b906d9bb736cb3f5043f0290ec920f48449d301cce833a6b0e7dd75586ee9065",
+      "encoded_bytes": 1208
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/tdd-red.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "encoded_bytes": 0
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/types-corrected.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "encoded_bytes": 0
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/types-corrected.stdout",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "encoded_bytes": 19
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/types-escalated.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "encoded_bytes": 0
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/types-escalated.stdout",
+      "sha256": "f404956d21a72d046a8749f1d6fc977c3470e5cb0e38589954dcb9c5d620b31b",
+      "encoded_bytes": 176
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/types.stderr",
+      "sha256": "66e1330d4817e26902ccbfc73c49673ff0abee6be3c5bc2fc0e6c5b2381f6fb7",
+      "encoded_bytes": 189
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/types.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "encoded_bytes": 0
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/validation-pending-ledger.json",
+      "sha256": "b39b277fd2c7bb0bca09ff98271f8d7a9dc4ba2c46202cf1881a58d5818710a7",
+      "encoded_bytes": 20963
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/web-receipt.json",
+      "sha256": "837c88214af4a0cdd764a9dee4ed09a7ac253662a656083b772be53a9cad2da4",
+      "encoded_bytes": 20417
+    },
+    {
+      "path": "docs/benchmarks/refinery-gap-v1/wrapper-failure-note.json",
+      "sha256": "cbcd7e1d2de7c7427d01e58aa3d5f8bb1fca7620ddea49119e71eda9b540c2a1",
+      "encoded_bytes": 440
+    }
+  ],
+  "encoded_regular_file_bytes_excluding_this_inventory": 849383,
+  "administrative_ceiling_bytes": 268435456,
+  "current_auditor_sha256": "00d96b535fd82d212aa75cd4135d4c53265df470c48fbf535864dc2774927506",
+  "executed_auditor_sha256": "e1f888e81f771970da1d4dcd0bd3732934a5f2b6022acffd0ffa93053d2c5ef1",
+  "exclusions": "This inventory and Git metadata; current/execute source distinction retained, no evidence regeneration."
+}

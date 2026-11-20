@@ -1,0 +1,11 @@
+{
+  "audit": "Passed",
+  "original_coefficients_bounds_objective_order": true,
+  "rounding_cells_checked": 6684,
+  "source_sha256": "93bd6bc6251b7fee0f943e1c69a7b7e836b4b34e4c011c1a871be66a1cb7e00d",
+  "model_sha256": "7432c43256be25beb2e6f095ccc473118bf9399f88f4bffa1abe4b5222163fa9",
+  "auditor_sha256": "737d07e6f961d938ab3a8de770452da8e27bba514d72a9060c2aa246809a23f2",
+  "elapsed_ns": 62554750,
+  "observed_process_peak_rss_bytes": 27770880,
+  "source_confidence": "Unavailable; source equivalence is not operational truth"
+}

@@ -1,0 +1,5 @@
+/Users/eugenetalygin/repo-self/skm-solver/docs/benchmarks/refinery-gap-v1/emps.f:429:20:
+
+  429 |          CALL STORE(RC, SP(EXINDX(L1,J)))
+      |                    1
+Warning: Rank mismatch in argument 'a' at (1) (scalar and rank-1)

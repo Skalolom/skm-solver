@@ -1,0 +1,11 @@
+{
+  "command": [
+    "cargo",
+    "fmt",
+    "--check"
+  ],
+  "exit_code": 0,
+  "elapsed_ns": 187333834,
+  "resource_observations": "cargo-fmt-escalated.stderr",
+  "scope": "Repository validation only; nested timings are not added twice"
+}

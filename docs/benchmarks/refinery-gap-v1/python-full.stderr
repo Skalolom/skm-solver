@@ -1,0 +1,7 @@
+sssss.sssss.....................ssssssssss......ssss..............................s..............ssssss....sss.......sssss............................sss.......ssss.........ssss.....................................sssss.........ssssss....................ssss............sssss..ssss....ssss.
+----------------------------------------------------------------------
+Ran 290 tests in 156.925s
+
+OK (skipped=78)
+      157.42 real       146.58 user         6.79 sys
+time: sysctl kern.clockrate: Operation not permitted

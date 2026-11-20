@@ -1,0 +1,25 @@
+[
+  {
+    "command": [
+      "/Users/eugenetalygin/repo-self/skm-solver/docs/benchmarks/refinery-gap-v1/emps-c",
+      "/Users/eugenetalygin/repo-self/skm-solver/docs/benchmarks/refinery-application-v1/investigation/work/standgub.netlib"
+    ],
+    "stdin": "/Users/eugenetalygin/repo-self/skm-solver/docs/benchmarks/refinery-application-v1/investigation/work/standgub.netlib",
+    "exit_code": 0,
+    "elapsed_ns": 293598000,
+    "executable_sha256": "66a2850cc87e267c4c58f18f3b6319b949bc87b8c2c4daf4f4a46cfb44c59cca",
+    "source_sha256": "24e832a677c47d489cc8ec07fad51ff79cc48331aeea75f7374a9bd66886b528",
+    "observed_children_high_water_rss_bytes": 1425408
+  },
+  {
+    "command": [
+      "/Users/eugenetalygin/repo-self/skm-solver/docs/benchmarks/refinery-gap-v1/emps-fortran"
+    ],
+    "stdin": "/Users/eugenetalygin/repo-self/skm-solver/docs/benchmarks/refinery-application-v1/investigation/work/standgub.netlib",
+    "exit_code": 0,
+    "elapsed_ns": 343403042,
+    "executable_sha256": "83d78c45369a8f24c2f07b466a51581ec2bf5d5a54cd04093abeb2b0a9defb77",
+    "source_sha256": "24e832a677c47d489cc8ec07fad51ff79cc48331aeea75f7374a9bd66886b528",
+    "observed_children_high_water_rss_bytes": 1867776
+  }
+]

@@ -1,0 +1,28 @@
+[
+  {
+    "command": [
+      "cc",
+      "-std=gnu89",
+      "-O0",
+      "/Users/eugenetalygin/repo-self/skm-solver/docs/benchmarks/refinery-gap-v1/emps.c",
+      "-o",
+      "/Users/eugenetalygin/repo-self/skm-solver/docs/benchmarks/refinery-gap-v1/emps-c"
+    ],
+    "exit_code": 0,
+    "elapsed_ns": 462180792,
+    "observed_children_high_water_rss": 43745280
+  },
+  {
+    "command": [
+      "gfortran",
+      "-std=legacy",
+      "-O0",
+      "/Users/eugenetalygin/repo-self/skm-solver/docs/benchmarks/refinery-gap-v1/emps.f",
+      "-o",
+      "/Users/eugenetalygin/repo-self/skm-solver/docs/benchmarks/refinery-gap-v1/emps-fortran"
+    ],
+    "exit_code": 0,
+    "elapsed_ns": 2173957667,
+    "observed_children_high_water_rss": 43745280
+  }
+]

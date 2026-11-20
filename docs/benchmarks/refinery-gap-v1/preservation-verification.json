@@ -1,0 +1,6 @@
+{
+  "verified": true,
+  "baseline": "06de6de8ee1574265c382daa0c7d6dd1c5a3a88d",
+  "unchanged_frozen_dependencies": 345,
+  "scope": "Read-only identity verification, no mathematical import/check/solve. User ticket deletions/renames are excluded rather than restored."
+}

@@ -1,0 +1,144 @@
+{
+  "name": "ticket-80-refinery-gap-v1-2026-11-20",
+  "timing_contract": "reservation-to-completion-v2",
+  "limits": {
+    "max_actions": 24,
+    "max_failures": 6,
+    "max_units": 384,
+    "wall_seconds": 7200
+  },
+  "actions": [
+    {
+      "id": "inventory",
+      "stage": "discovery",
+      "mode": "administrative",
+      "command": null,
+      "timeout_seconds": 900,
+      "units": 12,
+      "depends_on": [],
+      "checks": []
+    },
+    {
+      "id": "primary-source-review",
+      "stage": "discovery",
+      "mode": "administrative",
+      "command": null,
+      "timeout_seconds": 900,
+      "units": 12,
+      "depends_on": [
+        "inventory"
+      ],
+      "checks": []
+    },
+    {
+      "id": "decoder-development",
+      "stage": "setup",
+      "mode": "administrative",
+      "command": null,
+      "timeout_seconds": 1800,
+      "units": 32,
+      "depends_on": [
+        "inventory"
+      ],
+      "checks": []
+    },
+    {
+      "id": "decode-and-audit",
+      "stage": "import",
+      "mode": "administrative",
+      "command": null,
+      "timeout_seconds": 900,
+      "units": 20,
+      "depends_on": [
+        "decoder-development"
+      ],
+      "checks": []
+    },
+    {
+      "id": "formulation-assessment",
+      "stage": "checking",
+      "mode": "administrative",
+      "command": null,
+      "timeout_seconds": 900,
+      "units": 16,
+      "depends_on": [
+        "primary-source-review",
+        "decode-and-audit"
+      ],
+      "checks": []
+    },
+    {
+      "id": "reference-reuse",
+      "stage": "reference",
+      "mode": "administrative",
+      "command": null,
+      "timeout_seconds": 900,
+      "units": 16,
+      "depends_on": [
+        "inventory"
+      ],
+      "checks": []
+    },
+    {
+      "id": "candidate-check",
+      "stage": "checking",
+      "mode": "administrative",
+      "command": null,
+      "timeout_seconds": 900,
+      "units": 16,
+      "depends_on": [
+        "reference-reuse"
+      ],
+      "checks": []
+    },
+    {
+      "id": "validation",
+      "stage": "checking",
+      "mode": "administrative",
+      "command": null,
+      "timeout_seconds": 1200,
+      "units": 24,
+      "depends_on": [
+        "formulation-assessment",
+        "candidate-check"
+      ],
+      "checks": []
+    },
+    {
+      "id": "review",
+      "stage": "checking",
+      "mode": "administrative",
+      "command": null,
+      "timeout_seconds": 1200,
+      "units": 24,
+      "depends_on": [
+        "validation"
+      ],
+      "checks": []
+    },
+    {
+      "id": "publication",
+      "stage": "publication",
+      "mode": "administrative",
+      "command": null,
+      "timeout_seconds": 900,
+      "units": 12,
+      "depends_on": [
+        "review"
+      ],
+      "checks": []
+    },
+    {
+      "id": "commit",
+      "stage": "publication",
+      "mode": "administrative",
+      "command": null,
+      "timeout_seconds": 300,
+      "units": 4,
+      "depends_on": [
+        "publication"
+      ],
+      "checks": []
+    }
+  ]
+}

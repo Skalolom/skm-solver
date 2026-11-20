@@ -1,0 +1,16 @@
+test_complete_marker_mapping_preserves_coefficients_and_bounds (test_standgub_mapping.StandgubMappingTests.test_complete_marker_mapping_preserves_coefficients_and_bounds) ... FAIL
+
+======================================================================
+FAIL: test_complete_marker_mapping_preserves_coefficients_and_bounds (test_standgub_mapping.StandgubMappingTests.test_complete_marker_mapping_preserves_coefficients_and_bounds)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/eugenetalygin/repo-self/skm-solver/scripts/test_standgub_mapping.py", line 41, in test_complete_marker_mapping_preserves_coefficients_and_bounds
+    self.assertEqual(result.returncode, 0, result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 0 : /opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python: can't open file '/Users/eugenetalygin/repo-self/skm-solver/scripts/audit_standgub_mapping.py': [Errno 2] No such file or directory
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.017s
+
+FAILED (failures=1)

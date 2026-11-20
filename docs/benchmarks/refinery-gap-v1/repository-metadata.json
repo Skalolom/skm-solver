@@ -1,0 +1,22 @@
+{
+  "staging": [
+    {
+      "command": "git add ticket-80 paths",
+      "outcome": "failed",
+      "reason": "sandbox denies .git/index.lock; raw CUA/tool receipt retained in conversation",
+      "cpu_rss": "Unavailable"
+    },
+    {
+      "command": "git add ticket-80 paths with require_escalated",
+      "outcome": "succeeded",
+      "note": "Existing explicit commit authorization; no application evidence work or input change"
+    }
+  ],
+  "staged_scope": [
+    "docs/benchmarks/refinery-gap-v1",
+    "scripts/audit_standgub_mapping.py",
+    "scripts/test_standgub_mapping.py"
+  ],
+  "user_changes": "Existing staged IDE/ignore files, ticket deletions/renames and unrelated untracked files excluded",
+  "observed_unix": 1795178201.098913
+}

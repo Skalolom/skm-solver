@@ -1,0 +1,39 @@
+{
+  "objects": [
+    {
+      "url": "https://netlib.org/lp/data/emps.c",
+      "path": "emps.c",
+      "encoded_bytes": 13945,
+      "sha256": "fee41f544f6873a5e12bc598947828dc9964ef0676162e4df55e915760e2be22"
+    },
+    {
+      "url": "https://netlib.org/lp/data/emps.f",
+      "path": "emps.f",
+      "encoded_bytes": 17996,
+      "sha256": "cf167e9f957f5e39cc31851eb857d806678749f926a5869e2733fb52cf775038"
+    }
+  ],
+  "failed": [
+    {
+      "command": "curl emps.c in sandbox",
+      "exit_code": 6,
+      "capture": "acquisition.stderr"
+    },
+    {
+      "command": "combined optional source/tool probe",
+      "exit_code": 1,
+      "reason": "rg no match; no downstream shell segment launched"
+    },
+    {
+      "command": "which pdftotext cc gfortran",
+      "exit_code": 1,
+      "reason": "pdftotext absent; cc and gfortran available"
+    },
+    {
+      "tool": "web Rice PDF open",
+      "outcome": "Internal Error",
+      "reason": "Tool cannot access URL; retained original PDF remains available"
+    }
+  ],
+  "limitations": "No evidence reset; failed probes and unavailable source access retained; source-specific operational derivations remain subject to audit."
+}

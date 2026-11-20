@@ -1,0 +1,11 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--locked"
+  ],
+  "exit_code": 0,
+  "elapsed_ns": 14047024208,
+  "resource_observations": "cargo-full-escalated.stderr",
+  "scope": "Repository validation only; nested timings are not added twice"
+}

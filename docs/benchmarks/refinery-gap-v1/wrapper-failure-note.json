@@ -1,0 +1,11 @@
+{
+  "reason": "macOS /usr/bin/time -l cannot query kern.clockrate inside sandbox; it exits 1 after successful child commands",
+  "commands": [
+    "cargo-full",
+    "cargo-fmt",
+    "cargo-clippy",
+    "python-full"
+  ],
+  "rust_result": "113 tests passed; no child failure",
+  "policy": "Retain originals, finish pending Python run before a fresh escalated validation admission. Do not overwrite captures or refund failed wrapper work."
+}

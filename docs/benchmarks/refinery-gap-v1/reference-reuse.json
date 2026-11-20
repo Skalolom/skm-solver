@@ -1,0 +1,142 @@
+{
+  "reuse_justified": true,
+  "unchanged_original_formulation": "STANDMPS (STANDATA), unmodified +1 sign",
+  "request": "nominal binary64 continuous minimization; zero offset; approximate Optimal",
+  "packets": [
+    {
+      "reference": "highs",
+      "identity": "HiGHS 1.12.0",
+      "candidate_sha256": "82f99dc05247d71d24bfa75c5c7c5215ca01344f153db8d0c85b6aebec65170f",
+      "dependencies": [
+        {
+          "path": "docs/benchmarks/refinery-application-v1/investigation/work/standmps-highs-candidate.json",
+          "git_blob": "8c3a188e32cd8c56afa1cea05b311549f911120d",
+          "sha256": "82f99dc05247d71d24bfa75c5c7c5215ca01344f153db8d0c85b6aebec65170f",
+          "encoded_bytes": 116591
+        },
+        {
+          "path": "docs/benchmarks/refinery-application-v1/investigation/work/standmps-highs-check.json",
+          "git_blob": "2ad7af624cbd6d2049ad8c9fe8413c5d7e3d6cc6",
+          "sha256": "cf1192be12b1182d7272427273e472aeb63f636de6e9fdc41521a270cac892de",
+          "encoded_bytes": 2148
+        },
+        {
+          "path": "docs/benchmarks/refinery-application-v1/investigation/work/standmps-highs-settings.json",
+          "git_blob": "4aeeda8b810412b5d8dd225fc6cafef6d96ae124",
+          "sha256": "0159afcfde4ed3fe0570523a5432a0cc13d2bf7a92442fd80cb8d61e0610a380",
+          "encoded_bytes": 2764
+        },
+        {
+          "path": "docs/benchmarks/refinery-application-v1/investigation/work/standmps-highs.sol",
+          "git_blob": "50cbff29c0620e52ddca536dfe60607f9117f396",
+          "sha256": "5ecf47bdb68fbacd817a98f3d3824e5ebabc5dd144d2905f8d1927ffc79be802",
+          "encoded_bytes": 54573
+        },
+        {
+          "path": "docs/benchmarks/refinery-application-v1/investigation/captures/000009.stdout",
+          "git_blob": "b7a33cfd24bb4fcaa4bd6f9888f36350c37385ad",
+          "sha256": "b168b1eabf372bbea0e8079054fce5da751e21d2f6e0270333f6af68a4cb87ee",
+          "encoded_bytes": 989
+        },
+        {
+          "path": "docs/benchmarks/refinery-application-v1/investigation/captures/000009.stderr",
+          "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "encoded_bytes": 0
+        },
+        {
+          "path": "docs/benchmarks/refinery-application-v1/investigation/work/standmps-highs.bas",
+          "git_blob": "2772f61a0c67a5975f8a690f8bd49fcc2181ee20",
+          "sha256": "1bc8e0a6ef77d5ad445540b1d87dd004d66fcf5db51c6b8a082154bac5fbe29d",
+          "encoded_bytes": 17014
+        }
+      ],
+      "historical_reference_attempt": {
+        "action": "run-highs",
+        "completed": 1795174767.776524,
+        "dependencies": "{\"relationship\":8}",
+        "detail": "validated output",
+        "disposition": "retained",
+        "exit_code": 0,
+        "ordinal": 9,
+        "pid": 97362,
+        "reserved": 1795174767.25776,
+        "started": 1795174767.259957,
+        "state": "succeeded",
+        "units": 4
+      },
+      "exact_witness": false,
+      "usable_approximate_packet": true,
+      "basis_availability": "HiGHS statuses and .bas retained, not independent basis-solve evidence",
+      "ray": "Unavailable; no ray requested/constructed for Optimal request"
+    },
+    {
+      "reference": "scip",
+      "identity": "SCIP 10.0.0 / SoPlex 8.0.0 / PySCIPOpt 6.0.0",
+      "candidate_sha256": "7eed89865d33a3e9e01c4313bfed79cd44f961cba4763fb5637f41aca6839ad3",
+      "dependencies": [
+        {
+          "path": "docs/benchmarks/refinery-application-v1/investigation/work/standmps-scip-candidate.json",
+          "git_blob": "fb1a45b7a4d504a83b50051a7e1a7ea72eab2cde",
+          "sha256": "7eed89865d33a3e9e01c4313bfed79cd44f961cba4763fb5637f41aca6839ad3",
+          "encoded_bytes": 56826
+        },
+        {
+          "path": "docs/benchmarks/refinery-application-v1/investigation/work/standmps-scip-check.json",
+          "git_blob": "bce89c56b083d2ca5758ac0767d3585419f3843d",
+          "sha256": "6928e121c9bab8663483e09ae455aa65ad768bfceb34dc35c7a6f617e1023a07",
+          "encoded_bytes": 2134
+        },
+        {
+          "path": "docs/benchmarks/refinery-application-v1/investigation/work/standmps-scip-settings.json",
+          "git_blob": "d4912dff4e700c1f2b32332635ea722d94e4cd02",
+          "sha256": "e46a4d921047bba2118e24e1e9fa76d38044189339ea49c3ce891b559de6ae62",
+          "encoded_bytes": 157953
+        },
+        {
+          "path": "docs/benchmarks/refinery-application-v1/investigation/work/standmps-scip.sol",
+          "git_blob": "90db1a8329b734ac4e1630a974336fb93c1602a1",
+          "sha256": "23be339f3616b3225ff445d1b4816beb8965a2416920109066792e7ae0da4c20",
+          "encoded_bytes": 11709
+        },
+        {
+          "path": "docs/benchmarks/refinery-application-v1/investigation/captures/000011.stdout",
+          "git_blob": "e59afc43c1290e20247fb4473a42009a4810f229",
+          "sha256": "b3544e218f119190002289e1a8b261ff8b5af70f7fd003163d63bd3233edb188",
+          "encoded_bytes": 1352
+        },
+        {
+          "path": "docs/benchmarks/refinery-application-v1/investigation/captures/000011.stderr",
+          "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "encoded_bytes": 0
+        }
+      ],
+      "historical_reference_attempt": {
+        "action": "run-scip",
+        "completed": 1795174768.2024791,
+        "dependencies": "{\"relationship\":8}",
+        "detail": "validated output",
+        "disposition": "retained",
+        "exit_code": 0,
+        "ordinal": 11,
+        "pid": 97364,
+        "reserved": 1795174767.8434298,
+        "started": 1795174767.845119,
+        "state": "succeeded",
+        "units": 4
+      },
+      "exact_witness": false,
+      "usable_approximate_packet": true,
+      "basis_availability": "Unavailable; no independently checked basis capture",
+      "ray": "Unavailable; no auxiliary ray solve for Optimal request"
+    }
+  ],
+  "current_executable_and_native_identities_verified": true,
+  "new_reference_runs": 0,
+  "new_reference_installs": 0,
+  "historical_setup_and_failures": "Preserved via inventory historical_charges; all earlier investigation records remain read only",
+  "elapsed_ns": 47938375,
+  "reuse_cost": "One new 16-unit action plus forthcoming independent checks. Saved external answers are not owned construction.",
+  "requires_new_runs": "Any input/model/coordinate mapping/settings/reference identity change invalidates this reuse. No candidate is transferred to a corrected/marker-derived model."
+}

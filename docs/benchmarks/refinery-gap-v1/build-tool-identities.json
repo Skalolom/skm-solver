@@ -1,0 +1,28 @@
+{
+  "tools": [
+    {
+      "name": "python",
+      "path": "/opt/homebrew/opt/python@3.14/bin/python3.14",
+      "resolved_path": "/opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/bin/python3.14",
+      "sha256": "4f00ea2ad53d62437a6a3946b73c73614a97e8accdc5b96dc095ea1a0d9c6a56",
+      "encoded_bytes": 34640
+    },
+    {
+      "name": "C compiler",
+      "path": "/usr/bin/cc",
+      "resolved_path": "/usr/bin/cc",
+      "sha256": "b8763cf250e607a778bb4603cecb5b90338814d0a3dfcba0d57b1de242f610e9",
+      "encoded_bytes": 118640
+    },
+    {
+      "name": "Fortran compiler",
+      "path": "/opt/homebrew/bin/gfortran",
+      "resolved_path": "/opt/homebrew/Cellar/gcc/16.2.0/bin/gfortran-16",
+      "sha256": "3adab458e780ec0c1d831e84a50214dd52ba0e8c2a9b805e0e40a1f2b0f6ca39",
+      "encoded_bytes": 3039240
+    }
+  ],
+  "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "observation": "Post-build identity observation during validation; build receipts preserve actual argv/source/output executable hashes. No historical transitive compiler dependency identity guarantee.",
+  "logical_reused_executable_bytes": 3192520
+}
