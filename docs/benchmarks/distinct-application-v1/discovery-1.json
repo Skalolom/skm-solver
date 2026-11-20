@@ -1,0 +1,19 @@
+{
+  "queries": [
+    "site.netlib.org lp ship04s source shipping original problem",
+    "site.netlib.org lp stocfor1 description forestry source",
+    "site.netlib.org lp agg source aggregate planning"
+  ],
+  "opened": [
+    "https://www.netlib.org/lp/data/readme",
+    "https://www.netlib.org/lp/data/ship04s"
+  ],
+  "find_patterns": [
+    "SHIP",
+    "STOCFOR",
+    "AGG"
+  ],
+  "result": "Archive confirms SHIP input and contributor; needs original application description; no model selected yet",
+  "incidental_outcomes": "Search responses and archive README displayed benchmark outcomes incidentally; not requested, used, or used for selection. Only primary-source provenance claims admitted.",
+  "receipt_scope": "Search/open transcript retained in session; JSON preserves exact queries/locators, not a verbatim external-response archive"
+}

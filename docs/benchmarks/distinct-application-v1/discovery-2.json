@@ -1,0 +1,42 @@
+{
+  "queries": [
+    {
+      "q": "\"SHIP04S\" \"shipping\"",
+      "domains": [
+        "repository.rice.edu",
+        "netlib.org",
+        "northwestern.edu",
+        "stanford.edu"
+      ]
+    },
+    {
+      "q": "\"SHIP04\" \"model\" Fourer",
+      "domains": [
+        "repository.rice.edu",
+        "northwestern.edu",
+        "netlib.org"
+      ]
+    },
+    {
+      "q": "\"ship\" \"Bixby\" \"Fourer\" \"1986\" network",
+      "domains": [
+        "repository.rice.edu",
+        "northwestern.edu"
+      ]
+    },
+    {
+      "q": "\"STOCFOR1\" \"Gassmann\" \"forestry\"",
+      "domains": [
+        "netlib.org",
+        "dal.ca",
+        "stanford.edu"
+      ]
+    }
+  ],
+  "search_result": "Empty search results",
+  "primary_document": {
+    "url": "https://repository.rice.edu/server/api/core/bitstreams/a769d6c0-a73a-4816-bbd8-ff5cf7899e80/content",
+    "result": "Internal Error: URL is not accessible via web tool"
+  },
+  "notes": "Four-query batch exhausted; source document may be reused with fresh identity check and charged acquisition. No source selection based on numerical outcomes."
+}

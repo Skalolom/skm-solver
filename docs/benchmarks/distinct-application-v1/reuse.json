@@ -1,0 +1,58 @@
+{
+  "scope": "tooling/history inspection only; no application input, candidate or reference execution reused",
+  "python": "3.14.6 (main, Jun 10 2026, 10:03:53) [Clang 21.0.0 (clang-2100.0.123.102)]",
+  "executable": "/opt/homebrew/opt/python@3.14/bin/python3.14",
+  "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "files": {
+    "scripts/investigation_control.py": {
+      "sha256": "8c870f1d45ade8b6e0034348edefc10266b0199b0fa793ccc4ffb185096c8c40",
+      "bytes": 28705
+    },
+    "scripts/documented_application.py": {
+      "sha256": "62192991462db725687d3d174ae8f4e0627a030843cc631fdb12f354a9be297c",
+      "bytes": 7146
+    },
+    "scripts/audit_documented_application.py": {
+      "sha256": "737d07e6f961d938ab3a8de770452da8e27bba514d72a9060c2aa246809a23f2",
+      "bytes": 6290
+    },
+    "scripts/run_documented_references.py": {
+      "sha256": "55f2a6336d2a27d8856bc889e3fdbc8d3c83164b4c26c1de1bff3a0272d679d0",
+      "bytes": 6433
+    },
+    "scripts/run_application_references.py": {
+      "sha256": "64b69b2071225575cdfc9a9c4659b13e8c2ef961ec13b9cc162b3fb9e27a8453",
+      "bytes": 9337
+    },
+    "scripts/check_documented_application.py": {
+      "sha256": "3a00b8b6c5b83fdaac36024b1ea7ce972edabb894572bce2cd130741c302845f",
+      "bytes": 1910
+    },
+    "scripts/check_application_candidates.py": {
+      "sha256": "d734e27e3c036328b5b0ec656ed0d4aa7f995f8d91d48132a24c7d235cc2a2f5",
+      "bytes": 7674
+    },
+    "docs/investigation-control.md": {
+      "sha256": "ba9cac8de6ea9b96523201a187314ac83f45dc55191dedcff2079d5c30633bcd",
+      "bytes": 12295
+    },
+    "docs/administrative-action-deadlines.md": {
+      "sha256": "5dce3b8a92f2ea1ceb6aafa1d84a52e34a9b52255f7ca0b553c3e5c6bb077652",
+      "bytes": 6584
+    },
+    "docs/refinery-application-investigation.md": {
+      "sha256": "2d808883365c212d747ddb6ed9d235f9c333a12616b22266e40b86f5370861cb",
+      "bytes": 15319
+    }
+  },
+  "historical_setup": "Retained in tickets 74-80 and linked evidence; not imported into this attempt or numerically reevaluated",
+  "historical_setup_measured_cost": "Unavailable for inspected Python stdlib/control scripts; original receipts remain authoritative",
+  "failures": [
+    "Orientation: missing refinery-formulation-v1/plan.json before declaration",
+    "Tooling inspection: missing application-evidence-v1/setup-cost.json; combined read exit 1; no dependent evidence launched"
+  ],
+  "proposed_importer_limits": "4 MiB source, 2048 rows/columns and 32768+n entries; narrower than outer admission; unsupported syntax refused",
+  "reused_candidate_packets": [],
+  "reused_reference_executables": [],
+  "source_confidence": "No new source inspected yet"
+}

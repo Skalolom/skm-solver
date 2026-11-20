@@ -1,0 +1,88 @@
+{
+  "scope": "Closure bookkeeping inventory only, no new mathematical evidence; cutoff precedes this report and commit/review",
+  "observed_utc": "2026-11-20T12:59:19Z",
+  "encoded_regular_file_bytes_excluding_this_report": 1497333,
+  "files": {
+    "cli.jsonl": {
+      "encoded_bytes": 14811,
+      "sha256": "fa20ea6721eb3824baecf9c7cf9197231929ef2b42450f490e57c9d3031d6807"
+    },
+    "declaration.md": {
+      "encoded_bytes": 5368,
+      "sha256": "02f343ed0aa155387aada5b8a8d288b1b0f3eaf275e3e9925327e0459413da0c"
+    },
+    "discovery-1.json": {
+      "encoded_bytes": 847,
+      "sha256": "d910b87155439dcfce46ae75b977a9d149c7ed31609174e42d60c07e6ca5e1fd"
+    },
+    "discovery-2.json": {
+      "encoded_bytes": 1107,
+      "sha256": "64a0450e068ea0e9e452cbdf3e8828e82a5a5a9871d64350ef183456ae8372fc"
+    },
+    "document-reuse.json": {
+      "encoded_bytes": 1828,
+      "sha256": "2796ce291652893e524b34a08079f1be5e3ebff39ca382bd3b1a8fcc6177c1b9"
+    },
+    "final-ledger.json": {
+      "encoded_bytes": 11571,
+      "sha256": "8118ede0706c6348b951eacb7aa3bf7c3bee11bf85b823739fdb78015ff5b99d"
+    },
+    "fourer-network-rows-api.pdf": {
+      "encoded_bytes": 933172,
+      "sha256": "708169e693ecbce88caa087c9ab4db96c47661cd5728be8ce51cd2d7d7fad03c"
+    },
+    "investigation/ledger.sqlite3": {
+      "encoded_bytes": 20480,
+      "sha256": "dfc2154f75e3dabe36eec88a874a300b7a1e18801e362985660791ab0a1d3dc7"
+    },
+    "netlib-readme.txt": {
+      "encoded_bytes": 31854,
+      "sha256": "3e88f372892982e84ab41a65e005ecf1b4fbf19f3e8ada9fcb59a5ae87dd003c"
+    },
+    "paper-shipping-diagnostic.json": {
+      "encoded_bytes": 460030,
+      "sha256": "34b978dfaf00ca8f62f22412a42644fab1a67aecb33a8e1543ca9765da10826e"
+    },
+    "plan.json": {
+      "encoded_bytes": 3985,
+      "sha256": "ac95f15ad1914e3306b7fa53b7c2e28ca1c384e34157158bf81a41fa6fd9b6c6"
+    },
+    "reuse.json": {
+      "encoded_bytes": 2679,
+      "sha256": "f187f53ada2ef3b7aa40c0979931a0f0c0271a291ac1cb66e35f6ea3e4946790"
+    },
+    "source-assessment.json": {
+      "encoded_bytes": 2935,
+      "sha256": "ea11f0a28ef8a1135e2584213d877e40030ab338f6c4e7a46c304efcb8ac3450"
+    },
+    "transport.jsonl": {
+      "encoded_bytes": 1871,
+      "sha256": "9240e15be9fe6acf806aa09b0bb71bc9fa45f6588fea3a05f837700457204b83"
+    },
+    "unwrapped-work.json": {
+      "encoded_bytes": 3489,
+      "sha256": "652bd9c731c95e6bc8d24bded83d742b46f2c85310c96aa22eea8fbac78d168f"
+    },
+    "web-followup-search.json": {
+      "encoded_bytes": 71,
+      "sha256": "1048ddaf93c0dfa7b1304db3ffef722f4a37db0018ad2c63d0062118c5d92b42"
+    },
+    "web-primary-open.json": {
+      "encoded_bytes": 1235,
+      "sha256": "824ef655c7757321542e7ea51c851c5fee7e0fe0c649246050ee7abbf82f318b"
+    }
+  },
+  "logical_model_payload_bytes": "Unavailable; no model admitted",
+  "admitted_attempts": 4,
+  "charged_units": 23,
+  "failed_actions": 2,
+  "observed_process_memory_bytes": "Unavailable",
+  "hard_memory_limit_bytes": "Unavailable",
+  "simultaneous_peak_memory_bytes": "Unavailable",
+  "complete_authoring_review_cpu_rss": "Unavailable",
+  "new_transfer_bytes": 0,
+  "historical_document_transfer": "Preserved, not charged as a new transfer; current reuse costs five units",
+  "no_new_evidence_after_closure": true,
+  "validation": "No code changed; no full-suite or candidate-check action launched after provenance stop. Read-only review and identity/inventory checks only.",
+  "closure_bookkeeping_seconds_to_this_cutoff": 107.73423194885254
+}
