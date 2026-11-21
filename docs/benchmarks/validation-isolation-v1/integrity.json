@@ -1,0 +1,34 @@
+{
+  "files": {
+    "scripts/capture_qualified_work.py": {
+      "bytes": 5773,
+      "sha256": "097c7cd757b2db59f86212f98da3cab7b36a8995247bfc23e1a9b03e1e210b8e"
+    },
+    "scripts/test_qualified_pause.py": {
+      "bytes": 7793,
+      "sha256": "b2bca42345023ef56d80eb853c6f2961844695c2e2a9eece69b996c41f0b0b51"
+    },
+    "docs/validation-isolation.md": {
+      "bytes": 5260,
+      "sha256": "60fa1e75a57b5a6f021c25e300550f1f65bac2df0ff3ac35ccd45e07a83a315b"
+    },
+    "docs/benchmarks/validation-isolation-v1/validation.md": {
+      "bytes": 6726,
+      "sha256": "23bb1f3ca7ab75b7c6b197dd040a18a147f50205175d264d98a9a737a3e619d1"
+    },
+    "docs/benchmarks/validation-isolation-v1/cost.json": {
+      "bytes": 19114,
+      "sha256": "a882a17bfb6b99f8324ee2b2212ada2fb461384cbd09050a30324c63433067ff"
+    },
+    "docs/benchmarks/validation-isolation-v1/session-snapshot.tar.gz": {
+      "bytes": 330256,
+      "sha256": "464846edf85311e6a95428abf469995e0db2728a266a4e5d2a40d2d2cb52a98b"
+    },
+    ".scratch/sparse-milp-solver/issues/90-isolate-validation-from-closed-historical-ledgers.md": {
+      "bytes": 6464,
+      "sha256": "aa2c1767693979090f3b53807285462c92d8a418abff781bfede66194da7636d"
+    }
+  },
+  "archive_precommit": true,
+  "actual_commit_completion": "Unavailable (pending)"
+}

@@ -14,6 +14,8 @@ import time
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('prefix', type=pathlib.Path)
+    parser.add_argument('--investigation', type=pathlib.Path, required=True,
+                        help='explicit investigation store with one live administrative admission')
     parser.add_argument('--seconds', type=float, default=580)
     split = sys.argv.index('--') if '--' in sys.argv else len(sys.argv)
     args = parser.parse_args(sys.argv[1:split])
@@ -21,25 +23,25 @@ def main():
     if not command or not 0 < args.seconds <= 890:
         parser.error('command and finite admitted timeout required')
     prefix = args.prefix
-    prefix.parent.mkdir(parents=True, exist_ok=True)
-    base = pathlib.Path(__file__).resolve().parents[1]/'docs/benchmarks/qualified-original-lp-eval-v1'
+    investigation = args.investigation.resolve()
     controller = pathlib.Path(__file__).with_name('investigation_control.py')
 
     def admitted():
         observation = subprocess.run([sys.executable, str(controller), 'status',
-                                      str(base/'investigation')], capture_output=True,
+                                      str(investigation)], capture_output=True,
                                      text=True, timeout=5, check=True)
         state = json.loads(observation.stdout)
         pending = [v for v in state['attempts'] if v['state'] == 'reserved']
         if state['closed'] is not None or state['stopped'] is not None or len(pending) != 1:
             raise RuntimeError('no unique live administrative admission')
-        return pending[0]
+        return dict(pending[0], investigation_identity=state['identity'])
 
     admission = admitted()
     duration = min(args.seconds, admission['deadline']-time.time(),
                    admission['deadline_monotonic']-time.monotonic())-1
     if duration <= 0:
         raise RuntimeError('no time for admitted command and completion receipt')
+    prefix.parent.mkdir(parents=True, exist_ok=True)
     stopped = []
     child = None
 
@@ -60,7 +62,7 @@ def main():
         code = 127
         try:
             environment = os.environ.copy()
-            environment['QUALIFIED_EVAL_JOURNAL'] = str(base/'invocations.jsonl')
+            environment['QUALIFIED_EVAL_JOURNAL'] = str(investigation/'invocations.jsonl')
             child = subprocess.Popen(command, stdout=stdout, stderr=stderr, start_new_session=True,
                                      env=environment)
             print(json.dumps(dict(child_pid=child.pid, wrapper_pid=os.getpid(), command=command)), flush=True)
@@ -98,6 +100,7 @@ def main():
                     pass
     usage = resource.getrusage(resource.RUSAGE_CHILDREN)
     receipt = dict(command=command, start=wall_start, elapsed_seconds=time.monotonic()-start,
+                   investigation_identity=admission['investigation_identity'],
                    admission_ordinal=admission['ordinal'], effective_seconds=duration,
                    returncode=code, interrupted=stopped, stop_reason=reason,
                    sampled_direct_child_rss_kib=peak_rss_kib,

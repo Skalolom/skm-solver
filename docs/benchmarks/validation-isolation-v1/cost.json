@@ -1,0 +1,574 @@
+{
+  "snapshot": "Precommit, publication and native permission pending; actual completion/closure are outside this archive",
+  "declared": {
+    "name": "ticket90-validation-isolation",
+    "started": 1795249987.497059,
+    "deadline": "2026-11-21T10:03:07.497059+00:00",
+    "allowances": {
+      "development": 50,
+      "fixtures": 20,
+      "checking": 20,
+      "validation": 6,
+      "review": 8,
+      "publication_closure": 10,
+      "escalation": 4,
+      "new_retained_bytes": 67108864
+    },
+    "max_failures": 20,
+    "max_pending": 4,
+    "scope": "Tooling-only synthetic validation; no LP acquisition or solve",
+    "reconnaissance": "Read-only discovery preceded declaration; five path/glob reconnaissance failures, no fixtures or production controller calls. Full predeclaration CPU/memory/time Unavailable.",
+    "hard_memory": "Unavailable",
+    "hard_storage": "Unavailable"
+  },
+  "session": {
+    "identity": "f31ce16f-6d8a-43b3-974c-bfb76e411f0e",
+    "attempts": 35,
+    "units": 35,
+    "states": {
+      "reserved": 2,
+      "succeeded": 28,
+      "failed": 5
+    },
+    "categories": {
+      "publication_closure": 1,
+      "development": 11,
+      "fixtures": 3,
+      "checking": 15,
+      "validation": 2,
+      "review": 2,
+      "escalation": 1
+    },
+    "external_debits": {
+      "recorded": 1795250457.62024,
+      "entries": [
+        {
+          "category": "development",
+          "actions": 1,
+          "units": 1,
+          "failures": 1,
+          "note": "Bootstrap failure before first reserve; cannot establish prospective admission"
+        },
+        {
+          "category": "checking",
+          "actions": 5,
+          "units": 5,
+          "failures": 5,
+          "note": "Five read-only predeclaration reconnaissance path/glob failures; observed detailed costs Unavailable"
+        },
+        {
+          "category": "review",
+          "actions": 2,
+          "units": 2,
+          "failures": 2,
+          "note": "Two review read-only path guesses failed; additionally enclosing review action 21 failed on findings"
+        }
+      ],
+      "limitation": "Forward accounting only: does not backdate reservation or repair original prospective admission"
+    },
+    "charged_actions_including_external": 43,
+    "charged_units_including_external": 43,
+    "spent_failures_including_external": 13,
+    "pending_possible_failures": 2,
+    "observed_elapsed_since_store_creation_seconds": 729.2479639053345
+  },
+  "command_processes": {
+    "count": 20,
+    "exit_codes": {
+      "0": 16,
+      "2": 1,
+      "1": 3
+    },
+    "elapsed_seconds": 191.95852375030518,
+    "interpretation": "Completed enclosing subprocess intervals only; approval/authoring/review waits remain in shared wall interval; nested fixture timings not added"
+  },
+  "fixture_resources": {
+    "investigations": 50,
+    "attempts": 66,
+    "units": 94,
+    "ledgers": [
+      {
+        "path": "full-workflow/test_expired_missing_capture_preserves_stop_observation/investigation/ledger.sqlite3",
+        "identity": "aeb60de0-9e6f-4a5c-970a-43c8bf240e45",
+        "attempts": 1,
+        "units": 1,
+        "states": {
+          "timed_out": 1
+        }
+      },
+      {
+        "path": "full-workflow/test_late_operator_receipt_cannot_unlock_publication/investigation/ledger.sqlite3",
+        "identity": "dd47e03b-676b-47dc-b299-1d7a49aea86a",
+        "attempts": 1,
+        "units": 1,
+        "states": {
+          "timed_out": 1
+        }
+      },
+      {
+        "path": "full-workflow/test_missing_admission_and_stale_tokens_start_no_worker/investigation/ledger.sqlite3",
+        "identity": "858fd9e1-c179-41c7-9252-be3f4476690f",
+        "attempts": 2,
+        "units": 2,
+        "states": {
+          "failed": 1,
+          "interrupted": 1
+        }
+      },
+      {
+        "path": "full-workflow/test_external_receipt_requires_matching_attempt_and_actual_capture/investigation/ledger.sqlite3",
+        "identity": "029ad5ba-1907-4f5d-8ae0-c9d9c762eb33",
+        "attempts": 1,
+        "units": 1,
+        "states": {
+          "succeeded": 1
+        }
+      },
+      {
+        "path": "full-workflow/test_timely_ordinary_and_separately_admitted_escalation_publish/investigation/ledger.sqlite3",
+        "identity": "44dc61ab-da60-441d-a8e7-5726a985186a",
+        "attempts": 4,
+        "units": 4,
+        "states": {
+          "failed": 1,
+          "succeeded": 3
+        }
+      },
+      {
+        "path": "full-workflow/test_concurrent_pending_failures_and_spent_failures_remain_charged/investigation/ledger.sqlite3",
+        "identity": "f31e5768-df5c-4b8c-847a-8bf712572fa2",
+        "attempts": 1,
+        "units": 1,
+        "states": {
+          "failed": 1
+        }
+      },
+      {
+        "path": "full-workflow/test_action_exhaustion_and_closed_store_refuse_continuations/investigation/ledger.sqlite3",
+        "identity": "25c585de-4f33-416e-91fa-47698d4317ff",
+        "attempts": 1,
+        "units": 1,
+        "states": {
+          "succeeded": 1
+        }
+      },
+      {
+        "path": "full-workflow/test_expired_gate_retains_first_stop_observation/investigation/ledger.sqlite3",
+        "identity": "d4dada59-08d0-43eb-af06-e035bf6e52d1",
+        "attempts": 1,
+        "units": 1,
+        "states": {
+          "timed_out": 1
+        }
+      },
+      {
+        "path": "full-workflow/test_success_requires_capture_bound_to_actual_operation/investigation/ledger.sqlite3",
+        "identity": "51b54bee-6141-4bad-8aa7-d200586b6803",
+        "attempts": 1,
+        "units": 1,
+        "states": {
+          "reserved": 1
+        }
+      },
+      {
+        "path": "full-workflow/test_pending_failed_and_changed_prerequisites_refuse_work/investigation/ledger.sqlite3",
+        "identity": "b8b990b8-3ff2-4d1b-9d8f-1c7f9f5b7c18",
+        "attempts": 5,
+        "units": 5,
+        "states": {
+          "failed": 2,
+          "succeeded": 2,
+          "reserved": 1
+        }
+      },
+      {
+        "path": "full-workflow/test_changed_capture_cannot_certify_publication/investigation/ledger.sqlite3",
+        "identity": "f91267e4-fbc7-46c4-825f-c779daec4bde",
+        "attempts": 1,
+        "units": 1,
+        "states": {
+          "reserved": 1
+        }
+      },
+      {
+        "path": "full-workflow/test_failed_permission_never_starts_external_work/investigation/ledger.sqlite3",
+        "identity": "90983c74-8071-48f4-9bb2-e16fa6d9e28d",
+        "attempts": 1,
+        "units": 1,
+        "states": {
+          "reserved": 1
+        }
+      },
+      {
+        "path": "full-workflow/test_terminal_publication_binds_actual_git_and_closed_ledger/publication/investigation/ledger.sqlite3",
+        "identity": "4de71a5f-0c2e-4baf-b491-9f2819c977e3",
+        "attempts": 4,
+        "units": 4,
+        "states": {
+          "failed": 1,
+          "succeeded": 3
+        }
+      },
+      {
+        "path": "refusal-corrected/test_missing_admission_refuses_before_worker_launch-y89ec656/investigation/ledger.sqlite3",
+        "identity": "d5199337-7afc-44a3-a58a-10f79e6cb31a",
+        "attempts": 0,
+        "units": 0,
+        "states": {}
+      },
+      {
+        "path": "refusal-corrected/test_closed_admission_refuses_before_worker_launch-0q796mmw/investigation/ledger.sqlite3",
+        "identity": "4e99d924-8115-43d6-a5b3-50794f3dac48",
+        "attempts": 1,
+        "units": 3,
+        "states": {
+          "reserved": 1
+        }
+      },
+      {
+        "path": "reproduction-corrected/investigation/ledger.sqlite3",
+        "identity": "08e860ac-ee49-4eb2-a5c2-b66f8e166e07",
+        "attempts": 1,
+        "units": 1,
+        "states": {
+          "timed_out": 1
+        }
+      },
+      {
+        "path": "refusal-check/test_missing_admission_refuses_before_worker_launch-_grne2_k/investigation/ledger.sqlite3",
+        "identity": "28e2ad53-1164-4ea4-bb6a-67a137451da9",
+        "attempts": 0,
+        "units": 0,
+        "states": {}
+      },
+      {
+        "path": "refusal-check/test_closed_admission_refuses_before_worker_launch-a9xz05cy/investigation/ledger.sqlite3",
+        "identity": "3e3c15ae-2d08-4582-bb72-de62709bdf1d",
+        "attempts": 1,
+        "units": 3,
+        "states": {
+          "reserved": 1
+        }
+      },
+      {
+        "path": "concurrent/fixtures/test_interrupt_preserves_partial_capture_and_stops_worker-doc6xvbi/investigation/ledger.sqlite3",
+        "identity": "ee644628-5dea-4299-8afb-cf50046e4e6e",
+        "attempts": 1,
+        "units": 3,
+        "states": {
+          "interrupted": 1
+        }
+      },
+      {
+        "path": "concurrent/fixtures/test_closed_admission_refuses_before_worker_launch-6twm6qvx/investigation/ledger.sqlite3",
+        "identity": "1931228e-995b-4549-8c8d-cdbdfe63e5c0",
+        "attempts": 1,
+        "units": 3,
+        "states": {
+          "reserved": 1
+        }
+      },
+      {
+        "path": "concurrent/fixtures/test_closed_admission_refuses_before_worker_launch-jtmho5il/investigation/ledger.sqlite3",
+        "identity": "43177cb3-6fbe-42f1-9a33-23540534a639",
+        "attempts": 1,
+        "units": 3,
+        "states": {
+          "reserved": 1
+        }
+      },
+      {
+        "path": "concurrent/fixtures/test_missing_admission_refuses_before_worker_launch-9dfzqcw1/investigation/ledger.sqlite3",
+        "identity": "2c76da3e-f616-4006-adad-c9ad75d3eb39",
+        "attempts": 0,
+        "units": 0,
+        "states": {}
+      },
+      {
+        "path": "concurrent/fixtures/test_missing_admission_refuses_before_worker_launch-rmr6lop6/investigation/ledger.sqlite3",
+        "identity": "6111ea5a-285c-4bf8-9366-2bc3617977bf",
+        "attempts": 0,
+        "units": 0,
+        "states": {}
+      },
+      {
+        "path": "concurrent/fixtures/test_interrupt_preserves_partial_capture_and_stops_worker-1f0nyymz/investigation/ledger.sqlite3",
+        "identity": "2cdc700f-83b4-4000-a38e-347a5cbbada5",
+        "attempts": 1,
+        "units": 3,
+        "states": {
+          "interrupted": 1
+        }
+      },
+      {
+        "path": "reproduction/investigation/ledger.sqlite3",
+        "identity": "d5d414f1-1ebb-4a1f-9bd1-97500de5e8f5",
+        "attempts": 1,
+        "units": 1,
+        "states": {
+          "timed_out": 1
+        }
+      },
+      {
+        "path": "red/test_interrupt_preserves_partial_capture_and_stops_worker-rx9fnwe6/investigation/ledger.sqlite3",
+        "identity": "7c4e84dc-2c92-4ad5-b2ce-ba7cac9e41d9",
+        "attempts": 1,
+        "units": 3,
+        "states": {
+          "reserved": 1
+        }
+      },
+      {
+        "path": "full-pause/test_interrupt_preserves_partial_capture_and_stops_worker-pr2uhmo5/investigation/ledger.sqlite3",
+        "identity": "fcdad9b9-fa62-40c3-986c-8767e1876a07",
+        "attempts": 1,
+        "units": 3,
+        "states": {
+          "interrupted": 1
+        }
+      },
+      {
+        "path": "full-pause/test_missing_admission_refuses_before_worker_launch-dxbpmeqv/investigation/ledger.sqlite3",
+        "identity": "734b6547-1a8f-491c-9eb1-a46195912196",
+        "attempts": 0,
+        "units": 0,
+        "states": {}
+      },
+      {
+        "path": "full-pause/test_closed_admission_refuses_before_worker_launch-puvkwrod/investigation/ledger.sqlite3",
+        "identity": "92306e2a-bdd1-46ea-99b2-c655db7b89d1",
+        "attempts": 1,
+        "units": 3,
+        "states": {
+          "reserved": 1
+        }
+      },
+      {
+        "path": "green-escalated/test_interrupt_preserves_partial_capture_and_stops_worker-rscp6b9n/investigation/ledger.sqlite3",
+        "identity": "7d045c4b-9dca-4e4c-854f-41afa534c910",
+        "attempts": 1,
+        "units": 3,
+        "states": {
+          "interrupted": 1
+        }
+      },
+      {
+        "path": "full-investigation/test_failure_ceiling_blocks_later_command_in_same_sequence/investigation/ledger.sqlite3",
+        "identity": "883308e1-1df1-42e4-a348-c78772f87df5",
+        "attempts": 1,
+        "units": 1,
+        "states": {
+          "failed": 1
+        }
+      },
+      {
+        "path": "full-investigation/test_stale_files_and_capture_overwrite_are_refused_and_still_charged/investigation/ledger.sqlite3",
+        "identity": "54e70386-ea4b-4c04-9aa6-74c460759428",
+        "attempts": 2,
+        "units": 2,
+        "states": {
+          "failed": 2
+        }
+      },
+      {
+        "path": "full-investigation/test_overlapping_reservations_have_unique_ordinals_and_hold_allowance/investigation/ledger.sqlite3",
+        "identity": "eff823a7-fc06-445c-a324-5d4577b56ce8",
+        "attempts": 2,
+        "units": 2,
+        "states": {
+          "succeeded": 2
+        }
+      },
+      {
+        "path": "full-investigation/test_deadline_bounds_group_and_blocks_next_launch/investigation/ledger.sqlite3",
+        "identity": "3749c797-a035-4ce7-a662-ccd496ab0ab0",
+        "attempts": 1,
+        "units": 1,
+        "states": {
+          "timed_out": 1
+        }
+      },
+      {
+        "path": "full-investigation/test_action_timeout_is_independent_of_investigation_deadline/investigation/ledger.sqlite3",
+        "identity": "6267928d-cba7-4f2a-be81-ad42955f2e0c",
+        "attempts": 1,
+        "units": 1,
+        "states": {
+          "timed_out": 1
+        }
+      },
+      {
+        "path": "full-investigation/test_close_cancels_running_group_and_refuses_sequence_tail/investigation/ledger.sqlite3",
+        "identity": "dd0f7e2e-1fe5-4684-8da7-28cf5898b079",
+        "attempts": 1,
+        "units": 1,
+        "states": {
+          "interrupted": 1
+        }
+      },
+      {
+        "path": "full-investigation/test_rejects_unknown_declared_ceiling/investigation/ledger.sqlite3",
+        "identity": "d164e941-c137-4ad8-99b2-bffc75f201d9",
+        "attempts": 0,
+        "units": 0,
+        "states": {}
+      },
+      {
+        "path": "full-investigation/test_failed_import_and_extraction_block_dependents/investigation/ledger.sqlite3",
+        "identity": "9011b250-b21b-4e0c-996e-795ac893e0e5",
+        "attempts": 2,
+        "units": 2,
+        "states": {
+          "failed": 2
+        }
+      },
+      {
+        "path": "full-investigation/test_administrative_deadline_crossed_during_completion_cannot_succeed/investigation/ledger.sqlite3",
+        "identity": "7eb2887c-e801-48cb-ae34-2a44abbb7370",
+        "attempts": 1,
+        "units": 1,
+        "states": {
+          "timed_out": 1
+        }
+      },
+      {
+        "path": "full-investigation/test_administrative_deadline_pending_approval_blocks_publication_and_retry/investigation/ledger.sqlite3",
+        "identity": "44f218f9-8a72-4327-87fe-56e4f77bb268",
+        "attempts": 1,
+        "units": 1,
+        "states": {
+          "timed_out": 1
+        }
+      },
+      {
+        "path": "full-investigation/test_empty_http_and_unusable_checker_are_semantic_failures/investigation/ledger.sqlite3",
+        "identity": "5a8a7824-3be5-438c-82fe-111b6f2e9010",
+        "attempts": 2,
+        "units": 2,
+        "states": {
+          "failed": 2
+        }
+      },
+      {
+        "path": "full-investigation/test_administrative_deadline_late_success_stops_all_launches/investigation/ledger.sqlite3",
+        "identity": "54e03ab5-81a6-490d-a238-fe55838d6e49",
+        "attempts": 1,
+        "units": 3,
+        "states": {
+          "timed_out": 1
+        }
+      },
+      {
+        "path": "full-investigation/test_sigkill_leaves_reservation_charged_even_after_manual_child_cleanup/investigation/ledger.sqlite3",
+        "identity": "f25c1902-20df-445b-b2f0-c1af1da1d581",
+        "attempts": 1,
+        "units": 1,
+        "states": {
+          "running": 1
+        }
+      },
+      {
+        "path": "full-investigation/test_interruption_keeps_partial_captures_and_charges_retry/investigation/ledger.sqlite3",
+        "identity": "5d1691d1-b0a1-4f4e-8ec2-886557bb8349",
+        "attempts": 1,
+        "units": 1,
+        "states": {
+          "interrupted": 1
+        }
+      },
+      {
+        "path": "full-investigation/test_pending_and_failed_new_prerequisite_invalidate_old_success/investigation/ledger.sqlite3",
+        "identity": "c214445b-c5b4-49e4-9640-dd5f547f4ee2",
+        "attempts": 4,
+        "units": 4,
+        "states": {
+          "succeeded": 3,
+          "failed": 1
+        }
+      },
+      {
+        "path": "full-investigation/test_units_action_ceiling_and_failed_retries_never_refund/investigation/ledger.sqlite3",
+        "identity": "732d1b7b-3933-46b3-b9dd-323e79381474",
+        "attempts": 2,
+        "units": 6,
+        "states": {
+          "failed": 2
+        }
+      },
+      {
+        "path": "full-investigation/test_administrative_reservation_retry_dispositions_and_closed_identity/investigation/ledger.sqlite3",
+        "identity": "ec1f0b8f-40f2-49eb-be3c-6d7bba82e20c",
+        "attempts": 3,
+        "units": 3,
+        "states": {
+          "failed": 1,
+          "succeeded": 2
+        }
+      },
+      {
+        "path": "full-investigation/test_administrative_deadline_shared_wait_and_timely_path/timely-investigation/ledger.sqlite3",
+        "identity": "5df4cdf3-382f-4770-a2d8-c9c177becca7",
+        "attempts": 2,
+        "units": 2,
+        "states": {
+          "succeeded": 2
+        }
+      },
+      {
+        "path": "full-investigation/test_administrative_deadline_shared_wait_and_timely_path/investigation/ledger.sqlite3",
+        "identity": "b7086238-1259-4a30-ba20-f862bb31ec7b",
+        "attempts": 1,
+        "units": 1,
+        "states": {
+          "timed_out": 1
+        }
+      },
+      {
+        "path": "green/test_interrupt_preserves_partial_capture_and_stops_worker-x2oq15od/investigation/ledger.sqlite3",
+        "identity": "5ffe3aae-4c81-4f07-b1b0-a221c270b65b",
+        "attempts": 1,
+        "units": 3,
+        "states": {
+          "reserved": 1
+        }
+      }
+    ],
+    "interpretation": "Persisted states read without controllers; intentionally pending closed synthetic reservations remain charged, never retrospectively expired for reporting"
+  },
+  "python": {
+    "tests": 320,
+    "passed": 242,
+    "skipped": 78,
+    "failed": 0,
+    "errors": 0,
+    "elapsed_seconds": 166.619
+  },
+  "rust": {
+    "passed": 113,
+    "failed": 0
+  },
+  "protected": {
+    "files": 2162,
+    "sqlite_files": 113,
+    "changed": 0,
+    "restoration": false
+  },
+  "storage": {
+    "session_regular_files_before_archive": 560,
+    "session_regular_file_bytes_before_archive": 2636216,
+    "archive_encoded_bytes": 330256,
+    "archive_sha256": "464846edf85311e6a95428abf469995e0db2728a266a4e5d2a40d2d2cb52a98b",
+    "hard_quota": "Unavailable",
+    "interpretation": "Regular-file bytes and gzip encoding separately observed; not logical units or memory"
+  },
+  "observed_memory": {
+    "max_sampled_direct_worker_rss_kib": 0,
+    "complete_authoring_review_cpu": "Unavailable",
+    "simultaneous_process_tree_peak": "Unavailable",
+    "hard_memory": "Unavailable"
+  },
+  "package_started": 1795250716.755347,
+  "archive_encoding_finished": 1795250716.8753269,
+  "package_own_final_receipt_write": "Unavailable",
+  "procedural_limitation": "Bootstrap lacked prospective admission; later debits charge it but cannot repair permission history"
+}
