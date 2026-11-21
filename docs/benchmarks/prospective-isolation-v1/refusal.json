@@ -1,0 +1,169 @@
+{
+  "attempt": "ticket92-20261121-isolation-01",
+  "outcome": "negative: stopped before store creation or first reservation",
+  "baseline": "41bd7b16a0df215f388cb1c55399e12f96dcd67f",
+  "admission_authority": "operator declaration in conversation; no mediated bootstrap admission demonstrated",
+  "declaration_observed_no_later_than_utc": "2026-11-21 09:02:54 UTC",
+  "exact_declaration_timestamp": "Unavailable",
+  "allowances": {
+    "shared_wall_seconds": 3600,
+    "actions": 100,
+    "failures": 8,
+    "new_artifact_bytes": 16777216,
+    "bootstrap_actions": 5,
+    "inspection_development_actions": 25,
+    "fixture_actions": 20,
+    "checking_validation_actions": 20,
+    "review_actions": 10,
+    "publication_closure_actions": 20
+  },
+  "initial_admission": {
+    "scope": "record declaration and one read-only reuse inspection; no store initialization or reservation authorized",
+    "consumed_read_commands": 2,
+    "excess_read_commands": 1
+  },
+  "control_failures": [
+    "No demonstrated prospective procedure admitting store creation and first reservation with failure retention before a ledger exists.",
+    "Second reuse inspection exceeded the specifically scoped one-inspection admission. Shared allowance is not an admission."
+  ],
+  "predeclaration_preflight": {
+    "shell_commands": 7,
+    "description": "Repository/skill/tracker discovery, status, ticket resolution and glossary; not admitted retroactively.",
+    "complete_wall_cpu_memory_cost": "Unavailable"
+  },
+  "negative_path_counts_at_snapshot": {
+    "reuse_shell_commands": 2,
+    "closure_shell_commands_before_authoring": 2,
+    "artifact_authoring_shell_commands": 1,
+    "fixture_runs": 0,
+    "validation_runs": 0,
+    "store_initializations": 0,
+    "reservations": 0,
+    "escalations": 1,
+    "automatic_retries": 0
+  },
+  "closure_admission": {
+    "authority": "prospective conversation declaration after negative gate",
+    "publication_actions_max": 8,
+    "review_actions_max": 4,
+    "within_original_shared_limits": true,
+    "scope": [
+      "refusal record",
+      "independent read-only review",
+      "static artifact checks",
+      "explicit-path Git commit",
+      "separate terminal receipt"
+    ]
+  },
+  "pins": {
+    "scripts/investigation_control.py": {
+      "bytes": 28705,
+      "sha256": "8c870f1d45ade8b6e0034348edefc10266b0199b0fa793ccc4ffb185096c8c40"
+    },
+    "scripts/workflow_control.py": {
+      "bytes": 14458,
+      "sha256": "896afbebf1cde107c24513297a628b3f8514f6e96c318caf8f00e5c82841e17c"
+    },
+    "docs/workflow-publication.md": {
+      "bytes": 10625,
+      "sha256": "a7c3c51e594181100ae0f28aeb32ece270f234b688ca416e770853a4d8c5268c"
+    },
+    "docs/validation-isolation.md": {
+      "bytes": 5260,
+      "sha256": "60fa1e75a57b5a6f021c25e300550f1f65bac2df0ff3ac35ccd45e07a83a315b"
+    },
+    "docs/benchmarks/validation-isolation-v1/validation.md": {
+      "bytes": 6726,
+      "sha256": "23bb1f3ca7ab75b7c6b197dd040a18a147f50205175d264d98a9a737a3e619d1"
+    }
+  },
+  "platform": {
+    "python_executable": "/opt/homebrew/opt/python@3.14/bin/python3.14",
+    "python_version": "3.14.6 (main, Jun 10 2026, 10:03:53) [Clang 21.0.0 (clang-2100.0.123.102)]",
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "dependencies_used": "Python standard library and local Git only; no solver or validation dependency used"
+  },
+  "historical_files_before": 2759,
+  "historical_manifest": ".scratch/sparse-milp-solver/ticket92/protected-before.json",
+  "tests": "Not run: dependent fixture/checking/full-validation path was not admitted after bootstrap refusal; no pass/skip claim.",
+  "review": {
+    "standards": {
+      "finding_count": 0,
+      "report": "No documented-standard violations or material baseline smells found in the scoped negative closure. Artifacts distinguish the failed gate from successful validation, preserve the excess inspection and open checkboxes, and make 93/94 inapplicable only for this attempt. Missing observations remain Unavailable. No ADR conflict. Review does not verify historical preservation, actual Git completion or positive behavior.",
+      "read_shell_commands": 4,
+      "read_failures": 0,
+      "limitation": "One output truncated part of unchanged ticket93 body; complete report/refusal read separately."
+    },
+    "spec": {
+      "blocking_finding_count": 0,
+      "report": "The scoped negative record follows the explicit stop-before-dependent-work alternative. It discloses the admission violation, makes93/94 inapplicable for this attempt, and does not authorize retry/evidence or historical repair. Actual terminal publication remains pending, appropriately. No scope creep or incorrect implementation claim identified.",
+      "read_shell_commands": 4,
+      "read_failures": 0,
+      "limitation": "Combined output truncated; report/refusal/ticket92 requirements visible. Source pins and preservation not independently verified."
+    },
+    "review_actions": 2,
+    "review_type": "Independent fresh-context Standards and Spec agents; read-only. Nested eight shell reads are retained costs inside two enclosing review actions, not additional mediated reservations.",
+    "tests_controllers_mutations_delegation": "none",
+    "completion_observed": true
+  },
+  "terminal_publication": "Unavailable (pending at precommit snapshot)",
+  "terminal_receipt": ".scratch/sparse-milp-solver/ticket92/terminal-receipt.json",
+  "cpu_memory_hard_storage_limits": "Unavailable; finite action/storage categories are operator obligations, not enforced quotas",
+  "preservation": "No prior controller invoked. No historical artifact restored. Tickets 90/91/88/86 and 95\u2013103 retain prior outcomes. LP-engine planning remains blocked; provisional faer and eta cap 8 unchanged.",
+  "closure_snapshot": {
+    "closure_shell_actions_initiated": 7,
+    "review_enclosing_actions": 2,
+    "nested_reviewer_reads": 8,
+    "required_control_failures_retained": 2,
+    "shell_failures_observed": 1,
+    "publication_actions_remaining_max": 1,
+    "pending_action": 7,
+    "last_self_write_completion": "Unavailable"
+  },
+  "local_evidence_identities": {
+    ".scratch/sparse-milp-solver/ticket92/protected-before.json": {
+      "bytes": 584276,
+      "sha256": "5f04d83b79be96b2d0d5dd54b19434d5a3c5495fa7b3510a7517bdfe06d70501"
+    },
+    ".scratch/sparse-milp-solver/ticket92/protected-after-check.json": {
+      "bytes": 248,
+      "sha256": "e8703069dccfb75db37960affd9a5faf2e34ac87c35f28d0c613953a42a2ca8e"
+    },
+    ".scratch/sparse-milp-solver/ticket92/reviews.json": {
+      "bytes": 1583,
+      "sha256": "35950f1060bdf60ebb3587fe5b69e699c61af163a37c477015ca3263eeccc3ad"
+    }
+  },
+  "static_checks": {
+    "outcome": "unchanged",
+    "files": 2759,
+    "sqlite_files": 167,
+    "at_utc": "2026-11-21 09:05:58 UTC",
+    "method": "direct size/SHA-256; no controller call or restoration",
+    "bootstrap_store_created": false,
+    "fixtures_or_tests_run": false
+  },
+  "closure_failure": {
+    "action": 6,
+    "outcome": "failed",
+    "shell_exit": 1,
+    "nested_git_add_exit": 128,
+    "observed_error": "fatal: Unable to create .git/index.lock: Operation not permitted",
+    "effects": "Report, refusal JSON and local review/index records were written before git add refused. Retained without rollback.",
+    "duration_seconds_reported_by_tool": 0,
+    "cpu_memory": "Unavailable",
+    "correction": "Distinct prospectively recorded closure-escalation-007; no bootstrap/evidence retry"
+  },
+  "closure_escalation_admission": {
+    "attempt": "ticket92-20261121-isolation-01",
+    "id": "closure-escalation-007",
+    "recorded_before_permission_request": "2026-11-21 09:08:08 UTC",
+    "authority": "Original negative-closure operator admission, action 7 of maximum 8; within unchanged shared ceilings.",
+    "scope": "Retain failed closure action 6; correct staging with .git index permission; publish exactly five scoped files with actual Git commit/captures. No bootstrap or evidence-work retry.",
+    "origin": "closure-006: subprocess git add failed exit 128 because .git/index.lock was not permitted; shell exited 1. Existing authored files are retained.",
+    "possible_failure_slots_held": 2,
+    "failures_spent_before_admission": 3,
+    "deadline_utc": "2026-11-21 09:52:00 UTC",
+    "permission_boundary": "Native approval and execution combined; operator admission precedes request. No automatic interception or interior approval timing claimed."
+  }
+}
