@@ -1,0 +1,12 @@
+{
+  "command": [
+    "python3",
+    "scripts/documented_application.py",
+    "import",
+    "docs/benchmarks/mathematical-benchmark-v1/afiro.mps",
+    "docs/benchmarks/mathematical-benchmark-v1/afiro-model.json"
+  ],
+  "exit_code": 0,
+  "elapsed_ns": 74329125,
+  "observed_completed_children_peak_rss_native": 24231936
+}

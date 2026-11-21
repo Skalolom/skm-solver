@@ -1,0 +1,10 @@
+{
+  "command": [
+    "cargo",
+    "check",
+    "--locked"
+  ],
+  "exit_code": 0,
+  "elapsed_ns": 372815125,
+  "observed_completed_children_peak_rss_native": 42369024
+}

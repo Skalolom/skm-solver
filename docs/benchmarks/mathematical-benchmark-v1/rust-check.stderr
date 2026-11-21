@@ -1,0 +1,14 @@
+warning: variant `Infeasible` is never constructed
+ --> src/simplex.rs:9:5
+  |
+6 | pub enum SimplexResult {
+  |          ------------- variant in this enum
+...
+9 |     Infeasible,
+  |     ^^^^^^^^^^
+  |
+  = note: `SimplexResult` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `skm-solver` (bin "skm-solver") generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.32s

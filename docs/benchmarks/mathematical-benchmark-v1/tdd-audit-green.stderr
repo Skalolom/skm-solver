@@ -1,0 +1,6 @@
+test_audit_retains_exact_decimal_model_beside_nominal_bits (test_benchmark_packet.BenchmarkPacketTests.test_audit_retains_exact_decimal_model_beside_nominal_bits) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.093s
+
+OK

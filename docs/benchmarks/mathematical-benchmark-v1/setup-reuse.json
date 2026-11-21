@@ -1,0 +1,40 @@
+{
+  "verified": true,
+  "elapsed_ns": 899435834,
+  "observed_process_peak_rss_bytes": 79691776,
+  "command": [
+    "/private/tmp/skm-ticket74-reference-env/bin/python",
+    "-c",
+    "import highspy,pyscipopt,numpy,sys,platform; print(sys.version); print(platform.platform()); print(highspy.Highs().version()); print(pyscipopt.__version__); print(numpy.__version__); pyscipopt.Model().printVersion()"
+  ],
+  "returncode": 0,
+  "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "supervisor_python": "3.14.6 (main, Jun 10 2026, 10:03:53) [Clang 21.0.0 (clang-2100.0.123.102)]",
+  "new_installs": 0,
+  "new_builds": 0,
+  "historical_setup": "application-evidence-v1/setup.jsonl: 206833625 ns venv and 556366458 ns offline install; original failed/discarded selection and transport in historical manifest",
+  "reuse_justification": "Executed release binaries match every pinned Python/native digest. Retain wheels in original tracked packet instead of duplicating 24 MB. Complete baseline-verified source/model audit and new reference runs still required.",
+  "wheel_files": [
+    {
+      "path": "docs/benchmarks/application-evidence-v1/highspy-1.12.0-cp39-cp39-macosx_11_0_arm64.whl",
+      "bytes": 2023729,
+      "sha256": "51d186d90db98f3bf43d6279428e897201d91af90a406027ce3b933480075124"
+    },
+    {
+      "path": "docs/benchmarks/application-evidence-v1/pyscipopt-6.0.0-cp39-cp39-macosx_14_0_arm64.whl",
+      "bytes": 8369367,
+      "sha256": "793bc91312800f1ebe7a76dfc6a81c32d478e83b6f39bcc87a6175072c4db55e"
+    },
+    {
+      "path": "docs/benchmarks/application-evidence-v1/numpy-2.0.2-cp39-cp39-macosx_11_0_arm64.whl",
+      "bytes": 13711512,
+      "sha256": "423e89b23490805d2a5a96fe40ec507407b8ee786d66f7328be214f9679df6dd"
+    }
+  ],
+  "reference_policy": {
+    "highs": "Unchanged run_application_references.highs; complete default/explicit settings saved before solve; simplex, presolve off, threads 1, seed 0, 10 sec, 10000 iterations",
+    "scip": "Unchanged run_documented_references.scip; original rows modifiable to preserve direct original-coordinate dual capture, no mathematical coefficient/bound change; full parameters and constraint flags saved; 15 sec, 20000 LP iterations",
+    "candidate_reuse": false
+  },
+  "settings_frozen_before_new_outcomes": true
+}

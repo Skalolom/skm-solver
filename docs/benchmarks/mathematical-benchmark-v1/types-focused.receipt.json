@@ -1,0 +1,15 @@
+{
+  "command": [
+    "uvx",
+    "--offline",
+    "ty",
+    "check",
+    "scripts/check_benchmark_packet.py",
+    "scripts/test_benchmark_packet.py",
+    "--output-format",
+    "concise"
+  ],
+  "exit_code": 2,
+  "elapsed_ns": 47389500,
+  "observed_completed_children_peak_rss_native": 16138240
+}

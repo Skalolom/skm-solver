@@ -1,0 +1,570 @@
+{
+  "investigation_identity": "9886476d-f3cd-4a72-bc17-eea50cfd0649",
+  "declaration_sha256": "318b773b73615ed21a55ebb3766e7022fb67d603ddbde0a5a5cda8dbf2590f3e",
+  "timing_contract": "reservation-to-completion-v2",
+  "logical_admitted_actions": 14,
+  "logical_admitted_units": 360,
+  "terminal_failed_actions": [
+    11
+  ],
+  "action_intervals": [
+    {
+      "ordinal": 1,
+      "action": "history",
+      "reserved": 1795245166.312225,
+      "completed": 1795245238.498899,
+      "elapsed_seconds": 72.18667387962341,
+      "state": "succeeded",
+      "units": 20
+    },
+    {
+      "ordinal": 2,
+      "action": "source",
+      "reserved": 1795245238.5894778,
+      "completed": 1795245261.783028,
+      "elapsed_seconds": 23.19355010986328,
+      "state": "succeeded",
+      "units": 15
+    },
+    {
+      "ordinal": 3,
+      "action": "setup",
+      "reserved": 1795245261.873389,
+      "completed": 1795245283.6291032,
+      "elapsed_seconds": 21.755714178085327,
+      "state": "succeeded",
+      "units": 25
+    },
+    {
+      "ordinal": 4,
+      "action": "import",
+      "reserved": 1795245283.730141,
+      "completed": 1795245320.66148,
+      "elapsed_seconds": 36.93133902549744,
+      "state": "succeeded",
+      "units": 30
+    },
+    {
+      "ordinal": 5,
+      "action": "audit",
+      "reserved": 1795245320.756414,
+      "completed": 1795245593.1529338,
+      "elapsed_seconds": 272.3965198993683,
+      "state": "succeeded",
+      "units": 30
+    },
+    {
+      "ordinal": 6,
+      "action": "correction",
+      "reserved": 1795245592.265773,
+      "completed": 1795245593.060873,
+      "elapsed_seconds": 0.7950999736785889,
+      "state": "succeeded",
+      "units": 35
+    },
+    {
+      "ordinal": 7,
+      "action": "highs",
+      "reserved": 1795245620.3111591,
+      "completed": 1795245620.8015082,
+      "elapsed_seconds": 0.49034905433654785,
+      "state": "succeeded",
+      "units": 25
+    },
+    {
+      "ordinal": 8,
+      "action": "scip",
+      "reserved": 1795245620.892243,
+      "completed": 1795245621.3262248,
+      "elapsed_seconds": 0.43398189544677734,
+      "state": "succeeded",
+      "units": 25
+    },
+    {
+      "ordinal": 9,
+      "action": "check",
+      "reserved": 1795245621.4170492,
+      "completed": 1795245637.333222,
+      "elapsed_seconds": 15.916172742843628,
+      "state": "succeeded",
+      "units": 30
+    },
+    {
+      "ordinal": 10,
+      "action": "encoding",
+      "reserved": 1795245637.433474,
+      "completed": 1795245776.150594,
+      "elapsed_seconds": 138.71711993217468,
+      "state": "succeeded",
+      "units": 15
+    },
+    {
+      "ordinal": 11,
+      "action": "validation",
+      "reserved": 1795245776.257765,
+      "completed": 1795246037.437312,
+      "elapsed_seconds": 261.17954683303833,
+      "state": "failed",
+      "units": 35
+    },
+    {
+      "ordinal": 12,
+      "action": "review",
+      "reserved": 1795245844.420686,
+      "completed": 1795245989.6767979,
+      "elapsed_seconds": 145.25611186027527,
+      "state": "succeeded",
+      "units": 30
+    },
+    {
+      "ordinal": 13,
+      "action": "review-fix",
+      "reserved": 1795246037.544628,
+      "completed": 1795246207.948768,
+      "elapsed_seconds": 170.40413999557495,
+      "state": "succeeded",
+      "units": 20
+    },
+    {
+      "ordinal": 14,
+      "action": "publication",
+      "reserved": 1795246208.050668,
+      "completed": 1795246372.078306,
+      "elapsed_seconds": 164.0276379585266,
+      "state": "succeeded",
+      "units": 25
+    }
+  ],
+  "commands": [
+    {
+      "receipt": "audit.receipt.json",
+      "command": [
+        "python3",
+        "scripts/check_benchmark_packet.py",
+        "audit",
+        "docs/benchmarks/mathematical-benchmark-v1",
+        "afiro",
+        "docs/benchmarks/mathematical-benchmark-v1/afiro-audit.json"
+      ],
+      "exit_code": 0,
+      "elapsed_ns": 37061833,
+      "expected_failure": false,
+      "observed_completed_children_peak_rss_native": 25870336
+    },
+    {
+      "receipt": "focused-final.receipt.json",
+      "command": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts",
+        "-p",
+        "test_benchmark_packet.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "elapsed_ns": 420856417,
+      "expected_failure": false,
+      "observed_completed_children_peak_rss_native": 25870336
+    },
+    {
+      "receipt": "highs-check.receipt.json",
+      "command": [
+        "python3",
+        "scripts/check_benchmark_packet.py",
+        "check",
+        "docs/benchmarks/mathematical-benchmark-v1",
+        "afiro",
+        "docs/benchmarks/mathematical-benchmark-v1/afiro-highs-check.json",
+        "--reference",
+        "highs"
+      ],
+      "exit_code": 0,
+      "elapsed_ns": 54875875,
+      "expected_failure": false,
+      "observed_completed_children_peak_rss_native": 25526272
+    },
+    {
+      "receipt": "highs.receipt.json",
+      "command": [
+        "/private/tmp/skm-ticket74-reference-env/bin/python",
+        "scripts/run_documented_references.py",
+        "docs/benchmarks/mathematical-benchmark-v1",
+        "afiro",
+        "highs"
+      ],
+      "exit_code": 0,
+      "elapsed_ns": 357445750,
+      "expected_failure": false,
+      "observed_completed_children_peak_rss_native": 85966848
+    },
+    {
+      "receipt": "import.receipt.json",
+      "command": [
+        "python3",
+        "scripts/documented_application.py",
+        "import",
+        "docs/benchmarks/mathematical-benchmark-v1/afiro.mps",
+        "docs/benchmarks/mathematical-benchmark-v1/afiro-model.json"
+      ],
+      "exit_code": 0,
+      "elapsed_ns": 74329125,
+      "expected_failure": false,
+      "observed_completed_children_peak_rss_native": 24231936
+    },
+    {
+      "receipt": "python-suite.receipt.json",
+      "command": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts",
+        "-p",
+        "test_*.py",
+        "-v"
+      ],
+      "exit_code": 1,
+      "elapsed_ns": 172001188375,
+      "expected_failure": false,
+      "observed_completed_children_peak_rss_native": 2446098432
+    },
+    {
+      "receipt": "rust-check.receipt.json",
+      "command": [
+        "cargo",
+        "check",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "elapsed_ns": 372815125,
+      "expected_failure": false,
+      "observed_completed_children_peak_rss_native": 42369024
+    },
+    {
+      "receipt": "rust-clippy.receipt.json",
+      "command": [
+        "cargo",
+        "clippy",
+        "--locked",
+        "--all-targets"
+      ],
+      "exit_code": 0,
+      "elapsed_ns": 234947625,
+      "expected_failure": false,
+      "observed_completed_children_peak_rss_native": 53444608
+    },
+    {
+      "receipt": "rust-format.receipt.json",
+      "command": [
+        "cargo",
+        "fmt",
+        "--check"
+      ],
+      "exit_code": 0,
+      "elapsed_ns": 253065625,
+      "expected_failure": false,
+      "observed_completed_children_peak_rss_native": 53444608
+    },
+    {
+      "receipt": "rust-suite.receipt.json",
+      "command": [
+        "cargo",
+        "test",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "elapsed_ns": 15766372792,
+      "expected_failure": false,
+      "observed_completed_children_peak_rss_native": 53444608
+    },
+    {
+      "receipt": "scip-check.receipt.json",
+      "command": [
+        "python3",
+        "scripts/check_benchmark_packet.py",
+        "check",
+        "docs/benchmarks/mathematical-benchmark-v1",
+        "afiro",
+        "docs/benchmarks/mathematical-benchmark-v1/afiro-scip-check.json",
+        "--reference",
+        "scip"
+      ],
+      "exit_code": 0,
+      "elapsed_ns": 46944334,
+      "expected_failure": false,
+      "observed_completed_children_peak_rss_native": 25559040
+    },
+    {
+      "receipt": "scip.receipt.json",
+      "command": [
+        "/private/tmp/skm-ticket74-reference-env/bin/python",
+        "scripts/run_documented_references.py",
+        "docs/benchmarks/mathematical-benchmark-v1",
+        "afiro",
+        "scip"
+      ],
+      "exit_code": 0,
+      "elapsed_ns": 302560458,
+      "expected_failure": false,
+      "observed_completed_children_peak_rss_native": 96796672
+    },
+    {
+      "receipt": "tdd-audit-green.receipt.json",
+      "command": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts",
+        "-p",
+        "test_benchmark_packet.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "elapsed_ns": 152246917,
+      "expected_failure": false,
+      "observed_completed_children_peak_rss_native": "Unavailable"
+    },
+    {
+      "receipt": "tdd-audit-red.receipt.json",
+      "command": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts",
+        "-p",
+        "test_benchmark_packet.py",
+        "-v"
+      ],
+      "exit_code": 1,
+      "elapsed_ns": 127680458,
+      "expected_failure": true,
+      "observed_completed_children_peak_rss_native": "Unavailable"
+    },
+    {
+      "receipt": "tdd-check-green.receipt.json",
+      "command": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts",
+        "-p",
+        "test_benchmark_packet.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "elapsed_ns": 265268000,
+      "expected_failure": false,
+      "observed_completed_children_peak_rss_native": "Unavailable"
+    },
+    {
+      "receipt": "tdd-check-red.receipt.json",
+      "command": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts",
+        "-p",
+        "test_benchmark_packet.py",
+        "-v"
+      ],
+      "exit_code": 1,
+      "elapsed_ns": 239857459,
+      "expected_failure": true,
+      "observed_completed_children_peak_rss_native": "Unavailable"
+    },
+    {
+      "receipt": "tdd-refusal-green.receipt.json",
+      "command": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts",
+        "-p",
+        "test_benchmark_packet.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "elapsed_ns": 433806167,
+      "expected_failure": false,
+      "observed_completed_children_peak_rss_native": "Unavailable"
+    },
+    {
+      "receipt": "tdd-refusal-red.receipt.json",
+      "command": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts",
+        "-p",
+        "test_benchmark_packet.py",
+        "-v"
+      ],
+      "exit_code": 1,
+      "elapsed_ns": 445534542,
+      "expected_failure": true,
+      "observed_completed_children_peak_rss_native": "Unavailable"
+    },
+    {
+      "receipt": "types-focused.receipt.json",
+      "command": [
+        "uvx",
+        "--offline",
+        "ty",
+        "check",
+        "scripts/check_benchmark_packet.py",
+        "scripts/test_benchmark_packet.py",
+        "--output-format",
+        "concise"
+      ],
+      "exit_code": 2,
+      "elapsed_ns": 47389500,
+      "expected_failure": false,
+      "observed_completed_children_peak_rss_native": 16138240
+    }
+  ],
+  "reference_costs": {
+    "highs": {
+      "candidate_sha256": "08171c5dde5d748f4730de7eac6933fd75da967a968f9ab334dd481f3e20cb92",
+      "check_sha256": "107e61b491c2f09ae0c59748e043270e0e207afb8918fa8f017f47b3a69f9a68",
+      "settings_sha256": "0159afcfde4ed3fe0570523a5432a0cc13d2bf7a92442fd80cb8d61e0610a380",
+      "usable_approximate": true,
+      "exact_original_decimal_witness": false,
+      "certified_original_LP_gap": "Unavailable",
+      "worker_elapsed_ns": 182940708,
+      "solve_elapsed_ns": 412459,
+      "observed_worker_peak_rss_bytes": 85819392,
+      "arithmetic_operations": 2124,
+      "max_observed_operand_bits": 154
+    },
+    "scip": {
+      "candidate_sha256": "6faf746b7009547785991a95446fcf9e1953c0b3672ec61fd6f275d82165eecc",
+      "check_sha256": "07b93fe99ba74b3de5179f6bac565d2b74d463883645cf65a9de53fe42088734",
+      "settings_sha256": "2da5badfc5a2737481d10a1f38f4b6a96e9571899aab4b1f282bc6c977a6af6f",
+      "usable_approximate": true,
+      "exact_original_decimal_witness": false,
+      "certified_original_LP_gap": "Unavailable",
+      "worker_elapsed_ns": 220667666,
+      "solve_elapsed_ns": 2604125,
+      "observed_worker_peak_rss_bytes": 96632832,
+      "arithmetic_operations": 2016,
+      "max_observed_operand_bits": 153
+    }
+  },
+  "scope": "Nested command/action intervals and high-water RSS are not summed; command receipt child RSS is cumulative per supervising process on Darwin. Ledger provides reservation-to-attestation elapsed bounds, not CPU measurements.",
+  "historical_costs": "All original acquisition/setup/discovery/invalid candidate/closure charges retained unchanged in history-reuse.json references; source reuse includes prior AFIRO failed DNS and611816417 ns transfer, setup reuse includes206833625 ns venv and556366458 ns install. Historical whole-attempt costs are not assigned to a single new LP.",
+  "new_network_requests": 0,
+  "new_installs": 0,
+  "new_builds": 0,
+  "new_imports": 1,
+  "new_reference_solves": 2,
+  "candidate_checks": 2,
+  "source_audits": 3,
+  "focused_tdd_suite_runs": 7,
+  "full_python_suite_runs": 1,
+  "full_rust_suite_runs": 1,
+  "logical_nominal_model_payload_bytes": 2716,
+  "exact_numeric_source_tokens": 95,
+  "rounding_cells_per_audit": 182,
+  "exact_check_arithmetic_operations": 4140,
+  "temporary_setup_outputs": "No new environment/wheel transfer; temporary fixture peak storage Unavailable. At stage-boundary observation no retained new setup directory exists; declared2 GiB is an administrative limit.",
+  "observed_new_packet_file_bytes_before_finalization": 614385,
+  "hard_memory_limit": "Unavailable",
+  "simultaneous_process_tree_peak_memory": "Unavailable",
+  "full_authoring_review_CPU_RSS": "Unavailable",
+  "preflight_elapsed_CPU_RSS": "Unavailable",
+  "final_commit_CPU_RSS_elapsed": "Unavailable in immutable packet; terminal Git tool receipt is outside this self-containing file snapshot",
+  "finalization_scope": "Publication is a pre-reserved original-budget action. Ledger snapshot freezes artifact disposition before terminal Git bookkeeping; it cannot measure its own future commit. No claim that this snapshot proves full end-to-end completion timing. Attempt already inconclusive; no new evidence or successor.",
+  "declared_limits": {
+    "max_actions": 40,
+    "max_failures": 6,
+    "max_units": 400,
+    "wall_seconds": 7200
+  },
+  "ledger_to_snapshot_elapsed_seconds": 1206.1273322105408,
+  "final_ledger_closed": "Closed inconclusive controlled ticket88 attempt: complete independently audited AFIRO mathematical packet and two usable approximate references; prospective separate-escalation-admission requirement partial, full Python validation has one unchanged historical-pause error. Ticket89 inapplicable; no retry/substitution/successor; planning blocked.",
+  "final_ledger_stopped": null,
+  "remaining_at_snapshot": {
+    "actions": 26,
+    "failure_slots": 5,
+    "units": 40,
+    "wall_seconds": 5993.872667789459
+  },
+  "static_integrity_recheck": true,
+  "final_link_checks": [
+    [
+      "docs/mathematical-benchmark-investigation.md",
+      "benchmarks/mathematical-benchmark-v1/"
+    ],
+    [
+      "docs/mathematical-benchmark-investigation.md",
+      "benchmarks/mathematical-benchmark-v1/declaration.md"
+    ],
+    [
+      "docs/mathematical-benchmark-investigation.md",
+      "benchmarks/mathematical-benchmark-v1/plan.json"
+    ],
+    [
+      "docs/mathematical-benchmark-investigation.md",
+      "benchmarks/mathematical-benchmark-v1/source-reuse.json"
+    ],
+    [
+      "docs/mathematical-benchmark-investigation.md",
+      "benchmarks/mathematical-benchmark-v1/afiro-audit.json"
+    ],
+    [
+      "docs/mathematical-benchmark-investigation.md",
+      "benchmarks/mathematical-benchmark-v1/setup-reuse.json"
+    ],
+    [
+      "docs/mathematical-benchmark-investigation.md",
+      "benchmarks/mathematical-benchmark-v1/afiro-highs-check.json"
+    ],
+    [
+      "docs/mathematical-benchmark-investigation.md",
+      "benchmarks/mathematical-benchmark-v1/afiro-scip-check.json"
+    ],
+    [
+      "docs/mathematical-benchmark-investigation.md",
+      "benchmarks/mathematical-benchmark-v1/types-escalation.json"
+    ],
+    [
+      "docs/mathematical-benchmark-investigation.md",
+      "benchmarks/mathematical-benchmark-v1/manifest.json"
+    ],
+    [
+      "docs/mathematical-benchmark-investigation.md",
+      "benchmarks/mathematical-benchmark-v1/costs.json"
+    ],
+    [
+      "docs/mathematical-benchmark-investigation.md",
+      "benchmarks/mathematical-benchmark-v1/final-ledger.json"
+    ],
+    [
+      ".scratch/sparse-milp-solver/issues/88-establish-one-complete-independently-checked-benchmark-lp.md",
+      "../../../docs/mathematical-benchmark-investigation.md"
+    ],
+    [
+      ".scratch/sparse-milp-solver/issues/88-establish-one-complete-independently-checked-benchmark-lp.md",
+      "../../../docs/benchmarks/mathematical-benchmark-v1/"
+    ]
+  ],
+  "final_regular_file_bytes_scope": "All regular files under mathematical-benchmark-v1 including this cost file, manifest, closed SQLite ledger and final-ledger snapshot; filesystem allocation/compression, .git and referenced historical wheels excluded. Fixed-point byte-count encoding converges in at most4 passes.",
+  "final_encoded_packet_regular_bytes": 685089,
+  "final_encoded_packet_regular_files": 102
+}

@@ -1,0 +1,731 @@
+{
+  "attempts": [
+    {
+      "action": "history",
+      "completed": 1795245238.498899,
+      "deadline": 1795246366.312225,
+      "deadline_monotonic": 2169083.129492625,
+      "dependencies": "{}",
+      "detail": "Tooling and historical records pinned in history-reuse.json; two failed file-path subreads retained. Existing importer supports AFIRO. Fresh candidates use already corrected modifiable-row SCIP capture. No historical candidate reused.",
+      "disposition": "retained",
+      "exit_code": null,
+      "ordinal": 1,
+      "pid": null,
+      "reserved": 1795245166.312225,
+      "reserved_monotonic": 2167883.129492625,
+      "started": null,
+      "state": "succeeded",
+      "units": 20
+    },
+    {
+      "action": "source",
+      "completed": 1795245261.783028,
+      "deadline": 1795245838.5894778,
+      "deadline_monotonic": 2168555.406679041,
+      "dependencies": "{\"history\":1}",
+      "detail": "Complete 573-byte gzip and 3327-byte MPS copied without modification and baseline-verified; saved-byte confidence high, upstream byte-equivalence Unavailable. README and original transport costs retained. See source-reuse.json.",
+      "disposition": "retained",
+      "exit_code": null,
+      "ordinal": 2,
+      "pid": null,
+      "reserved": 1795245238.5894778,
+      "reserved_monotonic": 2167955.406679041,
+      "started": null,
+      "state": "succeeded",
+      "units": 15
+    },
+    {
+      "action": "setup",
+      "completed": 1795245283.6291032,
+      "deadline": 1795246161.873389,
+      "deadline_monotonic": 2168878.690568791,
+      "dependencies": "{\"history\":1}",
+      "detail": "All Python/native/wheel digests verified; runtime confirms pinned release versions. Existing environment reused, no installation/build. Full prior setup/failure costs retained. Both unchanged reference capture policies frozen before new outcomes; setup-reuse.json.",
+      "disposition": "retained",
+      "exit_code": null,
+      "ordinal": 3,
+      "pid": null,
+      "reserved": 1795245261.873389,
+      "reserved_monotonic": 2167978.690568791,
+      "started": null,
+      "state": "succeeded",
+      "units": 25
+    },
+    {
+      "action": "import",
+      "completed": 1795245320.66148,
+      "deadline": 1795246483.730141,
+      "deadline_monotonic": 2169200.5473005,
+      "dependencies": "{\"source\":2}",
+      "detail": "Fresh import completed, 27 rows/32 columns; full original-coordinate model and import receipt retained. No importer changes, scaling or dropped structure.",
+      "disposition": "retained",
+      "exit_code": null,
+      "ordinal": 4,
+      "pid": null,
+      "reserved": 1795245283.730141,
+      "reserved_monotonic": 2168000.5473005,
+      "started": null,
+      "state": "succeeded",
+      "units": 30
+    },
+    {
+      "action": "audit",
+      "completed": 1795245593.1529338,
+      "deadline": 1795246520.756414,
+      "deadline_monotonic": 2169237.573539333,
+      "dependencies": "{\"import\":4}",
+      "detail": "Independent fixed-field audit passed; source exact decimal model and request frozen in afiro-audit.json. Four CLI regressions pass after three expected TDD red captures. Initial inferred-type errors fixed; sandbox cache failure and escalation admission-granularity deviation retained, not claimed compliant.",
+      "disposition": "retained",
+      "exit_code": null,
+      "ordinal": 5,
+      "pid": null,
+      "reserved": 1795245320.756414,
+      "reserved_monotonic": 2168037.573539333,
+      "started": null,
+      "state": "succeeded",
+      "units": 30
+    },
+    {
+      "action": "correction",
+      "completed": 1795245593.060873,
+      "deadline": 1795246792.265773,
+      "deadline_monotonic": 2169509.082648041,
+      "dependencies": "{}",
+      "detail": "Separately reserved offline type-check continuation passed. Initial escalated command preceded this distinct admission, disclosed in types-escalation.json; no retroactive compliance or refunded work. No data/settings/reference changes.",
+      "disposition": "retained",
+      "exit_code": null,
+      "ordinal": 6,
+      "pid": null,
+      "reserved": 1795245592.265773,
+      "reserved_monotonic": 2168309.082648041,
+      "started": null,
+      "state": "succeeded",
+      "units": 35
+    },
+    {
+      "action": "highs",
+      "completed": 1795245620.8015082,
+      "deadline": 1795246220.3111591,
+      "deadline_monotonic": 2168937.128007875,
+      "dependencies": "{\"audit\":5,\"setup\":3}",
+      "detail": "Single HiGHS worker returned Optimal with primal/dual vectors; coefficients/bounds/objective/name maps matched before solving. Full settings/output/solution/basis and request/candidate receipt retained; independent numerical validity still pending.",
+      "disposition": "retained",
+      "exit_code": null,
+      "ordinal": 7,
+      "pid": null,
+      "reserved": 1795245620.3111591,
+      "reserved_monotonic": 2168337.128007875,
+      "started": null,
+      "state": "succeeded",
+      "units": 25
+    },
+    {
+      "action": "scip",
+      "completed": 1795245621.3262248,
+      "deadline": 1795246220.892243,
+      "deadline_monotonic": 2168937.709091375,
+      "dependencies": "{\"audit\":5,\"setup\":3}",
+      "detail": "Single SCIP/SoPlex worker returned optimal with original-coordinate primal/dual vectors; all original model comparisons passed; full parameters and modifiable-row flags retained. No retry, repair or saved historical candidate. Independent validity pending.",
+      "disposition": "retained",
+      "exit_code": null,
+      "ordinal": 8,
+      "pid": null,
+      "reserved": 1795245620.892243,
+      "reserved_monotonic": 2168337.709091375,
+      "started": null,
+      "state": "succeeded",
+      "units": 25
+    },
+    {
+      "action": "check",
+      "completed": 1795245637.333222,
+      "deadline": 1795246821.4170492,
+      "deadline_monotonic": 2169538.233896625,
+      "dependencies": "{\"highs\":7,\"scip\":8}",
+      "detail": "Both candidates pass all frozen absolute numerical gates on original exact-decimal AND binary64 models. All 27 row and 32 variable sides/signs/stationarity/objectives retained per packet; exact witnesses fail, certified original-LP gap Unavailable. No clipping or repair. See afiro-*-check.json.",
+      "disposition": "retained",
+      "exit_code": null,
+      "ordinal": 9,
+      "pid": null,
+      "reserved": 1795245621.4170492,
+      "reserved_monotonic": 2168338.233896625,
+      "started": null,
+      "state": "succeeded",
+      "units": 30
+    },
+    {
+      "action": "encoding",
+      "completed": 1795245776.150594,
+      "deadline": 1795246237.433474,
+      "deadline_monotonic": 2168954.250307541,
+      "dependencies": "{}",
+      "detail": "Complete mathematical packet encoded with exact source snapshots, original-model checks, scoped cost/provenance limitations and reproducible commands. Draft explicitly closes controlled attempt inconclusive because of separate-admission deviation; no successor authority.",
+      "disposition": "retained",
+      "exit_code": null,
+      "ordinal": 10,
+      "pid": null,
+      "reserved": 1795245637.433474,
+      "reserved_monotonic": 2168354.250307541,
+      "started": null,
+      "state": "succeeded",
+      "units": 15
+    },
+    {
+      "action": "validation",
+      "completed": 1795246037.437312,
+      "deadline": 1795246976.257765,
+      "deadline_monotonic": 2169693.074470625,
+      "dependencies": "{}",
+      "detail": "Full Python303 tests:224 passed,78 existing evidence skips,1 unchanged test_qualified_pause error from closed historical ledger. All4 new CLI tests pass. Preserved mutated historical ledger copy and restored exact baseline bytes; no numerical replay. Rust113 pass; check/fmt/clippy and focused ty pass. All captures retained; no suite retry.",
+      "disposition": "retained",
+      "exit_code": null,
+      "ordinal": 11,
+      "pid": null,
+      "reserved": 1795245776.257765,
+      "reserved_monotonic": 2168493.074470625,
+      "started": null,
+      "state": "failed",
+      "units": 35
+    },
+    {
+      "action": "review",
+      "completed": 1795245989.6767979,
+      "deadline": 1795247044.420686,
+      "deadline_monotonic": 2169761.237329291,
+      "dependencies": "{}",
+      "detail": "Fresh-context independent Standards and Spec reviews completed. Standards0, Spec0 additional actionable findings; known separate-admission criterion remains unresolved and inconclusive disposition appropriate. review.md retains both reports. No new evidence or tests by reviewers.",
+      "disposition": "retained",
+      "exit_code": null,
+      "ordinal": 12,
+      "pid": null,
+      "reserved": 1795245844.420686,
+      "reserved_monotonic": 2168561.237329291,
+      "started": null,
+      "state": "succeeded",
+      "units": 30
+    },
+    {
+      "action": "review-fix",
+      "completed": 1795246207.948768,
+      "deadline": 1795246937.544628,
+      "deadline_monotonic": 2169654.361094041,
+      "dependencies": "{}",
+      "detail": "Final validation disclosure, snapshot/reuse/link integrity and exact historical-ledger restoration verified; independent Spec follow-up found no new concern. One read-only nonexistent-SQLite-table query failed, retained in review.md; no file changes, tests or numerical reevaluation. No full-suite retry.",
+      "disposition": "retained",
+      "exit_code": null,
+      "ordinal": 13,
+      "pid": null,
+      "reserved": 1795246037.544628,
+      "reserved_monotonic": 2168754.361094041,
+      "started": null,
+      "state": "succeeded",
+      "units": 20
+    },
+    {
+      "action": "publication",
+      "completed": 1795246372.078306,
+      "deadline": 1795247408.050668,
+      "deadline_monotonic": 2170124.866975958,
+      "dependencies": "{}",
+      "detail": "Bounded inconclusive packet/dispositions, static manifest, source/candidate identity checks, measured costs and scoped staging ready. Final ledger snapshot precedes terminal Git commit; its future end-to-end timing/CPU/RSS is not certified by this snapshot and remains Unavailable here. Original shared budget covers terminal bookkeeping; no numerical continuation or successor.",
+      "disposition": "retained",
+      "exit_code": null,
+      "ordinal": 14,
+      "pid": null,
+      "reserved": 1795246208.050668,
+      "reserved_monotonic": 2168924.866975958,
+      "started": null,
+      "state": "succeeded",
+      "units": 25
+    }
+  ],
+  "closed": "Closed inconclusive controlled ticket88 attempt: complete independently audited AFIRO mathematical packet and two usable approximate references; prospective separate-escalation-admission requirement partial, full Python validation has one unchanged historical-pause error. Ticket89 inapplicable; no retry/substitution/successor; planning blocked.",
+  "created": 1795245166.15845,
+  "created_monotonic": 2167882.975718,
+  "deadline": 1795252366.15845,
+  "deadline_monotonic": 2175082.975718,
+  "events": [
+    {
+      "at": 1795245166.312366,
+      "attempt": 1,
+      "detail": "{\"checks\":[],\"command\":null,\"depends_on\":[],\"id\":\"history\",\"mode\":\"administrative\",\"stage\":\"discovery\",\"timeout_seconds\":1200,\"units\":20}",
+      "kind": "reserved",
+      "ordinal": 1
+    },
+    {
+      "at": 1795245166.312393,
+      "attempt": 1,
+      "detail": "{\"note\":\"Reserve all history/tooling/source-index inspection, reuse inventory and prospective implementation assessment; include declared preflight reads. No new solve outcomes before freeze.\"}",
+      "kind": "administrative_admission",
+      "ordinal": 2
+    },
+    {
+      "at": 1795245238.499018,
+      "attempt": 1,
+      "detail": "{\"note\":\"Tooling and historical records pinned in history-reuse.json; two failed file-path subreads retained. Existing importer supports AFIRO. Fresh candidates use already corrected modifiable-row SCIP capture. No historical candidate reused.\",\"value\":\"succeeded\"}",
+      "kind": "complete",
+      "ordinal": 3
+    },
+    {
+      "at": 1795245238.589611,
+      "attempt": 2,
+      "detail": "{\"checks\":[],\"command\":null,\"depends_on\":[\"history\"],\"id\":\"source\",\"mode\":\"administrative\",\"stage\":\"acquisition\",\"timeout_seconds\":600,\"units\":15}",
+      "kind": "reserved",
+      "ordinal": 4
+    },
+    {
+      "at": 1795245238.589632,
+      "attempt": 2,
+      "detail": "{\"note\":\"Acquire by charged offline reuse exactly pinned COIN-OR Data-Netlib AFIRO gzip/MPS and Netlib README; mathematical version is these complete archived bytes, no upstream byte-equivalence or business claim.\"}",
+      "kind": "administrative_admission",
+      "ordinal": 5
+    },
+    {
+      "at": 1795245261.783135,
+      "attempt": 2,
+      "detail": "{\"note\":\"Complete 573-byte gzip and 3327-byte MPS copied without modification and baseline-verified; saved-byte confidence high, upstream byte-equivalence Unavailable. README and original transport costs retained. See source-reuse.json.\",\"value\":\"succeeded\"}",
+      "kind": "complete",
+      "ordinal": 6
+    },
+    {
+      "at": 1795245261.873534,
+      "attempt": 3,
+      "detail": "{\"checks\":[],\"command\":null,\"depends_on\":[\"history\"],\"id\":\"setup\",\"mode\":\"administrative\",\"stage\":\"setup\",\"timeout_seconds\":900,\"units\":25}",
+      "kind": "reserved",
+      "ordinal": 7
+    },
+    {
+      "at": 1795245261.873556,
+      "attempt": 3,
+      "detail": "{\"note\":\"Verify pinned historical interpreter/native libraries/wheels/runtime and existing capture settings; zero new installation if identities match, retain original setup costs.\"}",
+      "kind": "administrative_admission",
+      "ordinal": 8
+    },
+    {
+      "at": 1795245283.62923,
+      "attempt": 3,
+      "detail": "{\"note\":\"All Python/native/wheel digests verified; runtime confirms pinned release versions. Existing environment reused, no installation/build. Full prior setup/failure costs retained. Both unchanged reference capture policies frozen before new outcomes; setup-reuse.json.\",\"value\":\"succeeded\"}",
+      "kind": "complete",
+      "ordinal": 9
+    },
+    {
+      "at": 1795245283.730279,
+      "attempt": 4,
+      "detail": "{\"checks\":[],\"command\":null,\"depends_on\":[\"source\"],\"id\":\"import\",\"mode\":\"administrative\",\"stage\":\"import\",\"timeout_seconds\":1200,\"units\":30}",
+      "kind": "reserved",
+      "ordinal": 10
+    },
+    {
+      "at": 1795245283.7303,
+      "attempt": 4,
+      "detail": "{\"note\":\"Fresh narrow offline continuous-MPS import using unchanged documented_application.py; capture every coefficient/side, bits, defaults and original maps. No structure extension.\"}",
+      "kind": "administrative_admission",
+      "ordinal": 11
+    },
+    {
+      "at": 1795245320.6616042,
+      "attempt": 4,
+      "detail": "{\"note\":\"Fresh import completed, 27 rows/32 columns; full original-coordinate model and import receipt retained. No importer changes, scaling or dropped structure.\",\"value\":\"succeeded\"}",
+      "kind": "complete",
+      "ordinal": 12
+    },
+    {
+      "at": 1795245320.756563,
+      "attempt": 5,
+      "detail": "{\"checks\":[],\"command\":null,\"depends_on\":[\"import\"],\"id\":\"audit\",\"mode\":\"administrative\",\"stage\":\"checking\",\"timeout_seconds\":1200,\"units\":30}",
+      "kind": "reserved",
+      "ordinal": 13
+    },
+    {
+      "at": 1795245320.756585,
+      "attempt": 5,
+      "detail": "{\"note\":\"Independent fixed-field/rounding-cell audit, exact-decimal model/checker CLI development and focused red-green verification at user-confirmed public CLI seam; freeze request before reference outputs.\"}",
+      "kind": "administrative_admission",
+      "ordinal": 14
+    },
+    {
+      "at": 1795245592.2660139,
+      "attempt": 6,
+      "detail": "{\"checks\":[],\"command\":null,\"depends_on\":[],\"id\":\"correction\",\"mode\":\"administrative\",\"stage\":\"checking\",\"timeout_seconds\":1200,\"units\":35}",
+      "kind": "reserved",
+      "ordinal": 15
+    },
+    {
+      "at": 1795245592.266104,
+      "attempt": 6,
+      "detail": "{\"note\":\"Explicit charged continuation for sandbox-blocked offline type checking. Initial direct escalated check already completed within audit admission; this distinct continuation reservation is later than that command, a disclosed admission-granularity deviation, not retroactive compliance. No mathematical source/model/reference correction.\"}",
+      "kind": "administrative_admission",
+      "ordinal": 16
+    },
+    {
+      "at": 1795245593.061803,
+      "attempt": 6,
+      "detail": "{\"note\":\"Separately reserved offline type-check continuation passed. Initial escalated command preceded this distinct admission, disclosed in types-escalation.json; no retroactive compliance or refunded work. No data/settings/reference changes.\",\"value\":\"succeeded\"}",
+      "kind": "complete",
+      "ordinal": 17
+    },
+    {
+      "at": 1795245593.153047,
+      "attempt": 5,
+      "detail": "{\"note\":\"Independent fixed-field audit passed; source exact decimal model and request frozen in afiro-audit.json. Four CLI regressions pass after three expected TDD red captures. Initial inferred-type errors fixed; sandbox cache failure and escalation admission-granularity deviation retained, not claimed compliant.\",\"value\":\"succeeded\"}",
+      "kind": "complete",
+      "ordinal": 18
+    },
+    {
+      "at": 1795245620.311312,
+      "attempt": 7,
+      "detail": "{\"checks\":[],\"command\":null,\"depends_on\":[\"audit\",\"setup\"],\"id\":\"highs\",\"mode\":\"administrative\",\"stage\":\"reference\",\"timeout_seconds\":600,\"units\":25}",
+      "kind": "reserved",
+      "ordinal": 19
+    },
+    {
+      "at": 1795245620.311334,
+      "attempt": 7,
+      "detail": "{\"note\":\"One new HiGHS solve of byte-pinned/audited AFIRO request f1723184da8d5dcdb660b36bbc5b17596eeeaae08dc8a405390f74ec8c911f35 using unchanged frozen capture policy; 45-second outer worker cap; retain full outputs/settings/basis.\"}",
+      "kind": "administrative_admission",
+      "ordinal": 20
+    },
+    {
+      "at": 1795245620.801619,
+      "attempt": 7,
+      "detail": "{\"note\":\"Single HiGHS worker returned Optimal with primal/dual vectors; coefficients/bounds/objective/name maps matched before solving. Full settings/output/solution/basis and request/candidate receipt retained; independent numerical validity still pending.\",\"value\":\"succeeded\"}",
+      "kind": "complete",
+      "ordinal": 21
+    },
+    {
+      "at": 1795245620.892378,
+      "attempt": 8,
+      "detail": "{\"checks\":[],\"command\":null,\"depends_on\":[\"audit\",\"setup\"],\"id\":\"scip\",\"mode\":\"administrative\",\"stage\":\"reference\",\"timeout_seconds\":600,\"units\":25}",
+      "kind": "reserved",
+      "ordinal": 22
+    },
+    {
+      "at": 1795245620.892399,
+      "attempt": 8,
+      "detail": "{\"note\":\"One new SCIP solve of the identical pinned/audited AFIRO request and frozen modifiable-row capture policy; 45-second outer worker cap; retain complete settings/output/raw candidate without clipping.\"}",
+      "kind": "administrative_admission",
+      "ordinal": 23
+    },
+    {
+      "at": 1795245621.3263402,
+      "attempt": 8,
+      "detail": "{\"note\":\"Single SCIP/SoPlex worker returned optimal with original-coordinate primal/dual vectors; all original model comparisons passed; full parameters and modifiable-row flags retained. No retry, repair or saved historical candidate. Independent validity pending.\",\"value\":\"succeeded\"}",
+      "kind": "complete",
+      "ordinal": 24
+    },
+    {
+      "at": 1795245621.417193,
+      "attempt": 9,
+      "detail": "{\"checks\":[],\"command\":null,\"depends_on\":[\"highs\",\"scip\"],\"id\":\"check\",\"mode\":\"administrative\",\"stage\":\"checking\",\"timeout_seconds\":1200,\"units\":30}",
+      "kind": "reserved",
+      "ordinal": 25
+    },
+    {
+      "at": 1795245621.4172149,
+      "attempt": 9,
+      "detail": "{\"note\":\"Independently re-audit original source and check both raw candidate packets over exact source-decimal and nominal-binary64 models; evaluate every side/sign/stationarity/objective with frozen absolute tolerances and no clipping.\"}",
+      "kind": "administrative_admission",
+      "ordinal": 26
+    },
+    {
+      "at": 1795245637.333333,
+      "attempt": 9,
+      "detail": "{\"note\":\"Both candidates pass all frozen absolute numerical gates on original exact-decimal AND binary64 models. All 27 row and 32 variable sides/signs/stationarity/objectives retained per packet; exact witnesses fail, certified original-LP gap Unavailable. No clipping or repair. See afiro-*-check.json.\",\"value\":\"succeeded\"}",
+      "kind": "complete",
+      "ordinal": 27
+    },
+    {
+      "at": 1795245637.433619,
+      "attempt": 10,
+      "detail": "{\"checks\":[],\"command\":null,\"depends_on\":[],\"id\":\"encoding\",\"mode\":\"administrative\",\"stage\":\"checking\",\"timeout_seconds\":600,\"units\":15}",
+      "kind": "reserved",
+      "ordinal": 28
+    },
+    {
+      "at": 1795245637.433644,
+      "attempt": 10,
+      "detail": "{\"note\":\"Freeze packet manifest, logical/encoded storage and source snapshots, bind source/model/request/candidate identities, write bounded mathematical result and reproduction instructions; include historical costs and admission-granularity deviation.\"}",
+      "kind": "administrative_admission",
+      "ordinal": 29
+    },
+    {
+      "at": 1795245776.150753,
+      "attempt": 10,
+      "detail": "{\"note\":\"Complete mathematical packet encoded with exact source snapshots, original-model checks, scoped cost/provenance limitations and reproducible commands. Draft explicitly closes controlled attempt inconclusive because of separate-admission deviation; no successor authority.\",\"value\":\"succeeded\"}",
+      "kind": "complete",
+      "ordinal": 30
+    },
+    {
+      "at": 1795245776.257927,
+      "attempt": 11,
+      "detail": "{\"checks\":[],\"command\":null,\"depends_on\":[],\"id\":\"validation\",\"mode\":\"administrative\",\"stage\":\"checking\",\"timeout_seconds\":1200,\"units\":35}",
+      "kind": "reserved",
+      "ordinal": 31
+    },
+    {
+      "at": 1795245776.2579489,
+      "attempt": 11,
+      "detail": "{\"note\":\"Final full Python/Rust tests once, Rust check/fmt/clippy and focused offline Python type checking; retain all command captures and failures. No new reference solves or source acquisition.\"}",
+      "kind": "administrative_admission",
+      "ordinal": 32
+    },
+    {
+      "at": 1795245844.4208698,
+      "attempt": 12,
+      "detail": "{\"checks\":[],\"command\":null,\"depends_on\":[],\"id\":\"review\",\"mode\":\"administrative\",\"stage\":\"checking\",\"timeout_seconds\":1200,\"units\":30}",
+      "kind": "reserved",
+      "ordinal": 33
+    },
+    {
+      "at": 1795245844.42104,
+      "attempt": 12,
+      "detail": "{\"note\":\"Two independent code-review skill axes against implementation-start HEAD 243d103f7077fd4d03388a3b8364ff4d7617a464, using new scoped working-tree additions; standards and ticket88 compliance including disclosed control deviation. Review only, no evidence extension.\"}",
+      "kind": "administrative_admission",
+      "ordinal": 34
+    },
+    {
+      "at": 1795245989.676974,
+      "attempt": 12,
+      "detail": "{\"note\":\"Fresh-context independent Standards and Spec reviews completed. Standards0, Spec0 additional actionable findings; known separate-admission criterion remains unresolved and inconclusive disposition appropriate. review.md retains both reports. No new evidence or tests by reviewers.\",\"value\":\"succeeded\"}",
+      "kind": "complete",
+      "ordinal": 35
+    },
+    {
+      "at": 1795246037.437453,
+      "attempt": 11,
+      "detail": "{\"note\":\"Full Python303 tests:224 passed,78 existing evidence skips,1 unchanged test_qualified_pause error from closed historical ledger. All4 new CLI tests pass. Preserved mutated historical ledger copy and restored exact baseline bytes; no numerical replay. Rust113 pass; check/fmt/clippy and focused ty pass. All captures retained; no suite retry.\",\"value\":\"failed\"}",
+      "kind": "complete",
+      "ordinal": 36
+    },
+    {
+      "at": 1795246037.544857,
+      "attempt": 13,
+      "detail": "{\"checks\":[],\"command\":null,\"depends_on\":[],\"id\":\"review-fix\",\"mode\":\"administrative\",\"stage\":\"checking\",\"timeout_seconds\":900,\"units\":20}",
+      "kind": "reserved",
+      "ordinal": 37
+    },
+    {
+      "at": 1795246037.5448802,
+      "attempt": 13,
+      "detail": "{\"note\":\"Finalize validation accounting, independently inspect restored historical identity and packet/link integrity, update review and closure prose after unrelated full-suite failure. No source/model/reference/candidate or solver change; no full-suite retry.\"}",
+      "kind": "administrative_admission",
+      "ordinal": 38
+    },
+    {
+      "at": 1795246207.9489129,
+      "attempt": 13,
+      "detail": "{\"note\":\"Final validation disclosure, snapshot/reuse/link integrity and exact historical-ledger restoration verified; independent Spec follow-up found no new concern. One read-only nonexistent-SQLite-table query failed, retained in review.md; no file changes, tests or numerical reevaluation. No full-suite retry.\",\"value\":\"succeeded\"}",
+      "kind": "complete",
+      "ordinal": 39
+    },
+    {
+      "at": 1795246208.050807,
+      "attempt": 14,
+      "detail": "{\"checks\":[],\"command\":null,\"depends_on\":[],\"id\":\"publication\",\"mode\":\"administrative\",\"stage\":\"publication\",\"timeout_seconds\":1200,\"units\":25}",
+      "kind": "reserved",
+      "ordinal": 40
+    },
+    {
+      "at": 1795246208.0508292,
+      "attempt": 14,
+      "detail": "{\"note\":\"Finalize bounded inconclusive packet, manifest/storage/cost/ledger snapshot, issue dispositions, staging and one scoped commit. Preserve unrelated index/worktree changes. Commit bookkeeping measured separately or Unavailable; no new mathematical evidence or successor. All work remains under original shared wall/unit/storage ceilings.\"}",
+      "kind": "administrative_admission",
+      "ordinal": 41
+    },
+    {
+      "at": 1795246372.0784588,
+      "attempt": 14,
+      "detail": "{\"note\":\"Bounded inconclusive packet/dispositions, static manifest, source/candidate identity checks, measured costs and scoped staging ready. Final ledger snapshot precedes terminal Git commit; its future end-to-end timing/CPU/RSS is not certified by this snapshot and remains Unavailable here. Original shared budget covers terminal bookkeeping; no numerical continuation or successor.\",\"value\":\"succeeded\"}",
+      "kind": "complete",
+      "ordinal": 42
+    },
+    {
+      "at": 1795246372.173423,
+      "attempt": null,
+      "detail": "{\"disposition\":\"Closed inconclusive controlled ticket88 attempt: complete independently audited AFIRO mathematical packet and two usable approximate references; prospective separate-escalation-admission requirement partial, full Python validation has one unchanged historical-pause error. Ticket89 inapplicable; no retry/substitution/successor; planning blocked.\"}",
+      "kind": "closed",
+      "ordinal": 43
+    }
+  ],
+  "identity": "9886476d-f3cd-4a72-bc17-eea50cfd0649",
+  "observed_at": 1795246372.285782,
+  "observed_monotonic": 2169089.10193875,
+  "plan": {
+    "actions": [
+      {
+        "checks": [],
+        "command": null,
+        "depends_on": [],
+        "id": "history",
+        "mode": "administrative",
+        "stage": "discovery",
+        "timeout_seconds": 1200,
+        "units": 20
+      },
+      {
+        "checks": [],
+        "command": null,
+        "depends_on": [
+          "history"
+        ],
+        "id": "source",
+        "mode": "administrative",
+        "stage": "acquisition",
+        "timeout_seconds": 600,
+        "units": 15
+      },
+      {
+        "checks": [],
+        "command": null,
+        "depends_on": [
+          "history"
+        ],
+        "id": "setup",
+        "mode": "administrative",
+        "stage": "setup",
+        "timeout_seconds": 900,
+        "units": 25
+      },
+      {
+        "checks": [],
+        "command": null,
+        "depends_on": [
+          "source"
+        ],
+        "id": "import",
+        "mode": "administrative",
+        "stage": "import",
+        "timeout_seconds": 1200,
+        "units": 30
+      },
+      {
+        "checks": [],
+        "command": null,
+        "depends_on": [
+          "import"
+        ],
+        "id": "audit",
+        "mode": "administrative",
+        "stage": "checking",
+        "timeout_seconds": 1200,
+        "units": 30
+      },
+      {
+        "checks": [],
+        "command": null,
+        "depends_on": [
+          "audit",
+          "setup"
+        ],
+        "id": "highs",
+        "mode": "administrative",
+        "stage": "reference",
+        "timeout_seconds": 600,
+        "units": 25
+      },
+      {
+        "checks": [],
+        "command": null,
+        "depends_on": [
+          "audit",
+          "setup"
+        ],
+        "id": "scip",
+        "mode": "administrative",
+        "stage": "reference",
+        "timeout_seconds": 600,
+        "units": 25
+      },
+      {
+        "checks": [],
+        "command": null,
+        "depends_on": [
+          "highs",
+          "scip"
+        ],
+        "id": "check",
+        "mode": "administrative",
+        "stage": "checking",
+        "timeout_seconds": 1200,
+        "units": 30
+      },
+      {
+        "checks": [],
+        "command": null,
+        "depends_on": [],
+        "id": "correction",
+        "mode": "administrative",
+        "stage": "checking",
+        "timeout_seconds": 1200,
+        "units": 35
+      },
+      {
+        "checks": [],
+        "command": null,
+        "depends_on": [],
+        "id": "encoding",
+        "mode": "administrative",
+        "stage": "checking",
+        "timeout_seconds": 600,
+        "units": 15
+      },
+      {
+        "checks": [],
+        "command": null,
+        "depends_on": [],
+        "id": "validation",
+        "mode": "administrative",
+        "stage": "checking",
+        "timeout_seconds": 1200,
+        "units": 35
+      },
+      {
+        "checks": [],
+        "command": null,
+        "depends_on": [],
+        "id": "review",
+        "mode": "administrative",
+        "stage": "checking",
+        "timeout_seconds": 1200,
+        "units": 30
+      },
+      {
+        "checks": [],
+        "command": null,
+        "depends_on": [],
+        "id": "review-fix",
+        "mode": "administrative",
+        "stage": "checking",
+        "timeout_seconds": 900,
+        "units": 20
+      },
+      {
+        "checks": [],
+        "command": null,
+        "depends_on": [],
+        "id": "publication",
+        "mode": "administrative",
+        "stage": "publication",
+        "timeout_seconds": 1200,
+        "units": 25
+      }
+    ],
+    "limits": {
+      "max_actions": 40,
+      "max_failures": 6,
+      "max_units": 400,
+      "wall_seconds": 7200
+    },
+    "name": "ticket-88-mathematical-benchmark-v1",
+    "timing_contract": "reservation-to-completion-v2"
+  },
+  "remaining": {
+    "actions": 26,
+    "failure_slots": 5,
+    "units": 40,
+    "wall_seconds": 5993.872667789459
+  },
+  "sha256": "318b773b73615ed21a55ebb3766e7022fb67d603ddbde0a5a5cda8dbf2590f3e",
+  "stopped": null,
+  "timing_contract": "reservation-to-completion-v2"
+}

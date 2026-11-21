@@ -1,0 +1,11 @@
+{
+  "command": [
+    "cargo",
+    "clippy",
+    "--locked",
+    "--all-targets"
+  ],
+  "exit_code": 0,
+  "elapsed_ns": 234947625,
+  "observed_completed_children_peak_rss_native": 53444608
+}

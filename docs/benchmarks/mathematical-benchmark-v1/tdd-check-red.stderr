@@ -1,0 +1,18 @@
+test_audit_retains_exact_decimal_model_beside_nominal_bits (test_benchmark_packet.BenchmarkPacketTests.test_audit_retains_exact_decimal_model_beside_nominal_bits) ... ok
+test_check_distinguishes_decimal_from_nominal_exact_witness (test_benchmark_packet.BenchmarkPacketTests.test_check_distinguishes_decimal_from_nominal_exact_witness) ... FAIL
+
+======================================================================
+FAIL: test_check_distinguishes_decimal_from_nominal_exact_witness (test_benchmark_packet.BenchmarkPacketTests.test_check_distinguishes_decimal_from_nominal_exact_witness)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/eugenetalygin/repo-self/skm-solver/scripts/test_benchmark_packet.py", line 67, in test_check_distinguishes_decimal_from_nominal_exact_witness
+    self.assertEqual(result.returncode, 0, result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 0 : usage: check_benchmark_packet.py [-h] {audit} directory name output
+check_benchmark_packet.py: error: argument action: invalid choice: 'check' (choose from 'audit')
+
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.189s
+
+FAILED (failures=1)

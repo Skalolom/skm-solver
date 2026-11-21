@@ -1,0 +1,38 @@
+{
+  "files": {
+    "documented_application.py": {
+      "bytes": 7146,
+      "sha256": "62192991462db725687d3d174ae8f4e0627a030843cc631fdb12f354a9be297c"
+    },
+    "investigation_control.py": {
+      "bytes": 28705,
+      "sha256": "8c870f1d45ade8b6e0034348edefc10266b0199b0fa793ccc4ffb185096c8c40"
+    },
+    "run_application_references.py": {
+      "bytes": 9337,
+      "sha256": "64b69b2071225575cdfc9a9c4659b13e8c2ef961ec13b9cc162b3fb9e27a8453"
+    },
+    "audit_documented_application.py": {
+      "bytes": 6290,
+      "sha256": "737d07e6f961d938ab3a8de770452da8e27bba514d72a9060c2aa246809a23f2"
+    },
+    "test_benchmark_packet.py": {
+      "bytes": 5521,
+      "sha256": "a331db027fa11b07c5ce5da66d00e3e07f6f8977a64d15efffdde5605c799685"
+    },
+    "check_application_candidates.py": {
+      "bytes": 7674,
+      "sha256": "d734e27e3c036328b5b0ec656ed0d4aa7f995f8d91d48132a24c7d235cc2a2f5"
+    },
+    "run_documented_references.py": {
+      "bytes": 6433,
+      "sha256": "55f2a6336d2a27d8856bc889e3fdbc8d3c83164b4c26c1de1bff3a0272d679d0"
+    },
+    "check_benchmark_packet.py": {
+      "bytes": 14331,
+      "sha256": "7328a219482c8ac075451cd910a803c35f1d930b3fa4cab970847a0863900700"
+    }
+  },
+  "explanation": "Exact source snapshots for executed importer/auditor/checker/reference/ledger utilities and focused regressions; unchanged originals remain in scripts. No reference solver is owned code.",
+  "encoding_elapsed_ns": 2669709
+}

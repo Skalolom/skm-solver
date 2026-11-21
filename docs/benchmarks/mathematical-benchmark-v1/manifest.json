@@ -1,0 +1,458 @@
+{
+  "outcome": "Inconclusive controlled investigation; complete mathematical evidence retained",
+  "mathematical_packet_complete": true,
+  "prospective_separate_escalation_admission_compliant": false,
+  "full_validation_clean": false,
+  "ticket89": "Inapplicable for this attempt; not launched",
+  "source_sha256": "04992b87e57e57c1c417c96b846833bfa12e055eeaa623f043c45fc773b5be41",
+  "model_sha256": "6f8bfb8d2ea18d94a3c7b57f0991fbcdfb09ec87205415d88c424514feafd47f",
+  "request_sha256": "f1723184da8d5dcdb660b36bbc5b17596eeeaae08dc8a405390f74ec8c911f35",
+  "audit_sha256": "7591a41ecfe8cac932b3230e5bce8fd8c8c89e393b380d88f85b8f94bb66dfcd",
+  "references": {
+    "highs": {
+      "candidate_sha256": "08171c5dde5d748f4730de7eac6933fd75da967a968f9ab334dd481f3e20cb92",
+      "check_sha256": "107e61b491c2f09ae0c59748e043270e0e207afb8918fa8f017f47b3a69f9a68",
+      "settings_sha256": "0159afcfde4ed3fe0570523a5432a0cc13d2bf7a92442fd80cb8d61e0610a380",
+      "usable_approximate": true,
+      "exact_original_decimal_witness": false,
+      "certified_original_LP_gap": "Unavailable",
+      "worker_elapsed_ns": 182940708,
+      "solve_elapsed_ns": 412459,
+      "observed_worker_peak_rss_bytes": 85819392,
+      "arithmetic_operations": 2124,
+      "max_observed_operand_bits": 154
+    },
+    "scip": {
+      "candidate_sha256": "6faf746b7009547785991a95446fcf9e1953c0b3672ec61fd6f275d82165eecc",
+      "check_sha256": "07b93fe99ba74b3de5179f6bac565d2b74d463883645cf65a9de53fe42088734",
+      "settings_sha256": "2da5badfc5a2737481d10a1f38f4b6a96e9571899aab4b1f282bc6c977a6af6f",
+      "usable_approximate": true,
+      "exact_original_decimal_witness": false,
+      "certified_original_LP_gap": "Unavailable",
+      "worker_elapsed_ns": 220667666,
+      "solve_elapsed_ns": 2604125,
+      "observed_worker_peak_rss_bytes": 96632832,
+      "arithmetic_operations": 2016,
+      "max_observed_operand_bits": 153
+    }
+  },
+  "baseline": "243d103f7077fd4d03388a3b8364ff4d7617a464",
+  "preserved": "All earlier tracked solver/evidence/ADRs/policies unchanged. Temporary full-suite historical-ledger mutation retained and exact original restored.",
+  "retained_policy": "combined-comparison-rounded-v1; provisional faer; eta cap8; LP-engine planning blocked",
+  "exclusions": "No application-representativeness, exact witness/certified-gap, owned construction, supported basis-answer/lifecycle, adoption/integration/bindings/integer-search or competitiveness claim",
+  "file_hash_scope": "Packet static files plus result/scripts/tickets; manifest itself, costs/final-ledger JSON and live SQLite ledger excluded to avoid self-reference/finalization churn. Final costs and ledger retained separately. Complete model/candidate identity files are included.",
+  "files": {
+    ".scratch/sparse-milp-solver/issues/88-establish-one-complete-independently-checked-benchmark-lp.md": {
+      "bytes": 8105,
+      "sha256": "97c4854a7d4a6c0af1aa9aa4f417b636ad614c02f4cb876db8295a5e91c6d99a"
+    },
+    ".scratch/sparse-milp-solver/issues/89-establish-a-small-benchmark-cohort-and-assess-numerical-coverage.md": {
+      "bytes": 5888,
+      "sha256": "9378364e01fd762c323a48c0abdc4f93b9e4dfb06aa2f11aaf98af27cc330b2a"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/afiro-audit.json": {
+      "bytes": 25524,
+      "sha256": "7591a41ecfe8cac932b3230e5bce8fd8c8c89e393b380d88f85b8f94bb66dfcd"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/afiro-highs-candidate.json": {
+      "bytes": 5657,
+      "sha256": "08171c5dde5d748f4730de7eac6933fd75da967a968f9ab334dd481f3e20cb92"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/afiro-highs-check.json": {
+      "bytes": 51903,
+      "sha256": "107e61b491c2f09ae0c59748e043270e0e207afb8918fa8f017f47b3a69f9a68"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/afiro-highs-settings.json": {
+      "bytes": 2764,
+      "sha256": "0159afcfde4ed3fe0570523a5432a0cc13d2bf7a92442fd80cb8d61e0610a380"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/afiro-highs.bas": {
+      "bytes": 403,
+      "sha256": "3b6592ce217ea1bdbb0a12a36a0ed8126248d9a996d1523b465056fba5d82c5c"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/afiro-highs.sol": {
+      "bytes": 1584,
+      "sha256": "4a1c7472d04853e4ad039ad569ff78de8766dd87eed518549d6f3659f2386728"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/afiro-highs.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/afiro-highs.stdout": {
+      "bytes": 865,
+      "sha256": "c8587705d24396e5e708d9f5261340d81747fd3537f755470aed214499e62b32"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/afiro-model.json": {
+      "bytes": 12722,
+      "sha256": "6f8bfb8d2ea18d94a3c7b57f0991fbcdfb09ec87205415d88c424514feafd47f"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/afiro-scip-candidate.json": {
+      "bytes": 3280,
+      "sha256": "6faf746b7009547785991a95446fcf9e1953c0b3672ec61fd6f275d82165eecc"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/afiro-scip-check.json": {
+      "bytes": 51182,
+      "sha256": "07b93fe99ba74b3de5179f6bac565d2b74d463883645cf65a9de53fe42088734"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/afiro-scip-settings.json": {
+      "bytes": 135818,
+      "sha256": "2da5badfc5a2737481d10a1f38f4b6a96e9571899aab4b1f282bc6c977a6af6f"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/afiro-scip.sol": {
+      "bytes": 1076,
+      "sha256": "127e50bf5ffa1c7c2b9932f67e8081d2c6aecf99d0ca1308b53ffc76fa22980f"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/afiro-scip.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/afiro-scip.stdout": {
+      "bytes": 1342,
+      "sha256": "fc5ed592308e5ba23662b16ddedebb378e5bf9cdad70b152b3c9384eb38d573d"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/afiro.mps": {
+      "bytes": 3327,
+      "sha256": "04992b87e57e57c1c417c96b846833bfa12e055eeaa623f043c45fc773b5be41"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/afiro.mps.gz": {
+      "bytes": 573,
+      "sha256": "7bf2faf46c75b9feae51b65354d1b86914b4733a2e71e26c1efe9c817df1554e"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/audit.receipt.json": {
+      "bytes": 322,
+      "sha256": "e255c35b00105517c6eb8fa091815cd7efda3a4964ece767321ff839ee270d84"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/audit.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/audit.stdout": {
+      "bytes": 106,
+      "sha256": "daeef6017d9332be3609af0cf7e31b49942e6dd90445d4118c323e4f48131217"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/declaration.md": {
+      "bytes": 5000,
+      "sha256": "7e40127754b7a47ad02fac3c65643fd8a8f22802db3f89362df6617b80783eca"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/executed-source.json": {
+      "bytes": 1448,
+      "sha256": "4d52076dedc8497889c72e64c3b23491bddf7dcaf6d4285c869bde8274fe4482"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/focused-final.receipt.json": {
+      "bytes": 260,
+      "sha256": "a563ca6d4a818b5ea4d30d8ce3324b9587edeb702f847b8fea9fae76dde11e99"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/focused-final.stderr": {
+      "bytes": 780,
+      "sha256": "6f672812b31fcd13324799464711e9258a42d8f1bf726c7f09b9a47c24cb57d7"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/focused-final.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/highs-check.receipt.json": {
+      "bytes": 360,
+      "sha256": "be66e671d27cb7504350afc30f4d0ececef0ab6101bca3676a75b85ec6d8f2cc"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/highs-check.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/highs-check.stdout": {
+      "bytes": 133,
+      "sha256": "48b8dc2257336f7ab3b1befe2ef5f6e4265a02647de6d4b11231f9df52809f6a"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/highs.receipt.json": {
+      "bytes": 566,
+      "sha256": "baae9def20d7935d1abea437ad9c747e3dbda6e2f3891ee67de3f6e524bf7dc9"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/historical-restoration.json": {
+      "bytes": 1599,
+      "sha256": "573df544a96fc0ca0153db8d77c776f8980ad764430ed72304bacaa1929b3794"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/history-reuse.json": {
+      "bytes": 8605,
+      "sha256": "de2a39b33bc72bf9286ef3e7526c78e939c0cf7e2dcc97c7bc4537c913389d2d"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/import.receipt.json": {
+      "bytes": 320,
+      "sha256": "0bef733b3d37eaa2661e95574f4e27978bf4593c91fb46a69764105aa4e74c73"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/import.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/import.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/integrity.json": {
+      "bytes": 2124,
+      "sha256": "50725fa6eccc4b33464cde05cc5e05868eb2850dbfb2ec040f13c36c30b87a7a"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/netlib-readme.txt": {
+      "bytes": 31854,
+      "sha256": "3e88f372892982e84ab41a65e005ecf1b4fbf19f3e8ada9fcb59a5ae87dd003c"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/plan.json": {
+      "bytes": 3405,
+      "sha256": "06d93b77a2b75f2a31f4d93ddce2f973844b956c94b29d3d8f99b5b48060680c"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/python-suite.receipt.json": {
+      "bytes": 250,
+      "sha256": "48e3d3254792133667db63a234ad9d3e4eb8b696ad640d0a0509adb2e6375ac8"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/python-suite.stderr": {
+      "bytes": 51784,
+      "sha256": "76fd6aee4f008d4f1af37dd2560a9a133326e57b2862d57eba9a6f48ce0f69e1"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/python-suite.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/reference-identity.json": {
+      "bytes": 4778,
+      "sha256": "88bca90ec54003c2c30aeb14ef6c7f958d982a525ab8f5e6dabe4de11e2abac6"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/review.md": {
+      "bytes": 3248,
+      "sha256": "9623617028f89b02ffdf0855703a8d0918ac70213e86f0118f7c85502d97dd2d"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/rust-check.receipt.json": {
+      "bytes": 168,
+      "sha256": "5751f58f11a5581d00399cc277edfd639e50d22499dc713bfa754c3720e96e88"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/rust-check.stderr": {
+      "bytes": 538,
+      "sha256": "c34dd4260bff8109a236e6e7e9e0dd222035d72e3aadea4f84cb246f3b0ede5b"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/rust-check.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/rust-clippy.receipt.json": {
+      "bytes": 190,
+      "sha256": "dcf4ba54a1d3c7ee75b216ddbebe985b7ff1d64c6b230c5e35972a6a5c7d983d"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/rust-clippy.stderr": {
+      "bytes": 618,
+      "sha256": "e381e054fe2a796a8d1e4279c49729187094ec8c113b15cf14cfb522710e6a40"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/rust-clippy.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/rust-format.receipt.json": {
+      "bytes": 165,
+      "sha256": "4605b2e97be0849bdcb3354d9d0f2680737ade3d10465132a08a13dc75430ad7"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/rust-format.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/rust-format.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/rust-suite.receipt.json": {
+      "bytes": 169,
+      "sha256": "09a0654b5be28665afe1b4dae52dc300597faa7331d66c600124ef208e9f07a1"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/rust-suite.stderr": {
+      "bytes": 627,
+      "sha256": "b99520dbaf5e310e3ca9e6938007f29b881ebb36272929f23cc70ac4c7d2de7a"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/rust-suite.stdout": {
+      "bytes": 10732,
+      "sha256": "4be0564dd3fd4370c03fea90e42fe811ec3fd67a7dc396dca841a41f3f8018ce"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/scip-check.receipt.json": {
+      "bytes": 358,
+      "sha256": "1d9bbc13417aca675a1ba12e32fda2b9cbf24791f8edf6e72e52d6e7347048b0"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/scip-check.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/scip-check.stdout": {
+      "bytes": 133,
+      "sha256": "48b8dc2257336f7ab3b1befe2ef5f6e4265a02647de6d4b11231f9df52809f6a"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/scip.receipt.json": {
+      "bytes": 565,
+      "sha256": "a9555053bfd73de0c06da10048f1fff0ce0349e4cdb9b6a3736af2e399adc9fa"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/setup-reuse.json": {
+      "bytes": 2288,
+      "sha256": "8d39393d7a21719d4f15bebd1cd57284187d30c0389073d098fdedae7bed2107"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/setup-runtime.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/setup-runtime.stdout": {
+      "bytes": 297,
+      "sha256": "9600c7688d1b9beddd4755b00bb9118f8422c9c3a6ed5266a31014a44e2fe678"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/source/audit_documented_application.py": {
+      "bytes": 6290,
+      "sha256": "737d07e6f961d938ab3a8de770452da8e27bba514d72a9060c2aa246809a23f2"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/source/check_application_candidates.py": {
+      "bytes": 7674,
+      "sha256": "d734e27e3c036328b5b0ec656ed0d4aa7f995f8d91d48132a24c7d235cc2a2f5"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/source/check_benchmark_packet.py": {
+      "bytes": 14331,
+      "sha256": "7328a219482c8ac075451cd910a803c35f1d930b3fa4cab970847a0863900700"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/source/documented_application.py": {
+      "bytes": 7146,
+      "sha256": "62192991462db725687d3d174ae8f4e0627a030843cc631fdb12f354a9be297c"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/source/investigation_control.py": {
+      "bytes": 28705,
+      "sha256": "8c870f1d45ade8b6e0034348edefc10266b0199b0fa793ccc4ffb185096c8c40"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/source/run_application_references.py": {
+      "bytes": 9337,
+      "sha256": "64b69b2071225575cdfc9a9c4659b13e8c2ef961ec13b9cc162b3fb9e27a8453"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/source/run_documented_references.py": {
+      "bytes": 6433,
+      "sha256": "55f2a6336d2a27d8856bc889e3fdbc8d3c83164b4c26c1de1bff3a0272d679d0"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/source/test_benchmark_packet.py": {
+      "bytes": 5521,
+      "sha256": "a331db027fa11b07c5ce5da66d00e3e07f6f8977a64d15efffdde5605c799685"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/source-reuse.json": {
+      "bytes": 1965,
+      "sha256": "d54adc2d197a18560b4b6008caeacdf928bc8edb2008df0274dc11e0bf432428"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/tdd-audit-green.receipt.json": {
+      "bytes": 201,
+      "sha256": "aab9184b2683b188219bbe202124be4ef66e6d287b38bef423337ca3d5e29308"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/tdd-audit-green.stderr": {
+      "bytes": 267,
+      "sha256": "1ceee27424b296ebc623af0c1ea93aadf52c51e71d546e1aeed768ecc42690bf"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/tdd-audit-green.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/tdd-audit-red.receipt.json": {
+      "bytes": 229,
+      "sha256": "8ae2586674fc36fb6559388d8e62df6f125d873e6d99e90c7d2a5f92c0ee7c62"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/tdd-audit-red.stderr": {
+      "bytes": 1188,
+      "sha256": "c94f4085710e39e8a408dd505d4c4d110ed82adedb5ceb143bdb12a51e50e231"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/tdd-audit-red.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/tdd-check-green.receipt.json": {
+      "bytes": 201,
+      "sha256": "874f7d6d1da0cbe010c125060f6cb5414755186c2aea88d1eb7756770fa6d27c"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/tdd-check-green.stderr": {
+      "bytes": 440,
+      "sha256": "3189046eff2f5a36cd72ee128d104d3557e60923c307e866c2029b9eb6dead6e"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/tdd-check-green.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/tdd-check-red.receipt.json": {
+      "bytes": 229,
+      "sha256": "531b3eef3a7cd158d43652394685f23cefae0869b3a6648a2e5ba6f840fba6e0"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/tdd-check-red.stderr": {
+      "bytes": 1272,
+      "sha256": "6250236b6a0524c37e67c27e4d423e65fe52d4575ef79a2b50b0b9b92db3d0bd"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/tdd-check-red.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/tdd-refusal-green.receipt.json": {
+      "bytes": 201,
+      "sha256": "02697d259f2b75c38f6f804ed605fce8cda8e2e1567af80105e0434d5dfbbb29"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/tdd-refusal-green.stderr": {
+      "bytes": 780,
+      "sha256": "7f6700e3f951099975a2d730b5e72eb518280ec9af8100357d67396773381f0d"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/tdd-refusal-green.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/tdd-refusal-red.receipt.json": {
+      "bytes": 229,
+      "sha256": "6ac9acbae3c2413df26e75379a38d3a87cb3daba3ded662b942a0ea9899dfdc9"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/tdd-refusal-red.stderr": {
+      "bytes": 1611,
+      "sha256": "c8cc3d457ea8cb6d11e5e78bb3b84ec44b4fab0c54953d753150e3d2cd97094a"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/tdd-refusal-red.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/types-escalation.json": {
+      "bytes": 743,
+      "sha256": "653133ef3bf4381a7587d68c40cda2b211765ceb2a041b0f8124644076148520"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/types-final.json": {
+      "bytes": 456,
+      "sha256": "8e12e2b7a8b9adf77d57aea93d0899a34316ed1338d79cbccc6773208121682a"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/types-focused.receipt.json": {
+      "bytes": 295,
+      "sha256": "126ce4c8900d1743d68d348ddd288a4390293a322ce46071e3746279bb6f54bc"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/types-focused.stderr": {
+      "bytes": 189,
+      "sha256": "66e1330d4817e26902ccbfc73c49673ff0abee6be3c5bc2fc0e6c5b2381f6fb7"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/types-focused.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/types-initial.json": {
+      "bytes": 524,
+      "sha256": "e62f6ce370ba2175fb7648182881498fccb786f8d9abc1122c1efa6cfe6fafde"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/unwrapped-work.json": {
+      "bytes": 2617,
+      "sha256": "c1ee006a77190fd0ed9ebf42acdb8571186d9d174c73569148984d202bbd09d1"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/validation-historical-ledger-observation.sqlite3": {
+      "bytes": 40960,
+      "sha256": "b0fefdc4615bd849122c7826dda78579e29ff79702acd41990cbcf36c0b5111c"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/validation-side-effects.json": {
+      "bytes": 325,
+      "sha256": "2508756af691cc27b1d49a87a8205be3cff2f0d40d9befc0c7677f9763741ac1"
+    },
+    "docs/benchmarks/mathematical-benchmark-v1/wheel-artifacts.json": {
+      "bytes": 1524,
+      "sha256": "9190c22c84e65ee895936960ecb0c138706aa09df2c6948cc8ade040e822ad1b"
+    },
+    "docs/mathematical-benchmark-investigation.md": {
+      "bytes": 16087,
+      "sha256": "10702736c23313c7eb9f6bc3d612eaafcf903ae1348741c42f0c595a929414ec"
+    },
+    "scripts/check_benchmark_packet.py": {
+      "bytes": 14331,
+      "sha256": "7328a219482c8ac075451cd910a803c35f1d930b3fa4cab970847a0863900700"
+    },
+    "scripts/test_benchmark_packet.py": {
+      "bytes": 5521,
+      "sha256": "a331db027fa11b07c5ce5da66d00e3e07f6f8977a64d15efffdde5605c799685"
+    }
+  }
+}

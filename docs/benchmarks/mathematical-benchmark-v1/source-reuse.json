@@ -1,0 +1,32 @@
+{
+  "source_version": "COIN-OR Data-Netlib AFIRO complete saved MPS, acquired 2026-11-20, byte-defined version",
+  "locator": "https://raw.githubusercontent.com/coin-or-tools/Data-Netlib/master/afiro.mps.gz",
+  "readme_locator": "https://netlib.org/lp/data/readme",
+  "confidence": {
+    "saved_bytes": "High: compressed and decoded SHA-256 verified against retained acquisition receipt and implementation-start commit",
+    "upstream_Netlib_byte_equivalence": "Unavailable; no direct archive decoder/comparison performed",
+    "public_archive_lineage": "Supported by COIN-OR Data-Netlib locator and retained Netlib contributor/index notes",
+    "originating_business": "Deferred; not an admission gate"
+  },
+  "files": {
+    "afiro.mps.gz": {
+      "bytes": 573,
+      "sha256": "7bf2faf46c75b9feae51b65354d1b86914b4733a2e71e26c1efe9c817df1554e"
+    },
+    "afiro.mps": {
+      "bytes": 3327,
+      "sha256": "04992b87e57e57c1c417c96b846833bfa12e055eeaa623f043c45fc773b5be41"
+    },
+    "netlib-readme.txt": {
+      "bytes": 31854,
+      "sha256": "3e88f372892982e84ab41a65e005ecf1b4fbf19f3e8ada9fcb59a5ae87dd003c"
+    }
+  },
+  "transformations": "gzip decompression only; all MPS bytes retained; import follows source row order and first column occurrence without scaling or reformulation",
+  "archive_modifications": "Archived definition accepted; README declares minimization for its modified archive; no AFIRO-specific coefficient modification found. No claim of original business equivalence.",
+  "source_selection_bias": "Small historical continuous minimization LP; mathematical benchmark only; chosen before new numerical outcomes.",
+  "historical_acquisition": "application-construction-v1/acquisition.json and acquisition-escalated.json, including failed DNS and 611816417 ns successful AFIRO transfer; all retained and pinned in history-reuse.json",
+  "new_network_requests": 0,
+  "elapsed_ns": 24136500,
+  "observed_process_peak_rss_bytes": 22003712
+}

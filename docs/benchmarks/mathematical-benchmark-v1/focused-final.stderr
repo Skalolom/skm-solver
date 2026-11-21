@@ -1,0 +1,9 @@
+test_audit_retains_exact_decimal_model_beside_nominal_bits (test_benchmark_packet.BenchmarkPacketTests.test_audit_retains_exact_decimal_model_beside_nominal_bits) ... ok
+test_check_distinguishes_decimal_from_nominal_exact_witness (test_benchmark_packet.BenchmarkPacketTests.test_check_distinguishes_decimal_from_nominal_exact_witness) ... ok
+test_check_refuses_model_substitution_after_audit (test_benchmark_packet.BenchmarkPacketTests.test_check_refuses_model_substitution_after_audit) ... ok
+test_check_refuses_wrong_original_bound_multiplier_without_clipping (test_benchmark_packet.BenchmarkPacketTests.test_check_refuses_wrong_original_bound_multiplier_without_clipping) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.378s
+
+OK

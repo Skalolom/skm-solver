@@ -1,0 +1,227 @@
+{
+  "baseline": "243d103f7077fd4d03388a3b8364ff4d7617a464",
+  "files": [
+    {
+      "path": "GLOSSARY.md",
+      "bytes": 3056,
+      "sha256": "22ec61a4f59508182d170d72adae62a7ec876fc12b5dac238c63f67f8aa7253e"
+    },
+    {
+      "path": "docs/agents/domain.md",
+      "bytes": 932,
+      "sha256": "b130fce2546edb09de45a317460922521f822399af88f23db56ae5438a811d3e"
+    },
+    {
+      "path": "docs/agents/issue-tracker.md",
+      "bytes": 1703,
+      "sha256": "b4658834fb3b6f79c9a990c56ddf81e035a4b322e26b0c19f8b92a930ab1c90b"
+    },
+    {
+      "path": "docs/investigation-control.md",
+      "bytes": 12295,
+      "sha256": "ba9cac8de6ea9b96523201a187314ac83f45dc55191dedcff2079d5c30633bcd"
+    },
+    {
+      "path": "docs/administrative-action-deadlines.md",
+      "bytes": 6584,
+      "sha256": "5dce3b8a92f2ea1ceb6aafa1d84a52e34a9b52255f7ca0b553c3e5c6bb077652"
+    },
+    {
+      "path": "docs/complete-application-investigation.md",
+      "bytes": 12767,
+      "sha256": "857adf1accc4748b22e220d55f1aae657032bdf0e5ccbb5df3e2fade93b1350a"
+    },
+    {
+      "path": "docs/application-evidence-investigation.md",
+      "bytes": 17539,
+      "sha256": "e7335806482fbeb487cdbda81440e4ea162ee4dcc641af4314b11aadc24bd919"
+    },
+    {
+      "path": "docs/documented-application-investigation.md",
+      "bytes": 17190,
+      "sha256": "40190e4144de391b214cafcbf87c3c337a9155772189a296fa71269200ec05e1"
+    },
+    {
+      "path": ".scratch/sparse-milp-solver/spec.md",
+      "bytes": 19458,
+      "sha256": "aa350e961240a5005f7d9568154735ec6f224cc64bfb7492e046fc84daf3f528"
+    },
+    {
+      "path": ".scratch/sparse-milp-solver/issues/88-establish-one-complete-independently-checked-benchmark-lp.md",
+      "bytes": 5435,
+      "sha256": "2fbdf1a8a75e44330408715866692c61fcf7705db86c7bb519245b685c48588e"
+    },
+    {
+      "path": ".scratch/sparse-milp-solver/issues/89-establish-a-small-benchmark-cohort-and-assess-numerical-coverage.md",
+      "bytes": 5423,
+      "sha256": "9700d5c7f3134ed2aba9966ea9dffd9b6cf53107402d41eec10e1819e281149a"
+    },
+    {
+      "path": "docs/adr/0004-use-two-sided-row-and-variable-bounds.md",
+      "bytes": 627,
+      "sha256": "5c12ac00ddf45d7ade10d745542c195d8c51f42ba41951005f90978a64c6ecfc"
+    },
+    {
+      "path": "docs/adr/0009-stage-integer-search-with-bounded-domains.md",
+      "bytes": 908,
+      "sha256": "1b53bd8337c183d6c4796b7dbdf7cf7e6f9c3039cb31383ff5cad772592e9ded"
+    },
+    {
+      "path": "docs/adr/0002-embed-a-library-core-in-python-and-cpp.md",
+      "bytes": 1639,
+      "sha256": "fcf9f782c2d84d2f15ba38c5362a80730c048006467725e86186f2aa8dbe7ef7"
+    },
+    {
+      "path": "docs/adr/0001-own-the-optimization-core-in-rust.md",
+      "bytes": 569,
+      "sha256": "a9438eba78f85ed329f52da5255179ee528362a890a07c4a6e76348d29a88b17"
+    },
+    {
+      "path": "docs/adr/0007-keep-future-proprietary-releases-possible.md",
+      "bytes": 496,
+      "sha256": "6b599933a8f696a061e1242c4c5861cb7e9c1a962999c31919c747383de51ff6"
+    },
+    {
+      "path": "docs/adr/0008-start-with-eta-basis-updates.md",
+      "bytes": 825,
+      "sha256": "5bc440c86e039a5eac49a3cf2fde53fbb728ee5556bccf00ed0a2be615845404"
+    },
+    {
+      "path": "docs/adr/0003-use-sparse-revised-simplex.md",
+      "bytes": 2197,
+      "sha256": "4c1b3173bc0d3709d603af6815c09659e9c941ec12d603db6b5aadd3e45696f8"
+    },
+    {
+      "path": "docs/adr/README.md",
+      "bytes": 3129,
+      "sha256": "e8d58d28447de37dc124a7043845e56bbbea29dc8d240beb9b48b4c943fa7fee"
+    },
+    {
+      "path": "docs/adr/0006-own-imported-model-data.md",
+      "bytes": 983,
+      "sha256": "c76653a18889dfe9ee41390a85d4c013b92bbd2b1b8714adeca04aab4711942a"
+    },
+    {
+      "path": "docs/adr/0005-benchmark-on-macos-apple-silicon.md",
+      "bytes": 1180,
+      "sha256": "845874a86f2ee165be87ade091df666501adce21f9ecd1417f24a5cc97d6de14"
+    },
+    {
+      "path": "scripts/investigation_control.py",
+      "bytes": 28705,
+      "sha256": "8c870f1d45ade8b6e0034348edefc10266b0199b0fa793ccc4ffb185096c8c40"
+    },
+    {
+      "path": "scripts/documented_application.py",
+      "bytes": 7146,
+      "sha256": "62192991462db725687d3d174ae8f4e0627a030843cc631fdb12f354a9be297c"
+    },
+    {
+      "path": "scripts/audit_documented_application.py",
+      "bytes": 6290,
+      "sha256": "737d07e6f961d938ab3a8de770452da8e27bba514d72a9060c2aa246809a23f2"
+    },
+    {
+      "path": "scripts/run_documented_references.py",
+      "bytes": 6433,
+      "sha256": "55f2a6336d2a27d8856bc889e3fdbc8d3c83164b4c26c1de1bff3a0272d679d0"
+    },
+    {
+      "path": "scripts/run_application_references.py",
+      "bytes": 9337,
+      "sha256": "64b69b2071225575cdfc9a9c4659b13e8c2ef961ec13b9cc162b3fb9e27a8453"
+    },
+    {
+      "path": "scripts/check_application_candidates.py",
+      "bytes": 7674,
+      "sha256": "d734e27e3c036328b5b0ec656ed0d4aa7f995f8d91d48132a24c7d235cc2a2f5"
+    },
+    {
+      "path": "scripts/check_documented_application.py",
+      "bytes": 1910,
+      "sha256": "3a00b8b6c5b83fdaac36024b1ea7ce972edabb894572bce2cd130741c302845f"
+    },
+    {
+      "path": "scripts/import_application_models.py",
+      "bytes": 4977,
+      "sha256": "a45c1b0f6ab91e64513bbae7cb3d14f719135f361359b02813ed380a1ff3365f"
+    },
+    {
+      "path": "scripts/audit_application_imports.py",
+      "bytes": 4956,
+      "sha256": "c14d719ad33dc4c4035ed18071ebd06090af65027c9ef2f89207b83de6513cad"
+    },
+    {
+      "path": "scripts/setup_application_references.py",
+      "bytes": 1467,
+      "sha256": "36c1d229aef670439e35bd880e0e5c0ffdd669aebe03dd30ddd974e9e33e11ef"
+    },
+    {
+      "path": "scripts/refinery_application.py",
+      "bytes": 20153,
+      "sha256": "76b2d4efc42f41ed6c03fcc19f20b0494851aeabacf6d912a12e2adea622af39"
+    },
+    {
+      "path": "scripts/test_documented_application.py",
+      "bytes": 5514,
+      "sha256": "4713089155c2d3aa148fb2443c645e582e101190b2cd7efb6f4a9fdf0fda5da6"
+    },
+    {
+      "path": "docs/benchmarks/application-construction-v1/acquisition.json",
+      "bytes": 791,
+      "sha256": "45d4c46e38b44e185d63b5b8ad15fd9c4d18b7d720c15ed79be0ffb1a42bd441"
+    },
+    {
+      "path": "docs/benchmarks/application-construction-v1/acquisition-escalated.json",
+      "bytes": 1500,
+      "sha256": "71ed8641adaf116244a5cf4347ebe85b3cb7a13ea49b09cc1ddc8d2d6e5fb39d"
+    },
+    {
+      "path": "docs/benchmarks/application-evidence-v1/artifacts.json",
+      "bytes": 1524,
+      "sha256": "9190c22c84e65ee895936960ecb0c138706aa09df2c6948cc8ade040e822ad1b"
+    },
+    {
+      "path": "docs/benchmarks/application-evidence-v1/setup.jsonl",
+      "bytes": 1435,
+      "sha256": "c2a7972acb5308e66809840aaf2c77fbef51070cfb878f82adc26efaddbefea2"
+    },
+    {
+      "path": "docs/benchmarks/application-evidence-v1/transport.jsonl",
+      "bytes": 2912,
+      "sha256": "b63f97cbf172a73f183923ef9c5cdd876fe91d682707faf269f53813d60d5cd2"
+    },
+    {
+      "path": "docs/benchmarks/application-evidence-v1.json",
+      "bytes": 31001,
+      "sha256": "5bad29eb95a01ed864517f8e861276f0dd5a8083998b0cdec6d82dc6a08f0b9c"
+    },
+    {
+      "path": "docs/benchmarks/complete-application-v1/final-ledger.json",
+      "bytes": 10246,
+      "sha256": "750ac02960a079b25f6f47ac092cf0bd0fafeeb85322a4f9c6bf9b005ef2d896"
+    },
+    {
+      "path": "docs/benchmarks/complete-application-v1/closure-cost.json",
+      "bytes": 8755,
+      "sha256": "258abf51ba2be4e95da3ca7c3204db2c34bfaf8534d810a57ad7fe0e00b50802"
+    },
+    {
+      "path": "docs/benchmarks/complete-application-v1/unwrapped-work.json",
+      "bytes": 3489,
+      "sha256": "652bd9c731c95e6bc8d24bded83d742b46f2c85310c96aa22eea8fbac78d168f"
+    },
+    {
+      "path": "docs/benchmarks/complete-application-v1/review.md",
+      "bytes": 3505,
+      "sha256": "a1d3656a1b161fada6f831ea03f8bafbaa78c55731b9d9dc4ceedbb41482c15c"
+    }
+  ],
+  "justification": "Reuse only known narrow continuous MPS utilities, original input locators and pinned binary distributions. Fresh import/audit/reference/check work is required. Historical candidates are not reused.",
+  "failed_subrequests": [
+    "rg named absent application-construction-v1.json (exit 2)",
+    "cat named absent application-construction-v1/transport.jsonl (exit 1); acquisition logs subsequently located"
+  ],
+  "historical_charges": "All original logs and historical manifest costs retained byte-for-byte in repository; receipt references include transport/setup failures, discarded metadata choice, invalid historical SCIP dual captures and ticket86 closure deviation. No refunds or recomputation.",
+  "preflight_measurements": "Unavailable"
+}

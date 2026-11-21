@@ -1,0 +1,61 @@
+{
+  "scope": "All interactive authoring/reading/encoding and tool orchestration charged to pending administrative actions; these are not additional solve acquisitions.",
+  "preflight": "Read task/skills/issue/domain/timing docs before ledger initialization; exact preflight start/CPU/RSS Unavailable, disclosed in declaration.",
+  "nested_unsuccessful_commands": [
+    {
+      "stage": "history",
+      "commands": [
+        "rg referenced missing application-construction-v1.json, exit2",
+        "cat referenced missing application-construction-v1/transport.jsonl, exit1"
+      ],
+      "handling": "Correct acquisition records subsequently located; no source replacement"
+    },
+    {
+      "stage": "audit-development",
+      "commands": [
+        "Three expected TDD red unittest runs, exit1",
+        "Initial focused ty check produced2 inferred-type diagnostics, exit1",
+        "Nested uvx cache initialization sandbox denial, exit2"
+      ],
+      "handling": "All raw red captures, initial diagnostics and cache-denial captures retained; corrected typecheck output below"
+    },
+    {
+      "stage": "validation-ticket-bookkeeping",
+      "commands": [
+        "One apply_patch failed exact-context verification; no file changed"
+      ],
+      "handling": "Corrected narrow patch applied; no data/evidence changes"
+    },
+    {
+      "stage": "publication",
+      "commands": [
+        "Second apply_patch exact-context verification failed; no file changed"
+      ],
+      "handling": "Read exact context and applied narrow documentation correction; no evidence/source/model change"
+    }
+  ],
+  "typecheck_successes": [
+    {
+      "phase": "first escalation under audit ordinal5",
+      "exit_code": 0,
+      "stdout": "All checks passed!",
+      "tool_wall_seconds": 0.082925583,
+      "distinct_admission": "Absent at that point; unresolved control deviation"
+    },
+    {
+      "phase": "separately reserved correction ordinal6",
+      "exit_code": 0,
+      "stdout": "All checks passed!",
+      "tool_wall_seconds": 0.051028666
+    },
+    {
+      "phase": "final validation ordinal11",
+      "exit_code": 0,
+      "stdout": "All checks passed!",
+      "tool_wall_seconds": 0.094162542
+    }
+  ],
+  "measurement_limits": "Tool-observed wall spans include tool execution only; authoring, approval waits and coordination charged by ledger action intervals. Complete CPU/RSS and service memory Unavailable.",
+  "agent_reviews": "Two fresh-context independent reviewer turns under review ordinal12; no delegated acquisition/setup/solve/test, raw reports retained in review.md",
+  "no_new_network": true
+}

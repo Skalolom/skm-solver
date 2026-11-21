@@ -1,0 +1,7 @@
+test_audit_retains_exact_decimal_model_beside_nominal_bits (test_benchmark_packet.BenchmarkPacketTests.test_audit_retains_exact_decimal_model_beside_nominal_bits) ... ok
+test_check_distinguishes_decimal_from_nominal_exact_witness (test_benchmark_packet.BenchmarkPacketTests.test_check_distinguishes_decimal_from_nominal_exact_witness) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.196s
+
+OK

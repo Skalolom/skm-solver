@@ -1,0 +1,12 @@
+{
+  "initial_escalated": {
+    "command": "uvx --offline ty check scripts/check_benchmark_packet.py scripts/test_benchmark_packet.py --output-format concise",
+    "exit_code": 0,
+    "tool_observed_wall_seconds": 0.082925583,
+    "stdout": "All checks passed!",
+    "reservation": "Within audit ordinal 5; distinct correction admission came after execution, not prospectively",
+    "deviation": "Initial escalated continuation lacked its own prospective ordinal. Existing audit reservation covered time/units but not required separate admission. Retained, never repaired retroactively."
+  },
+  "correction_admission": "ordinal 6, no new numerical input or solver output",
+  "approval_wait": "No user wait observed; existing approved prefix"
+}

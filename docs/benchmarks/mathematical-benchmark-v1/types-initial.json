@@ -1,0 +1,19 @@
+{
+  "command": [
+    "uvx",
+    "--offline",
+    "ty",
+    "check",
+    "scripts/check_benchmark_packet.py",
+    "scripts/test_benchmark_packet.py",
+    "--output-format",
+    "concise"
+  ],
+  "exit_code": 1,
+  "tool_observed_wall_seconds": 0.350463,
+  "diagnostics": [
+    "line 84 missing-union-attribute: append on inferred decimal dict union",
+    "line 84 invalid-argument-type: appended row dict vs inferred bounds list"
+  ],
+  "correction": "Construct decimal rows in a separate local list; no mathematical change"
+}

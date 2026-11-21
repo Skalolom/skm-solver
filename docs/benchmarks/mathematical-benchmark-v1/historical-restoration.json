@@ -1,0 +1,24 @@
+{
+  "original_path": "docs/benchmarks/qualified-original-lp-eval-v1/investigation/ledger.sqlite3",
+  "original_baseline": "243d103f7077fd4d03388a3b8364ff4d7617a464",
+  "original_sha256": "34e5bdca307fd5f0d662cc26104b18dbaa3768102a502f448d3a878578b87430",
+  "observed_changed_sha256": "b0fefdc4615bd849122c7826dda78579e29ff79702acd41990cbcf36c0b5111c",
+  "retained_changed_copy": "docs/benchmarks/mathematical-benchmark-v1/validation-historical-ledger-observation.sqlite3",
+  "restored_original_bytes": true,
+  "observed_investigation": {
+    "identity": "e195250f-a218-4677-aa57-4f1cec6a8a27",
+    "sha256": "6787ce29b4cfec57db2360e7a78b476878df025fd9f0dae8ee4fe368c8478e19",
+    "created": 1795181421.697899,
+    "deadline": 1795188621.697899,
+    "created_monotonic": 2161102.610654541,
+    "deadline_monotonic": 2168302.610654541,
+    "closed": "positive bounded predicate demonstration; no architectural adoption or planning permission; no automatic retry",
+    "timing_contract": "reservation-to-completion-v2",
+    "stopped": "persisted clock inconsistency"
+  },
+  "moved_new_fixture_directories": [
+    "docs/benchmarks/mathematical-benchmark-v1/validation-side-effects/pause-synthetic-chqyvudb"
+  ],
+  "reason": "Unchanged test_qualified_pause calls existing capture_qualified_work, whose status observes a closed historical ledger; time observation changed ledger before wrapper refused no-live-admission and test parsed empty stdout. No numerical request ran. Preserve diagnostic changed bytes and restore exact original baseline bytes, not its runtime state.",
+  "elapsed_ns": 20522584
+}

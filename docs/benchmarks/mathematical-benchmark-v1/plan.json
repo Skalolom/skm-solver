@@ -1,0 +1,169 @@
+{
+  "name": "ticket-88-mathematical-benchmark-v1",
+  "timing_contract": "reservation-to-completion-v2",
+  "limits": {
+    "max_actions": 40,
+    "max_failures": 6,
+    "max_units": 400,
+    "wall_seconds": 7200
+  },
+  "actions": [
+    {
+      "id": "history",
+      "stage": "discovery",
+      "units": 20,
+      "timeout_seconds": 1200,
+      "depends_on": [],
+      "mode": "administrative",
+      "command": null,
+      "checks": []
+    },
+    {
+      "id": "source",
+      "stage": "acquisition",
+      "units": 15,
+      "timeout_seconds": 600,
+      "depends_on": [
+        "history"
+      ],
+      "mode": "administrative",
+      "command": null,
+      "checks": []
+    },
+    {
+      "id": "setup",
+      "stage": "setup",
+      "units": 25,
+      "timeout_seconds": 900,
+      "depends_on": [
+        "history"
+      ],
+      "mode": "administrative",
+      "command": null,
+      "checks": []
+    },
+    {
+      "id": "import",
+      "stage": "import",
+      "units": 30,
+      "timeout_seconds": 1200,
+      "depends_on": [
+        "source"
+      ],
+      "mode": "administrative",
+      "command": null,
+      "checks": []
+    },
+    {
+      "id": "audit",
+      "stage": "checking",
+      "units": 30,
+      "timeout_seconds": 1200,
+      "depends_on": [
+        "import"
+      ],
+      "mode": "administrative",
+      "command": null,
+      "checks": []
+    },
+    {
+      "id": "highs",
+      "stage": "reference",
+      "units": 25,
+      "timeout_seconds": 600,
+      "depends_on": [
+        "audit",
+        "setup"
+      ],
+      "mode": "administrative",
+      "command": null,
+      "checks": []
+    },
+    {
+      "id": "scip",
+      "stage": "reference",
+      "units": 25,
+      "timeout_seconds": 600,
+      "depends_on": [
+        "audit",
+        "setup"
+      ],
+      "mode": "administrative",
+      "command": null,
+      "checks": []
+    },
+    {
+      "id": "check",
+      "stage": "checking",
+      "units": 30,
+      "timeout_seconds": 1200,
+      "depends_on": [
+        "highs",
+        "scip"
+      ],
+      "mode": "administrative",
+      "command": null,
+      "checks": []
+    },
+    {
+      "id": "correction",
+      "stage": "checking",
+      "units": 35,
+      "timeout_seconds": 1200,
+      "depends_on": [],
+      "mode": "administrative",
+      "command": null,
+      "checks": []
+    },
+    {
+      "id": "encoding",
+      "stage": "checking",
+      "units": 15,
+      "timeout_seconds": 600,
+      "depends_on": [],
+      "mode": "administrative",
+      "command": null,
+      "checks": []
+    },
+    {
+      "id": "validation",
+      "stage": "checking",
+      "units": 35,
+      "timeout_seconds": 1200,
+      "depends_on": [],
+      "mode": "administrative",
+      "command": null,
+      "checks": []
+    },
+    {
+      "id": "review",
+      "stage": "checking",
+      "units": 30,
+      "timeout_seconds": 1200,
+      "depends_on": [],
+      "mode": "administrative",
+      "command": null,
+      "checks": []
+    },
+    {
+      "id": "review-fix",
+      "stage": "checking",
+      "units": 20,
+      "timeout_seconds": 900,
+      "depends_on": [],
+      "mode": "administrative",
+      "command": null,
+      "checks": []
+    },
+    {
+      "id": "publication",
+      "stage": "publication",
+      "units": 25,
+      "timeout_seconds": 1200,
+      "depends_on": [],
+      "mode": "administrative",
+      "command": null,
+      "checks": []
+    }
+  ]
+}

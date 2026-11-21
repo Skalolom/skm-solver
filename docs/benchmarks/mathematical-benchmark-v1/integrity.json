@@ -1,0 +1,64 @@
+{
+  "verified": true,
+  "source_snapshots": 8,
+  "unchanged_reused_records": true,
+  "historical_original_restored": true,
+  "links": [
+    {
+      "file": "docs/mathematical-benchmark-investigation.md",
+      "target": "benchmarks/mathematical-benchmark-v1/",
+      "exists": true
+    },
+    {
+      "file": "docs/mathematical-benchmark-investigation.md",
+      "target": "benchmarks/mathematical-benchmark-v1/declaration.md",
+      "exists": true
+    },
+    {
+      "file": "docs/mathematical-benchmark-investigation.md",
+      "target": "benchmarks/mathematical-benchmark-v1/plan.json",
+      "exists": true
+    },
+    {
+      "file": "docs/mathematical-benchmark-investigation.md",
+      "target": "benchmarks/mathematical-benchmark-v1/source-reuse.json",
+      "exists": true
+    },
+    {
+      "file": "docs/mathematical-benchmark-investigation.md",
+      "target": "benchmarks/mathematical-benchmark-v1/afiro-audit.json",
+      "exists": true
+    },
+    {
+      "file": "docs/mathematical-benchmark-investigation.md",
+      "target": "benchmarks/mathematical-benchmark-v1/setup-reuse.json",
+      "exists": true
+    },
+    {
+      "file": "docs/mathematical-benchmark-investigation.md",
+      "target": "benchmarks/mathematical-benchmark-v1/afiro-highs-check.json",
+      "exists": true
+    },
+    {
+      "file": "docs/mathematical-benchmark-investigation.md",
+      "target": "benchmarks/mathematical-benchmark-v1/afiro-scip-check.json",
+      "exists": true
+    },
+    {
+      "file": "docs/mathematical-benchmark-investigation.md",
+      "target": "benchmarks/mathematical-benchmark-v1/types-escalation.json",
+      "exists": true
+    },
+    {
+      "file": ".scratch/sparse-milp-solver/issues/88-establish-one-complete-independently-checked-benchmark-lp.md",
+      "target": "../../../docs/mathematical-benchmark-investigation.md",
+      "exists": true
+    },
+    {
+      "file": ".scratch/sparse-milp-solver/issues/88-establish-one-complete-independently-checked-benchmark-lp.md",
+      "target": "../../../docs/benchmarks/mathematical-benchmark-v1/",
+      "exists": true
+    }
+  ],
+  "elapsed_ns": 25629042
+}

@@ -1,0 +1,18 @@
+{
+  "command": [
+    "uvx",
+    "--offline",
+    "ty",
+    "check",
+    "scripts/check_benchmark_packet.py",
+    "scripts/test_benchmark_packet.py",
+    "--output-format",
+    "concise"
+  ],
+  "exit_code": 0,
+  "stdout_from_tool_result": "All checks passed!\n",
+  "tool_observed_wall_seconds": 0.094162542,
+  "admission_ordinal": 11,
+  "CPU_RSS": "Unavailable",
+  "scope": "New Python files and their imported interfaces; no whole-repo clean-type claim"
+}

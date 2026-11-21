@@ -1,0 +1,15 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_benchmark_packet.py",
+    "check",
+    "docs/benchmarks/mathematical-benchmark-v1",
+    "afiro",
+    "docs/benchmarks/mathematical-benchmark-v1/afiro-scip-check.json",
+    "--reference",
+    "scip"
+  ],
+  "exit_code": 0,
+  "elapsed_ns": 46944334,
+  "observed_completed_children_peak_rss_native": 25559040
+}

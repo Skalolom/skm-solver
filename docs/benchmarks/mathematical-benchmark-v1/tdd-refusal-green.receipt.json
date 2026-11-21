@@ -1,0 +1,15 @@
+{
+  "command": [
+    "python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "scripts",
+    "-p",
+    "test_benchmark_packet.py",
+    "-v"
+  ],
+  "exit_code": 0,
+  "elapsed_ns": 433806167
+}

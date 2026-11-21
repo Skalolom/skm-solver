@@ -1,0 +1,19 @@
+test_audit_retains_exact_decimal_model_beside_nominal_bits (test_benchmark_packet.BenchmarkPacketTests.test_audit_retains_exact_decimal_model_beside_nominal_bits) ... ok
+test_check_distinguishes_decimal_from_nominal_exact_witness (test_benchmark_packet.BenchmarkPacketTests.test_check_distinguishes_decimal_from_nominal_exact_witness) ... ok
+test_check_refuses_model_substitution_after_audit (test_benchmark_packet.BenchmarkPacketTests.test_check_refuses_model_substitution_after_audit) ... ok
+test_check_refuses_wrong_original_bound_multiplier_without_clipping (test_benchmark_packet.BenchmarkPacketTests.test_check_refuses_wrong_original_bound_multiplier_without_clipping) ... FAIL
+
+======================================================================
+FAIL: test_check_refuses_wrong_original_bound_multiplier_without_clipping (test_benchmark_packet.BenchmarkPacketTests.test_check_refuses_wrong_original_bound_multiplier_without_clipping)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/eugenetalygin/repo-self/skm-solver/scripts/test_benchmark_packet.py", line 84, in test_check_refuses_wrong_original_bound_multiplier_without_clipping
+    self.assertNotEqual(result.returncode, 0, result.stdout)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 == 0 : {"request_sha256": "36fc7f8b3c094cf62a8eeab507da3e3011bd7c3004bea261767db2998b586ea5", "usable_approximate_optimal_candidate": false}
+
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.398s
+
+FAILED (failures=1)

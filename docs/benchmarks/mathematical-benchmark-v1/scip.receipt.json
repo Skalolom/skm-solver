@@ -1,0 +1,15 @@
+{
+  "command": [
+    "/private/tmp/skm-ticket74-reference-env/bin/python",
+    "scripts/run_documented_references.py",
+    "docs/benchmarks/mathematical-benchmark-v1",
+    "afiro",
+    "scip"
+  ],
+  "exit_code": 0,
+  "elapsed_ns": 302560458,
+  "observed_completed_children_peak_rss_bytes": 96796672,
+  "request_sha256": "f1723184da8d5dcdb660b36bbc5b17596eeeaae08dc8a405390f74ec8c911f35",
+  "audit_sha256": "7591a41ecfe8cac932b3230e5bce8fd8c8c89e393b380d88f85b8f94bb66dfcd",
+  "candidate_sha256": "6faf746b7009547785991a95446fcf9e1953c0b3672ec61fd6f275d82165eecc"
+}
