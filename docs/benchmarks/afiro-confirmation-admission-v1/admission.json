@@ -1,0 +1,59 @@
+{
+  "identity": "ticket91-afiro-confirmation-20261121-a",
+  "outcome": "prerequisite-refused",
+  "evidence_investigation_initialized": false,
+  "controlled_investigation_result": "Unavailable (not admitted)",
+  "blocking_prerequisite": 90,
+  "reason": "Ticket 90 retains an unchecked required prospective-control checkbox and expressly unresolved bootstrap admission gap; ticket 91 excludes completion with unresolved required controls.",
+  "ticket92_applicable_for_this_attempt": false,
+  "new_afiro_input_inspections": 0,
+  "new_numerical_checks": 0,
+  "new_reference_solves": 0,
+  "new_candidate_reuse": 0,
+  "investigation_ledger": null,
+  "declared_limits": {
+    "wall_seconds": 5400,
+    "work_actions": 180,
+    "failures": 12,
+    "retained_bytes": 1073741824,
+    "categories": {
+      "discovery_reuse": 25,
+      "acquisition": 4,
+      "setup_build": 12,
+      "import_audit": 25,
+      "reference_checking": 30,
+      "encoding": 12,
+      "validation": 25,
+      "review": 15,
+      "publication_closure": 32
+    }
+  },
+  "limits_status": "Announced before prerequisite inspection; never activated as ledger allowances. No refund, replenishment, automatic retry or successor authorized.",
+  "preflight_accounting": "Read-only prerequisite inspection through native tools, not prospectively ledger-admitted work. Full time/CPU/memory/action accounting Unavailable. This refusal is not a claim of compliance with the investigation controls.",
+  "work_start_commit": "4b89b086f90b7f339fc87dacbd43b483eda52e37",
+  "inputs": {
+    ".scratch/sparse-milp-solver/issues/89-demonstrate-separate-escalation-admission-and-complete-publication-accounting.md": {
+      "bytes": 6988,
+      "sha256": "519ee2b7f3b8ff9721e654cedbea408589dcc25e1e5fa4fd728bf1f61938fe25"
+    },
+    ".scratch/sparse-milp-solver/issues/90-isolate-validation-from-closed-historical-ledgers.md": {
+      "bytes": 6464,
+      "sha256": "aa2c1767693979090f3b53807285462c92d8a418abff781bfede66194da7636d"
+    },
+    "docs/benchmarks/validation-isolation-v1/validation.md": {
+      "bytes": 6726,
+      "sha256": "23bb1f3ca7ab75b7c6b197dd040a18a147f50205175d264d98a9a737a3e619d1"
+    },
+    ".scratch/sparse-milp-solver/ticket89/terminal-receipt.json": {
+      "bytes": 2019,
+      "sha256": "6ec57dffb0d5220915c999f26eec0f089a0f42adab4f1237a897acc0ad517e52"
+    },
+    ".scratch/sparse-milp-solver/ticket90/terminal-receipt.json": {
+      "bytes": 2200,
+      "sha256": "7865546d30cf40a5fb342c0b69cde55a1e73244ba714657e89bcbbf847ae8b74"
+    }
+  },
+  "snapshot_observed_at": 1795251298.471825,
+  "publication": "Pending; actual Git result and final captures belong to a separate local terminal receipt.",
+  "terminal_receipt": ".scratch/sparse-milp-solver/ticket91-admission/terminal-receipt.json"
+}
