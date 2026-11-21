@@ -1,0 +1,324 @@
+{
+  "future_commit_completion": "Unavailable (pending)",
+  "future_terminal_receipt": "Unavailable (pending)",
+  "identity": "db3c0924-df90-46e7-acd0-de64ade7fcd7",
+  "ledger": {
+    "attempts": [
+      {
+        "action": "ordinary",
+        "completed": 1795247893.5612118,
+        "deadline": 1795247913.5119748,
+        "deadline_monotonic": 2170630.336679583,
+        "dependencies": "{}",
+        "detail": null,
+        "disposition": "escalated",
+        "exit_code": null,
+        "ordinal": 1,
+        "pid": null,
+        "reserved": 1795247893.5119748,
+        "reserved_monotonic": 2170610.336679583,
+        "started": null,
+        "state": "failed",
+        "units": 1
+      },
+      {
+        "action": "escalation",
+        "completed": 1795247893.597884,
+        "deadline": 1795247913.5622468,
+        "deadline_monotonic": 2170630.3869515,
+        "dependencies": "{}",
+        "detail": null,
+        "disposition": "retained",
+        "exit_code": null,
+        "ordinal": 2,
+        "pid": null,
+        "reserved": 1795247893.5622468,
+        "reserved_monotonic": 2170610.3869515,
+        "started": null,
+        "state": "succeeded",
+        "units": 1
+      },
+      {
+        "action": "checking",
+        "completed": 1795247893.616825,
+        "deadline": 1795247913.598274,
+        "deadline_monotonic": 2170630.422978708,
+        "dependencies": "{\"escalation\":2}",
+        "detail": null,
+        "disposition": "retained",
+        "exit_code": null,
+        "ordinal": 3,
+        "pid": null,
+        "reserved": 1795247893.598274,
+        "reserved_monotonic": 2170610.422978708,
+        "started": null,
+        "state": "succeeded",
+        "units": 1
+      },
+      {
+        "action": "publication",
+        "completed": null,
+        "deadline": 1795247913.617169,
+        "deadline_monotonic": 2170630.441873708,
+        "dependencies": "{\"checking\":3}",
+        "detail": null,
+        "disposition": "pending",
+        "exit_code": null,
+        "ordinal": 4,
+        "pid": null,
+        "reserved": 1795247893.617169,
+        "reserved_monotonic": 2170610.441873708,
+        "started": null,
+        "state": "reserved",
+        "units": 1
+      }
+    ],
+    "closed": null,
+    "created": 1795247893.5009851,
+    "created_monotonic": 2170610.325690041,
+    "deadline": 1795247983.5009851,
+    "deadline_monotonic": 2170700.325690041,
+    "events": [
+      {
+        "at": 1795247893.512084,
+        "attempt": 1,
+        "detail": "{\"checks\":[],\"command\":null,\"depends_on\":[],\"id\":\"ordinary\",\"mode\":\"administrative\",\"stage\":\"checking\",\"timeout_seconds\":20,\"units\":1}",
+        "kind": "reserved",
+        "ordinal": 1
+      },
+      {
+        "at": 1795247893.5121028,
+        "attempt": 1,
+        "detail": "{\"note\":\"prospective workflow admission\"}",
+        "kind": "administrative_admission",
+        "ordinal": 2
+      },
+      {
+        "at": 1795247893.512508,
+        "attempt": 1,
+        "detail": "{\"escalates\":null,\"request\":{\"permission\":null,\"work\":[\"/opt/homebrew/opt/python@3.14/bin/python3.14\",\"-c\",\"import subprocess\\nsubprocess.run(['git','init','-q'],check=True)\\nprint('synthetic original failure after Git setup',flush=True)\\nraise SystemExit(7)\\n\"]},\"token\":{\"identity\":\"db3c0924-df90-46e7-acd0-de64ade7fcd7\",\"nonce\":\"43e09273-8d7d-4b0d-84fd-53b61a20d40b\",\"ordinal\":1}}",
+        "kind": "workflow_admission",
+        "ordinal": 3
+      },
+      {
+        "at": 1795247893.5142558,
+        "attempt": 1,
+        "detail": "{\"command\":[\"/opt/homebrew/opt/python@3.14/bin/python3.14\",\"-c\",\"import subprocess\\nsubprocess.run(['git','init','-q'],check=True)\\nprint('synthetic original failure after Git setup',flush=True)\\nraise SystemExit(7)\\n\"],\"operation_id\":\"c6b5d5f5-658d-467a-915b-1baa611e8cb8\",\"phase\":\"work\",\"started\":1795247893.513003,\"started_monotonic\":2170610.33770775,\"token\":{\"identity\":\"db3c0924-df90-46e7-acd0-de64ade7fcd7\",\"nonce\":\"43e09273-8d7d-4b0d-84fd-53b61a20d40b\",\"ordinal\":1}}",
+        "kind": "phase_started",
+        "ordinal": 4
+      },
+      {
+        "at": 1795247893.560653,
+        "attempt": 1,
+        "detail": "{\"captured_at\":1795247893.560607,\"captures\":[{\"bytes\":43,\"path\":\"/Users/eugenetalygin/repo-self/skm-solver/.scratch/sparse-milp-solver/ticket89/publication-demo-final/investigation/captures/000001-work.stdout\",\"sha256\":\"561d9191240c1ab4801020f185d0bd4591aec12e9c7945fce834f943f5b68f1f\"},{\"bytes\":0,\"path\":\"/Users/eugenetalygin/repo-self/skm-solver/.scratch/sparse-milp-solver/ticket89/publication-demo-final/investigation/captures/000001-work.stderr\",\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"}],\"command\":[\"/opt/homebrew/opt/python@3.14/bin/python3.14\",\"-c\",\"import subprocess\\nsubprocess.run(['git','init','-q'],check=True)\\nprint('synthetic original failure after Git setup',flush=True)\\nraise SystemExit(7)\\n\"],\"measurement\":\"mediated-subprocess\",\"operation_id\":\"c6b5d5f5-658d-467a-915b-1baa611e8cb8\",\"outcome\":\"failed\",\"peak_memory\":\"Unavailable\",\"phase\":\"work\",\"started\":1795247893.513003,\"started_monotonic\":2170610.33770775,\"token\":{\"identity\":\"db3c0924-df90-46e7-acd0-de64ade7fcd7\",\"nonce\":\"43e09273-8d7d-4b0d-84fd-53b61a20d40b\",\"ordinal\":1},\"work_finished_at\":1795247893.560152}",
+        "kind": "phase_completed",
+        "ordinal": 5
+      },
+      {
+        "at": 1795247893.56128,
+        "attempt": 1,
+        "detail": "{\"completed\":1795247893.5612118,\"outcome\":\"failed\"}",
+        "kind": "workflow_completed",
+        "ordinal": 6
+      },
+      {
+        "at": 1795247893.5616949,
+        "attempt": 1,
+        "detail": "{\"note\":\"retained original failure; no refund\",\"value\":\"escalated\"}",
+        "kind": "disposition",
+        "ordinal": 7
+      },
+      {
+        "at": 1795247893.562324,
+        "attempt": 2,
+        "detail": "{\"checks\":[],\"command\":null,\"depends_on\":[],\"id\":\"escalation\",\"mode\":\"administrative\",\"stage\":\"checking\",\"timeout_seconds\":20,\"units\":1}",
+        "kind": "reserved",
+        "ordinal": 8
+      },
+      {
+        "at": 1795247893.56234,
+        "attempt": 2,
+        "detail": "{\"note\":\"prospective workflow admission\"}",
+        "kind": "administrative_admission",
+        "ordinal": 9
+      },
+      {
+        "at": 1795247893.5626419,
+        "attempt": 2,
+        "detail": "{\"escalates\":1,\"request\":{\"permission\":[\"/opt/homebrew/opt/python@3.14/bin/python3.14\",\"-c\",\"print('synthetic permission granted')\"],\"work\":[\"/opt/homebrew/opt/python@3.14/bin/python3.14\",\"-c\",\"print('synthetic escalated work completed')\"]},\"token\":{\"identity\":\"db3c0924-df90-46e7-acd0-de64ade7fcd7\",\"nonce\":\"d907463e-b7ab-46ed-af34-4aca6fc927c5\",\"ordinal\":2}}",
+        "kind": "workflow_admission",
+        "ordinal": 10
+      },
+      {
+        "at": 1795247893.564182,
+        "attempt": 2,
+        "detail": "{\"command\":[\"/opt/homebrew/opt/python@3.14/bin/python3.14\",\"-c\",\"print('synthetic permission granted')\"],\"operation_id\":\"fea51d02-ce27-41f0-8185-d4cace344997\",\"phase\":\"permission\",\"started\":1795247893.563027,\"started_monotonic\":2170610.387731625,\"token\":{\"identity\":\"db3c0924-df90-46e7-acd0-de64ade7fcd7\",\"nonce\":\"d907463e-b7ab-46ed-af34-4aca6fc927c5\",\"ordinal\":2}}",
+        "kind": "phase_started",
+        "ordinal": 11
+      },
+      {
+        "at": 1795247893.579193,
+        "attempt": 2,
+        "detail": "{\"captured_at\":1795247893.5791402,\"captures\":[{\"bytes\":29,\"path\":\"/Users/eugenetalygin/repo-self/skm-solver/.scratch/sparse-milp-solver/ticket89/publication-demo-final/investigation/captures/000002-permission.stdout\",\"sha256\":\"f37ee7701b80fb2bc3e82552e98154ca499bc52d91b199572435db85136fa5bd\"},{\"bytes\":0,\"path\":\"/Users/eugenetalygin/repo-self/skm-solver/.scratch/sparse-milp-solver/ticket89/publication-demo-final/investigation/captures/000002-permission.stderr\",\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"}],\"command\":[\"/opt/homebrew/opt/python@3.14/bin/python3.14\",\"-c\",\"print('synthetic permission granted')\"],\"measurement\":\"mediated-subprocess\",\"operation_id\":\"fea51d02-ce27-41f0-8185-d4cace344997\",\"outcome\":\"succeeded\",\"peak_memory\":\"Unavailable\",\"phase\":\"permission\",\"started\":1795247893.563027,\"started_monotonic\":2170610.387731625,\"token\":{\"identity\":\"db3c0924-df90-46e7-acd0-de64ade7fcd7\",\"nonce\":\"d907463e-b7ab-46ed-af34-4aca6fc927c5\",\"ordinal\":2},\"work_finished_at\":1795247893.578723}",
+        "kind": "phase_completed",
+        "ordinal": 12
+      },
+      {
+        "at": 1795247893.580868,
+        "attempt": 2,
+        "detail": "{\"command\":[\"/opt/homebrew/opt/python@3.14/bin/python3.14\",\"-c\",\"print('synthetic escalated work completed')\"],\"operation_id\":\"4c009c32-cc70-405e-9460-26fd08c18ee8\",\"phase\":\"work\",\"started\":1795247893.579703,\"started_monotonic\":2170610.404407583,\"token\":{\"identity\":\"db3c0924-df90-46e7-acd0-de64ade7fcd7\",\"nonce\":\"d907463e-b7ab-46ed-af34-4aca6fc927c5\",\"ordinal\":2}}",
+        "kind": "phase_started",
+        "ordinal": 13
+      },
+      {
+        "at": 1795247893.597312,
+        "attempt": 2,
+        "detail": "{\"captured_at\":1795247893.597263,\"captures\":[{\"bytes\":35,\"path\":\"/Users/eugenetalygin/repo-self/skm-solver/.scratch/sparse-milp-solver/ticket89/publication-demo-final/investigation/captures/000002-work.stdout\",\"sha256\":\"823672a5460b570e7786ce88258861108aeef2b0029fdbfd8fa8c0aecac87c40\"},{\"bytes\":0,\"path\":\"/Users/eugenetalygin/repo-self/skm-solver/.scratch/sparse-milp-solver/ticket89/publication-demo-final/investigation/captures/000002-work.stderr\",\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"}],\"command\":[\"/opt/homebrew/opt/python@3.14/bin/python3.14\",\"-c\",\"print('synthetic escalated work completed')\"],\"measurement\":\"mediated-subprocess\",\"operation_id\":\"4c009c32-cc70-405e-9460-26fd08c18ee8\",\"outcome\":\"succeeded\",\"peak_memory\":\"Unavailable\",\"phase\":\"work\",\"started\":1795247893.579703,\"started_monotonic\":2170610.404407583,\"token\":{\"identity\":\"db3c0924-df90-46e7-acd0-de64ade7fcd7\",\"nonce\":\"d907463e-b7ab-46ed-af34-4aca6fc927c5\",\"ordinal\":2},\"work_finished_at\":1795247893.596805}",
+        "kind": "phase_completed",
+        "ordinal": 14
+      },
+      {
+        "at": 1795247893.597941,
+        "attempt": 2,
+        "detail": "{\"completed\":1795247893.597884,\"outcome\":\"succeeded\"}",
+        "kind": "workflow_completed",
+        "ordinal": 15
+      },
+      {
+        "at": 1795247893.5983481,
+        "attempt": 3,
+        "detail": "{\"checks\":[],\"command\":null,\"depends_on\":[\"escalation\"],\"id\":\"checking\",\"mode\":\"administrative\",\"stage\":\"checking\",\"timeout_seconds\":20,\"units\":1}",
+        "kind": "reserved",
+        "ordinal": 16
+      },
+      {
+        "at": 1795247893.598363,
+        "attempt": 3,
+        "detail": "{\"note\":\"prospective workflow admission\"}",
+        "kind": "administrative_admission",
+        "ordinal": 17
+      },
+      {
+        "at": 1795247893.598691,
+        "attempt": 3,
+        "detail": "{\"escalates\":null,\"request\":{\"permission\":null,\"work\":[\"/opt/homebrew/opt/python@3.14/bin/python3.14\",\"-c\",\"print('synthetic checking completed; no mathematical LP evidence')\"]},\"token\":{\"identity\":\"db3c0924-df90-46e7-acd0-de64ade7fcd7\",\"nonce\":\"dad4025a-73f3-4848-9340-0dec78c8bbcc\",\"ordinal\":3}}",
+        "kind": "workflow_admission",
+        "ordinal": 18
+      },
+      {
+        "at": 1795247893.6000378,
+        "attempt": 3,
+        "detail": "{\"command\":[\"/opt/homebrew/opt/python@3.14/bin/python3.14\",\"-c\",\"print('synthetic checking completed; no mathematical LP evidence')\"],\"operation_id\":\"1f3f094f-2461-49c8-9391-f0ceaf98c6b5\",\"phase\":\"work\",\"started\":1795247893.5990431,\"started_monotonic\":2170610.423747583,\"token\":{\"identity\":\"db3c0924-df90-46e7-acd0-de64ade7fcd7\",\"nonce\":\"dad4025a-73f3-4848-9340-0dec78c8bbcc\",\"ordinal\":3}}",
+        "kind": "phase_started",
+        "ordinal": 19
+      },
+      {
+        "at": 1795247893.616147,
+        "attempt": 3,
+        "detail": "{\"captured_at\":1795247893.616087,\"captures\":[{\"bytes\":58,\"path\":\"/Users/eugenetalygin/repo-self/skm-solver/.scratch/sparse-milp-solver/ticket89/publication-demo-final/investigation/captures/000003-work.stdout\",\"sha256\":\"1bc1d8314dfff67127135b9d98e460d3672185f00008ddd9d9fbbfdd67c8ee61\"},{\"bytes\":0,\"path\":\"/Users/eugenetalygin/repo-self/skm-solver/.scratch/sparse-milp-solver/ticket89/publication-demo-final/investigation/captures/000003-work.stderr\",\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"}],\"command\":[\"/opt/homebrew/opt/python@3.14/bin/python3.14\",\"-c\",\"print('synthetic checking completed; no mathematical LP evidence')\"],\"measurement\":\"mediated-subprocess\",\"operation_id\":\"1f3f094f-2461-49c8-9391-f0ceaf98c6b5\",\"outcome\":\"succeeded\",\"peak_memory\":\"Unavailable\",\"phase\":\"work\",\"started\":1795247893.5990431,\"started_monotonic\":2170610.423747583,\"token\":{\"identity\":\"db3c0924-df90-46e7-acd0-de64ade7fcd7\",\"nonce\":\"dad4025a-73f3-4848-9340-0dec78c8bbcc\",\"ordinal\":3},\"work_finished_at\":1795247893.615621}",
+        "kind": "phase_completed",
+        "ordinal": 20
+      },
+      {
+        "at": 1795247893.616888,
+        "attempt": 3,
+        "detail": "{\"completed\":1795247893.616825,\"outcome\":\"succeeded\"}",
+        "kind": "workflow_completed",
+        "ordinal": 21
+      },
+      {
+        "at": 1795247893.6172411,
+        "attempt": 4,
+        "detail": "{\"checks\":[],\"command\":null,\"depends_on\":[\"checking\"],\"id\":\"publication\",\"mode\":\"administrative\",\"stage\":\"publication\",\"timeout_seconds\":20,\"units\":1}",
+        "kind": "reserved",
+        "ordinal": 22
+      },
+      {
+        "at": 1795247893.617256,
+        "attempt": 4,
+        "detail": "{\"note\":\"prospective workflow admission\"}",
+        "kind": "administrative_admission",
+        "ordinal": 23
+      },
+      {
+        "at": 1795247893.617507,
+        "attempt": 4,
+        "detail": "{\"escalates\":null,\"request\":{\"permission\":null,\"work\":[\"/opt/homebrew/opt/python@3.14/bin/python3.14\",\"-c\",\"import json,subprocess\\nsubprocess.run(['git','add','snapshot.json'],check=True)\\nsubprocess.run(['git','-c','user.name=Workflow fixture','-c','user.email=fixture@example.invalid',\\n                '-c','commit.gpgsign=false','commit','-q','-m','Retain synthetic workflow snapshot'],check=True)\\nhead=subprocess.run(['git','rev-parse','HEAD'],check=True,capture_output=True,text=True).stdout.strip()\\nstatus=subprocess.run(['git','status','--porcelain','--untracked-files=no'],check=True,capture_output=True,text=True).stdout\\nprint(json.dumps(dict(commit=head,tracked_status=status)))\\nsubprocess.run(['git','bundle','create','/Users/eugenetalygin/repo-self/skm-solver/.scratch/sparse-milp-solver/ticket89/publication-demo-final/publication.bundle','HEAD'],check=True)\\n\"]},\"token\":{\"identity\":\"db3c0924-df90-46e7-acd0-de64ade7fcd7\",\"nonce\":\"4ea51de9-45f9-4077-8a31-a9e93aed2cbe\",\"ordinal\":4}}",
+        "kind": "workflow_admission",
+        "ordinal": 24
+      }
+    ],
+    "identity": "db3c0924-df90-46e7-acd0-de64ade7fcd7",
+    "observed_at": 1795247893.617801,
+    "observed_monotonic": 2170610.44250625,
+    "plan": {
+      "actions": [
+        {
+          "checks": [],
+          "command": null,
+          "depends_on": [],
+          "id": "ordinary",
+          "mode": "administrative",
+          "stage": "checking",
+          "timeout_seconds": 20,
+          "units": 1
+        },
+        {
+          "checks": [],
+          "command": null,
+          "depends_on": [],
+          "id": "escalation",
+          "mode": "administrative",
+          "stage": "checking",
+          "timeout_seconds": 20,
+          "units": 1
+        },
+        {
+          "checks": [],
+          "command": null,
+          "depends_on": [
+            "escalation"
+          ],
+          "id": "checking",
+          "mode": "administrative",
+          "stage": "checking",
+          "timeout_seconds": 20,
+          "units": 1
+        },
+        {
+          "checks": [],
+          "command": null,
+          "depends_on": [
+            "checking"
+          ],
+          "id": "publication",
+          "mode": "administrative",
+          "stage": "publication",
+          "timeout_seconds": 20,
+          "units": 1
+        }
+      ],
+      "limits": {
+        "max_actions": 4,
+        "max_failures": 3,
+        "max_units": 4,
+        "wall_seconds": 90
+      },
+      "name": "ticket89-synthetic-publication"
+    },
+    "remaining": {
+      "actions": 0,
+      "failure_slots": 1,
+      "units": 0,
+      "wall_seconds": 89.88318379083648
+    },
+    "sha256": "b5322272767ae4b37d60dc4072b1a1376eb3a227229a2b65acdac5bd0b6d04dd",
+    "stopped": null,
+    "timing_contract": "reservation-to-completion-v2"
+  },
+  "publication": {
+    "identity": "db3c0924-df90-46e7-acd0-de64ade7fcd7",
+    "nonce": "4ea51de9-45f9-4077-8a31-a9e93aed2cbe",
+    "ordinal": 4
+  }
+}

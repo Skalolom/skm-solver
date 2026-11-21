@@ -1,0 +1,102 @@
+{
+  "files": {
+    ".scratch/sparse-milp-solver/issues/89-demonstrate-separate-escalation-admission-and-complete-publication-accounting.md": {
+      "bytes": 6988,
+      "sha256": "519ee2b7f3b8ff9721e654cedbea408589dcc25e1e5fa4fd728bf1f61938fe25"
+    },
+    "docs/benchmarks/workflow-publication-v1/cost.json": {
+      "bytes": 38507,
+      "sha256": "402bda72183f4d4f78465ddf420e7119a46bb7277cc9131b00cb8c61400a4fcf"
+    },
+    "docs/benchmarks/workflow-publication-v1/demonstration/captures/000001-work.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/benchmarks/workflow-publication-v1/demonstration/captures/000001-work.stdout": {
+      "bytes": 43,
+      "sha256": "561d9191240c1ab4801020f185d0bd4591aec12e9c7945fce834f943f5b68f1f"
+    },
+    "docs/benchmarks/workflow-publication-v1/demonstration/captures/000002-permission.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/benchmarks/workflow-publication-v1/demonstration/captures/000002-permission.stdout": {
+      "bytes": 29,
+      "sha256": "f37ee7701b80fb2bc3e82552e98154ca499bc52d91b199572435db85136fa5bd"
+    },
+    "docs/benchmarks/workflow-publication-v1/demonstration/captures/000002-work.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/benchmarks/workflow-publication-v1/demonstration/captures/000002-work.stdout": {
+      "bytes": 35,
+      "sha256": "823672a5460b570e7786ce88258861108aeef2b0029fdbfd8fa8c0aecac87c40"
+    },
+    "docs/benchmarks/workflow-publication-v1/demonstration/captures/000003-work.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/benchmarks/workflow-publication-v1/demonstration/captures/000003-work.stdout": {
+      "bytes": 58,
+      "sha256": "1bc1d8314dfff67127135b9d98e460d3672185f00008ddd9d9fbbfdd67c8ee61"
+    },
+    "docs/benchmarks/workflow-publication-v1/demonstration/captures/000004-work.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/benchmarks/workflow-publication-v1/demonstration/captures/000004-work.stdout": {
+      "bytes": 77,
+      "sha256": "dd14b7448452751fc9a732434971517d2a6ea514fc1eb128e2a76ca5fbbdc80a"
+    },
+    "docs/benchmarks/workflow-publication-v1/demonstration/closed-ledger.sqlite3": {
+      "bytes": 36864,
+      "sha256": "8ee9fc03d663fa2ee63d201b6027ce62d2dd90b6b53b10bd8ffbcf09a83bd9bb"
+    },
+    "docs/benchmarks/workflow-publication-v1/demonstration/committed-snapshot.json": {
+      "bytes": 17392,
+      "sha256": "a3b5359b9f2020e58c21445f738e718c21a38cc7fcd9f79bd0c59eaf1586de0b"
+    },
+    "docs/benchmarks/workflow-publication-v1/demonstration/final-ledger.json": {
+      "bytes": 20129,
+      "sha256": "af30d937ce5351060b02129f1f41feacbcdcedd996c7bd25700664fcd009da6f"
+    },
+    "docs/benchmarks/workflow-publication-v1/demonstration/plan.json": {
+      "bytes": 1071,
+      "sha256": "5a35fa96ab5edd12da53ccf19faf9ed39cf5868258b2717fa7ccf60da6cd7be1"
+    },
+    "docs/benchmarks/workflow-publication-v1/demonstration/publication.bundle": {
+      "bytes": 3179,
+      "sha256": "9fe5f702c78e0b0170af5508a23fea5ffefb73cc44c374b208b335b6ecbd3ea9"
+    },
+    "docs/benchmarks/workflow-publication-v1/demonstration/terminal-receipt.json": {
+      "bytes": 3095,
+      "sha256": "1dd31eaaecd9f9bc4f15b8a21b4885159499188944c7c120dc18a427023e4cff"
+    },
+    "docs/benchmarks/workflow-publication-v1/session-snapshot.tar.gz": {
+      "bytes": 497668,
+      "sha256": "49c77ed46e8b15d857b9fe3dcd738f4e34d07557e955351e2ee9b2ba6b813272"
+    },
+    "docs/benchmarks/workflow-publication-v1/validation.md": {
+      "bytes": 8964,
+      "sha256": "6a41d7a8c79db57ca1b536bd84632308edda4ea99095b501cbe9724df4469d34"
+    },
+    "docs/workflow-publication.md": {
+      "bytes": 10625,
+      "sha256": "a7c3c51e594181100ae0f28aeb32ece270f234b688ca416e770853a4d8c5268c"
+    },
+    "scripts/demonstrate_workflow_publication.py": {
+      "bytes": 6740,
+      "sha256": "2918653fa0c7328cac5f528e11cf25eeedc1245b6efb24194f18a32dde3de3eb"
+    },
+    "scripts/test_workflow_control.py": {
+      "bytes": 14696,
+      "sha256": "d2d104f025f3ad9c4f1e081cfaa27319e9159f9b1765d6f727e5af658723b577"
+    },
+    "scripts/workflow_control.py": {
+      "bytes": 14458,
+      "sha256": "896afbebf1cde107c24513297a628b3f8514f6e96c318caf8f00e5c82841e17c"
+    }
+  },
+  "meaning": "Precommit snapshot only; terminal publication is pending",
+  "observed_at": 1795249668.617116
+}

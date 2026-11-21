@@ -1,0 +1,59 @@
+{
+  "actual_completion": {
+    "completed": 1795247893.707371,
+    "ordinal": 4,
+    "outcome": "succeeded"
+  },
+  "actual_work": {
+    "captured_at": 1795247893.7066529,
+    "captures": [
+      {
+        "bytes": 77,
+        "path": "/Users/eugenetalygin/repo-self/skm-solver/.scratch/sparse-milp-solver/ticket89/publication-demo-final/investigation/captures/000004-work.stdout",
+        "sha256": "dd14b7448452751fc9a732434971517d2a6ea514fc1eb128e2a76ca5fbbdc80a"
+      },
+      {
+        "bytes": 0,
+        "path": "/Users/eugenetalygin/repo-self/skm-solver/.scratch/sparse-milp-solver/ticket89/publication-demo-final/investigation/captures/000004-work.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "command": [
+      "/opt/homebrew/opt/python@3.14/bin/python3.14",
+      "-c",
+      "import json,subprocess\nsubprocess.run(['git','add','snapshot.json'],check=True)\nsubprocess.run(['git','-c','user.name=Workflow fixture','-c','user.email=fixture@example.invalid',\n                '-c','commit.gpgsign=false','commit','-q','-m','Retain synthetic workflow snapshot'],check=True)\nhead=subprocess.run(['git','rev-parse','HEAD'],check=True,capture_output=True,text=True).stdout.strip()\nstatus=subprocess.run(['git','status','--porcelain','--untracked-files=no'],check=True,capture_output=True,text=True).stdout\nprint(json.dumps(dict(commit=head,tracked_status=status)))\nsubprocess.run(['git','bundle','create','/Users/eugenetalygin/repo-self/skm-solver/.scratch/sparse-milp-solver/ticket89/publication-demo-final/publication.bundle','HEAD'],check=True)\n"
+    ],
+    "measurement": "mediated-subprocess",
+    "operation_id": "0348fc25-32f6-4061-8290-20695ff233fe",
+    "outcome": "succeeded",
+    "peak_memory": "Unavailable",
+    "phase": "work",
+    "started": 1795247893.61825,
+    "started_monotonic": 2170610.442954916,
+    "token": {
+      "identity": "db3c0924-df90-46e7-acd0-de64ade7fcd7",
+      "nonce": "4ea51de9-45f9-4077-8a31-a9e93aed2cbe",
+      "ordinal": 4
+    },
+    "work_finished_at": 1795247893.706214
+  },
+  "closed": "synthetic demonstration completed; no LP evidence",
+  "closed_sqlite_sha256": "8ee9fc03d663fa2ee63d201b6027ce62d2dd90b6b53b10bd8ffbcf09a83bd9bb",
+  "final_ledger_sha256": "af30d937ce5351060b02129f1f41feacbcdcedd996c7bd25700664fcd009da6f",
+  "git": {
+    "commit": "627576e12b764699d3243df95af486547c0d6960",
+    "tracked_status": ""
+  },
+  "git_bundle_sha256": "9fe5f702c78e0b0170af5508a23fea5ffefb73cc44c374b208b335b6ecbd3ea9",
+  "identity": "db3c0924-df90-46e7-acd0-de64ade7fcd7",
+  "interpretation": "Snapshot is precommit; only this separate receipt attests observed terminal operations.",
+  "publication": {
+    "identity": "db3c0924-df90-46e7-acd0-de64ade7fcd7",
+    "nonce": "4ea51de9-45f9-4077-8a31-a9e93aed2cbe",
+    "ordinal": 4
+  },
+  "simultaneous_peak_memory": "Unavailable",
+  "snapshot_sha256": "a3b5359b9f2020e58c21445f738e718c21a38cc7fcd9f79bd0c59eaf1586de0b",
+  "terminal_observed_at": 1795247893.7089899,
+  "terminal_receipt_own_write_completion": "Unavailable"
+}

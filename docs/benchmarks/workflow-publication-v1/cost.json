@@ -1,0 +1,1229 @@
+{
+  "complete_cpu": "Unavailable",
+  "completed_enclosing_command_receipts": [
+    {
+      "command": [
+        "python3",
+        "-m",
+        "compileall",
+        "-q",
+        "scripts/workflow_control.py"
+      ],
+      "exit_code": 0,
+      "finished": 1795247133.144139,
+      "ordinal": 4,
+      "started": 1795247133.1039941
+    },
+    {
+      "command": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts",
+        "-p",
+        "test_workflow_control.py",
+        "-k",
+        "test_success_requires_capture_bound_to_actual_operation",
+        "-v"
+      ],
+      "exit_code": 1,
+      "finished": 1795247165.8411908,
+      "ordinal": 5,
+      "started": 1795247165.598803
+    },
+    {
+      "command": [
+        "env",
+        "WORKFLOW_FIXTURE_OUTPUT=.scratch/sparse-milp-solver/ticket89/green-capture",
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts",
+        "-p",
+        "test_workflow_control.py",
+        "-k",
+        "test_success_requires_capture_bound_to_actual_operation",
+        "-v"
+      ],
+      "exit_code": 0,
+      "finished": 1795247175.189162,
+      "ordinal": 6,
+      "started": 1795247174.946798
+    },
+    {
+      "command": [
+        "env",
+        "WORKFLOW_FIXTURE_OUTPUT=.scratch/sparse-milp-solver/ticket89/red-stop",
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts",
+        "-p",
+        "test_workflow_control.py",
+        "-k",
+        "test_expired_gate_retains_first_stop_observation",
+        "-v"
+      ],
+      "exit_code": 1,
+      "finished": 1795247190.0508642,
+      "ordinal": 7,
+      "started": 1795247189.427244
+    },
+    {
+      "command": [
+        "env",
+        "WORKFLOW_FIXTURE_OUTPUT=.scratch/sparse-milp-solver/ticket89/green-stop",
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts",
+        "-p",
+        "test_workflow_control.py",
+        "-k",
+        "test_expired_gate_retains_first_stop_observation",
+        "-v"
+      ],
+      "exit_code": 0,
+      "finished": 1795247199.556458,
+      "ordinal": 8,
+      "started": 1795247198.935512
+    },
+    {
+      "command": [
+        "env",
+        "WORKFLOW_FIXTURE_OUTPUT=.scratch/sparse-milp-solver/ticket89/red-capture-change",
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts",
+        "-p",
+        "test_workflow_control.py",
+        "-k",
+        "test_changed_capture_cannot_certify_publication",
+        "-v"
+      ],
+      "exit_code": 1,
+      "finished": 1795247231.098942,
+      "ordinal": 9,
+      "started": 1795247230.859676
+    },
+    {
+      "command": [
+        "env",
+        "WORKFLOW_FIXTURE_OUTPUT=.scratch/sparse-milp-solver/ticket89/green-capture-change",
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts",
+        "-p",
+        "test_workflow_control.py",
+        "-k",
+        "test_changed_capture_cannot_certify_publication",
+        "-v"
+      ],
+      "exit_code": 0,
+      "finished": 1795247242.654042,
+      "ordinal": 10,
+      "started": 1795247242.411551
+    },
+    {
+      "command": [
+        "env",
+        "WORKFLOW_FIXTURE_OUTPUT=.scratch/sparse-milp-solver/ticket89/timely-initial",
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts",
+        "-p",
+        "test_workflow_control.py",
+        "-k",
+        "test_timely_ordinary_and_separately_admitted_escalation_publish",
+        "-v"
+      ],
+      "exit_code": 1,
+      "finished": 1795247268.706528,
+      "ordinal": 11,
+      "started": 1795247268.243951
+    },
+    {
+      "command": [
+        "env",
+        "WORKFLOW_FIXTURE_OUTPUT=.scratch/sparse-milp-solver/ticket89/timely-corrected",
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts",
+        "-p",
+        "test_workflow_control.py",
+        "-k",
+        "test_timely_ordinary_and_separately_admitted_escalation_publish",
+        "-v"
+      ],
+      "exit_code": 0,
+      "finished": 1795247281.590611,
+      "ordinal": 12,
+      "started": 1795247280.6328042
+    },
+    {
+      "command": [
+        "env",
+        "WORKFLOW_FIXTURE_OUTPUT=.scratch/sparse-milp-solver/ticket89/refusals-initial",
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts",
+        "-p",
+        "test_workflow_control.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "finished": 1795247334.819513,
+      "ordinal": 13,
+      "started": 1795247329.761529
+    },
+    {
+      "command": [
+        "uvx",
+        "--offline",
+        "ty",
+        "check",
+        "scripts/workflow_control.py",
+        "scripts/test_workflow_control.py"
+      ],
+      "exit_code": 2,
+      "finished": 1795247338.592352,
+      "ordinal": 14,
+      "started": 1795247338.553393
+    },
+    {
+      "command": [
+        "uvx",
+        "--offline",
+        "ty",
+        "check",
+        "scripts/workflow_control.py",
+        "scripts/test_workflow_control.py"
+      ],
+      "exit_code": 0,
+      "finished": 1795247451.4396029,
+      "ordinal": 15,
+      "started": 1795247451.2041779
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/demonstrate_workflow_publication.py",
+        ".scratch/sparse-milp-solver/ticket89/publication-demo-initial"
+      ],
+      "exit_code": 0,
+      "finished": 1795247502.653055,
+      "ordinal": 16,
+      "started": 1795247502.355573
+    },
+    {
+      "command": [
+        "env",
+        "WORKFLOW_FIXTURE_OUTPUT=.scratch/sparse-milp-solver/ticket89/publication-regressions",
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts",
+        "-p",
+        "test_workflow_control.py",
+        "-k",
+        "publication",
+        "-v"
+      ],
+      "exit_code": 0,
+      "finished": 1795247536.518541,
+      "ordinal": 17,
+      "started": 1795247535.014797
+    },
+    {
+      "command": [
+        "uvx",
+        "--offline",
+        "ty",
+        "check",
+        "scripts/workflow_control.py",
+        "scripts/test_workflow_control.py",
+        "scripts/demonstrate_workflow_publication.py"
+      ],
+      "exit_code": 2,
+      "finished": 1795247552.7759502,
+      "ordinal": 18,
+      "started": 1795247552.765544
+    },
+    {
+      "command": [
+        "uvx",
+        "--offline",
+        "ty",
+        "check",
+        "scripts/workflow_control.py",
+        "scripts/test_workflow_control.py",
+        "scripts/demonstrate_workflow_publication.py"
+      ],
+      "exit_code": 0,
+      "finished": 1795247571.6425998,
+      "ordinal": 19,
+      "started": 1795247571.5652218
+    },
+    {
+      "command": [
+        "env",
+        "WORKFLOW_FIXTURE_OUTPUT=.scratch/sparse-milp-solver/ticket89/focused-final",
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts",
+        "-p",
+        "test_workflow_control.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "finished": 1795247597.556546,
+      "ordinal": 20,
+      "started": 1795247591.996215
+    },
+    {
+      "command": [
+        "env",
+        "INVESTIGATION_FIXTURE_OUTPUT=.scratch/sparse-milp-solver/ticket89/baseline-compat",
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts",
+        "-p",
+        "test_investigation_control.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "finished": 1795247627.3291662,
+      "ordinal": 21,
+      "started": 1795247616.825245
+    },
+    {
+      "command": [
+        "python3",
+        ".scratch/sparse-milp-solver/ticket89/validation_copy.py",
+        "setup"
+      ],
+      "exit_code": 0,
+      "finished": 1795247803.466733,
+      "ordinal": 24,
+      "started": 1795247803.2293382
+    },
+    {
+      "command": [
+        "env",
+        "WORKFLOW_FIXTURE_OUTPUT=.scratch/sparse-milp-solver/ticket89/red-missing-capture-stop",
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts",
+        "-p",
+        "test_workflow_control.py",
+        "-k",
+        "test_expired_missing_capture_preserves_stop_observation",
+        "-v"
+      ],
+      "exit_code": 1,
+      "finished": 1795247822.32834,
+      "ordinal": 25,
+      "started": 1795247821.595435
+    },
+    {
+      "command": [
+        "env",
+        "WORKFLOW_FIXTURE_OUTPUT=.scratch/sparse-milp-solver/ticket89/green-missing-capture-stop",
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts",
+        "-p",
+        "test_workflow_control.py",
+        "-k",
+        "test_expired_missing_capture_preserves_stop_observation",
+        "-v"
+      ],
+      "exit_code": 0,
+      "finished": 1795247828.894825,
+      "ordinal": 26,
+      "started": 1795247828.170219
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/demonstrate_workflow_publication.py",
+        ".scratch/sparse-milp-solver/ticket89/publication-demo-final"
+      ],
+      "exit_code": 0,
+      "finished": 1795247893.734585,
+      "ordinal": 27,
+      "started": 1795247893.468161
+    },
+    {
+      "command": [
+        "cp",
+        "scripts/workflow_control.py",
+        "scripts/test_workflow_control.py",
+        "scripts/demonstrate_workflow_publication.py",
+        "/private/tmp/skm-ticket89-validation-20261121/scripts"
+      ],
+      "exit_code": 0,
+      "finished": 1795247911.967031,
+      "ordinal": 28,
+      "started": 1795247911.960501
+    },
+    {
+      "command": [
+        "python3",
+        ".scratch/sparse-milp-solver/ticket89/validation_copy.py",
+        "test"
+      ],
+      "exit_code": 1,
+      "finished": 1795248012.886664,
+      "ordinal": 29,
+      "started": 1795247912.0294862
+    },
+    {
+      "command": [
+        "python3",
+        ".scratch/sparse-milp-solver/ticket89/rust_validation.py"
+      ],
+      "exit_code": 0,
+      "finished": 1795247938.7746172,
+      "ordinal": 30,
+      "started": 1795247923.41472
+    },
+    {
+      "command": [
+        "uvx",
+        "--offline",
+        "ty",
+        "check",
+        "scripts/workflow_control.py",
+        "scripts/test_workflow_control.py",
+        "scripts/demonstrate_workflow_publication.py"
+      ],
+      "exit_code": 0,
+      "finished": 1795249042.617474,
+      "ordinal": 31,
+      "started": 1795249042.3791611
+    },
+    {
+      "command": [
+        "cp",
+        "-cR",
+        "Cargo.toml",
+        "Cargo.lock",
+        "src",
+        "/private/tmp/skm-ticket89-validation-20261121"
+      ],
+      "exit_code": 0,
+      "finished": 1795249099.3211899,
+      "ordinal": 32,
+      "started": 1795249099.3007731
+    },
+    {
+      "command": [
+        "python3",
+        "-c",
+        "from pathlib import Path; import subprocess; p=Path(\"/private/tmp/skm-ticket89-validation-20261121/target/release\"); p.mkdir(parents=True); subprocess.run([\"cp\",\"-c\",\"target/release/skm-solver\",str(p)],check=True)"
+      ],
+      "exit_code": 0,
+      "finished": 1795249127.1566389,
+      "ordinal": 33,
+      "started": 1795249127.116384
+    },
+    {
+      "command": [
+        "python3",
+        ".scratch/sparse-milp-solver/ticket89/validation_copy.py",
+        "test-corrected"
+      ],
+      "exit_code": 1,
+      "finished": 1795249289.235776,
+      "ordinal": 34,
+      "started": 1795249127.269403
+    },
+    {
+      "command": [
+        "python3",
+        ".scratch/sparse-milp-solver/ticket89/historical.py",
+        "verify"
+      ],
+      "exit_code": 0,
+      "finished": 1795249133.814502,
+      "ordinal": 35,
+      "started": 1795249133.0302541
+    },
+    {
+      "command": [
+        "python3",
+        "-c",
+        "from pathlib import Path; import subprocess; p=Path(\"/private/tmp/skm-ticket89-validation-20261121/.scratch/sparse-milp-solver\"); p.mkdir(parents=True); subprocess.run([\"cp\",\"-cR\",\".scratch/sparse-milp-solver/issues\",\".scratch/sparse-milp-solver/spec.md\",str(p)],check=True)"
+      ],
+      "exit_code": 0,
+      "finished": 1795249340.973601,
+      "ordinal": 36,
+      "started": 1795249340.9337878
+    },
+    {
+      "command": [
+        "python3",
+        "-c",
+        "from pathlib import Path; import hashlib,json; root=Path(\"/private/tmp/skm-ticket89-validation-20261121\"); parent=json.loads((root/\"docs/benchmarks/planning-reassessment-inventory-v1.json\").read_text()); count=0\nfor group in (\"source_sha256\",\"predecessor_sha256\",\"publication_sha256\"):\n for name,expected in parent[group].items():\n  assert hashlib.sha256((root/name).read_bytes()).hexdigest()==expected,name\n  count+=1\nprint(\"Verified all\",count,\"pinned inputs for the affected tests before validation\")"
+      ],
+      "exit_code": 0,
+      "finished": 1795249341.3666072,
+      "ordinal": 37,
+      "started": 1795249341.069377
+    },
+    {
+      "command": [
+        "python3",
+        ".scratch/sparse-milp-solver/ticket89/validation_copy.py",
+        "test-final"
+      ],
+      "exit_code": 1,
+      "finished": 1795249517.3176792,
+      "ordinal": 38,
+      "started": 1795249351.7553978
+    },
+    {
+      "command": [
+        "python3",
+        ".scratch/sparse-milp-solver/ticket89/historical.py",
+        "verify"
+      ],
+      "exit_code": 0,
+      "finished": 1795249569.548703,
+      "ordinal": 40,
+      "started": 1795249568.858452
+    },
+    {
+      "command": [
+        "python3",
+        "-c",
+        "from pathlib import Path; import json,shutil; p=Path(\"/private/tmp/skm-ticket89-validation-20261121\"); b=Path(\".scratch/sparse-milp-solver/ticket89\"); (b/\"validation-copy-closure.json\").write_text(json.dumps(dict(path=str(p),reused_regular_bytes_before_cleanup=sum(q.stat().st_size for q in p.rglob(\"*\") if q.is_file()),retained=\"all three failed command captures, setup corrections, pinned-input preflight and isolated ledger diagnostics\",cleanup=\"only this task-owned temporary validation copy\"),indent=2)+\"\\n\"); shutil.rmtree(p)"
+      ],
+      "exit_code": 0,
+      "finished": 1795249653.324852,
+      "ordinal": 41,
+      "started": 1795249653.192725
+    }
+  ],
+  "deadline": "2026-11-21T09:42:46.518621+00:00",
+  "declared_at": "2026-11-21T07:42:46.518621+00:00",
+  "discarded_full_suite_synthetic": {
+    "actual_final_states": "Unavailable",
+    "actual_ledger_receipts": "Unavailable",
+    "reconstructed_actions": 159,
+    "reconstructed_units": 177,
+    "reconstruction": "Same passing public scenarios as retained baseline-compat, focused-final and green-missing-capture-stop; actual CLI/final ledgers discarded by temporary cleanup",
+    "representative_stores": [
+      "baseline-compat/test_action_timeout_is_independent_of_investigation_deadline/investigation/ledger.sqlite3",
+      "baseline-compat/test_administrative_deadline_crossed_during_completion_cannot_succeed/investigation/ledger.sqlite3",
+      "baseline-compat/test_administrative_deadline_late_success_stops_all_launches/investigation/ledger.sqlite3",
+      "baseline-compat/test_administrative_deadline_pending_approval_blocks_publication_and_retry/investigation/ledger.sqlite3",
+      "baseline-compat/test_administrative_deadline_shared_wait_and_timely_path/investigation/ledger.sqlite3",
+      "baseline-compat/test_administrative_deadline_shared_wait_and_timely_path/timely-investigation/ledger.sqlite3",
+      "baseline-compat/test_administrative_reservation_retry_dispositions_and_closed_identity/investigation/ledger.sqlite3",
+      "baseline-compat/test_close_cancels_running_group_and_refuses_sequence_tail/investigation/ledger.sqlite3",
+      "baseline-compat/test_deadline_bounds_group_and_blocks_next_launch/investigation/ledger.sqlite3",
+      "baseline-compat/test_empty_http_and_unusable_checker_are_semantic_failures/investigation/ledger.sqlite3",
+      "baseline-compat/test_failed_import_and_extraction_block_dependents/investigation/ledger.sqlite3",
+      "baseline-compat/test_failure_ceiling_blocks_later_command_in_same_sequence/investigation/ledger.sqlite3",
+      "baseline-compat/test_interruption_keeps_partial_captures_and_charges_retry/investigation/ledger.sqlite3",
+      "baseline-compat/test_overlapping_reservations_have_unique_ordinals_and_hold_allowance/investigation/ledger.sqlite3",
+      "baseline-compat/test_pending_and_failed_new_prerequisite_invalidate_old_success/investigation/ledger.sqlite3",
+      "baseline-compat/test_rejects_unknown_declared_ceiling/investigation/ledger.sqlite3",
+      "baseline-compat/test_sigkill_leaves_reservation_charged_even_after_manual_child_cleanup/investigation/ledger.sqlite3",
+      "baseline-compat/test_stale_files_and_capture_overwrite_are_refused_and_still_charged/investigation/ledger.sqlite3",
+      "baseline-compat/test_units_action_ceiling_and_failed_retries_never_refund/investigation/ledger.sqlite3",
+      "focused-final/test_action_exhaustion_and_closed_store_refuse_continuations/investigation/ledger.sqlite3",
+      "focused-final/test_changed_capture_cannot_certify_publication/investigation/ledger.sqlite3",
+      "focused-final/test_concurrent_pending_failures_and_spent_failures_remain_charged/investigation/ledger.sqlite3",
+      "focused-final/test_expired_gate_retains_first_stop_observation/investigation/ledger.sqlite3",
+      "focused-final/test_external_receipt_requires_matching_attempt_and_actual_capture/investigation/ledger.sqlite3",
+      "focused-final/test_failed_permission_never_starts_external_work/investigation/ledger.sqlite3",
+      "focused-final/test_late_operator_receipt_cannot_unlock_publication/investigation/ledger.sqlite3",
+      "focused-final/test_missing_admission_and_stale_tokens_start_no_worker/investigation/ledger.sqlite3",
+      "focused-final/test_pending_failed_and_changed_prerequisites_refuse_work/investigation/ledger.sqlite3",
+      "focused-final/test_success_requires_capture_bound_to_actual_operation/investigation/ledger.sqlite3",
+      "focused-final/test_terminal_publication_binds_actual_git_and_closed_ledger/publication/investigation/ledger.sqlite3",
+      "focused-final/test_timely_ordinary_and_separately_admitted_escalation_publish/investigation/ledger.sqlite3",
+      "green-missing-capture-stop/test_expired_missing_capture_preserves_stop_observation/investigation/ledger.sqlite3"
+    ],
+    "reservation_refunds": 0,
+    "runs": 3,
+    "scenario_counts_per_run": {
+      "baseline": 20,
+      "workflow": 13
+    }
+  },
+  "discarded_synthetic": {
+    "actions": 1,
+    "final_ledger": "Unavailable",
+    "reason": "First red missing-capture test temporary cleanup; command failure retained; original pending charge not refunded",
+    "units": 1
+  },
+  "dispositions": {
+    "corrected": 7,
+    "escalated": 2,
+    "pending": 1,
+    "retained": 31
+  },
+  "elapsed_interpretation": "Nested work and authoring/review intervals overlap; do not sum as total elapsed",
+  "enclosing_admissions": 41,
+  "enclosing_categories": {
+    "checking": 12,
+    "development": 1,
+    "publication_closure": 1,
+    "review": 2,
+    "setup": 6,
+    "synthetic_controls": 16,
+    "validation": 3
+  },
+  "enclosing_states": {
+    "failed": 10,
+    "reserved": 1,
+    "succeeded": 30
+  },
+  "enclosing_units": 41,
+  "future_repository_commit": "Unavailable (pending)",
+  "future_terminal_receipt": "Unavailable (pending)",
+  "hard_memory_enforcement": "Unavailable",
+  "hard_storage_enforcement": "Unavailable",
+  "identity": "f8d7852c-67f4-4a21-88a9-3f5e149abc84",
+  "measured_enclosing_process_seconds": 474.9134774208069,
+  "name": "ticket89-tooling-20261121",
+  "new_retained_byte_ceiling": 67108864,
+  "observed_at": 1795249668.458535,
+  "observed_memory": "Unavailable",
+  "pending_terminal_publication": {
+    "action": "publication_closure",
+    "completed": null,
+    "deadline": 1795254166.5203893,
+    "deadline_monotonic": 2176883.339958342,
+    "dependencies": "{}",
+    "detail": null,
+    "disposition": "pending",
+    "exit_code": null,
+    "ordinal": 1,
+    "pid": null,
+    "reserved": 1795247009.6058712,
+    "reserved_monotonic": 2169726.425438958,
+    "started": null,
+    "state": "reserved",
+    "units": 1
+  },
+  "remaining": {
+    "actions": 174,
+    "failure_slots": 19,
+    "units": 174,
+    "wall_seconds": 4498.051730050705
+  },
+  "retained_plus_reconstructed_synthetic_actions": 257,
+  "retained_plus_reconstructed_synthetic_units": 281,
+  "retained_synthetic_attempts": 97,
+  "retained_synthetic_units": 103,
+  "session_regular_bytes_before_archive": 3542112,
+  "synthetic_stores": [
+    {
+      "attempts": 1,
+      "identity": "0c448086-785c-4e92-8811-03d5662ffffe",
+      "path": "baseline-compat/test_action_timeout_is_independent_of_investigation_deadline/investigation/ledger.sqlite3",
+      "pending_failure_reservations": 0,
+      "states": {
+        "timed_out": 1
+      },
+      "units": 1
+    },
+    {
+      "attempts": 1,
+      "identity": "9e0cb7b3-661e-46bb-9278-9ba5e240dca4",
+      "path": "baseline-compat/test_administrative_deadline_crossed_during_completion_cannot_succeed/investigation/ledger.sqlite3",
+      "pending_failure_reservations": 0,
+      "states": {
+        "timed_out": 1
+      },
+      "units": 1
+    },
+    {
+      "attempts": 1,
+      "identity": "7e57cc7b-f065-4bb5-805e-6fde8b874ea4",
+      "path": "baseline-compat/test_administrative_deadline_late_success_stops_all_launches/investigation/ledger.sqlite3",
+      "pending_failure_reservations": 0,
+      "states": {
+        "timed_out": 1
+      },
+      "units": 3
+    },
+    {
+      "attempts": 1,
+      "identity": "be96a518-a90d-4eb9-87ae-96a7c79f228d",
+      "path": "baseline-compat/test_administrative_deadline_pending_approval_blocks_publication_and_retry/investigation/ledger.sqlite3",
+      "pending_failure_reservations": 0,
+      "states": {
+        "timed_out": 1
+      },
+      "units": 1
+    },
+    {
+      "attempts": 1,
+      "identity": "357e50f8-24f1-4e4f-903d-6eebfcc657f5",
+      "path": "baseline-compat/test_administrative_deadline_shared_wait_and_timely_path/investigation/ledger.sqlite3",
+      "pending_failure_reservations": 0,
+      "states": {
+        "timed_out": 1
+      },
+      "units": 1
+    },
+    {
+      "attempts": 2,
+      "identity": "8a97f0ef-5d23-439f-a0f9-84a415a07965",
+      "path": "baseline-compat/test_administrative_deadline_shared_wait_and_timely_path/timely-investigation/ledger.sqlite3",
+      "pending_failure_reservations": 0,
+      "states": {
+        "succeeded": 2
+      },
+      "units": 2
+    },
+    {
+      "attempts": 3,
+      "identity": "9dad414f-6cb0-485a-9513-9aba1a3ec741",
+      "path": "baseline-compat/test_administrative_reservation_retry_dispositions_and_closed_identity/investigation/ledger.sqlite3",
+      "pending_failure_reservations": 0,
+      "states": {
+        "failed": 1,
+        "succeeded": 2
+      },
+      "units": 3
+    },
+    {
+      "attempts": 1,
+      "identity": "5b784e8d-a3a8-44c3-bc4d-a4cdaaccb21d",
+      "path": "baseline-compat/test_close_cancels_running_group_and_refuses_sequence_tail/investigation/ledger.sqlite3",
+      "pending_failure_reservations": 0,
+      "states": {
+        "interrupted": 1
+      },
+      "units": 1
+    },
+    {
+      "attempts": 1,
+      "identity": "bd38d25c-4801-4eac-a3a8-2cd63a7aaafa",
+      "path": "baseline-compat/test_deadline_bounds_group_and_blocks_next_launch/investigation/ledger.sqlite3",
+      "pending_failure_reservations": 0,
+      "states": {
+        "timed_out": 1
+      },
+      "units": 1
+    },
+    {
+      "attempts": 2,
+      "identity": "07a49306-d813-4ed2-9436-55358c219495",
+      "path": "baseline-compat/test_empty_http_and_unusable_checker_are_semantic_failures/investigation/ledger.sqlite3",
+      "pending_failure_reservations": 0,
+      "states": {
+        "failed": 2
+      },
+      "units": 2
+    },
+    {
+      "attempts": 2,
+      "identity": "ece4bfba-384b-4108-8776-3e4b3d101a69",
+      "path": "baseline-compat/test_failed_import_and_extraction_block_dependents/investigation/ledger.sqlite3",
+      "pending_failure_reservations": 0,
+      "states": {
+        "failed": 2
+      },
+      "units": 2
+    },
+    {
+      "attempts": 1,
+      "identity": "1d4baa1c-7462-47ee-957b-523b5a486ccb",
+      "path": "baseline-compat/test_failure_ceiling_blocks_later_command_in_same_sequence/investigation/ledger.sqlite3",
+      "pending_failure_reservations": 0,
+      "states": {
+        "failed": 1
+      },
+      "units": 1
+    },
+    {
+      "attempts": 1,
+      "identity": "ce15acd5-7255-4285-a46b-cdd18818e02b",
+      "path": "baseline-compat/test_interruption_keeps_partial_captures_and_charges_retry/investigation/ledger.sqlite3",
+      "pending_failure_reservations": 0,
+      "states": {
+        "interrupted": 1
+      },
+      "units": 1
+    },
+    {
+      "attempts": 2,
+      "identity": "23f08476-93cc-4087-a3b4-82533790f416",
+      "path": "baseline-compat/test_overlapping_reservations_have_unique_ordinals_and_hold_allowance/investigation/ledger.sqlite3",
+      "pending_failure_reservations": 0,
+      "states": {
+        "succeeded": 2
+      },
+      "units": 2
+    },
+    {
+      "attempts": 4,
+      "identity": "f4600007-2a96-4780-b17f-65c271d47552",
+      "path": "baseline-compat/test_pending_and_failed_new_prerequisite_invalidate_old_success/investigation/ledger.sqlite3",
+      "pending_failure_reservations": 0,
+      "states": {
+        "failed": 1,
+        "succeeded": 3
+      },
+      "units": 4
+    },
+    {
+      "attempts": 0,
+      "identity": "f8ca878d-2a5b-4cd0-b09e-6f4aef762d8f",
+      "path": "baseline-compat/test_rejects_unknown_declared_ceiling/investigation/ledger.sqlite3",
+      "pending_failure_reservations": 0,
+      "states": {},
+      "units": 0
+    },
+    {
+      "attempts": 1,
+      "identity": "1b7d44a2-5b8c-41ab-ba32-4cf7cdd09bcb",
+      "path": "baseline-compat/test_sigkill_leaves_reservation_charged_even_after_manual_child_cleanup/investigation/ledger.sqlite3",
+      "pending_failure_reservations": 1,
+      "states": {
+        "running": 1
+      },
+      "units": 1
+    },
+    {
+      "attempts": 2,
+      "identity": "c293c481-d425-494f-ba46-3f121910b72f",
+      "path": "baseline-compat/test_stale_files_and_capture_overwrite_are_refused_and_still_charged/investigation/ledger.sqlite3",
+      "pending_failure_reservations": 0,
+      "states": {
+        "failed": 2
+      },
+      "units": 2
+    },
+    {
+      "attempts": 2,
+      "identity": "29c0bc58-b4d9-4c63-b893-1b49bb0dfd9e",
+      "path": "baseline-compat/test_units_action_ceiling_and_failed_retries_never_refund/investigation/ledger.sqlite3",
+      "pending_failure_reservations": 0,
+      "states": {
+        "failed": 2
+      },
+      "units": 6
+    },
+    {
+      "attempts": 1,
+      "identity": "584f11d8-3ec6-46dc-b28c-9fa465d6f5eb",
+      "path": "focused-final/test_action_exhaustion_and_closed_store_refuse_continuations/investigation/ledger.sqlite3",
+      "pending_failure_reservations": 0,
+      "states": {
+        "succeeded": 1
+      },
+      "units": 1
+    },
+    {
+      "attempts": 1,
+      "identity": "f980373d-a0ba-404b-a876-987ae3e2e309",
+      "path": "focused-final/test_changed_capture_cannot_certify_publication/investigation/ledger.sqlite3",
+      "pending_failure_reservations": 1,
+      "states": {
+        "reserved": 1
+      },
+      "units": 1
+    },
+    {
+      "attempts": 1,
+      "identity": "1b64c28b-f496-4ae8-92a1-bad9fa50f77d",
+      "path": "focused-final/test_concurrent_pending_failures_and_spent_failures_remain_charged/investigation/ledger.sqlite3",
+      "pending_failure_reservations": 0,
+      "states": {
+        "failed": 1
+      },
+      "units": 1
+    },
+    {
+      "attempts": 1,
+      "identity": "027f9aa9-0dfb-4c60-b69b-a61ea689e446",
+      "path": "focused-final/test_expired_gate_retains_first_stop_observation/investigation/ledger.sqlite3",
+      "pending_failure_reservations": 0,
+      "states": {
+        "timed_out": 1
+      },
+      "units": 1
+    },
+    {
+      "attempts": 1,
+      "identity": "1cdd2853-2f36-4f9b-84e1-1bcf28d0ef05",
+      "path": "focused-final/test_external_receipt_requires_matching_attempt_and_actual_capture/investigation/ledger.sqlite3",
+      "pending_failure_reservations": 0,
+      "states": {
+        "succeeded": 1
+      },
+      "units": 1
+    },
+    {
+      "attempts": 1,
+      "identity": "af6fedc6-a172-4e5c-950c-83000721ac2c",
+      "path": "focused-final/test_failed_permission_never_starts_external_work/investigation/ledger.sqlite3",
+      "pending_failure_reservations": 1,
+      "states": {
+        "reserved": 1
+      },
+      "units": 1
+    },
+    {
+      "attempts": 1,
+      "identity": "fb3c6a7a-c0d4-4e39-bef3-18e86232ce5e",
+      "path": "focused-final/test_late_operator_receipt_cannot_unlock_publication/investigation/ledger.sqlite3",
+      "pending_failure_reservations": 0,
+      "states": {
+        "timed_out": 1
+      },
+      "units": 1
+    },
+    {
+      "attempts": 2,
+      "identity": "f3eaef00-2f73-4e2d-8e84-7a7e048ed365",
+      "path": "focused-final/test_missing_admission_and_stale_tokens_start_no_worker/investigation/ledger.sqlite3",
+      "pending_failure_reservations": 0,
+      "states": {
+        "failed": 1,
+        "interrupted": 1
+      },
+      "units": 2
+    },
+    {
+      "attempts": 5,
+      "identity": "70cc443b-d667-41dd-8786-ff21e0cfb8be",
+      "path": "focused-final/test_pending_failed_and_changed_prerequisites_refuse_work/investigation/ledger.sqlite3",
+      "pending_failure_reservations": 1,
+      "states": {
+        "failed": 2,
+        "reserved": 1,
+        "succeeded": 2
+      },
+      "units": 5
+    },
+    {
+      "attempts": 1,
+      "identity": "9f65b4f4-88ad-4b55-bcbc-4a97313fc032",
+      "path": "focused-final/test_success_requires_capture_bound_to_actual_operation/investigation/ledger.sqlite3",
+      "pending_failure_reservations": 1,
+      "states": {
+        "reserved": 1
+      },
+      "units": 1
+    },
+    {
+      "attempts": 4,
+      "identity": "415541e8-3e9d-4262-a0e7-279f589c7b1c",
+      "path": "focused-final/test_terminal_publication_binds_actual_git_and_closed_ledger/publication/investigation/ledger.sqlite3",
+      "pending_failure_reservations": 0,
+      "states": {
+        "failed": 1,
+        "succeeded": 3
+      },
+      "units": 4
+    },
+    {
+      "attempts": 4,
+      "identity": "5c6c5b0b-8308-4475-b934-d897a75cc1e3",
+      "path": "focused-final/test_timely_ordinary_and_separately_admitted_escalation_publish/investigation/ledger.sqlite3",
+      "pending_failure_reservations": 0,
+      "states": {
+        "failed": 1,
+        "succeeded": 3
+      },
+      "units": 4
+    },
+    {
+      "attempts": 1,
+      "identity": "187b2e50-48f9-40fb-8b19-d548264f2a18",
+      "path": "green-capture/test_success_requires_capture_bound_to_actual_operation/investigation/ledger.sqlite3",
+      "pending_failure_reservations": 1,
+      "states": {
+        "reserved": 1
+      },
+      "units": 1
+    },
+    {
+      "attempts": 1,
+      "identity": "f4bfcd5c-f3e9-4a6a-a163-d8df1d44c3f9",
+      "path": "green-capture-change/test_changed_capture_cannot_certify_publication/investigation/ledger.sqlite3",
+      "pending_failure_reservations": 1,
+      "states": {
+        "reserved": 1
+      },
+      "units": 1
+    },
+    {
+      "attempts": 1,
+      "identity": "5dc8e83f-93b1-4c1b-b91b-1a6523d41629",
+      "path": "green-missing-capture-stop/test_expired_missing_capture_preserves_stop_observation/investigation/ledger.sqlite3",
+      "pending_failure_reservations": 0,
+      "states": {
+        "timed_out": 1
+      },
+      "units": 1
+    },
+    {
+      "attempts": 1,
+      "identity": "19dda0ad-b5dd-48db-a3c6-34e6faf9ac71",
+      "path": "green-stop/test_expired_gate_retains_first_stop_observation/investigation/ledger.sqlite3",
+      "pending_failure_reservations": 0,
+      "states": {
+        "timed_out": 1
+      },
+      "units": 1
+    },
+    {
+      "attempts": 4,
+      "identity": "db3c0924-df90-46e7-acd0-de64ade7fcd7",
+      "path": "publication-demo-final/investigation/ledger.sqlite3",
+      "pending_failure_reservations": 0,
+      "states": {
+        "failed": 1,
+        "succeeded": 3
+      },
+      "units": 4
+    },
+    {
+      "attempts": 4,
+      "identity": "53c1a666-5989-4856-8bb1-b4193003939d",
+      "path": "publication-demo-initial/investigation/ledger.sqlite3",
+      "pending_failure_reservations": 0,
+      "states": {
+        "failed": 1,
+        "succeeded": 3
+      },
+      "units": 4
+    },
+    {
+      "attempts": 1,
+      "identity": "53ecfb09-33a6-4103-80c2-9dfe885bab37",
+      "path": "publication-regressions/test_changed_capture_cannot_certify_publication/investigation/ledger.sqlite3",
+      "pending_failure_reservations": 1,
+      "states": {
+        "reserved": 1
+      },
+      "units": 1
+    },
+    {
+      "attempts": 1,
+      "identity": "a35cfdc0-1d7f-4ebc-b908-81b1be332352",
+      "path": "publication-regressions/test_late_operator_receipt_cannot_unlock_publication/investigation/ledger.sqlite3",
+      "pending_failure_reservations": 0,
+      "states": {
+        "timed_out": 1
+      },
+      "units": 1
+    },
+    {
+      "attempts": 4,
+      "identity": "7809ca18-f1b9-461e-b8f6-d798a6dd2e4c",
+      "path": "publication-regressions/test_terminal_publication_binds_actual_git_and_closed_ledger/publication/investigation/ledger.sqlite3",
+      "pending_failure_reservations": 0,
+      "states": {
+        "failed": 1,
+        "succeeded": 3
+      },
+      "units": 4
+    },
+    {
+      "attempts": 1,
+      "identity": "20dab5d5-93fd-4e98-a145-72c67d8317d1",
+      "path": "red-capture-change/test_changed_capture_cannot_certify_publication/investigation/ledger.sqlite3",
+      "pending_failure_reservations": 0,
+      "states": {
+        "succeeded": 1
+      },
+      "units": 1
+    },
+    {
+      "attempts": 1,
+      "identity": "e86b7ebb-cd64-4cf7-9816-f36ff9f31e61",
+      "path": "red-missing-capture-stop/test_expired_missing_capture_preserves_stop_observation/investigation/ledger.sqlite3",
+      "pending_failure_reservations": 0,
+      "states": {
+        "timed_out": 1
+      },
+      "units": 1
+    },
+    {
+      "attempts": 1,
+      "identity": "4c5d672e-6e9b-4f5a-a0f6-702b4908aea8",
+      "path": "red-stop/test_expired_gate_retains_first_stop_observation/investigation/ledger.sqlite3",
+      "pending_failure_reservations": 0,
+      "states": {
+        "timed_out": 1
+      },
+      "units": 1
+    },
+    {
+      "attempts": 1,
+      "identity": "abb01cb3-3361-4ec9-a636-9a0c493c1433",
+      "path": "refusals-initial/test_action_exhaustion_and_closed_store_refuse_continuations/investigation/ledger.sqlite3",
+      "pending_failure_reservations": 0,
+      "states": {
+        "succeeded": 1
+      },
+      "units": 1
+    },
+    {
+      "attempts": 1,
+      "identity": "459a7915-9a8a-4f4f-8caf-597740a2c1bf",
+      "path": "refusals-initial/test_changed_capture_cannot_certify_publication/investigation/ledger.sqlite3",
+      "pending_failure_reservations": 1,
+      "states": {
+        "reserved": 1
+      },
+      "units": 1
+    },
+    {
+      "attempts": 1,
+      "identity": "2c88315c-f946-4aed-ac69-59ae3f85323d",
+      "path": "refusals-initial/test_concurrent_pending_failures_and_spent_failures_remain_charged/investigation/ledger.sqlite3",
+      "pending_failure_reservations": 0,
+      "states": {
+        "failed": 1
+      },
+      "units": 1
+    },
+    {
+      "attempts": 1,
+      "identity": "e530eb9c-87c1-4f58-a453-a5b4fc5a5b3f",
+      "path": "refusals-initial/test_expired_gate_retains_first_stop_observation/investigation/ledger.sqlite3",
+      "pending_failure_reservations": 0,
+      "states": {
+        "timed_out": 1
+      },
+      "units": 1
+    },
+    {
+      "attempts": 1,
+      "identity": "3f96c69d-82cb-483e-962c-92e3aa76f4bf",
+      "path": "refusals-initial/test_external_receipt_requires_matching_attempt_and_actual_capture/investigation/ledger.sqlite3",
+      "pending_failure_reservations": 0,
+      "states": {
+        "succeeded": 1
+      },
+      "units": 1
+    },
+    {
+      "attempts": 1,
+      "identity": "fb6466d7-2b9a-43ca-9f9f-6efd1715e00c",
+      "path": "refusals-initial/test_late_operator_receipt_cannot_unlock_publication/investigation/ledger.sqlite3",
+      "pending_failure_reservations": 0,
+      "states": {
+        "timed_out": 1
+      },
+      "units": 1
+    },
+    {
+      "attempts": 2,
+      "identity": "4ccf4fa7-9e80-4b41-a435-f28a064da9dd",
+      "path": "refusals-initial/test_missing_admission_and_stale_tokens_start_no_worker/investigation/ledger.sqlite3",
+      "pending_failure_reservations": 0,
+      "states": {
+        "failed": 1,
+        "interrupted": 1
+      },
+      "units": 2
+    },
+    {
+      "attempts": 5,
+      "identity": "59e765ee-c762-417d-ba84-6abd4f838bcd",
+      "path": "refusals-initial/test_pending_failed_and_changed_prerequisites_refuse_work/investigation/ledger.sqlite3",
+      "pending_failure_reservations": 1,
+      "states": {
+        "failed": 2,
+        "reserved": 1,
+        "succeeded": 2
+      },
+      "units": 5
+    },
+    {
+      "attempts": 1,
+      "identity": "15c2172d-8fd0-45a8-a0b1-63ce0581fe2a",
+      "path": "refusals-initial/test_success_requires_capture_bound_to_actual_operation/investigation/ledger.sqlite3",
+      "pending_failure_reservations": 1,
+      "states": {
+        "reserved": 1
+      },
+      "units": 1
+    },
+    {
+      "attempts": 4,
+      "identity": "b0cec2ba-ca4c-43e7-a265-2e7f87045969",
+      "path": "refusals-initial/test_timely_ordinary_and_separately_admitted_escalation_publish/investigation/ledger.sqlite3",
+      "pending_failure_reservations": 0,
+      "states": {
+        "failed": 1,
+        "succeeded": 3
+      },
+      "units": 4
+    },
+    {
+      "attempts": 4,
+      "identity": "ff298b41-ef9a-4920-8b64-fc615e181c8f",
+      "path": "timely-corrected/test_timely_ordinary_and_separately_admitted_escalation_publish/investigation/ledger.sqlite3",
+      "pending_failure_reservations": 0,
+      "states": {
+        "failed": 1,
+        "succeeded": 3
+      },
+      "units": 4
+    },
+    {
+      "attempts": 2,
+      "identity": "676a15f2-e8ad-496a-9574-f894ab669330",
+      "path": "timely-initial/test_timely_ordinary_and_separately_admitted_escalation_publish/investigation/ledger.sqlite3",
+      "pending_failure_reservations": 1,
+      "states": {
+        "failed": 1,
+        "reserved": 1
+      },
+      "units": 2
+    }
+  ],
+  "terminal_receipt_self_write": "Unavailable"
+}

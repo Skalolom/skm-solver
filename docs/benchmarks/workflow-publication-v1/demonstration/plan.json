@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "checks": [],
+      "command": null,
+      "depends_on": [],
+      "id": "ordinary",
+      "mode": "administrative",
+      "stage": "checking",
+      "timeout_seconds": 20,
+      "units": 1
+    },
+    {
+      "checks": [],
+      "command": null,
+      "depends_on": [],
+      "id": "escalation",
+      "mode": "administrative",
+      "stage": "checking",
+      "timeout_seconds": 20,
+      "units": 1
+    },
+    {
+      "checks": [],
+      "command": null,
+      "depends_on": [
+        "escalation"
+      ],
+      "id": "checking",
+      "mode": "administrative",
+      "stage": "checking",
+      "timeout_seconds": 20,
+      "units": 1
+    },
+    {
+      "checks": [],
+      "command": null,
+      "depends_on": [
+        "checking"
+      ],
+      "id": "publication",
+      "mode": "administrative",
+      "stage": "publication",
+      "timeout_seconds": 20,
+      "units": 1
+    }
+  ],
+  "limits": {
+    "max_actions": 4,
+    "max_failures": 3,
+    "max_units": 4,
+    "wall_seconds": 90
+  },
+  "name": "ticket89-synthetic-publication"
+}
