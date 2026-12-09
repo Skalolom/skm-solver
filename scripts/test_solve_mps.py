@@ -85,13 +85,29 @@ class FileSolveTests(unittest.TestCase):
     def test_roundoff_in_reduced_cost_on_tied_optimum(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "tied.mps"
+            for coefficient, cost in [
+                ("49", "-1"),
+                ("4.4565240386873484e-11", "-9.094947017729282e-13"),
+            ]:
+                with self.subTest(coefficient=coefficient):
+                    path.write_text(
+                        "NAME TIED\nROWS\n N COST\n L CAP\nCOLUMNS\n"
+                        f" X CAP 49 COST -1\n Y CAP {coefficient} COST {cost}\n"
+                        "RHS\n CONST CAP 49\nENDATA\n"
+                    )
+                    self.check_solution(path, -1.0)
+
+    def test_small_pivot_can_block_an_improving_step(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "blocking-row.mps"
             path.write_text(
-                "NAME TIED\nROWS\n N COST\n L CAP\nCOLUMNS\n"
-                " X CAP 49 COST -1\n"
-                " Y CAP 4.4565240386873484e-11 COST -9.094947017729282e-13\n"
-                "RHS\n CONST CAP 49\nENDATA\n"
+                "NAME BLOCKING\nROWS\n N COST\n L CAP\n L ZERO\nCOLUMNS\n"
+                " X CAP 1 COST -5e-10\n X ZERO 1e-18\n"
+                " Y CAP 1e-12 COST -1e-21\n Y ZERO 1e-30\n"
+                "RHS\n CONST CAP 1e9 ZERO 0\nENDATA\n"
             )
-            self.check_solution(path, -1.0)
+            # The ZERO row and nonnegativity force both variables to zero.
+            self.check_solution(path, 0.0)
 
     def test_archived_afiro(self):
         self.check_solution(AFIRO, AFIRO_OPTIMUM)

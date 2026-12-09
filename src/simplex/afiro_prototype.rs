@@ -126,11 +126,24 @@ struct Solution {
     pivots: usize,
 }
 
-// Round each product and sum down so cancellation cannot inflate the bound.
+// Round products and sums down, skipping rounding for exact unit products
+// and addition to zero.
 fn dot_lower(left: impl Iterator<Item = f64>, right: &Array1<f64>) -> f64 {
     left.zip(right)
         .filter(|&(a, &b)| a != 0. && b != 0.)
-        .fold(0., |sum, (a, &b)| (sum + (a * b).next_down()).next_down())
+        .fold(0., |sum, (a, &b)| {
+            let product = a * b;
+            let lower = if a.abs() == 1. || b.abs() == 1. {
+                product
+            } else {
+                product.next_down()
+            };
+            if sum == 0. {
+                lower
+            } else {
+                (sum + lower).next_down()
+            }
+        })
 }
 
 fn objective_lower_bound(model: &Model, prices: &Array1<f64>) -> Option<f64> {
@@ -155,6 +168,26 @@ fn objective_lower_bound(model: &Model, prices: &Array1<f64>) -> Option<f64> {
         lower = (lower + (reduced_lower * cap).next_down()).next_down();
     }
     lower.is_finite().then_some(lower)
+}
+
+fn objective_gap_within_tolerance(model: &Model, prices: &Array1<f64>, x: &Array1<f64>) -> bool {
+    // A tolerance-feasible solution need not give a valid primal bound.
+    // Require feasibility with outward rounding before asserting a gap.
+    if x.iter().any(|&value| value < 0.) {
+        return false;
+    }
+    for (i, (_, equality)) in model.rows.iter().enumerate() {
+        let upper = -dot_lower(model.columns.iter().map(|column| -column[i]), x);
+        if !(upper <= model.rhs[i]
+            && (!*equality
+                || dot_lower(model.columns.iter().map(|column| column[i]), x) >= model.rhs[i]))
+        {
+            return false;
+        }
+    }
+    let upper = -dot_lower(model.costs.iter().map(|&cost| -cost), x);
+    objective_lower_bound(model, prices)
+        .is_some_and(|lower| (0. ..=OBJECTIVE_GAP_TOL).contains(&(upper - lower).next_up()))
 }
 
 fn solve(model: &Model) -> Result<Solution, String> {
@@ -189,6 +222,21 @@ fn solve(model: &Model) -> Result<Solution, String> {
         };
         let feasibility_prices = prices(&phase_one)?;
         let objective_prices = optimizing.then(|| prices(&costs)).transpose()?;
+        let primal = || {
+            let mut x = Array1::zeros(n);
+            for (&j, &value) in basic.iter().zip(&values) {
+                if j < n {
+                    x[j] = value;
+                }
+            }
+            x
+        };
+        let check_gap = || {
+            objective_prices
+                .as_ref()
+                .is_some_and(|prices| objective_gap_within_tolerance(model, prices, &primal()))
+        };
+        let mut certified_gap = None;
         // Once artificial mass reaches zero, only zero Phase I reduced-cost
         // directions stay on that optimal face (even with basic artificials).
         let mut rejected_pivot = false;
@@ -199,19 +247,33 @@ fn solve(model: &Model) -> Result<Solution, String> {
             let reduced = phase_one[j] - feasibility_prices.dot(&columns[j]);
             let improving = match &objective_prices {
                 None => reduced < -TOL,
-                // A small reduced cost can still yield a large improvement
-                // when the entering variable can take a long step.
-                Some(y) => reduced.abs() <= TOL && costs[j] - y.dot(&columns[j]) < 0.,
+                Some(y) if reduced.abs() <= TOL => {
+                    let objective_reduced = costs[j] - y.dot(&columns[j]);
+                    // A small price triggers a gap check. If the check fails,
+                    // even a small negative price can warrant a long step.
+                    if (-TOL..0.).contains(&objective_reduced)
+                        && *certified_gap.get_or_insert_with(check_gap)
+                    {
+                        break;
+                    }
+                    objective_reduced < 0.
+                }
+                Some(_) => false,
             };
             if !improving {
                 continue;
             }
             let direction = basis.solve(&columns[j], Direction::Normal)?.values;
-            let leaving = (0..m).filter(|&i| direction[i] > TOL).min_by(|&i, &k| {
-                (values[i].max(0.) / direction[i])
-                    .total_cmp(&(values[k].max(0.) / direction[k]))
-                    .then(basic[i].cmp(&basic[k]))
-            });
+            let leaving = (0..m)
+                .filter(|&i| direction[i] > 0.)
+                .min_by(|&i, &k| {
+                    (values[i].max(0.) / direction[i])
+                        .total_cmp(&(values[k].max(0.) / direction[k]))
+                        .then(basic[i].cmp(&basic[k]))
+                })
+                // A small positive entry can block the step even when it
+                // is too small to use as a pivot.
+                .filter(|&i| direction[i] > TOL);
             if let Some(leaving) = leaving {
                 basic[leaving] = j;
                 pivots += 1;
@@ -236,25 +298,11 @@ fn solve(model: &Model) -> Result<Solution, String> {
             optimizing = true;
             continue;
         }
-        let mut x = Array1::zeros(n);
-        for (&j, &value) in basic.iter().zip(&values) {
-            if j < n {
-                x[j] = value;
-            }
+        if rejected_pivot && !*certified_gap.get_or_insert_with(check_gap) {
+            return Err(NO_RELIABLE_PIVOT.into());
         }
+        let x = primal();
         let objective = model.costs.iter().zip(&x).map(|(c, v)| c * v).sum();
-        if rejected_pivot {
-            let upper = -dot_lower(model.costs.iter().map(|&cost| -cost), &x);
-            let within_tolerance = objective_prices
-                .as_ref()
-                .and_then(|prices| objective_lower_bound(model, prices))
-                .is_some_and(|lower| {
-                    (0. ..=OBJECTIVE_GAP_TOL).contains(&(upper - lower).next_up())
-                });
-            if !within_tolerance {
-                return Err(NO_RELIABLE_PIVOT.into());
-            }
-        }
         return Ok(Solution {
             x,
             objective,
@@ -331,6 +379,27 @@ mod tests {
     fn test_rejects_material_gap_when_the_leaving_pivot_is_too_small() {
         // The small column still caps X at 1e10, where the objective is -5.
         let input = "NAME SMALLPIVOT\nROWS\n N COST\n L CAP\nCOLUMNS\n X CAP 1e-10 COST -5e-10\nRHS\n CONST CAP 1\nENDATA\n";
+        let error = run_mps(input).unwrap_err();
+        assert!(error.starts_with("numerical failure"), "{error}");
+    }
+
+    #[test]
+    fn test_rejects_gap_check_with_an_infeasible_incumbent() {
+        // The small equality fixes X at one. Zero violates that equality,
+        // even though its residual falls within the usual feasibility tolerance.
+        let input = "\
+NAME SMALL_EQUALITY
+ROWS
+ N COST
+ E FIX
+ L CAP
+COLUMNS
+ X FIX 1e-10 COST 1
+ Y CAP 1e-10 COST -5e-10
+RHS
+ CONST FIX 1e-10 CAP 1e-10
+ENDATA
+";
         let error = run_mps(input).unwrap_err();
         assert!(error.starts_with("numerical failure"), "{error}");
     }
