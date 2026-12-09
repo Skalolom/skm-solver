@@ -53,6 +53,33 @@ class FileSolveTests(unittest.TestCase):
         objective = math.fsum(float.fromhex(c) * x for c, x in zip(model["c"], values))
         for actual, expected in [(objective, reported), (objective, optimum), (reported, optimum)]:
             self.assertAlmostEqual(actual, expected, delta=TOL)
+        return named
+
+    def test_small_reduced_cost_on_bounded_lp(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "bounded.mps"
+            path.write_text(
+                "NAME BOUNDED\nROWS\n N COST\n L CAP\nCOLUMNS\n"
+                " X CAP 1 COST -5e-10\nRHS\n CONST CAP 1e9\nENDATA\n"
+            )
+            values = self.check_solution(path, -0.5)
+        self.assertAlmostEqual(values["X"], 1e9, delta=TOL)
+
+    def test_small_reduced_cost_on_unbounded_lp(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "unbounded.mps"
+            path.write_text(
+                "NAME UNBOUNDED\nROWS\n N COST\n L LOWER\nCOLUMNS\n"
+                " X LOWER -1 COST -5e-10\nRHS\n CONST LOWER 0\nENDATA\n"
+            )
+            run = subprocess.run(
+                ["cargo", "run", "--quiet", "--locked", "--", "--solve-mps", path],
+                cwd=ROOT, capture_output=True, text=True,
+            )
+        self.assertNotEqual(run.returncode, 0)
+        self.assertFalse(run.stdout)
+        diagnostic = run.stderr.strip().splitlines()[-1].split(".mps: ", 1)[-1]
+        self.assertRegex(diagnostic, r"^(unbounded\b|numerical failure\b)")
 
     def test_archived_afiro(self):
         self.check_solution(AFIRO, AFIRO_OPTIMUM)

@@ -166,7 +166,9 @@ fn solve(model: &Model) -> Result<Solution, String> {
             let reduced = phase_one[j] - feasibility_prices.dot(&columns[j]);
             match &objective_prices {
                 None => reduced < -TOL,
-                Some(y) => reduced.abs() <= TOL && costs[j] - y.dot(&columns[j]) < -TOL,
+                // A small reduced cost can still yield a large improvement
+                // when the entering variable can take a long step.
+                Some(y) => reduced.abs() <= TOL && costs[j] - y.dot(&columns[j]) < 0.,
             }
         });
         let Some(j) = entering else {
@@ -203,7 +205,9 @@ fn solve(model: &Model) -> Result<Solution, String> {
                     .total_cmp(&(values[k].max(0.) / direction[k]))
                     .then(basic[i].cmp(&basic[k]))
             })
-            .ok_or("no leaving row in improving direction")?;
+            // The pivot filter may exclude small positive entries, so a
+            // missing leaving row alone cannot establish unboundedness.
+            .ok_or("numerical failure: no reliable leaving pivot for improving direction")?;
         basic[leaving] = j;
         pivots += 1;
     }
