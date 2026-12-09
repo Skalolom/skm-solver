@@ -71,6 +71,21 @@ class FileSolveTests(unittest.TestCase):
             path.write_text(doubled)
             self.check_solution(path, 2 * AFIRO_OPTIMUM)
 
+    def test_unrepresentable_objective(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "overflow.mps"
+            path.write_text(
+                "NAME OVERFLOW\nROWS\n N COST\n E FIX\nCOLUMNS\n"
+                " X FIX 1 COST 1e200\nRHS\n RHS1 FIX 1e200\nENDATA\n"
+            )
+            run = subprocess.run(
+                ["cargo", "run", "--quiet", "--locked", "--", "--solve-mps", path],
+                cwd=ROOT, capture_output=True, text=True,
+            )
+            self.assertNotEqual(run.returncode, 0)
+            self.assertFalse(run.stdout)
+            self.assertIn("nonfinite", run.stderr)
+
     def test_sc50b(self):
         path = ARCHIVE / "application-evidence-v1/sc50b.mps"
         self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(),

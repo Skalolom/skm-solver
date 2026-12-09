@@ -215,6 +215,9 @@ fn violation(model: &Model, x: &Array1<f64>) -> f64 {
     for (a, &value) in model.columns.iter().zip(x) {
         activity.scaled_add(value, a);
     }
+    if activity.iter().chain(x).any(|value| !value.is_finite()) {
+        return f64::INFINITY;
+    }
     let lower_bound_error = x.iter().fold(0.0_f64, |v, x| v.max(-x));
     model
         .rows
@@ -233,6 +236,9 @@ pub fn run() -> Result<(), String> {
 pub fn run_mps(input: &str) -> Result<(), String> {
     let model = parse(input)?;
     let result = solve(&model)?;
+    if !result.objective.is_finite() {
+        return Err("nonfinite objective".into());
+    }
     let residual = violation(&model, &result.x);
     if residual > 1e-7 {
         return Err(format!("original model violation {residual}"));
