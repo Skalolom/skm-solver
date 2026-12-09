@@ -1,0 +1,83 @@
+"""Run from the repository root with python3 scripts/test_solve_mps.py."""
+from decimal import Decimal
+import hashlib
+import math
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+import unittest
+
+from documented_application import import_mps
+
+ROOT = Path(__file__).resolve().parents[1]
+ARCHIVE = ROOT / "docs/benchmarks"
+AFIRO = ARCHIVE / "mathematical-benchmark-v1/afiro.mps"
+AFIRO_OPTIMUM = -464.7531428571428
+TOL = 1e-7  # Absolute, for original row activities, variables, and objectives.
+
+
+class FileSolveTests(unittest.TestCase):
+    def check_solution(self, path, optimum):
+        original = import_mps(path)
+        run = subprocess.run(
+            ["cargo", "run", "--quiet", "--locked", "--", "--solve-mps", path],
+            cwd=ROOT, capture_output=True, text=True, check=True,
+        )
+        header, summary, *records = run.stdout.splitlines()
+        self.assertEqual(header.split()[0], original["model_name"])
+        key, value = summary.split()[0].split("=")
+        self.assertEqual(key, "objective")
+        reported = float(value)
+        named = {}
+        for record in records:
+            name, number = record.split()
+            self.assertNotIn(name, named)
+            named[name] = float(number)
+            self.assertTrue(math.isfinite(named[name]), name)
+        self.assertEqual(set(named), set(original["column_names"]))
+        values = [named[name] for name in original["column_names"]]
+        model = original["model"]
+
+        def check_bounds(label, value, lower, upper):
+            if lower is not None:
+                self.assertGreaterEqual(value, float.fromhex(lower) - TOL, label)
+            if upper is not None:
+                self.assertLessEqual(value, float.fromhex(upper) + TOL, label)
+
+        for name, value, bounds in zip(original["column_names"], values, model["bounds"]):
+            check_bounds(name, value, *bounds)
+        for name, row in zip(original["row_names"], model["rows"]):
+            activity = math.fsum(float.fromhex(a) * values[j] for j, a in row["a"])
+            check_bounds(name, activity, row["lower"], row["upper"])
+        objective = math.fsum(float.fromhex(c) * x for c, x in zip(model["c"], values))
+        for actual, expected in [(objective, reported), (objective, optimum), (reported, optimum)]:
+            self.assertAlmostEqual(actual, expected, delta=TOL)
+
+    def test_archived_afiro(self):
+        self.check_solution(AFIRO, AFIRO_OPTIMUM)
+
+
+    def test_doubled_afiro(self):
+        # Preserve fixed-field positions, including COST in the second row/value pair.
+        def double_cost(match):
+            field = match[1]
+            return "COST" + str(2 * Decimal(field.strip())).rjust(len(field))
+
+        doubled, count = re.subn(r"COST( +[-.0-9]+)", double_cost, AFIRO.read_text())
+        self.assertEqual(count, 5)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "doubled.mps"
+            path.write_text(doubled)
+            self.check_solution(path, 2 * AFIRO_OPTIMUM)
+
+    def test_sc50b(self):
+        path = ARCHIVE / "application-evidence-v1/sc50b.mps"
+        self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(),
+                         "bfc47ffcf8f037552130a75142a203dc768d82d15c3b7b9f718c444ffa472f15")
+        # Independent Netlib optimum in application-evidence-v1/netlib-readme.txt.
+        self.check_solution(path, -70.0)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -8,6 +8,7 @@ const AFIRO: &str = include_str!("../../docs/benchmarks/mathematical-benchmark-v
 const TOL: f64 = 1e-9;
 
 struct Model {
+    name: String,
     rows: Vec<(String, bool)>, // true for an equality
     rhs: Array1<f64>,
     names: Vec<String>,
@@ -17,6 +18,7 @@ struct Model {
 
 fn parse(input: &str) -> Result<Model, String> {
     let mut model = Model {
+        name: String::new(),
         rows: vec![],
         rhs: Array1::zeros(0),
         names: vec![],
@@ -33,7 +35,10 @@ fn parse(input: &str) -> Result<Model, String> {
         let fields: Vec<_> = line.split_whitespace().collect();
         if !line.starts_with(char::is_whitespace) {
             match fields.as_slice() {
-                ["NAME", _] if section.is_empty() => section = "NAME",
+                ["NAME", name] if section.is_empty() => {
+                    model.name = name.to_string();
+                    section = "NAME";
+                }
                 ["ROWS"] if section == "NAME" => section = "ROWS",
                 ["COLUMNS"]
                     if section == "ROWS" && objective.is_some() && !model.rows.is_empty() =>
@@ -222,24 +227,29 @@ fn violation(model: &Model, x: &Array1<f64>) -> f64 {
 }
 
 pub fn run() -> Result<(), String> {
-    let model = parse(AFIRO)?;
+    run_mps(AFIRO)
+}
+
+pub fn run_mps(input: &str) -> Result<(), String> {
+    let model = parse(input)?;
     let result = solve(&model)?;
     let residual = violation(&model, &result.x);
     if residual > 1e-7 {
         return Err(format!("original model violation {residual}"));
     }
     println!(
-        "AFIRO  rows={}  variables={}  pivots={}",
+        "{}  rows={}  variables={}  pivots={}",
+        model.name,
         model.rows.len(),
         model.names.len(),
         result.pivots
     );
     println!(
-        "objective={:.15}  max_primal_violation={residual:.3e}",
+        "objective={}  max_primal_violation={residual:.3e}",
         result.objective
     );
     for (name, value) in model.names.iter().zip(&result.x) {
-        println!("{name} {value:.15}");
+        println!("{name} {value}");
     }
     Ok(())
 }

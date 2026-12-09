@@ -616,6 +616,25 @@ fn run_basis_benchmark() -> bool {
 }
 
 fn main() {
+    let mut args = std::env::args_os().skip(1);
+    if args.next().as_deref() == Some(std::ffi::OsStr::new("--solve-mps")) {
+        let Some(path) = args
+            .next()
+            .map(std::path::PathBuf::from)
+            .filter(|_| args.next().is_none())
+        else {
+            eprintln!("Usage: skm-solver --solve-mps <file.mps>");
+            std::process::exit(2);
+        };
+        let result = std::fs::read_to_string(&path)
+            .map_err(|error| error.to_string())
+            .and_then(|input| simplex::afiro_prototype::run_mps(&input));
+        if let Err(error) = result {
+            eprintln!("{}: {error}", path.display());
+            std::process::exit(1);
+        }
+        return;
+    }
     if std::env::args().nth(1).as_deref() == Some("--afiro-prototype") {
         if let Err(error) = simplex::afiro_prototype::run() {
             eprintln!("AFIRO prototype: {error}");
