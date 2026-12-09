@@ -1,5 +1,6 @@
 """Run from the repository root with python3 scripts/test_solve_mps.py."""
 from decimal import Decimal
+from fractions import Fraction
 import hashlib
 import math
 from pathlib import Path
@@ -25,9 +26,13 @@ def run_mps(path):
 
 
 class FileSolveTests(unittest.TestCase):
-    def check_solution(self, path, optimum):
+    def check_solution(self, path, optimum, *, allow_numerical_failure=False):
         original = import_mps(path)
         run = run_mps(path)
+        if allow_numerical_failure and run.returncode != 0:
+            self.assertFalse(run.stdout)
+            self.assertRegex(run.stderr, rf"(?m)^{re.escape(str(path))}: numerical failure\b")
+            return
         self.assertEqual(run.returncode, 0, run.stderr)
         header, summary, *records = run.stdout.splitlines()
         self.assertEqual(header.split()[0], original["model_name"])
@@ -55,10 +60,23 @@ class FileSolveTests(unittest.TestCase):
         for name, row in zip(original["row_names"], model["rows"]):
             activity = math.fsum(float.fromhex(a) * values[j] for j, a in row["a"])
             check_bounds(name, activity, row["lower"], row["upper"])
-        objective = math.fsum(float.fromhex(c) * x for c, x in zip(model["c"], values))
+        # Exact products matter when two rounded products would cancel.
+        objective = sum(Fraction(float.fromhex(c)) * Fraction(x) for c, x in zip(model["c"], values))
         for actual, expected in [(objective, reported), (objective, optimum), (reported, optimum)]:
             self.assertAlmostEqual(actual, expected, delta=TOL)
         return named
+
+    def test_reduced_cost_rounded_to_zero(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "zero-rounded.mps"
+            path.write_text(
+                "NAME ZERO_ROUNDED\nROWS\n N COST\n L CAP\n E FIX\nCOLUMNS\n"
+                " X CAP 5 COST -1152921504606846976\n"
+                " Y CAP 2.2737367544323206e-13 COST -52428.8\n"
+                " W FIX 1 COST 1152921504606846976\n"
+                "RHS\n CONST CAP 5 FIX 1\nENDATA\n"
+            )
+            self.check_solution(path, -64, allow_numerical_failure=True)
 
     def test_small_reduced_cost_on_bounded_lp(self):
         with tempfile.TemporaryDirectory() as directory:

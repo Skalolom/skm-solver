@@ -190,6 +190,25 @@ fn objective_gap_within_tolerance(model: &Model, prices: &Array1<f64>, x: &Array
         .is_some_and(|lower| (0. ..=OBJECTIVE_GAP_TOL).contains(&(upper - lower).next_up()))
 }
 
+// Preserve low bits lost in both the products and the sum of c - yᵀa.
+fn compensated_reduced_cost(cost: f64, prices: &Array1<f64>, column: &Array1<f64>) -> f64 {
+    let mut sum = cost;
+    let mut correction = 0.;
+    for (&price, &entry) in prices.iter().zip(column) {
+        let term = -price * entry;
+        let next = sum + term;
+        // Neumaier summation recovers the rounding error in this addition.
+        correction += if sum.abs() >= term.abs() {
+            (sum - next) + term
+        } else {
+            (term - next) + sum
+        };
+        correction += (-price).mul_add(entry, -term);
+        sum = next;
+    }
+    sum + correction
+}
+
 fn solve(model: &Model) -> Result<Solution, String> {
     let m = model.rows.len();
     let n = model.names.len();
@@ -237,6 +256,7 @@ fn solve(model: &Model) -> Result<Solution, String> {
                 .is_some_and(|prices| objective_gap_within_tolerance(model, prices, &primal()))
         };
         let mut certified_gap = None;
+        let mut price_correction = None;
         // Once artificial mass reaches zero, only zero Phase I reduced-cost
         // directions stay on that optimal face (even with basic artificials).
         let mut rejected_pivot = false;
@@ -248,7 +268,33 @@ fn solve(model: &Model) -> Result<Solution, String> {
             let improving = match &objective_prices {
                 None => reduced < -TOL,
                 Some(y) if reduced.abs() <= TOL => {
-                    let objective_reduced = costs[j] - y.dot(&columns[j]);
+                    let mut objective_reduced = costs[j] - y.dot(&columns[j]);
+                    if objective_reduced == 0. {
+                        let correction = match &price_correction {
+                            Some(correction) => correction,
+                            None => {
+                                let residual =
+                                    Array1::from_iter(basic.iter().map(|&k| {
+                                        compensated_reduced_cost(costs[k], y, &columns[k])
+                                    }));
+                                let report = basis.solve(&residual, Direction::Transpose).map_err(
+                                    |error| {
+                                        format!(
+                                            "numerical failure: refining objective prices: {error}"
+                                        )
+                                    },
+                                )?;
+                                price_correction.insert(report.values)
+                            }
+                        };
+                        // Keep the correction separate: adding it to the
+                        // prices first can round away its contribution again.
+                        objective_reduced = compensated_reduced_cost(costs[j], y, &columns[j])
+                            - correction.dot(&columns[j]);
+                    }
+                    if !objective_reduced.is_finite() {
+                        return Err("numerical failure: nonfinite objective reduced cost".into());
+                    }
                     // A small price triggers a gap check. If the check fails,
                     // even a small negative price can warrant a long step.
                     if (-TOL..0.).contains(&objective_reduced)
