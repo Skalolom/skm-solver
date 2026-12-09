@@ -78,6 +78,35 @@ class FileSolveTests(unittest.TestCase):
             )
             self.check_solution(path, -64, allow_numerical_failure=True)
 
+    def test_reduced_cost_with_repeated_cancellation(self):
+        scale = 2**60
+        square = scale**2
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "repeated-cancellation.mps"
+            path.write_text(
+                "NAME REPEATED_CANCELLATION\nROWS\n N COST\n L R1\n L R2\n L R3\n L R4\n"
+                " E F1\n E F2\nCOLUMNS\n"
+                " X1 R1 1 COST -1\n X2 R2 1 COST -1\n X3 R3 1 COST -1\n X4 R4 1 COST -1\n"
+                f" Y R1 {scale} R2 -1\n Y R3 {-scale} R4 {square}\n Y COST {-square}\n"
+                f" W1 F1 1 COST {32 * scale}\n W2 F2 1 COST {32 * square}\nRHS\n"
+                f" CONST R1 {32 * scale} R4 {32 * square}\n CONST F1 1 F2 1\nENDATA\n"
+            )
+            # At the best X values for each Y, the objective is -Y with 0 <= Y <= 32.
+            self.check_solution(path, -32, allow_numerical_failure=True)
+
+    def test_refined_reduced_cost_of_a_scaled_tie(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "scaled-tie.mps"
+            path.write_text(
+                "NAME SCALED_TIE\nROWS\n N COST\n L CAP\n E FIX\nCOLUMNS\n"
+                " X CAP 33 COST -63410682753376583680\n"
+                " Y CAP 15 COST -28823037615171174400\n"
+                " W FIX 1 COST 63410682753376583680\n"
+                "RHS\n CONST CAP 33 FIX 1\nENDATA\n"
+            )
+            # Both columns have the same cost per unit of CAP, so the optimum is zero.
+            self.check_solution(path, 0)
+
     def test_small_reduced_cost_on_bounded_lp(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "bounded.mps"

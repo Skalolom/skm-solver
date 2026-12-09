@@ -190,23 +190,67 @@ fn objective_gap_within_tolerance(model: &Model, prices: &Array1<f64>, x: &Array
         .is_some_and(|lower| (0. ..=OBJECTIVE_GAP_TOL).contains(&(upper - lower).next_up()))
 }
 
-// Preserve low bits lost in both the products and the sum of c - yᵀa.
-fn compensated_reduced_cost(cost: f64, prices: &Array1<f64>, column: &Array1<f64>) -> f64 {
-    let mut sum = cost;
-    let mut correction = 0.;
-    for (&price, &entry) in prices.iter().zip(column) {
-        let term = -price * entry;
-        let next = sum + term;
-        // Neumaier summation recovers the rounding error in this addition.
-        correction += if sum.abs() >= term.abs() {
-            (sum - next) + term
-        } else {
-            (term - next) + sum
-        };
-        correction += (-price).mul_add(entry, -term);
-        sum = next;
+// Keep each product's FMA residual and the low parts of the sum separate.
+// Accumulating all low parts into one float can lose them to cancellation again.
+fn compensated_dot(offset: f64, terms: impl Iterator<Item = (f64, f64)>) -> f64 {
+    let mut partials: Vec<f64> = Vec::new();
+    for (a, b) in std::iter::once((offset, 1.)).chain(terms) {
+        let product = a * b;
+        if !product.is_finite() {
+            return f64::NAN;
+        }
+        for mut high in [product, a.mul_add(b, -product)] {
+            if high == 0. {
+                continue;
+            }
+            partials.retain_mut(|low| {
+                if high.abs() < low.abs() {
+                    std::mem::swap(&mut high, low);
+                }
+                let sum = high + *low;
+                // FastTwoSum, with the larger term in high.
+                *low -= sum - high;
+                high = sum;
+                *low != 0.
+            });
+            partials.push(high);
+        }
     }
-    sum + correction
+    partials.into_iter().sum()
+}
+
+fn equal_products(a: f64, b: f64, c: f64, d: f64) -> bool {
+    if a == 0. || b == 0. || c == 0. || d == 0. {
+        return (a == 0. || b == 0.) && (c == 0. || d == 0.);
+    }
+    let product = a * b;
+    // Leave room for the full significand of the product residual.
+    const MIN_PRODUCT: f64 = f64::MIN_POSITIVE / (f64::EPSILON * f64::EPSILON);
+    product.is_finite()
+        && product.abs() >= MIN_PRODUCT
+        && product == c * d
+        && a.mul_add(b, -product) == c.mul_add(d, -product)
+}
+
+fn proportional_column(
+    column: &Array1<f64>,
+    cost: f64,
+    reference: &Array1<f64>,
+    reference_cost: f64,
+) -> bool {
+    // Compare cross products to recognize an exact tie even when the ratio
+    // of the two columns is not representable in binary64.
+    let Some(i) = column.iter().position(|&entry| entry != 0.) else {
+        return false;
+    };
+    let (entry, reference_entry) = (column[i], reference[i]);
+    reference_entry != 0.
+        && entry.is_sign_positive() == reference_entry.is_sign_positive()
+        && equal_products(cost, reference_entry, reference_cost, entry)
+        && column
+            .iter()
+            .zip(reference)
+            .all(|(&value, &other)| equal_products(value, reference_entry, other, entry))
 }
 
 fn solve(model: &Model) -> Result<Solution, String> {
@@ -273,10 +317,12 @@ fn solve(model: &Model) -> Result<Solution, String> {
                         let correction = match &price_correction {
                             Some(correction) => correction,
                             None => {
-                                let residual =
-                                    Array1::from_iter(basic.iter().map(|&k| {
-                                        compensated_reduced_cost(costs[k], y, &columns[k])
-                                    }));
+                                let residual = Array1::from_iter(basic.iter().map(|&k| {
+                                    compensated_dot(
+                                        costs[k],
+                                        y.iter().map(|&p| -p).zip(columns[k].iter().copied()),
+                                    )
+                                }));
                                 let report = basis.solve(&residual, Direction::Transpose).map_err(
                                     |error| {
                                         format!(
@@ -289,8 +335,16 @@ fn solve(model: &Model) -> Result<Solution, String> {
                         };
                         // Keep the correction separate: adding it to the
                         // prices first can round away its contribution again.
-                        objective_reduced = compensated_reduced_cost(costs[j], y, &columns[j])
-                            - correction.dot(&columns[j]);
+                        let prices = y.iter().chain(correction).map(|&p| -p);
+                        let column = columns[j].iter().chain(&columns[j]).copied();
+                        objective_reduced = compensated_dot(costs[j], prices.zip(column));
+                        if objective_reduced < 0.
+                            && basic.iter().any(|&k| {
+                                proportional_column(&columns[j], costs[j], &columns[k], costs[k])
+                            })
+                        {
+                            continue;
+                        }
                     }
                     if !objective_reduced.is_finite() {
                         return Err("numerical failure: nonfinite objective reduced cost".into());
@@ -348,7 +402,7 @@ fn solve(model: &Model) -> Result<Solution, String> {
             return Err(NO_RELIABLE_PIVOT.into());
         }
         let x = primal();
-        let objective = model.costs.iter().zip(&x).map(|(c, v)| c * v).sum();
+        let objective = compensated_dot(0., model.costs.iter().copied().zip(x.iter().copied()));
         return Ok(Solution {
             x,
             objective,
@@ -419,6 +473,31 @@ mod tests {
         assert!(violation(&model, &result.x) <= 1e-7);
         // Independently retained HiGHS solution to this exact MPS.
         assert!((result.objective - (-464.7531428571428)).abs() <= 1e-7);
+    }
+
+    #[test]
+    fn test_recovers_objective_after_a_rescaled_pivot() {
+        // Scaling Y by 2^30 makes the pivot safe without changing the optimum.
+        let input = "\
+NAME ZERO_ROUNDED_SCALED
+ROWS
+ N COST
+ L CAP
+ E FIX
+COLUMNS
+ X CAP 5 COST -1152921504606846976
+ Y CAP 0.000244140625 COST -56294995342131.2
+ W FIX 1 COST 1152921504606846976
+RHS
+ CONST CAP 5 FIX 1
+ENDATA
+";
+        let model = parse(input).unwrap();
+        let result = solve(&model).unwrap();
+        assert!(violation(&model, &result.x) <= 1e-7);
+        assert!((result.x[1] - 20480.).abs() <= TOL);
+        // Exact binary64 coefficients at X = 0, Y = 20480, W = 1 give -64.
+        assert!((result.objective - (-64.)).abs() <= OBJECTIVE_GAP_TOL);
     }
 
     #[test]
