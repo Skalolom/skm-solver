@@ -616,6 +616,13 @@ fn run_basis_benchmark() -> bool {
 }
 
 fn main() {
+    if std::env::args().nth(1).as_deref() == Some("--afiro-prototype") {
+        if let Err(error) = simplex::afiro_prototype::run() {
+            eprintln!("AFIRO prototype: {error}");
+            std::process::exit(1);
+        }
+        return;
+    }
     if matches!(
         std::env::args().nth(1).as_deref(),
         Some("--basis-dependency-controlled-probe" | "--basis-ordering-equilibration-probe")

@@ -1,5 +1,6 @@
 use ndarray::{Array1, Array2};
 
+pub mod afiro_prototype;
 pub mod basis_probe;
 
 #[derive(Debug, PartialEq)]
