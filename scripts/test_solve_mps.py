@@ -17,13 +17,18 @@ AFIRO_OPTIMUM = -464.7531428571428
 TOL = 1e-7  # Absolute, for original row activities, variables, and objectives.
 
 
+def run_mps(path):
+    return subprocess.run(
+        ["cargo", "run", "--quiet", "--locked", "--", "--solve-mps", path],
+        cwd=ROOT, capture_output=True, text=True,
+    )
+
+
 class FileSolveTests(unittest.TestCase):
     def check_solution(self, path, optimum):
         original = import_mps(path)
-        run = subprocess.run(
-            ["cargo", "run", "--quiet", "--locked", "--", "--solve-mps", path],
-            cwd=ROOT, capture_output=True, text=True, check=True,
-        )
+        run = run_mps(path)
+        self.assertEqual(run.returncode, 0, run.stderr)
         header, summary, *records = run.stdout.splitlines()
         self.assertEqual(header.split()[0], original["model_name"])
         key, value = summary.split()[0].split("=")
@@ -72,14 +77,21 @@ class FileSolveTests(unittest.TestCase):
                 "NAME UNBOUNDED\nROWS\n N COST\n L LOWER\nCOLUMNS\n"
                 " X LOWER -1 COST -5e-10\nRHS\n CONST LOWER 0\nENDATA\n"
             )
-            run = subprocess.run(
-                ["cargo", "run", "--quiet", "--locked", "--", "--solve-mps", path],
-                cwd=ROOT, capture_output=True, text=True,
-            )
+            run = run_mps(path)
         self.assertNotEqual(run.returncode, 0)
         self.assertFalse(run.stdout)
-        diagnostic = run.stderr.strip().splitlines()[-1].split(".mps: ", 1)[-1]
-        self.assertRegex(diagnostic, r"^(unbounded\b|numerical failure\b)")
+        self.assertRegex(run.stderr, rf"(?m)^{re.escape(str(path))}: (unbounded\b|numerical failure\b)")
+
+    def test_roundoff_in_reduced_cost_on_tied_optimum(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "tied.mps"
+            path.write_text(
+                "NAME TIED\nROWS\n N COST\n L CAP\nCOLUMNS\n"
+                " X CAP 49 COST -1\n"
+                " Y CAP 4.4565240386873484e-11 COST -9.094947017729282e-13\n"
+                "RHS\n CONST CAP 49\nENDATA\n"
+            )
+            self.check_solution(path, -1.0)
 
     def test_archived_afiro(self):
         self.check_solution(AFIRO, AFIRO_OPTIMUM)
@@ -105,10 +117,7 @@ class FileSolveTests(unittest.TestCase):
                 "NAME OVERFLOW\nROWS\n N COST\n E FIX\nCOLUMNS\n"
                 " X FIX 1 COST 1e200\nRHS\n RHS1 FIX 1e200\nENDATA\n"
             )
-            run = subprocess.run(
-                ["cargo", "run", "--quiet", "--locked", "--", "--solve-mps", path],
-                cwd=ROOT, capture_output=True, text=True,
-            )
+            run = run_mps(path)
             self.assertNotEqual(run.returncode, 0)
             self.assertFalse(run.stdout)
             self.assertIn("nonfinite", run.stderr)

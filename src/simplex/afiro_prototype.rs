@@ -6,6 +6,7 @@ use ndarray::{Array1, Array2};
 
 const AFIRO: &str = include_str!("../../docs/benchmarks/mathematical-benchmark-v1/afiro.mps");
 const TOL: f64 = 1e-9;
+const OBJECTIVE_GAP_TOL: f64 = 1e-7;
 
 struct Model {
     name: String,
@@ -125,6 +126,37 @@ struct Solution {
     pivots: usize,
 }
 
+// Round each product and sum down so cancellation cannot inflate the bound.
+fn dot_lower(left: impl Iterator<Item = f64>, right: &Array1<f64>) -> f64 {
+    left.zip(right)
+        .filter(|&(a, &b)| a != 0. && b != 0.)
+        .fold(0., |sum, (a, &b)| (sum + (a * b).next_down()).next_down())
+}
+
+fn objective_lower_bound(model: &Model, prices: &Array1<f64>) -> Option<f64> {
+    // Multipliers for upper rows must be nonpositive. Charge any remaining
+    // dual violation against a global upper bound on the affected variable.
+    let dual: Vec<_> = prices
+        .iter()
+        .zip(&model.rows)
+        .map(|(&price, (_, equality))| if *equality { price } else { price.min(0.) })
+        .collect();
+    let mut lower = dot_lower(dual.iter().copied(), &model.rhs);
+    for (column, &cost) in model.columns.iter().zip(&model.costs) {
+        let activity_upper = -dot_lower(dual.iter().map(|&price| -price), column);
+        if activity_upper <= cost {
+            continue;
+        }
+        let cap = (0..model.rows.len())
+            .filter(|&i| column[i] > 0. && model.columns.iter().all(|other| other[i] >= 0.))
+            .map(|i| (model.rhs[i] / column[i]).next_up())
+            .reduce(f64::min)?;
+        let reduced_lower = (cost - activity_upper).next_down();
+        lower = (lower + (reduced_lower * cap).next_down()).next_down();
+    }
+    lower.is_finite().then_some(lower)
+}
+
 fn solve(model: &Model) -> Result<Solution, String> {
     let m = model.rows.len();
     let n = model.names.len();
@@ -142,7 +174,7 @@ fn solve(model: &Model) -> Result<Solution, String> {
     let mut basic: Vec<_> = (n..n + m).collect();
     let mut optimizing = false;
     let mut pivots = 0;
-    while pivots < 10_000 {
+    'iterations: while pivots < 10_000 {
         let matrix = Array2::from_shape_fn((m, m), |(i, j)| columns[basic[j]][i]);
         let basis = Basis::factor(matrix)?;
         let values = basis.solve(&model.rhs, Direction::Normal)?.values;
@@ -159,57 +191,75 @@ fn solve(model: &Model) -> Result<Solution, String> {
         let objective_prices = optimizing.then(|| prices(&costs)).transpose()?;
         // Once artificial mass reaches zero, only zero Phase I reduced-cost
         // directions stay on that optimal face (even with basic artificials).
-        let entering = (0..columns.len()).find(|&j| {
+        let mut rejected_pivot = false;
+        for j in 0..columns.len() {
             if basic.contains(&j) {
-                return false;
+                continue;
             }
             let reduced = phase_one[j] - feasibility_prices.dot(&columns[j]);
-            match &objective_prices {
+            let improving = match &objective_prices {
                 None => reduced < -TOL,
                 // A small reduced cost can still yield a large improvement
                 // when the entering variable can take a long step.
                 Some(y) => reduced.abs() <= TOL && costs[j] - y.dot(&columns[j]) < 0.,
-            }
-        });
-        let Some(j) = entering else {
-            let artificial_mass: f64 = basic
-                .iter()
-                .zip(&values)
-                .map(|(&j, x)| phase_one[j] * x.abs())
-                .sum();
-            if artificial_mass > TOL {
-                return Err("positive artificial mass at phase optimum".into());
-            }
-            if !optimizing {
-                optimizing = true;
+            };
+            if !improving {
                 continue;
             }
-            let mut x = Array1::zeros(n);
-            for (&j, &value) in basic.iter().zip(&values) {
-                if j < n {
-                    x[j] = value;
-                }
-            }
-            let objective = model.costs.iter().zip(&x).map(|(c, v)| c * v).sum();
-            return Ok(Solution {
-                x,
-                objective,
-                pivots,
-            });
-        };
-        let direction = basis.solve(&columns[j], Direction::Normal)?.values;
-        let leaving = (0..m)
-            .filter(|&i| direction[i] > TOL)
-            .min_by(|&i, &k| {
+            let direction = basis.solve(&columns[j], Direction::Normal)?.values;
+            let leaving = (0..m).filter(|&i| direction[i] > TOL).min_by(|&i, &k| {
                 (values[i].max(0.) / direction[i])
                     .total_cmp(&(values[k].max(0.) / direction[k]))
                     .then(basic[i].cmp(&basic[k]))
-            })
-            // The pivot filter may exclude small positive entries, so a
-            // missing leaving row alone cannot establish unboundedness.
-            .ok_or("numerical failure: no reliable leaving pivot for improving direction")?;
-        basic[leaving] = j;
-        pivots += 1;
+            });
+            if let Some(leaving) = leaving {
+                basic[leaving] = j;
+                pivots += 1;
+                continue 'iterations;
+            }
+            rejected_pivot = true;
+        }
+        const NO_RELIABLE_PIVOT: &str =
+            "numerical failure: no reliable leaving pivot for improving direction";
+        if rejected_pivot && !optimizing {
+            return Err(NO_RELIABLE_PIVOT.into());
+        }
+        let artificial_mass: f64 = basic
+            .iter()
+            .zip(&values)
+            .map(|(&j, x)| phase_one[j] * x.abs())
+            .sum();
+        if artificial_mass > TOL {
+            return Err("positive artificial mass at phase optimum".into());
+        }
+        if !optimizing {
+            optimizing = true;
+            continue;
+        }
+        let mut x = Array1::zeros(n);
+        for (&j, &value) in basic.iter().zip(&values) {
+            if j < n {
+                x[j] = value;
+            }
+        }
+        let objective = model.costs.iter().zip(&x).map(|(c, v)| c * v).sum();
+        if rejected_pivot {
+            let upper = -dot_lower(model.costs.iter().map(|&cost| -cost), &x);
+            let within_tolerance = objective_prices
+                .as_ref()
+                .and_then(|prices| objective_lower_bound(model, prices))
+                .is_some_and(|lower| {
+                    (0. ..=OBJECTIVE_GAP_TOL).contains(&(upper - lower).next_up())
+                });
+            if !within_tolerance {
+                return Err(NO_RELIABLE_PIVOT.into());
+            }
+        }
+        return Ok(Solution {
+            x,
+            objective,
+            pivots,
+        });
     }
     Err("prototype pivot limit reached".into())
 }
@@ -275,5 +325,13 @@ mod tests {
         assert!(violation(&model, &result.x) <= 1e-7);
         // Independently retained HiGHS solution to this exact MPS.
         assert!((result.objective - (-464.7531428571428)).abs() <= 1e-7);
+    }
+
+    #[test]
+    fn test_rejects_material_gap_when_the_leaving_pivot_is_too_small() {
+        // The small column still caps X at 1e10, where the objective is -5.
+        let input = "NAME SMALLPIVOT\nROWS\n N COST\n L CAP\nCOLUMNS\n X CAP 1e-10 COST -5e-10\nRHS\n CONST CAP 1\nENDATA\n";
+        let error = run_mps(input).unwrap_err();
+        assert!(error.starts_with("numerical failure"), "{error}");
     }
 }
