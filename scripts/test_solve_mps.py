@@ -264,6 +264,17 @@ class FileSolveTests(unittest.TestCase):
         )
         self.check_failure(path, "numerical failure")
 
+    def test_rescaled_ray_must_preserve_an_almost_parallel_upper_row(self):
+        # Binary64 1/3 is strictly below 1/3. The direction (1, 3) satisfies
+        # FIX but violates CAP even though its activity rounds to zero.
+        path = self.model_path("almost-parallel-cap.mps")
+        path.write_text(
+            "NAME ALMOST_PARALLEL\nROWS\n N COST\n E FIX\n L CAP\nCOLUMNS\n"
+            " X FIX 3 CAP 1\n Y FIX -1 COST -1\n Y CAP -0.3333333333333333\n"
+            "RHS\n CONST FIX 0 CAP 0\nENDATA\n"
+        )
+        self.check_failure(path, "numerical failure")
+
     def test_unbounded_ray_preserves_scaled_equality(self):
         # (2, 0) + t (1.5, 1) preserves 2X - 3Y = 4 and reduces X - 2Y.
         with tempfile.TemporaryDirectory() as directory:

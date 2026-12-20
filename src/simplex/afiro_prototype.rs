@@ -199,7 +199,9 @@ fn objective_upper_bound(model: &Model, x: &Array1<f64>) -> f64 {
     -dot_lower(model.costs.iter().map(|&cost| -cost), x)
 }
 
-fn verified_improving_ray(model: &Model, ray: &Array1<f64>) -> bool {
+// Success certifies that an improving ray exists. The proposed ray itself
+// may fail verification even when a rescaled candidate passes.
+fn has_verified_improving_ray(model: &Model, ray: &Array1<f64>) -> bool {
     let zero = Array1::zeros(model.rows.len());
     let valid = |candidate: &Array1<f64>| {
         verified_feasible(model, candidate, &zero) && objective_upper_bound(model, candidate) < 0.
@@ -217,8 +219,13 @@ fn verified_improving_ray(model: &Model, ray: &Array1<f64>) -> bool {
         }
         // Both unit normalizations can be inexact. Try the largest absolute
         // column coefficient as a denominator, e.g. 7 for 7X - 3Y = 0.
-        let scale = column.iter().fold(0_f64, |max, a| max.max(a.abs()));
-        if scale == 0. || scale == 1. {
+        let mut scale = column.iter().fold(0_f64, |max, a| max.max(a.abs()));
+        // Clear fractional bits exactly before trying integer components.
+        // For example, 0.625 X - 0.375 Y = 0 recovers the scale 5.
+        while scale.fract() > 0. {
+            scale *= 2.;
+        }
+        if scale <= 1. || !scale.is_finite() {
             continue;
         }
         let mut scaled = ray * scale;
@@ -522,7 +529,7 @@ fn solve(model: &Model) -> Result<Solution, String> {
                         ray[j] = 1.;
                     }
                     if verified_feasible(model, &primal(), &model.rhs)
-                        && verified_improving_ray(model, &ray)
+                        && has_verified_improving_ray(model, &ray)
                     {
                         return Err("unbounded".into());
                     }

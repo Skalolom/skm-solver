@@ -145,9 +145,9 @@ impl SimplexSolver {
 mod tests {
     #[test]
     fn test_unbounded_ray_without_an_exact_unit_normalization() {
-        // (3, a) preserves aX - 3Y = 0. Neither 3/a nor a/3 is binary64.
-        // For a = 5, multiplying a rounded direction back by 5 can miss 3.
-        for a in [7, 5] {
+        // (3, 7) or (3, 5) works, but neither unit normalization is exact.
+        // The last row is the second row divided by eight.
+        for (a, b) in [(7., 3.), (5., 3.), (0.625, 0.375)] {
             let input = format!(
                 "\
 NAME NONUNIT
@@ -156,7 +156,7 @@ ROWS
  E FIX
 COLUMNS
  X FIX {a}
- Y FIX -3 COST -1
+ Y FIX -{b} COST -1
 RHS
  CONST FIX 0
 ENDATA
@@ -165,7 +165,7 @@ ENDATA
             assert_eq!(
                 super::afiro_prototype::run_mps(&input).unwrap_err(),
                 "unbounded",
-                "a = {a}"
+                "{a} X - {b} Y = 0"
             );
         }
     }
