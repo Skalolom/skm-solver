@@ -144,6 +144,33 @@ impl SimplexSolver {
 #[cfg(test)]
 mod tests {
     #[test]
+    fn test_unbounded_ray_without_an_exact_unit_normalization() {
+        // (3, a) preserves aX - 3Y = 0. Neither 3/a nor a/3 is binary64.
+        // For a = 5, multiplying a rounded direction back by 5 can miss 3.
+        for a in [7, 5] {
+            let input = format!(
+                "\
+NAME NONUNIT
+ROWS
+ N COST
+ E FIX
+COLUMNS
+ X FIX {a}
+ Y FIX -3 COST -1
+RHS
+ CONST FIX 0
+ENDATA
+"
+            );
+            assert_eq!(
+                super::afiro_prototype::run_mps(&input).unwrap_err(),
+                "unbounded",
+                "a = {a}"
+            );
+        }
+    }
+
+    #[test]
     fn test_unbounded_ray_preserves_coupled_equalities() {
         // (1, 1, 0) + t (1, 1, 1) preserves both rows and decreases -Z.
         let input = "\

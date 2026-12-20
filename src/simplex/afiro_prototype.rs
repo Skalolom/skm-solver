@@ -199,6 +199,42 @@ fn objective_upper_bound(model: &Model, x: &Array1<f64>) -> f64 {
     -dot_lower(model.costs.iter().map(|&cost| -cost), x)
 }
 
+fn verified_improving_ray(model: &Model, ray: &Array1<f64>) -> bool {
+    let zero = Array1::zeros(model.rows.len());
+    let valid = |candidate: &Array1<f64>| {
+        verified_feasible(model, candidate, &zero) && objective_upper_bound(model, candidate) < 0.
+    };
+    if valid(ray) {
+        return true;
+    }
+    for (&component, column) in ray.iter().zip(&model.columns) {
+        if component <= 0. || component == 1. {
+            continue;
+        }
+        // A different unit component can recover (1, 3) from (1/3, 1).
+        if valid(&(ray / component)) {
+            return true;
+        }
+        // Both unit normalizations can be inexact. Try the largest absolute
+        // column coefficient as a denominator, e.g. 7 for 7X - 3Y = 0.
+        let scale = column.iter().fold(0_f64, |max, a| max.max(a.abs()));
+        if scale == 0. || scale == 1. {
+            continue;
+        }
+        let mut scaled = ray * scale;
+        if valid(&scaled) {
+            return true;
+        }
+        // The product can still miss an integer by a rounding error. Treat
+        // the rounded vector as a new candidate requiring the same proof.
+        scaled.mapv_inplace(f64::round);
+        if valid(&scaled) {
+            return true;
+        }
+    }
+    false
+}
+
 fn objective_gap_within_tolerance(model: &Model, prices: &Array1<f64>, x: &Array1<f64>) -> bool {
     if !verified_feasible(model, x, &model.rhs) {
         return false;
@@ -486,8 +522,7 @@ fn solve(model: &Model) -> Result<Solution, String> {
                         ray[j] = 1.;
                     }
                     if verified_feasible(model, &primal(), &model.rhs)
-                        && verified_feasible(model, &ray, &Array1::zeros(m))
-                        && objective_upper_bound(model, &ray) < 0.
+                        && verified_improving_ray(model, &ray)
                     {
                         return Err("unbounded".into());
                     }

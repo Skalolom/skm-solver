@@ -210,6 +210,60 @@ class FileSolveTests(unittest.TestCase):
             )
             self.check_failure(path, "unbounded")
 
+    def test_unbounded_ray_with_rounded_component(self):
+        path = self.model_path("third-ray.mps")
+        for rhs, start in [(0, 0), (3, 1)]:
+            with self.subTest(rhs=rhs):
+                path.write_text(
+                    "NAME THIRD_RAY\nROWS\n N COST\n E FIX\nCOLUMNS\n"
+                    f" X FIX 3\n Y FIX -1 COST -1\nRHS\n CONST FIX {rhs}\nENDATA\n"
+                )
+                # Check the constant and linear terms separately for every
+                # t >= 0 along (start, 0) + t (1, 3). All entries are integers.
+                original = import_mps(path)
+                self.assertEqual(original["column_names"], ["X", "Y"])
+                model = original["model"]
+                point, ray = (start, 0), (1, 3)
+                self.assertGreaterEqual(min(point + ray), 0)
+                (row,) = model["rows"]
+                self.assertEqual(float.fromhex(row["lower"]), rhs)
+                self.assertEqual(float.fromhex(row["upper"]), rhs)
+                for vector, activity, cost in [(point, rhs, 0), (ray, 0, -3)]:
+                    self.assertEqual(
+                        sum(float.fromhex(a) * vector[j] for j, a in row["a"]), activity
+                    )
+                    self.assertEqual(
+                        sum(float.fromhex(c) * x for c, x in zip(model["c"], vector)), cost
+                    )
+                self.check_failure(path, "unbounded")
+
+    def test_rescaled_ray_with_a_bound(self):
+        path = self.model_path("bounded-third.mps")
+        path.write_text(
+            "NAME BOUNDED_THIRD\nROWS\n N COST\n E FIX\n L CAP\nCOLUMNS\n"
+            " X FIX 3 CAP 1\n Y FIX -1 COST -1\nRHS\n CONST FIX 0 CAP 1\nENDATA\n"
+        )
+        values = self.check_solution(path, -3)
+        self.assertAlmostEqual(values["X"], 1, delta=TOL)
+        self.assertAlmostEqual(values["Y"], 3, delta=TOL)
+
+    def test_rescaled_ray_without_improvement(self):
+        path = self.model_path("flat-third.mps")
+        path.write_text(
+            "NAME FLAT_THIRD\nROWS\n N COST\n E FIX\nCOLUMNS\n"
+            " X FIX 3\n Y FIX -1 COST 0\nRHS\n CONST FIX 0\nENDATA\n"
+        )
+        self.check_solution(path, 0)
+
+    def test_rescaled_ray_requires_a_verified_start(self):
+        # The ray (1, 3) is exact, but the computed start (1/3, 0) is rounded.
+        path = self.model_path("rounded-start.mps")
+        path.write_text(
+            "NAME ROUNDED_START\nROWS\n N COST\n E FIX\nCOLUMNS\n"
+            " X FIX 3\n Y FIX -1 COST -1\nRHS\n CONST FIX 1\nENDATA\n"
+        )
+        self.check_failure(path, "numerical failure")
+
     def test_unbounded_ray_preserves_scaled_equality(self):
         # (2, 0) + t (1.5, 1) preserves 2X - 3Y = 4 and reduces X - 2Y.
         with tempfile.TemporaryDirectory() as directory:
