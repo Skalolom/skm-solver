@@ -139,12 +139,17 @@ fn dot_lower(left: impl Iterator<Item = f64>, right: &Array1<f64>) -> f64 {
             } else {
                 product.next_down()
             };
-            if sum == 0. {
-                lower
-            } else if sum.is_finite() && sum == -lower {
-                0.
+            // FastTwoSum recovers the small addend exactly iff the sum is exact.
+            let (large, small) = if sum.abs() >= lower.abs() {
+                (sum, lower)
             } else {
-                (sum + lower).next_down()
+                (lower, sum)
+            };
+            let total = large + small;
+            if total.is_finite() && total - large == small {
+                total
+            } else {
+                total.next_down()
             }
         })
 }
@@ -190,11 +195,15 @@ fn verified_feasible(model: &Model, x: &Array1<f64>, rhs: &Array1<f64>) -> bool 
     true
 }
 
+fn objective_upper_bound(model: &Model, x: &Array1<f64>) -> f64 {
+    -dot_lower(model.costs.iter().map(|&cost| -cost), x)
+}
+
 fn objective_gap_within_tolerance(model: &Model, prices: &Array1<f64>, x: &Array1<f64>) -> bool {
     if !verified_feasible(model, x, &model.rhs) {
         return false;
     }
-    let upper = -dot_lower(model.costs.iter().map(|&cost| -cost), x);
+    let upper = objective_upper_bound(model, x);
     objective_lower_bound(model, prices)
         .is_some_and(|lower| (0. ..=OBJECTIVE_GAP_TOL).contains(&(upper - lower).next_up()))
 }
@@ -397,8 +406,8 @@ fn solve(model: &Model) -> Result<Solution, String> {
                 .zip(&columns[j])
                 .fold(phase_one[j], |s, (p, a)| s + (p * a).abs());
             let phase_one_tol = TOL * price_scale.min(1.);
-            let improving = match &objective_prices {
-                None => reduced < -phase_one_tol,
+            let reduced_cost = match &objective_prices {
+                None if reduced < -phase_one_tol => reduced,
                 Some(y) if reduced.abs() <= phase_one_tol => {
                     let mut objective_reduced = costs[j] - y.dot(&columns[j]);
                     if objective_reduced == 0. {
@@ -444,16 +453,27 @@ fn solve(model: &Model) -> Result<Solution, String> {
                     {
                         break;
                     }
-                    objective_reduced < 0.
+                    objective_reduced
                 }
-                Some(_) => false,
+                _ => continue,
             };
-            if !improving {
+            if reduced_cost >= 0. {
                 continue;
             }
             let direction = basis.solve(&columns[j], Direction::Normal)?.values;
             match ratio_test(&values, &direction, &basic) {
                 Step::Pivot(leaving) => {
+                    // A long step can round away a material improvement.
+                    // Try another entering column before giving up on this basis.
+                    if optimizing {
+                        let pivot = direction[leaving];
+                        let value = values[leaving].max(0.);
+                        let error = (value / pivot).mul_add(pivot, -value) / pivot;
+                        if (reduced_cost * error).abs() > OBJECTIVE_GAP_TOL {
+                            rejected_pivot = true;
+                            continue;
+                        }
+                    }
                     basic[leaving] = j;
                     pivots += 1;
                     continue 'iterations;
@@ -467,7 +487,7 @@ fn solve(model: &Model) -> Result<Solution, String> {
                     }
                     if verified_feasible(model, &primal(), &model.rhs)
                         && verified_feasible(model, &ray, &Array1::zeros(m))
-                        && -dot_lower(model.costs.iter().map(|&c| -c), &ray) < 0.
+                        && objective_upper_bound(model, &ray) < 0.
                     {
                         return Err("unbounded".into());
                     }
@@ -489,12 +509,29 @@ fn solve(model: &Model) -> Result<Solution, String> {
         if artificial_mass > TOL {
             return Err("positive artificial mass at phase optimum".into());
         }
-        if !optimizing {
+        let Some(prices) = objective_prices.as_ref() else {
             optimizing = true;
             continue;
-        }
+        };
         if rejected_pivot && !*certified_gap.get_or_insert_with(check_gap) {
             return Err(NO_RELIABLE_PIVOT.into());
+        }
+        // A rounded basic value can leave a residual invisible in B*x.
+        // Since B^T prices = c_B, the cost of correcting the basic values
+        // is prices^T (rhs - B*x). Avoid cancellation between row errors.
+        let mut correction_cost = 0.;
+        for (i, &price) in prices.iter().enumerate() {
+            let residual = compensated_dot(
+                model.rhs[i],
+                basic
+                    .iter()
+                    .zip(&values)
+                    .map(|(&j, &x)| (-columns[j][i], x)),
+            );
+            correction_cost += (price * residual).abs();
+        }
+        if !correction_cost.is_finite() || correction_cost > OBJECTIVE_GAP_TOL {
+            return Err("numerical failure: excessive objective error in basis solve".into());
         }
         let x = primal();
         let objective = compensated_dot(0., model.costs.iter().copied().zip(x.iter().copied()));
@@ -593,63 +630,6 @@ ENDATA
         assert!((result.x[1] - 20480.).abs() <= TOL);
         // Exact binary64 coefficients at X = 0, Y = 20480, W = 1 give -64.
         assert!((result.objective - (-64.)).abs() <= OBJECTIVE_GAP_TOL);
-    }
-
-    #[test]
-    fn test_unbounded_ray_preserves_equality() {
-        // Starting at (1, 0), increasing both variables preserves X - Y = 1.
-        let input = "\
-NAME COUPLED
-ROWS
- N COST
- E FIX
-COLUMNS
- X FIX 1 COST 1
- Y FIX -1 COST -2
-RHS
- CONST FIX 1
-ENDATA
-";
-        assert_eq!(run_mps(input).unwrap_err(), "unbounded");
-    }
-
-    #[test]
-    fn test_unbounded_ray_requires_a_feasible_point() {
-        // Y is unrestricted above, but -X = 1e-10 has no nonnegative solution.
-        // A tolerance-sized artificial variable cannot certify unboundedness.
-        let input = "\
-NAME NO_POINT
-ROWS
- N COST
- E FIX
-COLUMNS
- X FIX -1
- Y COST -1
-RHS
- CONST FIX 1e-10
-ENDATA
-";
-        assert!(run_mps(input).unwrap_err().starts_with("numerical failure"));
-    }
-
-    #[test]
-    fn test_rounded_ratio_tie_does_not_hide_a_tiny_blocker() {
-        // 1 / 1e-13 rounds to 1e13, but the binary64 coefficient times
-        // 1e13 exceeds one. Choosing CAP would overstate the improvement.
-        let input = "\
-NAME ROUNDED_TIE
-ROWS
- N COST
- L CAP
- L TIGHT
-COLUMNS
- X CAP 1 COST -1
- X TIGHT 1e-13
-RHS
- CONST CAP 1e13 TIGHT 1
-ENDATA
-";
-        assert!(run_mps(input).unwrap_err().starts_with("numerical failure"));
     }
 
     #[test]

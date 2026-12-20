@@ -144,6 +144,98 @@ impl SimplexSolver {
 #[cfg(test)]
 mod tests {
     #[test]
+    fn test_unbounded_ray_preserves_coupled_equalities() {
+        // (1, 1, 0) + t (1, 1, 1) preserves both rows and decreases -Z.
+        let input = "\
+NAME COUPLED_ROWS
+ROWS
+ N COST
+ E BALANCE
+ E OFFSET
+COLUMNS
+ X BALANCE 1
+ Y BALANCE 1 OFFSET 1
+ Z BALANCE -2 OFFSET -1
+ Z COST -1
+RHS
+ CONST BALANCE 2 OFFSET 1
+ENDATA
+";
+        assert_eq!(
+            super::afiro_prototype::run_mps(input).unwrap_err(),
+            "unbounded"
+        );
+    }
+
+    #[test]
+    fn test_unbounded_ray_preserves_equality() {
+        // Starting at (1, 0), increasing both variables preserves X - Y = 1.
+        let input = "\
+NAME COUPLED
+ROWS
+ N COST
+ E FIX
+COLUMNS
+ X FIX 1 COST 1
+ Y FIX -1 COST -2
+RHS
+ CONST FIX 1
+ENDATA
+";
+        assert_eq!(
+            super::afiro_prototype::run_mps(input).unwrap_err(),
+            "unbounded"
+        );
+    }
+
+    #[test]
+    fn test_unbounded_ray_requires_a_feasible_point() {
+        // Y is unrestricted above, but -X = 1e-10 has no nonnegative solution.
+        // A tolerance-sized artificial variable cannot certify unboundedness.
+        let input = "\
+NAME NO_POINT
+ROWS
+ N COST
+ E FIX
+COLUMNS
+ X FIX -1
+ Y COST -1
+RHS
+ CONST FIX 1e-10
+ENDATA
+";
+        assert!(
+            super::afiro_prototype::run_mps(input)
+                .unwrap_err()
+                .starts_with("numerical failure")
+        );
+    }
+
+    #[test]
+    fn test_rounded_ratio_tie_does_not_hide_a_tiny_blocker() {
+        // 1 / 1e-13 rounds to 1e13, but the binary64 coefficient times
+        // 1e13 exceeds one. Choosing CAP would overstate the improvement.
+        let input = "\
+NAME ROUNDED_TIE
+ROWS
+ N COST
+ L CAP
+ L TIGHT
+COLUMNS
+ X CAP 1 COST -1
+ X TIGHT 1e-13
+RHS
+ CONST CAP 1e13 TIGHT 1
+ENDATA
+";
+        assert!(
+            super::afiro_prototype::run_mps(input)
+                .unwrap_err()
+                .starts_with("numerical failure")
+        );
+    }
+
+    #[test]
     fn test_ordered_equilibrated_certificate_maps_both_directions() {
         use basis_probe::Direction;
         use basis_probe::scaling::safeguards::connected_signed::ordering_equilibration::{

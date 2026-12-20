@@ -26,6 +26,12 @@ def run_mps(path):
 
 
 class FileSolveTests(unittest.TestCase):
+    def check_failure(self, path, reason):
+        run = run_mps(path)
+        self.assertNotEqual(run.returncode, 0)
+        self.assertFalse(run.stdout)
+        self.assertRegex(run.stderr, rf"(?m)^{re.escape(str(path))}: {re.escape(reason)}\b")
+
     def check_solution(self, path, optimum):
         original = import_mps(path)
         run = run_mps(path)
@@ -123,10 +129,7 @@ class FileSolveTests(unittest.TestCase):
                 "NAME UNBOUNDED\nROWS\n N COST\n L LOWER\nCOLUMNS\n"
                 " X LOWER -1 COST -5e-10\nRHS\n CONST LOWER 0\nENDATA\n"
             )
-            run = run_mps(path)
-        self.assertNotEqual(run.returncode, 0)
-        self.assertFalse(run.stdout)
-        self.assertRegex(run.stderr, rf"(?m)^{re.escape(str(path))}: unbounded\b")
+            self.check_failure(path, "unbounded")
 
     def test_unbounded_ray_preserves_scaled_equality(self):
         # (2, 0) + t (1.5, 1) preserves 2X - 3Y = 4 and reduces X - 2Y.
@@ -136,10 +139,7 @@ class FileSolveTests(unittest.TestCase):
                 "NAME SCALED_EQUALITY\nROWS\n N COST\n E FIX\nCOLUMNS\n"
                 " X FIX 2 COST 1\n Y FIX -3 COST -2\nRHS\n CONST FIX 4\nENDATA\n"
             )
-            run = run_mps(path)
-        self.assertNotEqual(run.returncode, 0)
-        self.assertFalse(run.stdout)
-        self.assertRegex(run.stderr, rf"(?m)^{re.escape(str(path))}: unbounded\b")
+            self.check_failure(path, "unbounded")
 
     def test_roundoff_in_reduced_cost_on_tied_optimum(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -167,6 +167,34 @@ class FileSolveTests(unittest.TestCase):
             )
             # The ZERO row and nonnegativity force both variables to zero.
             self.check_solution(path, 0.0)
+
+    def test_inexact_step_can_lose_a_material_objective_improvement(self):
+        # The exact step 2^42 / 3 cannot be represented. Rounding X leaves
+        # a gap of 2^-12 even though the row activity rounds to one.
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "inexact-step.mps"
+            # An equality takes this step during Phase I, before the
+            # objective is available to assess the pivot.
+            for kind in ("L", "E"):
+                with self.subTest(kind=kind):
+                    path.write_text(
+                        f"NAME INEXACT\nROWS\n N COST\n {kind} CAP\n E FIX\nCOLUMNS\n"
+                        f" X CAP {3 * 2.0**-42} COST -3\n Y FIX 1 COST 4398046511104\n"
+                        "RHS\n CONST CAP 1 FIX 1\nENDATA\n"
+                    )
+                    self.check_failure(path, "numerical failure")
+
+    def test_exact_alternative_to_an_inexact_small_pivot(self):
+        # Both columns have the same cost per unit of CAP, but only Z
+        # can fill the row exactly with a binary64 value.
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "alternative.mps"
+            path.write_text(
+                "NAME ALTERNATIVE\nROWS\n N COST\n L CAP\n E FIX\nCOLUMNS\n"
+                f" X CAP {3 * 2.0**-42} COST -3\n Z CAP 1 COST -4398046511104\n"
+                " Y FIX 1 COST 4398046511104\nRHS\n CONST CAP 1 FIX 1\nENDATA\n"
+            )
+            self.check_solution(path, 0)
 
     def test_exact_ratio_tie_with_extreme_row_scales(self):
         # Both rows cap X at 2. Only the second pivot is reliable, and
@@ -206,10 +234,7 @@ class FileSolveTests(unittest.TestCase):
                 "NAME OVERFLOW\nROWS\n N COST\n E FIX\nCOLUMNS\n"
                 " X FIX 1 COST 1e200\nRHS\n RHS1 FIX 1e200\nENDATA\n"
             )
-            run = run_mps(path)
-            self.assertNotEqual(run.returncode, 0)
-            self.assertFalse(run.stdout)
-            self.assertIn("nonfinite", run.stderr)
+            self.check_failure(path, "nonfinite")
 
     def test_sc50b(self):
         path = ARCHIVE / "application-evidence-v1/sc50b.mps"
