@@ -502,9 +502,25 @@ fn solve(model: &Model) -> Result<Solution, String> {
             return Err(NO_RELIABLE_PIVOT.into());
         }
         // A basic artificial can round to zero even for contradictory rows.
-        // Check the projected point before accepting this basis.
-        if basic.iter().any(|&j| phase_one[j] != 0.)
-            && !verified_feasible(model, &primal(), &model.rhs)
+        // Solve for the correction separately so residuals shared by duplicate
+        // equalities cancel even if their common solution rounds (e.g. 1/3).
+        let residual = Array1::from_shape_fn(m, |i| {
+            compensated_dot(
+                model.rhs[i],
+                basic
+                    .iter()
+                    .zip(&values)
+                    .map(|(&j, &x)| (-columns[j][i], x)),
+            )
+        });
+        let correction = basis
+            .solve(&residual, Direction::Normal)
+            .map_err(|error| format!("numerical failure: refining feasibility: {error}"))?
+            .values;
+        if basic
+            .iter()
+            .enumerate()
+            .any(|(i, &j)| phase_one[j] != 0. && (values[i] != 0. || correction[i] != 0.))
         {
             // Every feasible original point has zero Phase I cost. A strictly
             // positive lower bound using only the original rows and variables
@@ -516,6 +532,11 @@ fn solve(model: &Model) -> Result<Solution, String> {
             }
             return Err("numerical failure: could not verify infeasibility".into());
         }
+        // A slack or original variable can also round to zero from below
+        // after every artificial has left the basis.
+        if values.iter().zip(&correction).any(|(&x, &dx)| x < -dx) {
+            return Err("numerical failure: negative corrected basic value".into());
+        }
         let Some(prices) = objective_prices.as_ref() else {
             optimizing = true;
             continue;
@@ -526,17 +547,11 @@ fn solve(model: &Model) -> Result<Solution, String> {
         // A rounded basic value can leave a residual invisible in B*x.
         // Since B^T prices = c_B, the cost of correcting the basic values
         // is prices^T (rhs - B*x). Avoid cancellation between row errors.
-        let mut correction_cost = 0.;
-        for (i, &price) in prices.iter().enumerate() {
-            let residual = compensated_dot(
-                model.rhs[i],
-                basic
-                    .iter()
-                    .zip(&values)
-                    .map(|(&j, &x)| (-columns[j][i], x)),
-            );
-            correction_cost += (price * residual).abs();
-        }
+        let correction_cost: f64 = prices
+            .iter()
+            .zip(&residual)
+            .map(|(p, r)| (p * r).abs())
+            .sum();
         if !correction_cost.is_finite() || correction_cost > OBJECTIVE_GAP_TOL {
             return Err("numerical failure: excessive objective error in basis solve".into());
         }

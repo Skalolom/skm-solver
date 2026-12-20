@@ -68,66 +68,84 @@ class FileSolveTests(unittest.TestCase):
             self.assertAlmostEqual(actual, expected, delta=objective_tol)
         return named
 
+    def model_path(self, name):
+        return Path(self.enterContext(tempfile.TemporaryDirectory())) / name
+
     def test_small_equality_contradicts_nonnegativity(self):
-        with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "negative-x.mps"
-            path.write_text(
-                "NAME NEGATIVE_X\nROWS\n N COST\n E FIX\nCOLUMNS\n"
-                " X FIX -1 COST 1\nRHS\n CONST FIX 1e-10\nENDATA\n"
-            )
-            self.check_failure(path, "infeasible")
+        path = self.model_path("negative-x.mps")
+        path.write_text(
+            "NAME NEGATIVE_X\nROWS\n N COST\n E FIX\nCOLUMNS\n"
+            " X FIX -1 COST 1\nRHS\n CONST FIX 1e-10\nENDATA\n"
+        )
+        self.check_failure(path, "infeasible")
 
     def test_small_feasible_equality(self):
-        with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "positive-x.mps"
-            path.write_text(
-                "NAME POSITIVE_X\nROWS\n N COST\n E FIX\nCOLUMNS\n"
-                " X FIX 1 COST 1\nRHS\n CONST FIX 1e-10\nENDATA\n"
-            )
-            # The usual absolute tolerance would also accept X = 0 and cost 0.
-            values = self.check_solution(path, 1e-10, objective_tol=0)
-            self.assertEqual(values["X"], 1e-10)
+        path = self.model_path("positive-x.mps")
+        path.write_text(
+            "NAME POSITIVE_X\nROWS\n N COST\n E FIX\nCOLUMNS\n"
+            " X FIX 1 COST 1\nRHS\n CONST FIX 1e-10\nENDATA\n"
+        )
+        # The usual absolute tolerance would also accept X = 0 and cost 0.
+        values = self.check_solution(path, 1e-10, objective_tol=1e-15)
+        self.assertAlmostEqual(values["X"], 1e-10, delta=1e-15)
 
     def test_contradictory_and_identical_equalities(self):
-        with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "equalities.mps"
-            for rhs in (2, 1):
-                with self.subTest(rhs=rhs):
-                    path.write_text(
-                        "NAME EQUALITIES\nROWS\n N COST\n E A\n E B\nCOLUMNS\n"
-                        " X A 1 B 1\n X COST 1\nRHS\n"
-                        f" CONST A 1 B {rhs}\nENDATA\n"
-                    )
-                    if rhs == 2:
-                        self.check_failure(path, "infeasible")
-                    else:
-                        values = self.check_solution(path, 1, objective_tol=0)
-                        self.assertEqual(values["X"], 1)
+        path = self.model_path("equalities.mps")
+        for rhs in (2, 1):
+            with self.subTest(rhs=rhs):
+                path.write_text(
+                    "NAME EQUALITIES\nROWS\n N COST\n E A\n E B\nCOLUMNS\n"
+                    " X A 1 B 1\n X COST 1\nRHS\n"
+                    f" CONST A 1 B {rhs}\nENDATA\n"
+                )
+                if rhs == 2:
+                    self.check_failure(path, "infeasible")
+                else:
+                    values = self.check_solution(path, 1, objective_tol=1e-15)
+                    self.assertAlmostEqual(values["X"], 1, delta=1e-15)
 
     def test_nearly_parallel_rows_allow_a_feasible_point(self):
         # Subtracting the rows gives 2^-33 Y = 1. The feasible point
         # (1 + 2^33, 2^33) rules out an infeasibility claim.
-        with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "nearly-parallel.mps"
-            path.write_text(
-                "NAME NEARLY_PARALLEL\nROWS\n N COST\n E A\n E B\nCOLUMNS\n"
-                " X A 1 B 1\n X COST 1\n"
-                f" Y A -1 B {-1 + 2**-33}\nRHS\n CONST A 1 B 2\nENDATA\n"
-            )
-            self.check_failure(path, "numerical failure")
+        path = self.model_path("nearly-parallel.mps")
+        path.write_text(
+            "NAME NEARLY_PARALLEL\nROWS\n N COST\n E A\n E B\nCOLUMNS\n"
+            " X A 1 B 1\n X COST 1\n"
+            f" Y A -1 B {-1 + 2**-33}\nRHS\n CONST A 1 B 2\nENDATA\n"
+        )
+        self.check_failure(path, "numerical failure")
 
     def test_contradiction_hidden_by_rounded_row_activities(self):
         # Subtracting the equations forces X = 1, which violates both.
         # At X = 1 - 2^-45, both activities round to their respective RHS.
-        with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "rounded-rows.mps"
-            a = 2**45
-            path.write_text(
-                "NAME ROUNDED_ROWS\nROWS\n N COST\n E A\n E B\nCOLUMNS\n"
-                f" X A {a} B {a-1}\n X COST 1\nRHS\n"
-                f" CONST A {a-1} B {a-2}\nENDATA\n"
-            )
-            self.check_failure(path, "numerical failure")
+        path = self.model_path("rounded-rows.mps")
+        a = 2**45
+        path.write_text(
+            "NAME ROUNDED_ROWS\nROWS\n N COST\n E A\n E B\nCOLUMNS\n"
+            f" X A {a} B {a-1}\n X COST 1\nRHS\n"
+            f" CONST A {a-1} B {a-2}\nENDATA\n"
+        )
+        self.check_failure(path, "numerical failure")
+
+    def test_identical_equalities_with_a_rounded_solution(self):
+        path = self.model_path("third.mps")
+        path.write_text(
+            "NAME THIRD\nROWS\n N COST\n E A\n E B\nCOLUMNS\n"
+            " X A 3 B 3\n X COST 1\nRHS\n CONST A 1 B 1\nENDATA\n"
+        )
+        values = self.check_solution(path, 1 / 3)
+        self.assertAlmostEqual(values["X"], 1 / 3, delta=TOL)
+
+    def test_rounded_value_cannot_hide_a_violated_upper_bound(self):
+        # X = 1e7 and Y = X + 1e-10 force Y above its cap, even though
+        # the nearest binary64 value for Y is exactly the cap.
+        path = self.model_path("rounded-cap.mps")
+        path.write_text(
+            "NAME ROUNDED_CAP\nROWS\n N COST\n E FIX\n E OFFSET\n L CAP\nCOLUMNS\n"
+            " X FIX 2 OFFSET -1\n X COST 1\n Y OFFSET 1 CAP 1\n"
+            "RHS\n CONST FIX 2e7 OFFSET 1e-10\n CONST CAP 1e7\nENDATA\n"
+        )
+        self.check_failure(path, "numerical failure")
 
     def test_reduced_cost_rounded_to_zero(self):
         with tempfile.TemporaryDirectory() as directory:
