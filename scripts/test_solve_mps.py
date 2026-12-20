@@ -26,13 +26,9 @@ def run_mps(path):
 
 
 class FileSolveTests(unittest.TestCase):
-    def check_solution(self, path, optimum, *, allow_numerical_failure=False):
+    def check_solution(self, path, optimum):
         original = import_mps(path)
         run = run_mps(path)
-        if allow_numerical_failure and run.returncode != 0:
-            self.assertFalse(run.stdout)
-            self.assertRegex(run.stderr, rf"(?m)^{re.escape(str(path))}: numerical failure\b")
-            return
         self.assertEqual(run.returncode, 0, run.stderr)
         header, summary, *records = run.stdout.splitlines()
         self.assertEqual(header.split()[0], original["model_name"])
@@ -76,7 +72,10 @@ class FileSolveTests(unittest.TestCase):
                 " W FIX 1 COST 1152921504606846976\n"
                 "RHS\n CONST CAP 5 FIX 1\nENDATA\n"
             )
-            self.check_solution(path, -64, allow_numerical_failure=True)
+            values = self.check_solution(path, -64)
+            self.assertAlmostEqual(values["X"], 0, delta=TOL)
+            self.assertAlmostEqual(values["Y"], 21990232555520, delta=TOL)
+            self.assertAlmostEqual(values["W"], 1, delta=TOL)
 
     def test_reduced_cost_with_repeated_cancellation(self):
         scale = 2**60
@@ -92,7 +91,7 @@ class FileSolveTests(unittest.TestCase):
                 f" CONST R1 {32 * scale} R4 {32 * square}\n CONST F1 1 F2 1\nENDATA\n"
             )
             # At the best X values for each Y, the objective is -Y with 0 <= Y <= 32.
-            self.check_solution(path, -32, allow_numerical_failure=True)
+            self.check_solution(path, -32)
 
     def test_refined_reduced_cost_of_a_scaled_tie(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -127,7 +126,20 @@ class FileSolveTests(unittest.TestCase):
             run = run_mps(path)
         self.assertNotEqual(run.returncode, 0)
         self.assertFalse(run.stdout)
-        self.assertRegex(run.stderr, rf"(?m)^{re.escape(str(path))}: (unbounded\b|numerical failure\b)")
+        self.assertRegex(run.stderr, rf"(?m)^{re.escape(str(path))}: unbounded\b")
+
+    def test_unbounded_ray_preserves_scaled_equality(self):
+        # (2, 0) + t (1.5, 1) preserves 2X - 3Y = 4 and reduces X - 2Y.
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "scaled-equality.mps"
+            path.write_text(
+                "NAME SCALED_EQUALITY\nROWS\n N COST\n E FIX\nCOLUMNS\n"
+                " X FIX 2 COST 1\n Y FIX -3 COST -2\nRHS\n CONST FIX 4\nENDATA\n"
+            )
+            run = run_mps(path)
+        self.assertNotEqual(run.returncode, 0)
+        self.assertFalse(run.stdout)
+        self.assertRegex(run.stderr, rf"(?m)^{re.escape(str(path))}: unbounded\b")
 
     def test_roundoff_in_reduced_cost_on_tied_optimum(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -155,6 +167,20 @@ class FileSolveTests(unittest.TestCase):
             )
             # The ZERO row and nonnegativity force both variables to zero.
             self.check_solution(path, 0.0)
+
+    def test_exact_ratio_tie_with_extreme_row_scales(self):
+        # Both rows cap X at 2. Only the second pivot is reliable, and
+        # multiplying the two row scales directly underflows or overflows.
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "exact-tie.mps"
+            for small, large in [(2.0**-600, 2.0**-500), (2.0**500, 2.0**600)]:
+                with self.subTest(small=small, large=large):
+                    path.write_text(
+                        "NAME EXACT_TIE\nROWS\n N COST\n L A\n L B\nCOLUMNS\n"
+                        f" X A {small} B {large}\n X COST -1\nRHS\n"
+                        f" CONST A {2 * small} B {2 * large}\nENDATA\n"
+                    )
+                    self.check_solution(path, -2.0)
 
     def test_archived_afiro(self):
         self.check_solution(AFIRO, AFIRO_OPTIMUM)

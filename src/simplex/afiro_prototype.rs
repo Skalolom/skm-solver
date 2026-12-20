@@ -1,8 +1,9 @@
 //! Can two-phase primal revised simplex solve the archived AFIRO from its MPS?
 //! Prototype scope: minimization, E/L rows, nonnegative RHS and variables.
 
-use super::basis_probe::{Basis, Direction};
+use super::basis_probe::{Basis, Direction, REPLACEMENT_PIVOT_RATIO_LIMIT};
 use ndarray::{Array1, Array2};
+use std::cmp::Ordering;
 
 const AFIRO: &str = include_str!("../../docs/benchmarks/mathematical-benchmark-v1/afiro.mps");
 const TOL: f64 = 1e-9;
@@ -126,20 +127,22 @@ struct Solution {
     pivots: usize,
 }
 
-// Round products and sums down, skipping rounding for exact unit products
-// and addition to zero.
+// Round down unless the operation is exact. Widening even an exact product
+// can prevent verification of both sides of an equality.
 fn dot_lower(left: impl Iterator<Item = f64>, right: &Array1<f64>) -> f64 {
     left.zip(right)
         .filter(|&(a, &b)| a != 0. && b != 0.)
         .fold(0., |sum, (a, &b)| {
             let product = a * b;
-            let lower = if a.abs() == 1. || b.abs() == 1. {
+            let lower = if a.abs() == 1. || b.abs() == 1. || equal_products(a, b, product, 1.) {
                 product
             } else {
                 product.next_down()
             };
             if sum == 0. {
                 lower
+            } else if sum.is_finite() && sum == -lower {
+                0.
             } else {
                 (sum + lower).next_down()
             }
@@ -170,20 +173,26 @@ fn objective_lower_bound(model: &Model, prices: &Array1<f64>) -> Option<f64> {
     lower.is_finite().then_some(lower)
 }
 
-fn objective_gap_within_tolerance(model: &Model, prices: &Array1<f64>, x: &Array1<f64>) -> bool {
-    // A tolerance-feasible solution need not give a valid primal bound.
-    // Require feasibility with outward rounding before asserting a gap.
-    if x.iter().any(|&value| value < 0.) {
+// A tolerance-feasible point cannot establish a primal bound or unboundedness.
+// Check the original constraints with outward rounding, using zero RHS for rays.
+fn verified_feasible(model: &Model, x: &Array1<f64>, rhs: &Array1<f64>) -> bool {
+    if x.iter().any(|&value| !value.is_finite() || value < 0.) {
         return false;
     }
     for (i, (_, equality)) in model.rows.iter().enumerate() {
         let upper = -dot_lower(model.columns.iter().map(|column| -column[i]), x);
-        if !(upper <= model.rhs[i]
-            && (!*equality
-                || dot_lower(model.columns.iter().map(|column| column[i]), x) >= model.rhs[i]))
+        if !(upper <= rhs[i]
+            && (!*equality || dot_lower(model.columns.iter().map(|column| column[i]), x) >= rhs[i]))
         {
             return false;
         }
+    }
+    true
+}
+
+fn objective_gap_within_tolerance(model: &Model, prices: &Array1<f64>, x: &Array1<f64>) -> bool {
+    if !verified_feasible(model, x, &model.rhs) {
+        return false;
     }
     let upper = -dot_lower(model.costs.iter().map(|&cost| -cost), x);
     objective_lower_bound(model, prices)
@@ -219,17 +228,40 @@ fn compensated_dot(offset: f64, terms: impl Iterator<Item = (f64, f64)>) -> f64 
     partials.into_iter().sum()
 }
 
+// Order finite product magnitudes without rounding, overflow or underflow.
+// The two 53-bit significands fit in a u128 after multiplication.
+fn product_magnitude(a: f64, b: f64) -> (i32, u128) {
+    fn parts(x: f64) -> (i32, u128) {
+        let bits = x.abs().to_bits();
+        let exponent = (bits >> 52) as i32;
+        let fraction = bits & ((1 << 52) - 1);
+        // A subnormal has the minimum normal exponent and no implicit bit.
+        let significand = if exponent == 0 {
+            fraction
+        } else {
+            fraction | (1 << 52)
+        };
+        (exponent.max(1), significand as u128)
+    }
+    let (ea, ma) = parts(a);
+    let (eb, mb) = parts(b);
+    let product = ma * mb;
+    if product == 0 {
+        return (i32::MIN, 0);
+    }
+    // Align the leading bit so tuple order compares exponent, then magnitude.
+    // The common exponent bias cancels in every comparison.
+    let shift = product.leading_zeros();
+    (ea + eb - shift as i32, product << shift)
+}
+
 fn equal_products(a: f64, b: f64, c: f64, d: f64) -> bool {
     if a == 0. || b == 0. || c == 0. || d == 0. {
         return (a == 0. || b == 0.) && (c == 0. || d == 0.);
     }
-    let product = a * b;
-    // Leave room for the full significand of the product residual.
-    const MIN_PRODUCT: f64 = f64::MIN_POSITIVE / (f64::EPSILON * f64::EPSILON);
-    product.is_finite()
-        && product.abs() >= MIN_PRODUCT
-        && product == c * d
-        && a.mul_add(b, -product) == c.mul_add(d, -product)
+    [a, b, c, d].into_iter().all(f64::is_finite)
+        && (a * b).is_sign_negative() == (c * d).is_sign_negative()
+        && product_magnitude(a, b) == product_magnitude(c, d)
 }
 
 fn proportional_column(
@@ -251,6 +283,53 @@ fn proportional_column(
             .iter()
             .zip(reference)
             .all(|(&value, &other)| equal_products(value, reference_entry, other, entry))
+}
+
+enum Step {
+    Pivot(usize),
+    Unblocked,
+    Unreliable,
+}
+
+fn ratio_test(values: &Array1<f64>, direction: &Array1<f64>, basic: &[usize]) -> Step {
+    // Include every positive entry, even one too small to pivot on.
+    let blockers = (0..basic.len()).filter(|&i| direction[i] > 0.);
+    let ratio = |i: usize| values[i].max(0.) / direction[i];
+    let Some(first) = blockers
+        .clone()
+        .min_by(|&i, &k| ratio(i).total_cmp(&ratio(k)))
+    else {
+        return Step::Unblocked;
+    };
+    let step = ratio(first);
+    if !step.is_finite() {
+        return Step::Unreliable;
+    }
+
+    // A small pivot can be sound when the whole column is small. Choose
+    // the lowest basic index among usable pivots at the same exact step.
+    let norm = direction.iter().fold(0_f64, |max, d| max.max(d.abs()));
+    let usable = |i: usize| {
+        direction[i] / norm > REPLACEMENT_PIVOT_RATIO_LIMIT && direction[i].recip().is_finite()
+    };
+    let mut leaving = first;
+    for i in blockers.filter(|&i| i != first && ratio(i) == step) {
+        // Equal rounded quotients can conceal a tighter constraint.
+        let candidate = product_magnitude(values[i].max(0.), direction[leaving]);
+        let current = product_magnitude(values[leaving].max(0.), direction[i]);
+        match candidate.cmp(&current) {
+            Ordering::Less => leaving = i,
+            Ordering::Equal if usable(i) && (!usable(leaving) || basic[i] < basic[leaving]) => {
+                leaving = i
+            }
+            _ => {}
+        }
+    }
+    if usable(leaving) {
+        Step::Pivot(leaving)
+    } else {
+        Step::Unreliable
+    }
 }
 
 fn solve(model: &Model) -> Result<Solution, String> {
@@ -285,15 +364,16 @@ fn solve(model: &Model) -> Result<Solution, String> {
         };
         let feasibility_prices = prices(&phase_one)?;
         let objective_prices = optimizing.then(|| prices(&costs)).transpose()?;
-        let primal = || {
+        let project = |entries: &Array1<f64>| {
             let mut x = Array1::zeros(n);
-            for (&j, &value) in basic.iter().zip(&values) {
+            for (&j, &value) in basic.iter().zip(entries) {
                 if j < n {
                     x[j] = value;
                 }
             }
             x
         };
+        let primal = || project(&values);
         let check_gap = || {
             objective_prices
                 .as_ref()
@@ -309,9 +389,17 @@ fn solve(model: &Model) -> Result<Solution, String> {
                 continue;
             }
             let reduced = phase_one[j] - feasibility_prices.dot(&columns[j]);
+            // A small equality coefficient can be the entire Phase I price.
+            // Tighten the zero test for small terms in both phases, retaining
+            // the absolute ceiling when large terms cancel.
+            let price_scale = feasibility_prices
+                .iter()
+                .zip(&columns[j])
+                .fold(phase_one[j], |s, (p, a)| s + (p * a).abs());
+            let phase_one_tol = TOL * price_scale.min(1.);
             let improving = match &objective_prices {
-                None => reduced < -TOL,
-                Some(y) if reduced.abs() <= TOL => {
+                None => reduced < -phase_one_tol,
+                Some(y) if reduced.abs() <= phase_one_tol => {
                     let mut objective_reduced = costs[j] - y.dot(&columns[j]);
                     if objective_reduced == 0. {
                         let correction = match &price_correction {
@@ -364,20 +452,27 @@ fn solve(model: &Model) -> Result<Solution, String> {
                 continue;
             }
             let direction = basis.solve(&columns[j], Direction::Normal)?.values;
-            let leaving = (0..m)
-                .filter(|&i| direction[i] > 0.)
-                .min_by(|&i, &k| {
-                    (values[i].max(0.) / direction[i])
-                        .total_cmp(&(values[k].max(0.) / direction[k]))
-                        .then(basic[i].cmp(&basic[k]))
-                })
-                // A small positive entry can block the step even when it
-                // is too small to use as a pivot.
-                .filter(|&i| direction[i] > TOL);
-            if let Some(leaving) = leaving {
-                basic[leaving] = j;
-                pivots += 1;
-                continue 'iterations;
+            match ratio_test(&values, &direction, &basic) {
+                Step::Pivot(leaving) => {
+                    basic[leaving] = j;
+                    pivots += 1;
+                    continue 'iterations;
+                }
+                Step::Unblocked if optimizing => {
+                    // Increasing j by one changes the basic variables by -B^-1 a_j.
+                    // Discard slacks and artificials and verify the actual ray.
+                    let mut ray = -project(&direction);
+                    if j < n {
+                        ray[j] = 1.;
+                    }
+                    if verified_feasible(model, &primal(), &model.rhs)
+                        && verified_feasible(model, &ray, &Array1::zeros(m))
+                        && -dot_lower(model.costs.iter().map(|&c| -c), &ray) < 0.
+                    {
+                        return Err("unbounded".into());
+                    }
+                }
+                Step::Unblocked | Step::Unreliable => {}
             }
             rejected_pivot = true;
         }
@@ -501,15 +596,73 @@ ENDATA
     }
 
     #[test]
-    fn test_rejects_material_gap_when_the_leaving_pivot_is_too_small() {
-        // The small column still caps X at 1e10, where the objective is -5.
-        let input = "NAME SMALLPIVOT\nROWS\n N COST\n L CAP\nCOLUMNS\n X CAP 1e-10 COST -5e-10\nRHS\n CONST CAP 1\nENDATA\n";
-        let error = run_mps(input).unwrap_err();
-        assert!(error.starts_with("numerical failure"), "{error}");
+    fn test_unbounded_ray_preserves_equality() {
+        // Starting at (1, 0), increasing both variables preserves X - Y = 1.
+        let input = "\
+NAME COUPLED
+ROWS
+ N COST
+ E FIX
+COLUMNS
+ X FIX 1 COST 1
+ Y FIX -1 COST -2
+RHS
+ CONST FIX 1
+ENDATA
+";
+        assert_eq!(run_mps(input).unwrap_err(), "unbounded");
     }
 
     #[test]
-    fn test_rejects_gap_check_with_an_infeasible_incumbent() {
+    fn test_unbounded_ray_requires_a_feasible_point() {
+        // Y is unrestricted above, but -X = 1e-10 has no nonnegative solution.
+        // A tolerance-sized artificial variable cannot certify unboundedness.
+        let input = "\
+NAME NO_POINT
+ROWS
+ N COST
+ E FIX
+COLUMNS
+ X FIX -1
+ Y COST -1
+RHS
+ CONST FIX 1e-10
+ENDATA
+";
+        assert!(run_mps(input).unwrap_err().starts_with("numerical failure"));
+    }
+
+    #[test]
+    fn test_rounded_ratio_tie_does_not_hide_a_tiny_blocker() {
+        // 1 / 1e-13 rounds to 1e13, but the binary64 coefficient times
+        // 1e13 exceeds one. Choosing CAP would overstate the improvement.
+        let input = "\
+NAME ROUNDED_TIE
+ROWS
+ N COST
+ L CAP
+ L TIGHT
+COLUMNS
+ X CAP 1 COST -1
+ X TIGHT 1e-13
+RHS
+ CONST CAP 1e13 TIGHT 1
+ENDATA
+";
+        assert!(run_mps(input).unwrap_err().starts_with("numerical failure"));
+    }
+
+    #[test]
+    fn test_solves_small_well_scaled_pivot() {
+        // The small column still caps X at 1e10, where the objective is -5.
+        let input = "NAME SMALLPIVOT\nROWS\n N COST\n L CAP\nCOLUMNS\n X CAP 1e-10 COST -5e-10\nRHS\n CONST CAP 1\nENDATA\n";
+        let result = solve(&parse(input).unwrap()).unwrap();
+        assert!((result.x[0] - 1e10).abs() <= TOL);
+        assert!((result.objective + 5.).abs() <= OBJECTIVE_GAP_TOL);
+    }
+
+    #[test]
+    fn test_small_equality_is_satisfied_before_optimizing() {
         // The small equality fixes X at one. Zero violates that equality,
         // even though its residual falls within the usual feasibility tolerance.
         let input = "\
@@ -525,7 +678,8 @@ RHS
  CONST FIX 1e-10 CAP 1e-10
 ENDATA
 ";
-        let error = run_mps(input).unwrap_err();
-        assert!(error.starts_with("numerical failure"), "{error}");
+        let result = solve(&parse(input).unwrap()).unwrap();
+        assert!((result.x[0] - 1.).abs() <= TOL);
+        assert!((result.objective - (1. - 5e-10)).abs() <= OBJECTIVE_GAP_TOL);
     }
 }
