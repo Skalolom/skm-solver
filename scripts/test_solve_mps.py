@@ -32,7 +32,7 @@ class FileSolveTests(unittest.TestCase):
         self.assertFalse(run.stdout)
         self.assertRegex(run.stderr, rf"(?m)^{re.escape(str(path))}: {re.escape(reason)}\b")
 
-    def check_solution(self, path, optimum):
+    def check_solution(self, path, optimum, *, objective_tol=TOL):
         original = import_mps(path)
         run = run_mps(path)
         self.assertEqual(run.returncode, 0, run.stderr)
@@ -65,8 +65,69 @@ class FileSolveTests(unittest.TestCase):
         # Exact products matter when two rounded products would cancel.
         objective = sum(Fraction(float.fromhex(c)) * Fraction(x) for c, x in zip(model["c"], values))
         for actual, expected in [(objective, reported), (objective, optimum), (reported, optimum)]:
-            self.assertAlmostEqual(actual, expected, delta=TOL)
+            self.assertAlmostEqual(actual, expected, delta=objective_tol)
         return named
+
+    def test_small_equality_contradicts_nonnegativity(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "negative-x.mps"
+            path.write_text(
+                "NAME NEGATIVE_X\nROWS\n N COST\n E FIX\nCOLUMNS\n"
+                " X FIX -1 COST 1\nRHS\n CONST FIX 1e-10\nENDATA\n"
+            )
+            self.check_failure(path, "infeasible")
+
+    def test_small_feasible_equality(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "positive-x.mps"
+            path.write_text(
+                "NAME POSITIVE_X\nROWS\n N COST\n E FIX\nCOLUMNS\n"
+                " X FIX 1 COST 1\nRHS\n CONST FIX 1e-10\nENDATA\n"
+            )
+            # The usual absolute tolerance would also accept X = 0 and cost 0.
+            values = self.check_solution(path, 1e-10, objective_tol=0)
+            self.assertEqual(values["X"], 1e-10)
+
+    def test_contradictory_and_identical_equalities(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "equalities.mps"
+            for rhs in (2, 1):
+                with self.subTest(rhs=rhs):
+                    path.write_text(
+                        "NAME EQUALITIES\nROWS\n N COST\n E A\n E B\nCOLUMNS\n"
+                        " X A 1 B 1\n X COST 1\nRHS\n"
+                        f" CONST A 1 B {rhs}\nENDATA\n"
+                    )
+                    if rhs == 2:
+                        self.check_failure(path, "infeasible")
+                    else:
+                        values = self.check_solution(path, 1, objective_tol=0)
+                        self.assertEqual(values["X"], 1)
+
+    def test_nearly_parallel_rows_allow_a_feasible_point(self):
+        # Subtracting the rows gives 2^-33 Y = 1. The feasible point
+        # (1 + 2^33, 2^33) rules out an infeasibility claim.
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "nearly-parallel.mps"
+            path.write_text(
+                "NAME NEARLY_PARALLEL\nROWS\n N COST\n E A\n E B\nCOLUMNS\n"
+                " X A 1 B 1\n X COST 1\n"
+                f" Y A -1 B {-1 + 2**-33}\nRHS\n CONST A 1 B 2\nENDATA\n"
+            )
+            self.check_failure(path, "numerical failure")
+
+    def test_contradiction_hidden_by_rounded_row_activities(self):
+        # Subtracting the equations forces X = 1, which violates both.
+        # At X = 1 - 2^-45, both activities round to their respective RHS.
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "rounded-rows.mps"
+            a = 2**45
+            path.write_text(
+                "NAME ROUNDED_ROWS\nROWS\n N COST\n E A\n E B\nCOLUMNS\n"
+                f" X A {a} B {a-1}\n X COST 1\nRHS\n"
+                f" CONST A {a-1} B {a-2}\nENDATA\n"
+            )
+            self.check_failure(path, "numerical failure")
 
     def test_reduced_cost_rounded_to_zero(self):
         with tempfile.TemporaryDirectory() as directory:

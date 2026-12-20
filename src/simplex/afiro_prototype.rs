@@ -154,7 +154,7 @@ fn dot_lower(left: impl Iterator<Item = f64>, right: &Array1<f64>) -> f64 {
         })
 }
 
-fn objective_lower_bound(model: &Model, prices: &Array1<f64>) -> Option<f64> {
+fn objective_lower_bound(model: &Model, prices: &Array1<f64>, costs: &[f64]) -> Option<f64> {
     // Multipliers for upper rows must be nonpositive. Charge any remaining
     // dual violation against a global upper bound on the affected variable.
     let dual: Vec<_> = prices
@@ -163,7 +163,7 @@ fn objective_lower_bound(model: &Model, prices: &Array1<f64>) -> Option<f64> {
         .map(|(&price, (_, equality))| if *equality { price } else { price.min(0.) })
         .collect();
     let mut lower = dot_lower(dual.iter().copied(), &model.rhs);
-    for (column, &cost) in model.columns.iter().zip(&model.costs) {
+    for (column, &cost) in model.columns.iter().zip(costs) {
         let activity_upper = -dot_lower(dual.iter().map(|&price| -price), column);
         if activity_upper <= cost {
             continue;
@@ -204,7 +204,7 @@ fn objective_gap_within_tolerance(model: &Model, prices: &Array1<f64>, x: &Array
         return false;
     }
     let upper = objective_upper_bound(model, x);
-    objective_lower_bound(model, prices)
+    objective_lower_bound(model, prices, &model.costs)
         .is_some_and(|lower| (0. ..=OBJECTIVE_GAP_TOL).contains(&(upper - lower).next_up()))
 }
 
@@ -501,13 +501,20 @@ fn solve(model: &Model) -> Result<Solution, String> {
         if rejected_pivot && !optimizing {
             return Err(NO_RELIABLE_PIVOT.into());
         }
-        let artificial_mass: f64 = basic
-            .iter()
-            .zip(&values)
-            .map(|(&j, x)| phase_one[j] * x.abs())
-            .sum();
-        if artificial_mass > TOL {
-            return Err("positive artificial mass at phase optimum".into());
+        // A basic artificial can round to zero even for contradictory rows.
+        // Check the projected point before accepting this basis.
+        if basic.iter().any(|&j| phase_one[j] != 0.)
+            && !verified_feasible(model, &primal(), &model.rhs)
+        {
+            // Every feasible original point has zero Phase I cost. A strictly
+            // positive lower bound using only the original rows and variables
+            // proves a contradiction, even below the feasibility tolerance.
+            if objective_lower_bound(model, &feasibility_prices, &phase_one[..n])
+                .is_some_and(|lower| lower > 0.)
+            {
+                return Err("infeasible".into());
+            }
+            return Err("numerical failure: could not verify infeasibility".into());
         }
         let Some(prices) = objective_prices.as_ref() else {
             optimizing = true;

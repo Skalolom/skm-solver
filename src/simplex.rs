@@ -204,10 +204,10 @@ RHS
  CONST FIX 1e-10
 ENDATA
 ";
+        let error = super::afiro_prototype::run_mps(input).unwrap_err();
         assert!(
-            super::afiro_prototype::run_mps(input)
-                .unwrap_err()
-                .starts_with("numerical failure")
+            error == "infeasible" || error.starts_with("numerical failure"),
+            "{error}"
         );
     }
 
