@@ -144,6 +144,27 @@ impl SimplexSolver {
 #[cfg(test)]
 mod tests {
     #[test]
+    fn test_tied_columns_with_an_indirect_bound_terminate() {
+        // X and Y have the same cost and share the cap 1/21. The
+        // rounded value of Z cannot satisfy 3Z = 1 exactly.
+        let input = "\
+NAME INDIRECT_TIE
+ROWS
+ N COST
+ L CAP
+ E FIX
+COLUMNS
+ X CAP 7 COST -61
+ Y CAP 7 COST -61
+ Z CAP -1 FIX 3
+RHS
+ CONST CAP 0 FIX 1
+ENDATA
+";
+        super::afiro_prototype::run_mps(input).unwrap();
+    }
+
+    #[test]
     fn test_lower_row_cannot_cap_a_small_improving_objective() {
         // The tight point X = 1/3 rounds. X = 1 is an exact start for
         // the improving ray, even though its cost per unit is tiny.

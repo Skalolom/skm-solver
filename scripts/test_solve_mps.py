@@ -537,6 +537,35 @@ class FileSolveTests(unittest.TestCase):
         # Independent Netlib optimum in application-evidence-v1/netlib-readme.txt.
         self.check_solution(path, -70.0)
 
+    def test_nearly_tied_columns_with_a_material_improvement(self):
+        # 7(X + Y) <= Z and 3Z = 100000. Moving from X to Y gains
+        # only 5e-10 per unit, but more than 1e-7 over the full step.
+        path = self.model_path("near-tie.mps")
+        path.write_text(
+            "NAME NEAR_TIE\nROWS\n N COST\n L CAP\n E FIX\nCOLUMNS\n"
+            " X CAP 7 COST -61\n Y CAP 7 COST -61.0000000005\n Z CAP -1 FIX 3\n"
+            "RHS\n CONST CAP 0 FIX 100000\nENDATA\n"
+        )
+        values = self.check_solution(path, -61.0000000005 * 100000 / 21)
+        self.assertAlmostEqual(values["X"], 0, delta=TOL)
+        self.assertAlmostEqual(values["Y"], 100000 / 21, delta=TOL)
+
+    def test_archived_adlittle(self):
+        path = ARCHIVE / "application-evidence-v1/adlittle.mps"
+        self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(),
+                         "db211f7bf735518a246a2a0e385ec51abc09cd601da7ae50d6c3fe083cb6f94b")
+        model = import_mps(path)["model"]
+        self.assertEqual(model["bounds"], [[0.0.hex(), None]] * 97)
+        rows = model["rows"]
+        self.assertEqual(len(rows), 56)
+        self.assertEqual(sum(row["lower"] == row["upper"] for row in rows), 15)
+        self.assertEqual(sum(row["lower"] is None for row in rows), 40)
+        self.assertEqual(sum(row["upper"] is None for row in rows), 1)
+
+        # Archived HiGHS objective in docs/application-evidence-investigation.md.
+        values = self.check_solution(path, 225494.9631623805)
+        self.assertEqual(len(values), 97)
+
 
 if __name__ == "__main__":
     unittest.main()

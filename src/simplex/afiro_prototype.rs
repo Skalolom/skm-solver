@@ -199,6 +199,37 @@ fn sum_products_lower(terms: impl Iterator<Item = (f64, f64)>) -> f64 {
         })
 }
 
+// For a*x <= b, move each negative term to the right using a known
+// variable cap. A second pass also sees caps from later rows.
+fn variable_caps(model: &Model) -> Vec<f64> {
+    let mut caps = vec![f64::INFINITY; model.columns.len()];
+    for _ in 0..2 {
+        for (i, (_, kind)) in model.rows.iter().enumerate() {
+            for sign in [1., -1.] {
+                if (sign > 0. && !kind.has_upper()) || (sign < 0. && !kind.has_lower()) {
+                    continue;
+                }
+                let mut rhs = sign * model.rhs[i];
+                for (column, &cap) in model.columns.iter().zip(&caps) {
+                    let a = sign * column[i];
+                    if a < 0. {
+                        rhs = (-a).mul_add(cap, rhs).next_up();
+                    }
+                }
+                if rhs.is_finite() {
+                    for (column, cap) in model.columns.iter().zip(&mut caps) {
+                        let a = sign * column[i];
+                        if a > 0. {
+                            *cap = cap.min((rhs / a).next_up().max(0.));
+                        }
+                    }
+                }
+            }
+        }
+    }
+    caps
+}
+
 fn objective_lower_bound(model: &Model, prices: &Array1<f64>, costs: &[f64]) -> Option<f64> {
     // Restrict multipliers to the sign of the original inequality. Charge
     // any remaining dual violation against a global variable upper bound.
@@ -208,24 +239,16 @@ fn objective_lower_bound(model: &Model, prices: &Array1<f64>, costs: &[f64]) -> 
         .map(|(&price, (_, kind))| kind.dual_price(price))
         .collect();
     let mut lower = dot_lower(dual.iter().copied(), &model.rhs);
-    for (column, &cost) in model.columns.iter().zip(costs) {
+    let mut caps = None;
+    for (j, (column, &cost)) in model.columns.iter().zip(costs).enumerate() {
         let activity_upper = -dot_lower(dual.iter().map(|&price| -price), column);
         if activity_upper <= cost {
             continue;
         }
-        // A lower bound gives a cap only after reversing the row's sign.
-        let cap = (0..model.rows.len())
-            .filter(|&i| {
-                let (_, kind) = model.rows[i];
-                (kind.has_upper()
-                    && column[i] > 0.
-                    && model.columns.iter().all(|other| other[i] >= 0.))
-                    || (kind.has_lower()
-                        && column[i] < 0.
-                        && model.columns.iter().all(|other| other[i] <= 0.))
-            })
-            .map(|i| (model.rhs[i] / column[i]).next_up())
-            .reduce(f64::min)?;
+        let cap = caps.get_or_insert_with(|| variable_caps(model))[j];
+        if !cap.is_finite() {
+            return None;
+        }
         let reduced_lower = (cost - activity_upper).next_down();
         lower = (lower + (reduced_lower * cap).next_down()).next_down();
     }
@@ -375,6 +398,59 @@ fn objective_gap_within_tolerance(model: &Model, prices: &Array1<f64>, x: &Array
     let upper = objective_upper_bound(model, x);
     objective_lower_bound(model, prices, &model.costs)
         .is_some_and(|lower| (0. ..=OBJECTIVE_GAP_TOL).contains(&(upper - lower).next_up()))
+}
+
+// Bound |target - a^T b| from both sides, retaining exact zeros.
+fn residual_bound(target: f64, a: &Array1<f64>, b: &Array1<f64>) -> Option<f64> {
+    let bound = |sign: f64| {
+        -sum_products_lower(
+            std::iter::once((sign * target, 1.))
+                .chain(a.iter().zip(b).map(|(&x, &y)| (-sign * x, y))),
+        )
+    };
+    let (lo, hi) = (bound(-1.), bound(1.));
+    (lo.is_finite() && hi.is_finite()).then_some(lo.max(hi))
+}
+
+// Rounded basic values need not satisfy the equalities exactly. Verify
+// that the exact basis solution lies in [0, 2*x] before bounding its cost.
+fn basis_objective_upper(
+    basis: &Basis,
+    basic: &[usize],
+    columns: &[Array1<f64>],
+    costs: &[f64],
+    rhs: &Array1<f64>,
+    x: &Array1<f64>,
+    prices: &Array1<f64>,
+) -> Option<f64> {
+    if x.iter().any(|&v| v < 0. || !(2. * v).is_finite()) {
+        return None;
+    }
+    let mut upper = -dot_lower(prices.iter().map(|&p| -p), rhs);
+    for (i, &j) in basic.iter().enumerate() {
+        // Row i of an approximate inverse R. If ||I - RB||_inf < 1 and
+        // R*b + (I - RB)*z stays in the box, its fixed point solves B*z=b.
+        let mut unit = Array1::zeros(basic.len());
+        unit[i] = 1.;
+        let row = basis.solve(&unit, Direction::Transpose).ok()?.values;
+        let mut error = residual_bound(x[i], &row, rhs)?;
+        for (k, &col) in basic.iter().enumerate() {
+            let defect = residual_bound(unit[k], &row, &columns[col])?;
+            if defect >= 1. / basic.len() as f64 {
+                return None;
+            }
+            if defect != 0. && x[k] != 0. {
+                error = defect.mul_add(2. * x[k], error).next_up();
+            }
+        }
+        if error > x[i] {
+            return None;
+        }
+        // c^T z = prices^T b + (c - B^T prices)^T z.
+        let cost_error = residual_bound(costs[j], prices, &columns[j])?;
+        upper = cost_error.mul_add(2. * x[i], upper).next_up();
+    }
+    upper.is_finite().then_some(upper)
 }
 
 // Keep each product's FMA residual and the low parts of the sum separate.
@@ -575,6 +651,7 @@ fn solve(model: &Model) -> Result<Solution, String> {
         // Once artificial mass reaches zero, only zero Phase I reduced-cost
         // directions stay on that optimal face (even with basic artificials).
         let mut rejected_pivot = false;
+        let mut deferred_pivot = None;
         for j in 0..columns.len() {
             if basic.contains(&j) {
                 continue;
@@ -662,6 +739,13 @@ fn solve(model: &Model) -> Result<Solution, String> {
                             continue;
                         }
                     }
+                    // Nearly tied columns can pivot back and forth on
+                    // roundoff. Prefer a clear improvement in either phase,
+                    // keeping the first small price for a possible long step.
+                    if reduced_cost >= -TOL {
+                        deferred_pivot.get_or_insert((leaving, j));
+                        continue;
+                    }
                     basic[leaving] = j;
                     pivots += 1;
                     continue 'iterations;
@@ -682,6 +766,37 @@ fn solve(model: &Model) -> Result<Solution, String> {
                 Step::Unblocked | Step::Unreliable => {}
             }
             rejected_pivot = true;
+        }
+        if let Some((leaving, entering)) = deferred_pivot {
+            let bounded_gap = objective_prices.as_ref().is_some_and(|y| {
+                if basic.iter().any(|&j| phase_one[j] != 0.) {
+                    return false;
+                }
+                let Some(lower) = objective_lower_bound(model, y, &model.costs) else {
+                    return false;
+                };
+                let point = primal();
+                let reported_upper = objective_upper_bound(model, &point);
+                let reported_lower = dot_lower(model.costs.iter().copied(), &point);
+                if !reported_lower.is_finite()
+                    || !reported_upper.is_finite()
+                    || (reported_upper - lower).next_up() > OBJECTIVE_GAP_TOL
+                {
+                    return false;
+                }
+                // Include both the emitted point and a feasible basis
+                // solution in the same objective interval.
+                basis_objective_upper(&basis, &basic, &columns, &costs, &model.rhs, &values, y)
+                    .is_some_and(|upper| {
+                        let width = upper.max(reported_upper) - lower.min(reported_lower);
+                        (0. ..=OBJECTIVE_GAP_TOL).contains(&width.next_up())
+                    })
+            });
+            if !bounded_gap {
+                basic[leaving] = entering;
+                pivots += 1;
+                continue;
+            }
         }
         const NO_RELIABLE_PIVOT: &str =
             "numerical failure: no reliable leaving pivot for improving direction";
