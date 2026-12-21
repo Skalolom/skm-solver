@@ -71,25 +71,47 @@ class FileSolveTests(unittest.TestCase):
     def model_path(self, name):
         return Path(self.enterContext(tempfile.TemporaryDirectory())) / name
 
-    def test_equality_with_either_rhs_sign_fixes_the_same_value(self):
+    def single_equality(self, coefficient, rhs):
         path = self.model_path("signed-equality.mps")
+        path.write_text(
+            "NAME SIGNED_EQUALITY\nROWS\n N COST\n E FIX\nCOLUMNS\n"
+            f" X FIX {coefficient} COST 1\nRHS\n CONST FIX {rhs}\nENDATA\n"
+        )
+        return path
+
+    def test_equality_with_either_rhs_sign_fixes_the_same_value(self):
         for sign in (-1, 1):
             with self.subTest(sign=sign):
-                path.write_text(
-                    "NAME SIGNED_EQUALITY\nROWS\n N COST\n E FIX\nCOLUMNS\n"
-                    f" X FIX {sign} COST 1\nRHS\n CONST FIX {2 * sign}\nENDATA\n"
-                )
-                values = self.check_solution(path, 2)
+                values = self.check_solution(self.single_equality(sign, 2 * sign), 2)
                 self.assertAlmostEqual(values["X"], 2, delta=TOL)
 
     def test_small_equality_contradicts_nonnegativity(self):
-        path = self.model_path("negative-x.mps")
         # Both forms force X below zero by less than the feasibility tolerance.
         for coefficient, rhs in [(-1, 1e-10), (1, -1e-10)]:
             with self.subTest(rhs=rhs):
+                self.check_failure(self.single_equality(coefficient, rhs), "infeasible")
+
+    def test_signed_equality_with_tied_optima(self):
+        # Both forms fix X + Y at one, so every feasible point costs three.
+        path = self.model_path("signed-tie.mps")
+        for coefficient in (5, -5):
+            with self.subTest(coefficient=coefficient):
                 path.write_text(
-                    "NAME NEGATIVE_X\nROWS\n N COST\n E FIX\nCOLUMNS\n"
-                    f" X FIX {coefficient} COST 1\nRHS\n CONST FIX {rhs}\nENDATA\n"
+                    "NAME SIGNED_TIE\nROWS\n N COST\n E FIX\nCOLUMNS\n"
+                    f" X FIX {coefficient} COST 3\n Y FIX {coefficient} COST 3\n"
+                    f"RHS\n CONST FIX {coefficient}\nENDATA\n"
+                )
+                self.check_solution(path, 3)
+
+    def test_signed_equality_bounds_x_in_infeasibility_proof(self):
+        # Either sign fixes X at one. OFFSET would then require Y = -1.
+        path = self.model_path("signed-conflict.mps")
+        for coefficient in (3, -3):
+            with self.subTest(coefficient=coefficient):
+                path.write_text(
+                    "NAME SIGNED_CONFLICT\nROWS\n N COST\n E FIX\n E OFFSET\nCOLUMNS\n"
+                    f" X FIX {coefficient} OFFSET 1\n Y OFFSET -1 COST -1\n"
+                    f"RHS\n CONST FIX {coefficient} OFFSET 2\nENDATA\n"
                 )
                 self.check_failure(path, "infeasible")
 
@@ -102,13 +124,8 @@ class FileSolveTests(unittest.TestCase):
         self.check_failure(path, "negative RHS unsupported for L row CAP")
 
     def test_small_feasible_equality(self):
-        path = self.model_path("positive-x.mps")
-        path.write_text(
-            "NAME POSITIVE_X\nROWS\n N COST\n E FIX\nCOLUMNS\n"
-            " X FIX 1 COST 1\nRHS\n CONST FIX 1e-10\nENDATA\n"
-        )
         # The usual absolute tolerance would also accept X = 0 and cost 0.
-        values = self.check_solution(path, 1e-10, objective_tol=1e-15)
+        values = self.check_solution(self.single_equality(1, 1e-10), 1e-10, objective_tol=1e-15)
         self.assertAlmostEqual(values["X"], 1e-10, delta=1e-15)
 
     def test_contradictory_and_identical_equalities(self):

@@ -108,9 +108,10 @@ fn parse(input: &str) -> Result<Model, String> {
                     .iter()
                     .position(|(r, _)| r == pair[0])
                     .ok_or_else(|| format!("unknown row: {}", pair[0]))?;
+                let (_, equality) = model.rows[i];
                 if let Some(j) = col {
                     model.columns[j][i] += value;
-                } else if model.rows[i].1 || value >= 0. {
+                } else if equality || value >= 0. {
                     model.rhs[i] = value;
                 } else {
                     return Err(format!("negative RHS unsupported for L row {}", pair[0]));
@@ -168,8 +169,16 @@ fn objective_lower_bound(model: &Model, prices: &Array1<f64>, costs: &[f64]) -> 
         if activity_upper <= cost {
             continue;
         }
+        // A nonpositive equality gives the same cap as its sign reversal.
+        // Flipping an upper row would reverse its inequality.
         let cap = (0..model.rows.len())
-            .filter(|&i| column[i] > 0. && model.columns.iter().all(|other| other[i] >= 0.))
+            .filter(|&i| {
+                let (_, equality) = model.rows[i];
+                (column[i] > 0. && model.columns.iter().all(|other| other[i] >= 0.))
+                    || (equality
+                        && column[i] < 0.
+                        && model.columns.iter().all(|other| other[i] <= 0.))
+            })
             .map(|i| (model.rhs[i] / column[i]).next_up())
             .reduce(f64::min)?;
         let reduced_lower = (cost - activity_upper).next_down();
