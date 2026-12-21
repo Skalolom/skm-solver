@@ -204,10 +204,14 @@ fn factor_basis(columns: &[Array1<f64>], basic: &[usize]) -> Result<Basis, Strin
     Basis::factor(Array2::from_shape_fn((m, m), |(i, j)| columns[basic[j]][i]))
 }
 
-fn project(n: usize, basic: &[usize], entries: &Array1<f64>) -> Array1<f64> {
-    let mut x = Array1::zeros(n);
+fn project_to_original_variables(
+    original_count: usize,
+    basic: &[usize],
+    entries: &Array1<f64>,
+) -> Array1<f64> {
+    let mut x = Array1::zeros(original_count);
     for (&j, &value) in basic.iter().zip(entries) {
-        if j < n {
+        if j < original_count {
             x[j] = value;
         }
     }
@@ -225,31 +229,30 @@ fn has_verified_start(
     if verified_feasible(model, point, &model.rhs) {
         return true;
     }
-    // Move one fractional basic variable up to the next integer. Choose
-    // the largest positive ray component for the exchange, then solve the
-    // original equations again instead of stepping from the rounded point.
-    let Some((position, &fixed)) = basic
-        .iter()
-        .enumerate()
-        .filter(|&(_, &j)| j < point.len() && ray[j] > 0. && point[j].fract() != 0.)
-        .max_by(|&(_, &j), &(_, &k)| ray[j].total_cmp(&ray[k]))
-    else {
-        return false;
-    };
-    let value = point[fixed].ceil();
-    let rhs = Array1::from_shape_fn(model.rows.len(), |i| {
-        (-value).mul_add(columns[fixed][i], model.rhs[i])
-    });
-    let mut alternate = basic.to_vec();
-    alternate[position] = entering;
-    let Ok(result) =
-        factor_basis(columns, &alternate).and_then(|basis| basis.solve(&rhs, Direction::Normal))
-    else {
-        return false;
-    };
-    let mut candidate = project(point.len(), &alternate, &result.values);
-    candidate[fixed] = value;
-    verified_feasible(model, &candidate, &model.rhs)
+    // Fix one increasing fractional variable at its next integer and solve
+    // for the others. Different choices can give different rounding errors.
+    for (position, &fixed) in basic.iter().enumerate() {
+        if fixed >= point.len() || ray[fixed] <= 0. || point[fixed].fract() == 0. {
+            continue;
+        }
+        let value = point[fixed].ceil();
+        let rhs = Array1::from_shape_fn(model.rows.len(), |i| {
+            (-value).mul_add(columns[fixed][i], model.rhs[i])
+        });
+        let mut alternate = basic.to_vec();
+        alternate[position] = entering;
+        let Ok(result) = factor_basis(columns, &alternate)
+            .and_then(|basis| basis.solve(&rhs, Direction::Normal))
+        else {
+            continue;
+        };
+        let mut candidate = project_to_original_variables(point.len(), &alternate, &result.values);
+        candidate[fixed] = value;
+        if verified_feasible(model, &candidate, &model.rhs) {
+            return true;
+        }
+    }
+    false
 }
 
 // Success certifies that an improving ray exists. The proposed ray itself
@@ -468,7 +471,7 @@ fn solve(model: &Model) -> Result<Solution, String> {
         };
         let feasibility_prices = prices(&phase_one)?;
         let objective_prices = optimizing.then(|| prices(&costs)).transpose()?;
-        let primal = || project(n, &basic, &values);
+        let primal = || project_to_original_variables(n, &basic, &values);
         let check_gap = || {
             objective_prices
                 .as_ref()
@@ -567,7 +570,7 @@ fn solve(model: &Model) -> Result<Solution, String> {
                 Step::Unblocked if optimizing => {
                     // Increasing j by one changes the basic variables by -B^-1 a_j.
                     // Discard slacks and artificials and verify the actual ray.
-                    let mut ray = -project(n, &basic, &direction);
+                    let mut ray = -project_to_original_variables(n, &basic, &direction);
                     if j < n {
                         ray[j] = 1.;
                     }

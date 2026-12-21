@@ -166,6 +166,30 @@ ENDATA
     }
 
     #[test]
+    fn test_recover_unbounded_start_with_coupled_fractional_values() {
+        // Fixing Z = 2 gives X = 2/5, which rounds. Fixing X = 1 gives
+        // the exact point (X, Y, Z) = (1, 2, 5) and ray (1, 3, 5).
+        let input = "\
+NAME COUPLED_START
+ROWS
+ N COST
+ E SCALE
+ E FIX
+COLUMNS
+ Z SCALE 1
+ X FIX 3 SCALE -5
+ Y FIX -1 COST -1
+RHS
+ CONST FIX 1
+ENDATA
+";
+        assert_eq!(
+            super::afiro_prototype::run_mps(input).unwrap_err(),
+            "unbounded"
+        );
+    }
+
+    #[test]
     fn test_unbounded_ray_without_an_exact_unit_normalization() {
         // (3, 7) or (3, 5) works, but neither unit normalization is exact.
         // The last row is the second row divided by eight.
