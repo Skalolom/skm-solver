@@ -144,6 +144,28 @@ impl SimplexSolver {
 #[cfg(test)]
 mod tests {
     #[test]
+    fn test_negative_rhs_equality_conflicts_with_upper_row() {
+        // X = Y + 2 forces X >= 2, while CAP requires X <= 1.
+        let input = "\
+NAME SIGNED_CONFLICT
+ROWS
+ N COST
+ E OFFSET
+ L CAP
+COLUMNS
+ X OFFSET -1 CAP 1
+ Y OFFSET 1 COST -1
+RHS
+ CONST OFFSET -2 CAP 1
+ENDATA
+";
+        assert_eq!(
+            super::afiro_prototype::run_mps(input).unwrap_err(),
+            "infeasible"
+        );
+    }
+
+    #[test]
     fn test_unbounded_ray_from_a_recovered_feasible_point() {
         // (1, 48.5) + t (1, 49) preserves the equality and decreases -Y.
         // The initial X = 0.5 / 49 cannot be represented exactly.

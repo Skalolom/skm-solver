@@ -1,5 +1,5 @@
 //! Can two-phase primal revised simplex solve the archived AFIRO from its MPS?
-//! Prototype scope: minimization, E/L rows, nonnegative RHS and variables.
+//! Prototype scope: minimization, E rows, L rows with nonnegative RHS, nonnegative variables.
 
 use super::basis_probe::{Basis, Direction, REPLACEMENT_PIVOT_RATIO_LIMIT};
 use ndarray::{Array1, Array2};
@@ -110,10 +110,10 @@ fn parse(input: &str) -> Result<Model, String> {
                     .ok_or_else(|| format!("unknown row: {}", pair[0]))?;
                 if let Some(j) = col {
                     model.columns[j][i] += value;
-                } else if value >= 0. {
+                } else if model.rows[i].1 || value >= 0. {
                     model.rhs[i] = value;
                 } else {
-                    return Err("negative RHS unsupported".into());
+                    return Err(format!("negative RHS unsupported for L row {}", pair[0]));
                 }
             }
         }
@@ -448,7 +448,9 @@ fn solve(model: &Model) -> Result<Solution, String> {
     let mut costs = model.costs.clone();
     for (i, (_, equality)) in model.rows.iter().enumerate() {
         let mut unit = Array1::zeros(m);
-        unit[i] = 1.;
+        // Give each artificial the sign of its RHS so its initial value is
+        // |rhs|. The original rows and their dual prices keep their signs.
+        unit[i] = if model.rhs[i] < 0. { -1. } else { 1. };
         columns.push(unit);
         // Equalities start with artificial variables; upper rows start with slacks.
         phase_one.push(if *equality { 1. } else { 0. });

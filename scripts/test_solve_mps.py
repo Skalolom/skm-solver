@@ -71,13 +71,35 @@ class FileSolveTests(unittest.TestCase):
     def model_path(self, name):
         return Path(self.enterContext(tempfile.TemporaryDirectory())) / name
 
+    def test_equality_with_either_rhs_sign_fixes_the_same_value(self):
+        path = self.model_path("signed-equality.mps")
+        for sign in (-1, 1):
+            with self.subTest(sign=sign):
+                path.write_text(
+                    "NAME SIGNED_EQUALITY\nROWS\n N COST\n E FIX\nCOLUMNS\n"
+                    f" X FIX {sign} COST 1\nRHS\n CONST FIX {2 * sign}\nENDATA\n"
+                )
+                values = self.check_solution(path, 2)
+                self.assertAlmostEqual(values["X"], 2, delta=TOL)
+
     def test_small_equality_contradicts_nonnegativity(self):
         path = self.model_path("negative-x.mps")
+        # Both forms force X below zero by less than the feasibility tolerance.
+        for coefficient, rhs in [(-1, 1e-10), (1, -1e-10)]:
+            with self.subTest(rhs=rhs):
+                path.write_text(
+                    "NAME NEGATIVE_X\nROWS\n N COST\n E FIX\nCOLUMNS\n"
+                    f" X FIX {coefficient} COST 1\nRHS\n CONST FIX {rhs}\nENDATA\n"
+                )
+                self.check_failure(path, "infeasible")
+
+    def test_negative_rhs_on_upper_row_is_unsupported(self):
+        path = self.model_path("negative-cap.mps")
         path.write_text(
-            "NAME NEGATIVE_X\nROWS\n N COST\n E FIX\nCOLUMNS\n"
-            " X FIX -1 COST 1\nRHS\n CONST FIX 1e-10\nENDATA\n"
+            "NAME NEGATIVE_CAP\nROWS\n N COST\n E FIX\n L CAP\nCOLUMNS\n"
+            " X FIX -1 CAP -1\n X COST 1\nRHS\n CONST FIX -2 CAP -1\nENDATA\n"
         )
-        self.check_failure(path, "infeasible")
+        self.check_failure(path, "negative RHS unsupported for L row CAP")
 
     def test_small_feasible_equality(self):
         path = self.model_path("positive-x.mps")
@@ -240,25 +262,31 @@ class FileSolveTests(unittest.TestCase):
             )
             self.check_failure(path, "unbounded")
 
-    def test_unbounded_ray_with_rounded_component(self):
+    def test_unbounded_ray_preserves_signed_equalities(self):
         path = self.model_path("third-ray.mps")
-        for rhs, point, initial_cost in [(0, (0, 0), 0), (3, (1, 0), 0), (1, (1, 2), -2)]:
-            with self.subTest(rhs=rhs):
+        for a, b, rhs, point, ray in [
+            (3, -1, 0, (0, 0), (1, 3)),
+            (3, -1, 3, (1, 0), (1, 3)),
+            (3, -1, 1, (1, 2), (1, 3)),
+            (-3, 1, -1, (1, 2), (1, 3)),
+            (-1, 1, -1, (1, 0), (1, 1)),
+        ]:
+            with self.subTest(a=a, b=b, rhs=rhs):
                 path.write_text(
-                    "NAME THIRD_RAY\nROWS\n N COST\n E FIX\nCOLUMNS\n"
-                    f" X FIX 3\n Y FIX -1 COST -1\nRHS\n CONST FIX {rhs}\nENDATA\n"
+                    "NAME SIGNED_RAY\nROWS\n N COST\n E FIX\nCOLUMNS\n"
+                    f" X FIX {a}\n Y FIX {b} COST -1\nRHS\n CONST FIX {rhs}\nENDATA\n"
                 )
                 # Check the constant and linear terms separately for every
-                # t >= 0 along point + t (1, 3). All entries are integers.
+                # t >= 0 along point + t * ray. All entries are integers.
                 original = import_mps(path)
                 self.assertEqual(original["column_names"], ["X", "Y"])
                 model = original["model"]
-                ray = (1, 3)
                 self.assertGreaterEqual(min(point + ray), 0)
+                self.assertGreater(ray[1], 0)
                 (row,) = model["rows"]
                 self.assertEqual(float.fromhex(row["lower"]), rhs)
                 self.assertEqual(float.fromhex(row["upper"]), rhs)
-                for vector, activity, cost in [(point, rhs, initial_cost), (ray, 0, -3)]:
+                for vector, activity, cost in [(point, rhs, -point[1]), (ray, 0, -ray[1])]:
                     self.assertEqual(
                         sum(float.fromhex(a) * vector[j] for j, a in row["a"]), activity
                     )
