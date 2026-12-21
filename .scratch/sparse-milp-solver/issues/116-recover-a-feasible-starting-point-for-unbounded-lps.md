@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-- [ ] Require an explicit unbounded result, nonzero exit status and empty standard output for this LP. Independently check that (1, 2) + t(1, 3) is feasible with objective −2 − 3t for every t ≥ 0.
-- [ ] Verify a feasible starting point and a strictly improving ray against all original rows and variable bounds. Keep numerical failure available when verification is inconclusive.
-- [ ] Add X ≤ 1 and check X = 1, Y = 2 and objective −2 within absolute tolerance 1e−7. Keep the missing feasible point and almost parallel blocking row regressions.
-- [ ] Rerun the MPS regressions including AFIRO, doubled AFIRO and SC50B.
+- [x] Require an explicit unbounded result, nonzero exit status and empty standard output for this LP. Independently check that (1, 2) + t(1, 3) is feasible with objective −2 − 3t for every t ≥ 0.
+- [x] Verify a feasible starting point and a strictly improving ray against all original rows and variable bounds. Keep numerical failure available when verification is inconclusive.
+- [x] Add X ≤ 1 and check X = 1, Y = 2 and objective −2 within absolute tolerance 1e−7. Keep the missing feasible point and almost parallel blocking row regressions.
+- [x] Rerun the MPS regressions including AFIRO, doubled AFIRO and SC50B.

@@ -144,6 +144,28 @@ impl SimplexSolver {
 #[cfg(test)]
 mod tests {
     #[test]
+    fn test_unbounded_ray_from_a_recovered_feasible_point() {
+        // (1, 48.5) + t (1, 49) preserves the equality and decreases -Y.
+        // The initial X = 0.5 / 49 cannot be represented exactly.
+        let input = "\
+NAME RECOVER
+ROWS
+ N COST
+ E FIX
+COLUMNS
+ X FIX 49
+ Y FIX -1 COST -1
+RHS
+ CONST FIX 0.5
+ENDATA
+";
+        assert_eq!(
+            super::afiro_prototype::run_mps(input).unwrap_err(),
+            "unbounded"
+        );
+    }
+
+    #[test]
     fn test_unbounded_ray_without_an_exact_unit_normalization() {
         // (3, 7) or (3, 5) works, but neither unit normalization is exact.
         // The last row is the second row divided by eight.

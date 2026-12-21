@@ -199,6 +199,59 @@ fn objective_upper_bound(model: &Model, x: &Array1<f64>) -> f64 {
     -dot_lower(model.costs.iter().map(|&cost| -cost), x)
 }
 
+fn factor_basis(columns: &[Array1<f64>], basic: &[usize]) -> Result<Basis, String> {
+    let m = basic.len();
+    Basis::factor(Array2::from_shape_fn((m, m), |(i, j)| columns[basic[j]][i]))
+}
+
+fn project(n: usize, basic: &[usize], entries: &Array1<f64>) -> Array1<f64> {
+    let mut x = Array1::zeros(n);
+    for (&j, &value) in basic.iter().zip(entries) {
+        if j < n {
+            x[j] = value;
+        }
+    }
+    x
+}
+
+fn has_verified_start(
+    model: &Model,
+    columns: &[Array1<f64>],
+    basic: &[usize],
+    entering: usize,
+    point: &Array1<f64>,
+    ray: &Array1<f64>,
+) -> bool {
+    if verified_feasible(model, point, &model.rhs) {
+        return true;
+    }
+    // Move one fractional basic variable up to the next integer. Choose
+    // the largest positive ray component for the exchange, then solve the
+    // original equations again instead of stepping from the rounded point.
+    let Some((position, &fixed)) = basic
+        .iter()
+        .enumerate()
+        .filter(|&(_, &j)| j < point.len() && ray[j] > 0. && point[j].fract() != 0.)
+        .max_by(|&(_, &j), &(_, &k)| ray[j].total_cmp(&ray[k]))
+    else {
+        return false;
+    };
+    let value = point[fixed].ceil();
+    let rhs = Array1::from_shape_fn(model.rows.len(), |i| {
+        (-value).mul_add(columns[fixed][i], model.rhs[i])
+    });
+    let mut alternate = basic.to_vec();
+    alternate[position] = entering;
+    let Ok(result) =
+        factor_basis(columns, &alternate).and_then(|basis| basis.solve(&rhs, Direction::Normal))
+    else {
+        return false;
+    };
+    let mut candidate = project(point.len(), &alternate, &result.values);
+    candidate[fixed] = value;
+    verified_feasible(model, &candidate, &model.rhs)
+}
+
 // Success certifies that an improving ray exists. The proposed ray itself
 // may fail verification even when a rescaled candidate passes.
 fn has_verified_improving_ray(model: &Model, ray: &Array1<f64>) -> bool {
@@ -402,8 +455,7 @@ fn solve(model: &Model) -> Result<Solution, String> {
     let mut optimizing = false;
     let mut pivots = 0;
     'iterations: while pivots < 10_000 {
-        let matrix = Array2::from_shape_fn((m, m), |(i, j)| columns[basic[j]][i]);
-        let basis = Basis::factor(matrix)?;
+        let basis = factor_basis(&columns, &basic)?;
         let values = basis.solve(&model.rhs, Direction::Normal)?.values;
         if values.iter().any(|v| *v < -TOL) {
             return Err("lost primal feasibility".into());
@@ -416,16 +468,7 @@ fn solve(model: &Model) -> Result<Solution, String> {
         };
         let feasibility_prices = prices(&phase_one)?;
         let objective_prices = optimizing.then(|| prices(&costs)).transpose()?;
-        let project = |entries: &Array1<f64>| {
-            let mut x = Array1::zeros(n);
-            for (&j, &value) in basic.iter().zip(entries) {
-                if j < n {
-                    x[j] = value;
-                }
-            }
-            x
-        };
-        let primal = || project(&values);
+        let primal = || project(n, &basic, &values);
         let check_gap = || {
             objective_prices
                 .as_ref()
@@ -524,12 +567,12 @@ fn solve(model: &Model) -> Result<Solution, String> {
                 Step::Unblocked if optimizing => {
                     // Increasing j by one changes the basic variables by -B^-1 a_j.
                     // Discard slacks and artificials and verify the actual ray.
-                    let mut ray = -project(&direction);
+                    let mut ray = -project(n, &basic, &direction);
                     if j < n {
                         ray[j] = 1.;
                     }
-                    if verified_feasible(model, &primal(), &model.rhs)
-                        && has_verified_improving_ray(model, &ray)
+                    if has_verified_improving_ray(model, &ray)
+                        && has_verified_start(model, &columns, &basic, j, &primal(), &ray)
                     {
                         return Err("unbounded".into());
                     }
