@@ -61,6 +61,13 @@ impl VariableBounds {
         Self { lower, upper }
     }
 
+    fn fixed(value: f64) -> Self {
+        Self {
+            lower: value,
+            upper: value,
+        }
+    }
+
     fn is_fixed(&self) -> bool {
         self.lower == self.upper
     }
@@ -79,6 +86,15 @@ struct Model {
 impl Model {
     fn column_index(&self, name: &str) -> Option<usize> {
         self.names.iter().position(|v| v == name)
+    }
+
+    fn row_residual(&self, i: usize, x: &Array1<f64>) -> f64 {
+        // Rounding large products before cancellation can hide a violation
+        // even when the objective is insensitive to the error.
+        compensated_dot(
+            -self.rhs[i],
+            self.columns.iter().zip(x).map(|(a, &value)| (a[i], value)),
+        )
     }
 }
 
@@ -167,9 +183,11 @@ fn parse(input: &str) -> Result<Model, String> {
         }
         if section == "BOUNDS" {
             let kind = fields[0];
-            if !matches!(kind, "UP" | "FX") {
-                return Err(format!("unsupported bound type: {kind}"));
-            }
+            let make_bounds = match kind {
+                "UP" => VariableBounds::from_upper,
+                "FX" => VariableBounds::fixed,
+                _ => return Err(format!("unsupported bound type: {kind}")),
+            };
             let [_, set, name, text] = fields.as_slice() else {
                 return Err(format!("invalid {kind} record: {line}"));
             };
@@ -185,14 +203,7 @@ fn parse(input: &str) -> Result<Model, String> {
                     "duplicate {kind} bound or conflicting bounds for {name}"
                 ));
             }
-            model.bounds[j] = if kind == "FX" {
-                VariableBounds {
-                    lower: value,
-                    upper: value,
-                }
-            } else {
-                VariableBounds::from_upper(value)
-            };
+            model.bounds[j] = make_bounds(value);
             continue;
         }
         if !matches!(section, "COLUMNS" | "RHS") || !matches!(fields.len(), 3 | 5) {
@@ -245,6 +256,27 @@ struct Solution {
     x: Array1<f64>,
     objective: f64,
     pivots: usize,
+}
+
+impl Solution {
+    fn checked(model: &Model, x: Array1<f64>, pivots: usize) -> Result<Self, String> {
+        let terms = model.costs.iter().copied().zip(x.iter().copied());
+        let objective = compensated_dot(0., terms.clone());
+        if !objective.is_finite() && terms.clone().any(|(a, b)| !(a * b).is_finite()) {
+            return Err("nonfinite objective".into());
+        }
+        // Include the reported value in the compensated sum. Subtracting
+        // after rounding would hide errors such as (1e16 + 1) - 1e16.
+        let error = compensated_dot(-objective, terms);
+        if !error.is_finite() || error.abs() > OBJECTIVE_GAP_TOL {
+            return Err("numerical failure: cannot verify reported objective".into());
+        }
+        Ok(Self {
+            x,
+            objective,
+            pivots,
+        })
+    }
 }
 
 // Round down unless the operation is exact. Widening even an exact product
@@ -567,10 +599,17 @@ fn compensated_dot(offset: f64, terms: impl Iterator<Item = (f64, f64)>) -> f64 
         // Even a normal product may lose its FMA residual to underflow.
         // Allow for all 106 product bits down to the smallest subnormal.
         const SAFE_PRODUCT: f64 = 2. * f64::MIN_POSITIVE / f64::EPSILON;
-        if !product.is_finite()
-            || (product.abs() < SAFE_PRODUCT && !equal_products(a, b, product, 1.))
-        {
+        if !product.is_finite() {
             return f64::NAN;
+        }
+        if product.abs() < SAFE_PRODUCT && a != 0. && b != 0. {
+            let (exponent, significand) = product_magnitude(a, b);
+            // Each input exponent omits the bias (1023) and mantissa
+            // shift (52). The lowest set bit must be at least 2^-1074.
+            let lowest_bit = exponent + significand.trailing_zeros() as i32 - 2 * (1023 + 52);
+            if lowest_bit < -1074 {
+                return f64::NAN;
+            }
         }
         for mut high in [product, a.mul_add(b, -product)] {
             if high == 0. {
@@ -696,57 +735,72 @@ fn ratio_test(values: &Array1<f64>, direction: &Array1<f64>, basic: &[usize]) ->
     }
 }
 
-// There is only one possible point. Even a small nonzero violation of
-// the original rows rules it out. Keep the low parts of cancelling products.
-fn solve_fixed(model: &Model) -> Result<Solution, String> {
-    let x = Array1::from_iter(model.bounds.iter().map(|b| b.lower));
-    let residual = violation(model, &x);
-    if !residual.is_finite() {
-        return Err("numerical failure: could not verify fixed point".into());
+// Rows involving only fixed variables have one possible activity. Check
+// them directly so redundant equalities cannot obscure an improving ray.
+fn active_rows(model: &Model, fixed: &Array1<f64>) -> Result<Vec<usize>, String> {
+    let mut active = Vec::new();
+    for (i, (_, kind)) in model.rows.iter().enumerate() {
+        if model
+            .columns
+            .iter()
+            .zip(&model.bounds)
+            .any(|(a, b)| a[i] != 0. && !b.is_fixed())
+        {
+            active.push(i);
+            continue;
+        }
+        let residual = model.row_residual(i, fixed);
+        if !residual.is_finite() {
+            return Err("numerical failure: could not verify fixed row".into());
+        }
+        if kind.violation(residual) > 0. {
+            return Err("infeasible".into());
+        }
     }
-    if residual > 0. {
-        return Err("infeasible".into());
-    }
-    let objective = compensated_dot(0., model.costs.iter().copied().zip(x.iter().copied()));
-    Ok(Solution {
-        x,
-        objective,
-        pivots: 0,
-    })
+    Ok(active)
 }
 
 fn solve(model: &Model) -> Result<Solution, String> {
-    if model.bounds.iter().all(VariableBounds::is_fixed) {
-        return solve_fixed(model);
-    }
     let (reflected, capped): (Vec<_>, Vec<_>) = (0..model.bounds.len())
         .filter(|&j| model.bounds[j].upper.is_finite())
         .partition(|&j| model.bounds[j].upper < 0.);
     if reflected.is_empty() && capped.is_empty() {
         return solve_rows(model);
     }
+    let active = if model.bounds.iter().any(VariableBounds::is_fixed) {
+        let fixed = Array1::from_iter(
+            model
+                .bounds
+                .iter()
+                .map(|b| if b.is_fixed() { b.lower } else { 0. }),
+        );
+        let active = active_rows(model, &fixed)?;
+        if model.bounds.iter().all(VariableBounds::is_fixed) {
+            return Solution::checked(model, fixed, 0);
+        }
+        active
+    } else {
+        (0..model.rows.len()).collect()
+    };
     // Include each cap in both simplex phases, dual bounds and ray checks.
     // Keep the original model for reporting and independent validation.
-    let m = model.rows.len();
-    let size = m + reflected.len() + capped.len();
+    let size = active.len() + reflected.len() + capped.len();
+    let extend = |column: &Array1<f64>| {
+        let mut extended = Array1::zeros(size);
+        for (i, &row) in active.iter().enumerate() {
+            extended[i] = column[row];
+        }
+        extended
+    };
     let mut bounded = Model {
         name: model.name.clone(),
-        rows: model.rows.clone(),
+        rows: active.iter().map(|&i| model.rows[i].clone()).collect(),
         names: model.names.clone(),
-        columns: model
-            .columns
-            .iter()
-            .map(|column| {
-                let mut extended = Array1::zeros(size);
-                extended.slice_mut(ndarray::s![..m]).assign(column);
-                extended
-            })
-            .collect(),
-        rhs: Array1::zeros(size),
+        columns: model.columns.iter().map(extend).collect(),
+        rhs: extend(&model.rhs),
         costs: model.costs.clone(),
         bounds: vec![VariableBounds::NONNEGATIVE; model.names.len()],
     };
-    bounded.rhs.slice_mut(ndarray::s![..m]).assign(&model.rhs);
     // Reflect x = -z for negative fixed values and caps. Give these rows earlier
     // auxiliary indices so a tied pivot can remove an artificial first.
     for &j in &reflected {
@@ -1050,13 +1104,7 @@ fn solve_rows(model: &Model) -> Result<Solution, String> {
         if !correction_cost.is_finite() || correction_cost > OBJECTIVE_GAP_TOL {
             return Err("numerical failure: excessive objective error in basis solve".into());
         }
-        let x = primal();
-        let objective = compensated_dot(0., model.costs.iter().copied().zip(x.iter().copied()));
-        return Ok(Solution {
-            x,
-            objective,
-            pivots,
-        });
+        return Solution::checked(model, primal(), pivots);
     }
     Err("prototype pivot limit reached".into())
 }
@@ -1070,12 +1118,7 @@ fn violation(model: &Model, x: &Array1<f64>) -> f64 {
         worst = worst.max(value - bounds.upper).max(bounds.lower - value);
     }
     for (i, (_, kind)) in model.rows.iter().enumerate() {
-        // Rounding large products before cancellation can hide a violation
-        // even when the objective is insensitive to the error.
-        let residual = compensated_dot(
-            -model.rhs[i],
-            model.columns.iter().zip(x).map(|(a, &value)| (a[i], value)),
-        );
+        let residual = model.row_residual(i, x);
         if !residual.is_finite() {
             return f64::INFINITY;
         }
@@ -1091,9 +1134,6 @@ pub fn run() -> Result<(), String> {
 pub fn run_mps(input: &str) -> Result<(), String> {
     let model = parse(input)?;
     let result = solve(&model)?;
-    if !result.objective.is_finite() {
-        return Err("nonfinite objective".into());
-    }
     let residual = violation(&model, &result.x);
     if residual > 1e-7 {
         return Err(format!(

@@ -67,7 +67,7 @@ class FileSolveTests(unittest.TestCase):
             check_bounds(name, activity, row["lower"], row["upper"])
         objective = sum(Fraction(float.fromhex(c)) * Fraction(x) for c, x in zip(model["c"], values))
         for actual, expected in [(objective, reported), (objective, optimum), (reported, optimum)]:
-            self.assertAlmostEqual(actual, expected, delta=objective_tol)
+            self.assertAlmostEqual(Fraction(actual), Fraction(expected), delta=objective_tol)
         return named
 
     def model_path(self, name):
@@ -132,11 +132,51 @@ class FileSolveTests(unittest.TestCase):
         )
         self.check_failure(path, "numerical failure")
 
+    def test_fixed_variable_objective_must_be_representable_within_tolerance(self):
+        path = self.model_path("fixed-objective.mps")
+        # 10^16 + 1 rounds to 10^16, losing much more than the absolute tolerance.
+        path.write_text(
+            "NAME LARGE\nROWS\n N COST\nCOLUMNS\n X COST 1e16\n Y COST 1\n"
+            "BOUNDS\n FX B X 1\n FX B Y 1\nENDATA\n"
+        )
+        self.check_failure(path, "numerical failure")
+        # A product with an unrepresentable residual cannot be verified either.
+        path.write_text(
+            "NAME TINY\nROWS\n N COST\nCOLUMNS\n X COST 1.0000000000000002\n"
+            "BOUNDS\n FX B X 2.225073858507202e-308\nENDATA\n"
+        )
+        self.check_failure(path, "numerical failure")
+
+    def test_tiny_objective_with_representable_product_residual(self):
+        path = self.model_path("tiny-objective.mps")
+        # The product rounds, but the FMA residual fits in a subnormal.
+        path.write_text(
+            "NAME TINY\nROWS\n N COST\n E SUM\nCOLUMNS\n X SUM 1 COST 1.5\n"
+            "RHS\n CONST SUM 1.0000000000000002e-292\nENDATA\n"
+        )
+        values = self.check_solution(path, 1.5000000000000003e-292, objective_tol=1e-308)
+        self.assertAlmostEqual(values["X"], 1.0000000000000002e-292, delta=1e-308)
+
+    def test_fixed_variables_in_a_row_leave_other_variables_independent(self):
+        path = self.model_path("fixed-row.mps")
+        model = (
+            "NAME FIXED_ROW\nROWS\n N COST\n E SUM\nCOLUMNS\n"
+            " X SUM 3 COST 1\n Y SUM 5 COST 2\n Z COST {}\n"
+            "RHS\n CONST SUM {}\nBOUNDS\n FX B X 2\n FX B Y 3\nENDATA\n"
+        )
+        # 3X + 5Y is always 21. Only Z can change the objective.
+        path.write_text(model.format(-1, 21))
+        self.check_failure(path, "unbounded")
+        path.write_text(model.format(1, 21))
+        self.check_solution(path, 8)
+        path.write_text(model.format(-1, 20))
+        self.check_failure(path, "infeasible")
+
     def test_fixed_variable_does_not_limit_an_independent_ray(self):
         path = self.model_path("fixed-ray.mps")
         model = (
             "NAME FIXED_RAY\nROWS\n N COST\n L CAP\nCOLUMNS\n"
-            " X CAP 1 COST 3\n Y COST -1\nRHS\n CONST CAP 2\nBOUNDS\n"
+            " X CAP 49 COST 3\n Y COST -1\nRHS\n CONST CAP 98\nBOUNDS\n"
         )
         # At X = 2, Y can increase indefinitely unless it has its own cap.
         path.write_text(model + " FX B X 2\nENDATA\n")
