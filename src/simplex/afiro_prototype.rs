@@ -618,6 +618,30 @@ fn solve(model: &Model) -> Result<Solution, String> {
             {
                 return Err("infeasible".into());
             }
+            // Nearly parallel rows can leave a tiny Phase I improvement per
+            // unit over a long step. Only revisit these prices after ordinary
+            // pricing stalls. Require a strictly positive lower bound on the
+            // improvement and a reliable pivot that removes an artificial.
+            if !optimizing {
+                for (j, column) in columns.iter().enumerate() {
+                    if phase_one[j] != 0. || basic.contains(&j) {
+                        continue;
+                    }
+                    let lower = dot_lower(feasibility_prices.iter().copied(), column);
+                    if !lower.is_finite() || lower <= 0. {
+                        continue;
+                    }
+                    let direction = basis.solve(column, Direction::Normal)?.values;
+                    if let Step::Pivot(i) = ratio_test(&values, &direction, &basic)
+                        && phase_one[basic[i]] != 0.
+                        && values[i] > 0.
+                    {
+                        basic[i] = j;
+                        pivots += 1;
+                        continue 'iterations;
+                    }
+                }
+            }
             return Err("numerical failure: could not verify infeasibility".into());
         }
         // A slack or original variable can also round to zero from below

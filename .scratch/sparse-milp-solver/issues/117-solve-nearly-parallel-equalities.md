@@ -6,6 +6,6 @@
 
 **Status:** ready-for-agent
 
-- [ ] Report X = 8589934593, Y = 8589934592 and objective 8589934593 within absolute tolerance 1e−7. Independently verify the original equations, variable bounds and objective from the named values.
-- [ ] Reorder the two equations and require the same result. When the second Y coefficient is exactly −1, verify the contradiction and report infeasibility with nonzero exit status and no solution.
-- [ ] Preserve numerical failure for inconclusive evidence. Rerun the MPS regressions including AFIRO, doubled AFIRO and SC50B.
+- [x] Report X = 8589934593, Y = 8589934592 and objective 8589934593 within absolute tolerance 1e−7. Independently verify the original equations, variable bounds and objective from the named values.
+- [x] Reorder the two equations and require the same result. When the second Y coefficient is exactly −1, verify the contradiction and report infeasibility with nonzero exit status and no solution.
+- [x] Preserve numerical failure for inconclusive evidence. Rerun the MPS regressions including AFIRO, doubled AFIRO and SC50B.

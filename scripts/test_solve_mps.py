@@ -104,16 +104,23 @@ class FileSolveTests(unittest.TestCase):
                     values = self.check_solution(path, 1, objective_tol=1e-15)
                     self.assertAlmostEqual(values["X"], 1, delta=1e-15)
 
-    def test_nearly_parallel_rows_allow_a_feasible_point(self):
-        # Subtracting the rows gives 2^-33 Y = 1. The feasible point
-        # (1 + 2^33, 2^33) rules out an infeasibility claim.
+    def test_nearly_parallel_and_contradictory_equalities(self):
         path = self.model_path("nearly-parallel.mps")
-        path.write_text(
-            "NAME NEARLY_PARALLEL\nROWS\n N COST\n E A\n E B\nCOLUMNS\n"
-            " X A 1 B 1\n X COST 1\n"
-            f" Y A -1 B {-1 + 2**-33}\nRHS\n CONST A 1 B 2\nENDATA\n"
-        )
-        self.check_failure(path, "numerical failure")
+        for first, second in [("A", "B"), ("B", "A")]:
+            for delta in (2**-33, 0):
+                with self.subTest(first=first, delta=delta):
+                    path.write_text(
+                        f"NAME NEARLY_PARALLEL\nROWS\n N COST\n E {first}\n E {second}\nCOLUMNS\n"
+                        " X A 1 B 1\n X COST 1\n"
+                        f" Y A -1 B {-1 + delta}\nRHS\n CONST A 1 B 2\nENDATA\n"
+                    )
+                    # Subtract A from B to get delta * Y = 1.
+                    if delta == 0:
+                        self.check_failure(path, "infeasible")
+                    else:
+                        values = self.check_solution(path, 8589934593)
+                        self.assertAlmostEqual(values["X"], 8589934593, delta=TOL)
+                        self.assertAlmostEqual(values["Y"], 8589934592, delta=TOL)
 
     def test_contradiction_hidden_by_rounded_row_activities(self):
         # Subtracting the equations forces X = 1, which violates both.

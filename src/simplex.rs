@@ -285,6 +285,31 @@ ENDATA
     }
 
     #[test]
+    fn test_nearly_parallel_equalities_with_an_unreliable_pivot() {
+        // Subtracting A from B gives 2^-41 Y = 1. This is feasible, but
+        // the pivot is too small relative to the unit change in X.
+        let input = format!(
+            "\
+NAME TINY_DIFFERENCE
+ROWS
+ N COST
+ E A
+ E B
+COLUMNS
+ X A 1 B 1
+ X COST 1
+ Y A -1 B {}
+RHS
+ CONST A 1 B 2
+ENDATA
+",
+            -1. + 2_f64.powi(-41)
+        );
+        let error = super::afiro_prototype::run_mps(&input).unwrap_err();
+        assert!(error.starts_with("numerical failure"), "{error}");
+    }
+
+    #[test]
     fn test_rounded_ratio_tie_does_not_hide_a_tiny_blocker() {
         // 1 / 1e-13 rounds to 1e13, but the binary64 coefficient times
         // 1e13 exceeds one. Choosing CAP would overstate the improvement.
