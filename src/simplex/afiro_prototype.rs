@@ -1,5 +1,5 @@
 //! Can two-phase primal revised simplex solve the archived AFIRO from its MPS?
-//! Minimization with MPS UP bounds, equalities and one-sided rows.
+//! Minimization with MPS UP and FX bounds, equalities and one-sided rows.
 //! Only equalities may have negative right-hand sides.
 
 use super::basis_probe::{Basis, Direction, REPLACEMENT_PIVOT_RATIO_LIMIT};
@@ -59,6 +59,10 @@ impl VariableBounds {
         // MPS changes the default lower bound to -infinity for a negative UP.
         let lower = if upper < 0. { f64::NEG_INFINITY } else { 0. };
         Self { lower, upper }
+    }
+
+    fn is_fixed(&self) -> bool {
+        self.lower == self.upper
     }
 }
 
@@ -162,11 +166,12 @@ fn parse(input: &str) -> Result<Model, String> {
             continue;
         }
         if section == "BOUNDS" {
-            if fields[0] != "UP" {
-                return Err(format!("unsupported bound type: {}", fields[0]));
+            let kind = fields[0];
+            if !matches!(kind, "UP" | "FX") {
+                return Err(format!("unsupported bound type: {kind}"));
             }
             let [_, set, name, text] = fields.as_slice() else {
-                return Err(format!("invalid UP record: {line}"));
+                return Err(format!("invalid {kind} record: {line}"));
             };
             if bound_name.replace(*set).is_some_and(|old| old != *set) {
                 return Err("multiple bound sets unsupported".into());
@@ -174,11 +179,20 @@ fn parse(input: &str) -> Result<Model, String> {
             let j = model
                 .column_index(name)
                 .ok_or_else(|| format!("unknown bound variable: {name}"))?;
-            let upper = finite_number(text, line)?;
+            let value = finite_number(text, line)?;
             if model.bounds[j].upper.is_finite() {
-                return Err(format!("duplicate UP bound: {name}"));
+                return Err(format!(
+                    "duplicate {kind} bound or conflicting bounds for {name}"
+                ));
             }
-            model.bounds[j] = VariableBounds::from_upper(upper);
+            model.bounds[j] = if kind == "FX" {
+                VariableBounds {
+                    lower: value,
+                    upper: value,
+                }
+            } else {
+                VariableBounds::from_upper(value)
+            };
             continue;
         }
         if !matches!(section, "COLUMNS" | "RHS") || !matches!(fields.len(), 3 | 5) {
@@ -550,9 +564,11 @@ fn compensated_dot(offset: f64, terms: impl Iterator<Item = (f64, f64)>) -> f64 
     let mut partials: Vec<f64> = Vec::new();
     for (a, b) in std::iter::once((offset, 1.)).chain(terms) {
         let product = a * b;
-        // An underflowed product can lose its FMA residual as well.
+        // Even a normal product may lose its FMA residual to underflow.
+        // Allow for all 106 product bits down to the smallest subnormal.
+        const SAFE_PRODUCT: f64 = 2. * f64::MIN_POSITIVE / f64::EPSILON;
         if !product.is_finite()
-            || (product.abs() < f64::MIN_POSITIVE && !equal_products(a, b, product, 1.))
+            || (product.abs() < SAFE_PRODUCT && !equal_products(a, b, product, 1.))
         {
             return f64::NAN;
         }
@@ -680,10 +696,32 @@ fn ratio_test(values: &Array1<f64>, direction: &Array1<f64>, basic: &[usize]) ->
     }
 }
 
+// There is only one possible point. Even a small nonzero violation of
+// the original rows rules it out. Keep the low parts of cancelling products.
+fn solve_fixed(model: &Model) -> Result<Solution, String> {
+    let x = Array1::from_iter(model.bounds.iter().map(|b| b.lower));
+    let residual = violation(model, &x);
+    if !residual.is_finite() {
+        return Err("numerical failure: could not verify fixed point".into());
+    }
+    if residual > 0. {
+        return Err("infeasible".into());
+    }
+    let objective = compensated_dot(0., model.costs.iter().copied().zip(x.iter().copied()));
+    Ok(Solution {
+        x,
+        objective,
+        pivots: 0,
+    })
+}
+
 fn solve(model: &Model) -> Result<Solution, String> {
+    if model.bounds.iter().all(VariableBounds::is_fixed) {
+        return solve_fixed(model);
+    }
     let (reflected, capped): (Vec<_>, Vec<_>) = (0..model.bounds.len())
         .filter(|&j| model.bounds[j].upper.is_finite())
-        .partition(|&j| !model.bounds[j].lower.is_finite());
+        .partition(|&j| model.bounds[j].upper < 0.);
     if reflected.is_empty() && capped.is_empty() {
         return solve_rows(model);
     }
@@ -709,17 +747,23 @@ fn solve(model: &Model) -> Result<Solution, String> {
         bounds: vec![VariableBounds::NONNEGATIVE; model.names.len()],
     };
     bounded.rhs.slice_mut(ndarray::s![..m]).assign(&model.rhs);
-    // Reflect x = -z so z >= -upper. Give these lower rows earlier
+    // Reflect x = -z for negative fixed values and caps. Give these rows earlier
     // auxiliary indices so a tied pivot can remove an artificial first.
     for &j in &reflected {
         bounded.columns[j].mapv_inplace(|a| -a);
         bounded.costs[j] = -bounded.costs[j];
     }
-    for (kind, indices) in [(RowKind::Lower, &reflected), (RowKind::Upper, &capped)] {
+    for (side, indices) in [(RowKind::Lower, &reflected), (RowKind::Upper, &capped)] {
         for &j in indices {
             let i = bounded.rows.len();
+            let bounds = model.bounds[j];
+            let kind = if bounds.is_fixed() {
+                RowKind::Equality
+            } else {
+                side
+            };
             bounded.columns[j][i] = 1.;
-            bounded.rhs[i] = model.bounds[j].upper.abs();
+            bounded.rhs[i] = bounds.upper.abs();
             bounded.rows.push((model.names[j].clone(), kind));
         }
     }

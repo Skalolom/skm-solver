@@ -73,6 +73,82 @@ class FileSolveTests(unittest.TestCase):
     def model_path(self, name):
         return Path(self.enterContext(tempfile.TemporaryDirectory())) / name
 
+    def test_fixed_variable_contributes_to_row_and_objective(self):
+        path = self.model_path("fixed.mps")
+        # X + Y = 5, so 3X + Y = 5 + 2X.
+        for x, y, objective in [(2, 3, 9), (0, 5, 5), (-2, 7, 1)]:
+            with self.subTest(x=x):
+                path.write_text(
+                    "NAME FIXED\nROWS\n N COST\n E SUM\nCOLUMNS\n"
+                    " X SUM 1 COST 3\n Y SUM 1 COST 1\nRHS\n CONST SUM 5\n"
+                    f"BOUNDS\n FX LIMIT X {x}\nENDATA\n"
+                )
+                values = self.check_solution(path, objective)
+                self.assertAlmostEqual(values["X"], x, delta=TOL)
+                self.assertAlmostEqual(values["Y"], y, delta=TOL)
+
+    def test_all_fixed_variables_preserve_named_values(self):
+        path = self.model_path("all-fixed.mps")
+        # A negative value, a zero and a positive value in a different
+        # order from COLUMNS. Both rows are satisfied at the fixed point.
+        path.write_text(
+            "NAME ALL_FIXED\nROWS\n N COST\n E SUM\n G FLOOR\nCOLUMNS\n"
+            " X SUM 1 COST 3\n Y SUM 1 FLOOR 1\n Y COST 2\n Z SUM 1 COST -5\n"
+            "RHS\n CONST SUM 3 FLOOR 4\nBOUNDS\n"
+            " FX LIMIT Z 0\n FX LIMIT X -2\n FX LIMIT Y 5\nENDATA\n"
+        )
+        values = self.check_solution(path, 4)
+        for name, expected in [("X", -2), ("Y", 5), ("Z", 0)]:
+            self.assertAlmostEqual(values[name], expected, delta=TOL)
+
+    def test_all_fixed_variables_with_cancelling_row_terms(self):
+        # At (-3, 5), the row is 9 - 10 = -1. No basis solve is needed.
+        path = self.model_path("fixed-cancellation.mps")
+        model = (
+            "NAME FIXED_CANCELLATION\nROWS\n N COST\n E SUM\nCOLUMNS\n"
+            " X SUM -3 COST 3\n Y SUM -2 COST -1\nRHS\n CONST SUM {}\n"
+            "BOUNDS\n FX B X -3\n FX B Y 5\nENDATA\n"
+        )
+        path.write_text(model.format(-1))
+        self.check_solution(path, -14)
+        path.write_text(model.format(-1 + 2**-40))
+        self.check_failure(path, "infeasible")
+
+    def test_all_fixed_variables_with_rounded_products(self):
+        path = self.model_path("fixed-products.mps")
+        # Neither product is exact in f64, but their sum is exactly zero.
+        path.write_text(
+            "NAME CANCEL\nROWS\n N COST\n E SUM\nCOLUMNS\n"
+            " X SUM 0.1 COST 3\n Y SUM -0.1 COST 2\n"
+            "RHS\n CONST SUM 0\nBOUNDS\n FX B X 0.1\n FX B Y 0.1\nENDATA\n"
+        )
+        self.check_solution(path, 0.5)
+        # (1 + eps) * (1 + eps) * MIN_POSITIVE rounds to the RHS.
+        # The positive residual is too small to represent, even with FMA.
+        path.write_text(
+            "NAME TINY\nROWS\n N COST\n E SUM\nCOLUMNS\n"
+            " X SUM 1.0000000000000002 COST 1\nRHS\n CONST SUM 2.2250738585072024e-308\n"
+            "BOUNDS\n FX B X 2.225073858507202e-308\nENDATA\n"
+        )
+        self.check_failure(path, "numerical failure")
+
+    def test_fixed_variable_does_not_limit_an_independent_ray(self):
+        path = self.model_path("fixed-ray.mps")
+        model = (
+            "NAME FIXED_RAY\nROWS\n N COST\n L CAP\nCOLUMNS\n"
+            " X CAP 1 COST 3\n Y COST -1\nRHS\n CONST CAP 2\nBOUNDS\n"
+        )
+        # At X = 2, Y can increase indefinitely unless it has its own cap.
+        path.write_text(model + " FX B X 2\nENDATA\n")
+        self.check_failure(path, "unbounded")
+        path.write_text(model + " FX B X 2\n UP B Y 4\nENDATA\n")
+        values = self.check_solution(path, 2)
+        self.assertAlmostEqual(values["X"], 2, delta=TOL)
+        self.assertAlmostEqual(values["Y"], 4, delta=TOL)
+        # The same direction cannot prove unboundedness when X violates CAP.
+        path.write_text(model + " FX B X 3\nENDATA\n")
+        self.check_failure(path, "infeasible")
+
     def test_variable_upper_bound_limits_an_improving_ray(self):
         path = self.model_path("capped.mps")
         model = (
@@ -142,7 +218,7 @@ class FileSolveTests(unittest.TestCase):
         )
         self.check_failure(path, "numerical failure")
 
-    def test_invalid_variable_upper_bound_records(self):
+    def test_invalid_variable_bound_records(self):
         path = self.model_path("invalid-bounds.mps")
         for records, reason in [
             (" UP B UNKNOWN 1", "unknown bound variable"),
@@ -154,6 +230,14 @@ class FileSolveTests(unittest.TestCase):
             (" UP B X invalid", "invalid number"),
             (" UP B X", "invalid UP record"),
             (" UP B X 5 extra", "invalid UP record"),
+            (" FX B X 1\n FX B X 1", "duplicate FX bound"),
+            (" FX B X 1\n FX B X 2", "duplicate FX bound"),
+            (" UP B X 2\n FX B X 1", "duplicate FX bound or conflicting bounds"),
+            (" FX B X 1\n UP B X 2", "duplicate UP bound or conflicting bounds"),
+            (" FX B X 1\n UP OTHER Y 2", "multiple bound sets unsupported"),
+            (" FX B UNKNOWN 1", "unknown bound variable"),
+            (" FX B X NaN", "nonfinite number"),
+            (" FX B X", "invalid FX record"),
             (" FR B X", "unsupported bound type"),
             ("", "empty BOUNDS section"),
         ]:

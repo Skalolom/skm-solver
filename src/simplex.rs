@@ -144,6 +144,29 @@ impl SimplexSolver {
 #[cfg(test)]
 mod tests {
     #[test]
+    fn test_fixed_value_below_a_lower_row_proves_infeasibility() {
+        // Even a contradiction smaller than the feasibility tolerance
+        // excludes every point when X is fixed at zero.
+        let input = "\
+NAME FIXED_CONFLICT
+ROWS
+ N COST
+ G FLOOR
+COLUMNS
+ X FLOOR 1 COST 1
+RHS
+ CONST FLOOR 1e-10
+BOUNDS
+ FX LIMIT X 0
+ENDATA
+";
+        assert_eq!(
+            super::afiro_prototype::run_mps(input).unwrap_err(),
+            "infeasible"
+        );
+    }
+
+    #[test]
     fn test_rounding_cannot_hide_a_violated_variable_upper_bound() {
         // Y = 1e7 + 1e-10 rounds to its cap. The rounded point cannot
         // establish feasibility, and the solver has no verified contradiction.
