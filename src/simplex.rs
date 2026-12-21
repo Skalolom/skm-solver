@@ -144,6 +144,27 @@ impl SimplexSolver {
 #[cfg(test)]
 mod tests {
     #[test]
+    fn test_lower_row_cannot_cap_a_small_improving_objective() {
+        // The tight point X = 1/3 rounds. X = 1 is an exact start for
+        // the improving ray, even though its cost per unit is tiny.
+        let input = "\
+NAME LOWER_RAY
+ROWS
+ N COST
+ G FLOOR
+COLUMNS
+ X FLOOR 3 COST -5e-10
+RHS
+ CONST FLOOR 1
+ENDATA
+";
+        assert_eq!(
+            super::afiro_prototype::run_mps(input).unwrap_err(),
+            "unbounded"
+        );
+    }
+
+    #[test]
     fn test_negative_rhs_equality_conflicts_with_upper_row() {
         // X = Y + 2 forces X >= 2, while CAP requires X <= 1.
         let input = "\

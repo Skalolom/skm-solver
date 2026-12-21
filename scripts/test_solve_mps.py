@@ -71,6 +71,53 @@ class FileSolveTests(unittest.TestCase):
     def model_path(self, name):
         return Path(self.enterContext(tempfile.TemporaryDirectory())) / name
 
+    def test_lower_row_and_upper_row_bound_x(self):
+        path = self.model_path("interval.mps")
+        for cap in (5, 1):
+            with self.subTest(cap=cap):
+                path.write_text(
+                    "NAME INTERVAL\nROWS\n N COST\n G FLOOR\n L CAP\nCOLUMNS\n"
+                    f" X FLOOR 1 CAP 1\n X COST 1\nRHS\n CONST FLOOR 2 CAP {cap}\nENDATA\n"
+                )
+                if cap < 2:
+                    self.check_failure(path, "infeasible")
+                else:
+                    values = self.check_solution(path, 2)
+                    self.assertAlmostEqual(values["X"], 2, delta=TOL)
+
+    def test_lower_row_allows_an_improving_ray(self):
+        # X = 2 + t stays feasible and decreases -X for all t >= 0.
+        path = self.model_path("lower-ray.mps")
+        path.write_text(
+            "NAME LOWER_RAY\nROWS\n N COST\n G FLOOR\nCOLUMNS\n"
+            " X FLOOR 1 COST -1\nRHS\n CONST FLOOR 2\nENDATA\n"
+        )
+        self.check_failure(path, "unbounded")
+
+    def test_zero_rhs_lower_row_with_equality_and_upper_row(self):
+        # X >= Y, X + Y = 6 and X <= 4 give 3 <= X <= 4.
+        path = self.model_path("mixed.mps")
+        for cost, x, y in [(1, 3, 3), (-1, 4, 2)]:
+            with self.subTest(cost=cost):
+                path.write_text(
+                    "NAME MIXED\nROWS\n N COST\n G ORDER\n E TOTAL\n L CAP\nCOLUMNS\n"
+                    f" X ORDER 1 TOTAL 1\n X CAP 1 COST {cost}\n Y ORDER -1 TOTAL 1\n"
+                    "RHS\n CONST ORDER 0 TOTAL 6\n CONST CAP 4\nENDATA\n"
+                )
+                values = self.check_solution(path, cost * x)
+                self.assertAlmostEqual(values["X"], x, delta=TOL)
+                self.assertAlmostEqual(values["Y"], y, delta=TOL)
+
+    def test_lower_row_requires_a_verified_start_for_unboundedness(self):
+        # The ray increasing Y preserves both rows, but no binary64 X
+        # satisfies both 3X >= 1 and 3X <= 1 exactly.
+        path = self.model_path("rounded-interval.mps")
+        path.write_text(
+            "NAME ROUNDED_INTERVAL\nROWS\n N COST\n G FLOOR\n L CAP\nCOLUMNS\n"
+            " X FLOOR 3 CAP 3\n Y COST -1\nRHS\n CONST FLOOR 1 CAP 1\nENDATA\n"
+        )
+        self.check_failure(path, "numerical failure")
+
     def single_equality(self, coefficient, rhs):
         path = self.model_path("signed-equality.mps")
         path.write_text(
@@ -115,13 +162,15 @@ class FileSolveTests(unittest.TestCase):
                 )
                 self.check_failure(path, "infeasible")
 
-    def test_negative_rhs_on_upper_row_is_unsupported(self):
+    def test_negative_rhs_on_inequality_is_unsupported(self):
         path = self.model_path("negative-cap.mps")
-        path.write_text(
-            "NAME NEGATIVE_CAP\nROWS\n N COST\n E FIX\n L CAP\nCOLUMNS\n"
-            " X FIX -1 CAP -1\n X COST 1\nRHS\n CONST FIX -2 CAP -1\nENDATA\n"
-        )
-        self.check_failure(path, "negative RHS unsupported for L row CAP")
+        for kind in ("L", "G"):
+            with self.subTest(kind=kind):
+                path.write_text(
+                    f"NAME NEGATIVE_CAP\nROWS\n N COST\n E FIX\n {kind} CAP\nCOLUMNS\n"
+                    " X FIX -1 CAP -1\n X COST 1\nRHS\n CONST FIX -2 CAP -1\nENDATA\n"
+                )
+                self.check_failure(path, f"negative RHS unsupported for {kind} row CAP")
 
     def test_small_feasible_equality(self):
         # The usual absolute tolerance would also accept X = 0 and cost 0.

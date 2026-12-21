@@ -1,5 +1,6 @@
 //! Can two-phase primal revised simplex solve the archived AFIRO from its MPS?
-//! Prototype scope: minimization, E rows, L rows with nonnegative RHS, nonnegative variables.
+//! Minimization with nonnegative variables, equalities and one-sided rows.
+//! Only equalities may have negative right-hand sides.
 
 use super::basis_probe::{Basis, Direction, REPLACEMENT_PIVOT_RATIO_LIMIT};
 use ndarray::{Array1, Array2};
@@ -9,9 +10,26 @@ const AFIRO: &str = include_str!("../../docs/benchmarks/mathematical-benchmark-v
 const TOL: f64 = 1e-9;
 const OBJECTIVE_GAP_TOL: f64 = 1e-7;
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum RowKind {
+    Upper,
+    Lower,
+    Equality,
+}
+
+impl RowKind {
+    fn has_lower(self) -> bool {
+        self != Self::Upper
+    }
+
+    fn has_upper(self) -> bool {
+        self != Self::Lower
+    }
+}
+
 struct Model {
     name: String,
-    rows: Vec<(String, bool)>, // true for an equality
+    rows: Vec<(String, RowKind)>,
     rhs: Array1<f64>,
     names: Vec<String>,
     columns: Vec<Array1<f64>>,
@@ -65,7 +83,9 @@ fn parse(input: &str) -> Result<Model, String> {
             }
             match *kind {
                 "N" if objective.is_none() => objective = Some(*name),
-                "L" | "E" => model.rows.push((name.to_string(), *kind == "E")),
+                "L" => model.rows.push((name.to_string(), RowKind::Upper)),
+                "G" => model.rows.push((name.to_string(), RowKind::Lower)),
+                "E" => model.rows.push((name.to_string(), RowKind::Equality)),
                 _ => return Err(format!("unsupported row: {line}")),
             }
             continue;
@@ -108,13 +128,17 @@ fn parse(input: &str) -> Result<Model, String> {
                     .iter()
                     .position(|(r, _)| r == pair[0])
                     .ok_or_else(|| format!("unknown row: {}", pair[0]))?;
-                let (_, equality) = model.rows[i];
+                let (_, kind) = model.rows[i];
                 if let Some(j) = col {
                     model.columns[j][i] += value;
-                } else if equality || value >= 0. {
+                } else if kind == RowKind::Equality || value >= 0. {
                     model.rhs[i] = value;
                 } else {
-                    return Err(format!("negative RHS unsupported for L row {}", pair[0]));
+                    let code = if kind == RowKind::Lower { "G" } else { "L" };
+                    return Err(format!(
+                        "negative RHS unsupported for {code} row {}",
+                        pair[0]
+                    ));
                 }
             }
         }
@@ -156,12 +180,16 @@ fn dot_lower(left: impl Iterator<Item = f64>, right: &Array1<f64>) -> f64 {
 }
 
 fn objective_lower_bound(model: &Model, prices: &Array1<f64>, costs: &[f64]) -> Option<f64> {
-    // Multipliers for upper rows must be nonpositive. Charge any remaining
-    // dual violation against a global upper bound on the affected variable.
+    // Restrict multipliers to the sign of the original inequality. Charge
+    // any remaining dual violation against a global variable upper bound.
     let dual: Vec<_> = prices
         .iter()
         .zip(&model.rows)
-        .map(|(&price, (_, equality))| if *equality { price } else { price.min(0.) })
+        .map(|(&price, (_, kind))| match kind {
+            RowKind::Upper => price.min(0.),
+            RowKind::Lower => price.max(0.),
+            RowKind::Equality => price,
+        })
         .collect();
     let mut lower = dot_lower(dual.iter().copied(), &model.rhs);
     for (column, &cost) in model.columns.iter().zip(costs) {
@@ -169,13 +197,14 @@ fn objective_lower_bound(model: &Model, prices: &Array1<f64>, costs: &[f64]) -> 
         if activity_upper <= cost {
             continue;
         }
-        // A nonpositive equality gives the same cap as its sign reversal.
-        // Flipping an upper row would reverse its inequality.
+        // A lower bound gives a cap only after reversing the row's sign.
         let cap = (0..model.rows.len())
             .filter(|&i| {
-                let (_, equality) = model.rows[i];
-                (column[i] > 0. && model.columns.iter().all(|other| other[i] >= 0.))
-                    || (equality
+                let (_, kind) = model.rows[i];
+                (kind.has_upper()
+                    && column[i] > 0.
+                    && model.columns.iter().all(|other| other[i] >= 0.))
+                    || (kind.has_lower()
                         && column[i] < 0.
                         && model.columns.iter().all(|other| other[i] <= 0.))
             })
@@ -193,11 +222,12 @@ fn verified_feasible(model: &Model, x: &Array1<f64>, rhs: &Array1<f64>) -> bool 
     if x.iter().any(|&value| !value.is_finite() || value < 0.) {
         return false;
     }
-    for (i, (_, equality)) in model.rows.iter().enumerate() {
-        let upper = -dot_lower(model.columns.iter().map(|column| -column[i]), x);
-        if !(upper <= rhs[i]
-            && (!*equality || dot_lower(model.columns.iter().map(|column| column[i]), x) >= rhs[i]))
-        {
+    for (i, (_, kind)) in model.rows.iter().enumerate() {
+        let meets_lower = !kind.has_lower()
+            || dot_lower(model.columns.iter().map(|column| column[i]), x) >= rhs[i];
+        let meets_upper = !kind.has_upper()
+            || -dot_lower(model.columns.iter().map(|column| -column[i]), x) <= rhs[i];
+        if !meets_lower || !meets_upper {
             return false;
         }
     }
@@ -455,17 +485,25 @@ fn solve(model: &Model) -> Result<Solution, String> {
     let mut columns = model.columns.clone();
     let mut phase_one = vec![0.; n];
     let mut costs = model.costs.clone();
-    for (i, (_, equality)) in model.rows.iter().enumerate() {
+    let mut basic = Vec::with_capacity(m);
+    for (i, (_, kind)) in model.rows.iter().enumerate() {
         let mut unit = Array1::zeros(m);
         // Give each artificial the sign of its RHS so its initial value is
         // |rhs|. The original rows and their dual prices keep their signs.
         unit[i] = if model.rhs[i] < 0. { -1. } else { 1. };
+        if *kind == RowKind::Lower {
+            // A*x - surplus = rhs. Start the surplus at zero and the
+            // artificial at rhs so Phase II can later exceed the lower bound.
+            columns.push(-&unit);
+            phase_one.push(0.);
+            costs.push(0.);
+        }
+        basic.push(columns.len());
         columns.push(unit);
-        // Equalities start with artificial variables; upper rows start with slacks.
-        phase_one.push(if *equality { 1. } else { 0. });
+        // Upper rows start with slacks. Other rows need artificials.
+        phase_one.push(if *kind == RowKind::Upper { 0. } else { 1. });
         costs.push(0.);
     }
-    let mut basic: Vec<_> = (n..n + m).collect();
     let mut optimizing = false;
     let mut pivots = 0;
     'iterations: while pivots < 10_000 {
@@ -699,7 +737,7 @@ fn violation(model: &Model, x: &Array1<f64>) -> f64 {
         return f64::INFINITY;
     }
     let mut worst = x.iter().fold(0.0_f64, |v, x| v.max(-x));
-    for (i, (_, equality)) in model.rows.iter().enumerate() {
+    for (i, (_, kind)) in model.rows.iter().enumerate() {
         // Rounding large products before cancellation can hide a violation
         // even when the objective is insensitive to the error.
         let residual = compensated_dot(
@@ -709,7 +747,11 @@ fn violation(model: &Model, x: &Array1<f64>) -> f64 {
         if !residual.is_finite() {
             return f64::INFINITY;
         }
-        worst = worst.max(if *equality { residual.abs() } else { residual });
+        worst = worst.max(match kind {
+            RowKind::Upper => residual,
+            RowKind::Lower => -residual,
+            RowKind::Equality => residual.abs(),
+        });
     }
     worst
 }
