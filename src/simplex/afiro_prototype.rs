@@ -1,10 +1,11 @@
 //! Can two-phase primal revised simplex solve the archived AFIRO from its MPS?
-//! Minimization with nonnegative variables, equalities and one-sided rows.
+//! Minimization with MPS UP bounds, equalities and one-sided rows.
 //! Only equalities may have negative right-hand sides.
 
 use super::basis_probe::{Basis, Direction, REPLACEMENT_PIVOT_RATIO_LIMIT};
 use ndarray::{Array1, Array2};
 use std::cmp::Ordering;
+use std::collections::BTreeMap;
 
 const AFIRO: &str = include_str!("../../docs/benchmarks/mathematical-benchmark-v1/afiro.mps");
 const TOL: f64 = 1e-9;
@@ -50,6 +51,17 @@ struct Model {
     names: Vec<String>,
     columns: Vec<Array1<f64>>,
     costs: Vec<f64>,
+    upper_bounds: BTreeMap<usize, f64>,
+}
+
+fn finite_number(text: &str, line: &str) -> Result<f64, String> {
+    let value: f64 = text
+        .parse()
+        .map_err(|_| format!("invalid number: {line}"))?;
+    if !value.is_finite() {
+        return Err(format!("nonfinite number: {line}"));
+    }
+    Ok(value)
 }
 
 fn parse(input: &str) -> Result<Model, String> {
@@ -60,10 +72,12 @@ fn parse(input: &str) -> Result<Model, String> {
         names: vec![],
         columns: vec![],
         costs: vec![],
+        upper_bounds: BTreeMap::new(),
     };
     let mut section = "";
     let mut objective = None;
     let mut rhs_name = None;
+    let mut bound_name = None;
     for line in input
         .lines()
         .filter(|l| !l.trim().is_empty() && !l.starts_with('*'))
@@ -76,14 +90,22 @@ fn parse(input: &str) -> Result<Model, String> {
                     section = "NAME";
                 }
                 ["ROWS"] if section == "NAME" => section = "ROWS",
-                ["COLUMNS"]
-                    if section == "ROWS" && objective.is_some() && !model.rows.is_empty() =>
-                {
+                ["COLUMNS"] if section == "ROWS" && objective.is_some() => {
                     model.rhs = Array1::zeros(model.rows.len());
                     section = "COLUMNS";
                 }
                 ["RHS"] if section == "COLUMNS" => section = "RHS",
-                ["ENDATA"] if matches!(section, "COLUMNS" | "RHS") && !model.names.is_empty() => {
+                ["BOUNDS"] if matches!(section, "COLUMNS" | "RHS") => section = "BOUNDS",
+                ["ENDATA"]
+                    if matches!(section, "COLUMNS" | "RHS" | "BOUNDS")
+                        && !model.names.is_empty() =>
+                {
+                    if section == "BOUNDS" && bound_name.is_none() {
+                        return Err("empty BOUNDS section".into());
+                    }
+                    if model.rows.is_empty() && model.upper_bounds.is_empty() {
+                        return Err("missing constraints or bounds".into());
+                    }
                     return Ok(model);
                 }
                 _ => return Err(format!("unsupported MPS header: {line}")),
@@ -103,6 +125,27 @@ fn parse(input: &str) -> Result<Model, String> {
                 "G" => model.rows.push((name.to_string(), RowKind::Lower)),
                 "E" => model.rows.push((name.to_string(), RowKind::Equality)),
                 _ => return Err(format!("unsupported row: {line}")),
+            }
+            continue;
+        }
+        if section == "BOUNDS" {
+            if fields[0] != "UP" {
+                return Err(format!("unsupported bound type: {}", fields[0]));
+            }
+            let [_, set, name, text] = fields.as_slice() else {
+                return Err(format!("invalid UP record: {line}"));
+            };
+            if bound_name.replace(*set).is_some_and(|old| old != *set) {
+                return Err("multiple bound sets unsupported".into());
+            }
+            let j = model
+                .names
+                .iter()
+                .position(|v| v == name)
+                .ok_or_else(|| format!("unknown bound variable: {name}"))?;
+            let upper = finite_number(text, line)?;
+            if model.upper_bounds.insert(j, upper).is_some() {
+                return Err(format!("duplicate UP bound: {name}"));
             }
             continue;
         }
@@ -130,12 +173,7 @@ fn parse(input: &str) -> Result<Model, String> {
             None
         };
         for pair in fields[1..].as_chunks::<2>().0 {
-            let value: f64 = pair[1]
-                .parse()
-                .map_err(|_| format!("invalid number: {line}"))?;
-            if !value.is_finite() {
-                return Err(format!("nonfinite number: {line}"));
-            }
+            let value = finite_number(pair[1], line)?;
             if Some(pair[0]) == objective {
                 model.costs[col.ok_or("objective offsets unsupported")?] += value;
             } else {
@@ -613,6 +651,54 @@ fn ratio_test(values: &Array1<f64>, direction: &Array1<f64>, basic: &[usize]) ->
 }
 
 fn solve(model: &Model) -> Result<Solution, String> {
+    if model.upper_bounds.is_empty() {
+        return solve_rows(model);
+    }
+    // Include each cap in both simplex phases, dual bounds and ray checks.
+    // Keep the original model for reporting and independent validation.
+    let m = model.rows.len();
+    let size = m + model.upper_bounds.len();
+    let mut bounded = Model {
+        name: model.name.clone(),
+        rows: model.rows.clone(),
+        names: model.names.clone(),
+        columns: model
+            .columns
+            .iter()
+            .map(|column| {
+                let mut extended = Array1::zeros(size);
+                extended.slice_mut(ndarray::s![..m]).assign(column);
+                extended
+            })
+            .collect(),
+        rhs: Array1::from_iter(model.rhs.iter().chain(model.upper_bounds.values()).copied()),
+        costs: model.costs.clone(),
+        upper_bounds: BTreeMap::new(),
+    };
+    for (i, (&j, &upper)) in model.upper_bounds.iter().enumerate() {
+        // A negative UP without LO has no lower bound. Reflect x = -z
+        // so z >= -upper, preserving each row activity and the objective.
+        let kind = if upper < 0. {
+            bounded.columns[j].mapv_inplace(|a| -a);
+            bounded.costs[j] = -bounded.costs[j];
+            bounded.rhs[m + i] = -upper;
+            RowKind::Lower
+        } else {
+            RowKind::Upper
+        };
+        bounded.columns[j][m + i] = 1.;
+        bounded.rows.push((model.names[j].clone(), kind));
+    }
+    let mut result = solve_rows(&bounded)?;
+    for (&j, &upper) in &model.upper_bounds {
+        if upper < 0. {
+            result.x[j] = -result.x[j];
+        }
+    }
+    Ok(result)
+}
+
+fn solve_rows(model: &Model) -> Result<Solution, String> {
     let m = model.rows.len();
     let n = model.names.len();
     let mut columns = model.columns.clone();
@@ -903,7 +989,14 @@ fn violation(model: &Model, x: &Array1<f64>) -> f64 {
     if x.iter().any(|value| !value.is_finite()) {
         return f64::INFINITY;
     }
-    let mut worst = x.iter().fold(0.0_f64, |v, x| v.max(-x));
+    let mut worst = 0.0_f64;
+    for (j, &value) in x.iter().enumerate() {
+        let upper = model.upper_bounds.get(&j).copied().unwrap_or(f64::INFINITY);
+        worst = worst.max(value - upper);
+        if upper >= 0. {
+            worst = worst.max(-value);
+        }
+    }
     for (i, (_, kind)) in model.rows.iter().enumerate() {
         // Rounding large products before cancellation can hide a violation
         // even when the objective is insensitive to the error.

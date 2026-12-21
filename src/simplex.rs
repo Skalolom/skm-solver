@@ -144,6 +144,30 @@ impl SimplexSolver {
 #[cfg(test)]
 mod tests {
     #[test]
+    fn test_rounding_cannot_hide_a_violated_variable_upper_bound() {
+        // Y = 1e7 + 1e-10 rounds to its cap. The rounded point cannot
+        // establish feasibility, and the solver has no verified contradiction.
+        let input = "\
+NAME ROUNDED_BOUND
+ROWS
+ N COST
+ E FIX
+ E OFFSET
+COLUMNS
+ X FIX 2 OFFSET -1
+ X COST 1
+ Y OFFSET 1
+RHS
+ CONST FIX 2e7 OFFSET 1e-10
+BOUNDS
+ UP LIMIT Y 1e7
+ENDATA
+";
+        let error = super::afiro_prototype::run_mps(input).unwrap_err();
+        assert!(error.starts_with("numerical failure"), "{error}");
+    }
+
+    #[test]
     fn test_tied_columns_with_an_indirect_bound_terminate() {
         // X and Y have the same cost and share the cap 1/21. The
         // rounded value of Z cannot satisfy 3Z = 1 exactly.

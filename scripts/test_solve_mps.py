@@ -38,6 +38,8 @@ class FileSolveTests(unittest.TestCase):
         self.assertEqual(run.returncode, 0, run.stderr)
         header, summary, *records = run.stdout.splitlines()
         self.assertEqual(header.split()[0], original["model_name"])
+        self.assertIn(f"rows={len(original['row_names'])}", header.split())
+        self.assertIn(f"variables={len(original['column_names'])}", header.split())
         key, value = summary.split()[0].split("=")
         self.assertEqual(key, "objective")
         reported = float(value)
@@ -70,6 +72,73 @@ class FileSolveTests(unittest.TestCase):
 
     def model_path(self, name):
         return Path(self.enterContext(tempfile.TemporaryDirectory())) / name
+
+    def test_variable_upper_bound_limits_an_improving_ray(self):
+        path = self.model_path("capped.mps")
+        model = (
+            "NAME CAPPED\nROWS\n N COST\n G FLOOR\nCOLUMNS\n"
+            " X FLOOR 1 COST -1\nRHS\n CONST FLOOR 2\n"
+        )
+        path.write_text(model + "BOUNDS\n UP LIMIT X 5\nENDATA\n")
+        values = self.check_solution(path, -5)
+        self.assertAlmostEqual(values["X"], 5, delta=TOL)
+        path.write_text(model + "BOUNDS\n UP LIMIT X 1\nENDATA\n")
+        self.check_failure(path, "infeasible")
+        path.write_text(model + "ENDATA\n")
+        self.check_failure(path, "unbounded")
+
+    def test_variable_upper_bounds_apply_by_name_without_rows(self):
+        path = self.model_path("only-bounds.mps")
+        path.write_text(
+            "NAME ONLY_BOUNDS\nROWS\n N COST\nCOLUMNS\n"
+            " X COST -3\n Y COST -2\n Z COST 1\nRHS\nBOUNDS\n"
+            " UP LIMIT Y 4\n UP LIMIT X 0\nENDATA\n"
+        )
+        values = self.check_solution(path, -8)
+        for name, expected in [("X", 0), ("Y", 4), ("Z", 0)]:
+            self.assertAlmostEqual(values[name], expected, delta=TOL)
+
+    def test_negative_variable_upper_bound_preserves_original_sign(self):
+        path = self.model_path("negative-upper.mps")
+        # X + Y = 1 and X <= -2 imply Y >= 3. Minimize Y - X.
+        path.write_text(
+            "NAME NEGATIVE_UPPER\nROWS\n N COST\n E SUM\nCOLUMNS\n"
+            " X SUM 1 COST -1\n Y SUM 1 COST 1\nRHS\n CONST SUM 1\n"
+            "BOUNDS\n UP LIMIT X -2\nENDATA\n"
+        )
+        values = self.check_solution(path, 5)
+        self.assertAlmostEqual(values["X"], -2, delta=TOL)
+        self.assertAlmostEqual(values["Y"], 3, delta=TOL)
+
+    def test_negative_variable_upper_bound_has_no_implicit_lower_bound(self):
+        path = self.model_path("negative-ray.mps")
+        path.write_text(
+            "NAME NEGATIVE_RAY\nROWS\n N COST\nCOLUMNS\n X COST 1\n"
+            "BOUNDS\n UP LIMIT X -2\nENDATA\n"
+        )
+        self.check_failure(path, "unbounded")
+
+    def test_invalid_variable_upper_bound_records(self):
+        path = self.model_path("invalid-bounds.mps")
+        for records, reason in [
+            (" UP B UNKNOWN 1", "unknown bound variable"),
+            (" UP B X 1\n UP B X 2", "duplicate UP bound"),
+            (" UP B X 1\n UP OTHER Y 2", "multiple bound sets unsupported"),
+            (" UP B X NaN", "nonfinite number"),
+            (" UP B X 1e400", "nonfinite number"),
+            (" UP B X invalid", "invalid number"),
+            (" UP B X", "invalid UP record"),
+            (" UP B X 5 extra", "invalid UP record"),
+            (" FR B X", "unsupported bound type"),
+            ("", "empty BOUNDS section"),
+        ]:
+            with self.subTest(records=records):
+                path.write_text(
+                    "NAME INVALID\nROWS\n N COST\n L CAP\nCOLUMNS\n"
+                    " X CAP 1 COST -1\n Y CAP 1\nRHS\n CONST CAP 5\n"
+                    f"BOUNDS\n{records}\nENDATA\n"
+                )
+                self.check_failure(path, reason)
 
     def test_lower_row_and_upper_row_bound_x(self):
         path = self.model_path("interval.mps")
