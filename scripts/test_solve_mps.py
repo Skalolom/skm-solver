@@ -53,16 +53,16 @@ class FileSolveTests(unittest.TestCase):
 
         def check_bounds(label, value, lower, upper):
             if lower is not None:
-                self.assertGreaterEqual(value, float.fromhex(lower) - TOL, label)
+                self.assertLessEqual(Fraction(float.fromhex(lower)) - Fraction(value), TOL, label)
             if upper is not None:
-                self.assertLessEqual(value, float.fromhex(upper) + TOL, label)
+                self.assertLessEqual(Fraction(value) - Fraction(float.fromhex(upper)), TOL, label)
 
         for name, value, bounds in zip(original["column_names"], values, model["bounds"]):
             check_bounds(name, value, *bounds)
-        for name, row in zip(original["row_names"], model["rows"]):
-            activity = math.fsum(float.fromhex(a) * values[j] for j, a in row["a"])
-            check_bounds(name, activity, row["lower"], row["upper"])
         # Exact products matter when two rounded products would cancel.
+        for name, row in zip(original["row_names"], model["rows"]):
+            activity = sum(Fraction(float.fromhex(a)) * Fraction(values[j]) for j, a in row["a"])
+            check_bounds(name, activity, row["lower"], row["upper"])
         objective = sum(Fraction(float.fromhex(c)) * Fraction(x) for c, x in zip(model["c"], values))
         for actual, expected in [(objective, reported), (objective, optimum), (reported, optimum)]:
             self.assertAlmostEqual(actual, expected, delta=objective_tol)
@@ -121,6 +121,29 @@ class FileSolveTests(unittest.TestCase):
                         values = self.check_solution(path, 8589934593)
                         self.assertAlmostEqual(values["X"], 8589934593, delta=TOL)
                         self.assertAlmostEqual(values["Y"], 8589934592, delta=TOL)
+
+    def test_nearly_parallel_equalities_with_an_overflowing_direction(self):
+        # A and B require a positive Y. Increasing it by one would
+        # increase X by 1e310, so the direction cannot be represented.
+        path = self.model_path("overflowing-direction.mps")
+        path.write_text(
+            "NAME OVERFLOW\nROWS\n N COST\n E FIX\n E A\n E B\nCOLUMNS\n"
+            " X FIX 1e-10\n Z A 1 B 1\n Z COST 1\n"
+            f" Y A -1 B {-1 + 2**-33}\n Y FIX -1e300\n"
+            f"RHS\n CONST A 1 B {1 + 2**-46}\nENDATA\n"
+        )
+        self.check_failure(path, "numerical failure")
+
+    def test_nearly_parallel_equalities_with_hidden_row_violation(self):
+        # Y = 2^35 / 3 rounds. At the computed point, rounding 7Y/8
+        # before subtracting hides a residual of -3 * 2^-22 in A.
+        path = self.model_path("hidden-violation.mps")
+        path.write_text(
+            "NAME HIDDEN_VIOLATION\nROWS\n N COST\n E A\n E B\nCOLUMNS\n"
+            " X A 1 B 1\n X COST 1e-12\n"
+            f" Y A -0.875 B {-0.875 + 3 * 2**-35}\nRHS\n CONST A 1 B 2\nENDATA\n"
+        )
+        self.check_failure(path, "numerical failure")
 
     def test_contradiction_hidden_by_rounded_row_activities(self):
         # Subtracting the equations forces X = 1, which violates both.

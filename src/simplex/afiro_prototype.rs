@@ -479,6 +479,11 @@ fn solve(model: &Model) -> Result<Solution, String> {
         };
         let mut certified_gap = None;
         let mut price_correction = None;
+        let step_for = |column: &Array1<f64>| -> Result<_, String> {
+            let direction = basis.solve(column, Direction::Normal)?.values;
+            let step = ratio_test(&values, &direction, &basic);
+            Ok((direction, step))
+        };
         // Once artificial mass reaches zero, only zero Phase I reduced-cost
         // directions stay on that optimal face (even with basic artificials).
         let mut rejected_pivot = false;
@@ -549,8 +554,8 @@ fn solve(model: &Model) -> Result<Solution, String> {
             if reduced_cost >= 0. {
                 continue;
             }
-            let direction = basis.solve(&columns[j], Direction::Normal)?.values;
-            match ratio_test(&values, &direction, &basic) {
+            let (direction, step) = step_for(&columns[j])?;
+            match step {
                 Step::Pivot(leaving) => {
                     // A long step can round away a material improvement.
                     // Try another entering column before giving up on this basis.
@@ -631,12 +636,12 @@ fn solve(model: &Model) -> Result<Solution, String> {
                     if !lower.is_finite() || lower <= 0. {
                         continue;
                     }
-                    let direction = basis.solve(column, Direction::Normal)?.values;
-                    if let Step::Pivot(i) = ratio_test(&values, &direction, &basic)
-                        && phase_one[basic[i]] != 0.
-                        && values[i] > 0.
+                    // A failed solve rules out this candidate only.
+                    if let Ok((_, Step::Pivot(leaving))) = step_for(column)
+                        && phase_one[basic[leaving]] != 0.
+                        && values[leaving] > 0.
                     {
-                        basic[i] = j;
+                        basic[leaving] = j;
                         pivots += 1;
                         continue 'iterations;
                     }
@@ -679,22 +684,23 @@ fn solve(model: &Model) -> Result<Solution, String> {
 }
 
 fn violation(model: &Model, x: &Array1<f64>) -> f64 {
-    let mut activity = Array1::<f64>::zeros(model.rows.len());
-    for (a, &value) in model.columns.iter().zip(x) {
-        activity.scaled_add(value, a);
-    }
-    if activity.iter().chain(x).any(|value| !value.is_finite()) {
+    if x.iter().any(|value| !value.is_finite()) {
         return f64::INFINITY;
     }
-    let lower_bound_error = x.iter().fold(0.0_f64, |v, x| v.max(-x));
-    model
-        .rows
-        .iter()
-        .enumerate()
-        .fold(lower_bound_error, |v, (i, (_, eq))| {
-            let residual = activity[i] - model.rhs[i];
-            v.max(if *eq { residual.abs() } else { residual })
-        })
+    let mut worst = x.iter().fold(0.0_f64, |v, x| v.max(-x));
+    for (i, (_, equality)) in model.rows.iter().enumerate() {
+        // Rounding large products before cancellation can hide a violation
+        // even when the objective is insensitive to the error.
+        let residual = compensated_dot(
+            -model.rhs[i],
+            model.columns.iter().zip(x).map(|(a, &value)| (a[i], value)),
+        );
+        if !residual.is_finite() {
+            return f64::INFINITY;
+        }
+        worst = worst.max(if *equality { residual.abs() } else { residual });
+    }
+    worst
 }
 
 pub fn run() -> Result<(), String> {
@@ -709,7 +715,9 @@ pub fn run_mps(input: &str) -> Result<(), String> {
     }
     let residual = violation(&model, &result.x);
     if residual > 1e-7 {
-        return Err(format!("original model violation {residual}"));
+        return Err(format!(
+            "numerical failure: original model violation {residual}"
+        ));
     }
     println!(
         "{}  rows={}  variables={}  pivots={}",
