@@ -10,6 +10,7 @@ import sys
 import time
 from fractions import Fraction as Q
 import evaluate_dependency_controlled as prior
+from historical_evidence import ORDERING_REVISION, source_snapshot, verified_inventory, verify_files
 from evaluate_basis_reliability import vector, norm
 from evaluate_connected_signed import sparse, directed, residual, apply_factors
 from evaluate_declined_references import exact_elimination, ResourceLimit
@@ -20,6 +21,8 @@ VERSION = 'ordering-equilibration-v1'
 POLICY = 'ordered-equilibrated-energy-v1'
 UNION = 'combined-comparison-rounded-energy-ordered-v1'
 MANIFEST = ROOT / 'docs/benchmarks/ordering-equilibration-fixtures-v1.json'
+# Recorded in the ticket-51 predecessor inventory.
+MANIFEST_SHA256 = 'ea9e1f5f538382eeb7c1cd7198129f22a486740bfe18566ef6dc0b819bf5355b'
 PREVIOUS = ROOT / 'docs/benchmarks/dependency-controlled-v1-2026-11-12.txt.xz'
 
 
@@ -186,20 +189,18 @@ def audit_provenance(lines, *, integrity=True):
     assert meta['study'] == VERSION
     assert meta['proof_contract'] == dict(policy=POLICY, union=UNION, proposals=2, numerical_attempts_added=0, scaling='exact-power-two-two-pass', operational=False)
     if integrity:
-        frozen = json.loads(MANIFEST.read_text())
+        frozen = verified_inventory(MANIFEST, MANIFEST_SHA256)
         assert frozen['version'] == VERSION and frozen['policy'] == POLICY and frozen['union'] == UNION
         assert prior.transcript(lines) == frozen['transcript_sha256'], 'altered ordering transcript'
         assert prior.provenance_identity(meta) == prior.provenance_identity(frozen['metadata']), 'changed provenance'
-        for path, digest in meta['source_sha256'].items():
-            assert prior.sha(ROOT/path) == digest, ('changed source', path)
-        for path, digest in frozen['history_sha256'].items():
-            assert prior.sha(ROOT/path) == digest, ('changed history', path)
+        verify_files(ROOT, frozen['history_sha256'])
+        return source_snapshot(ROOT, ORDERING_REVISION, meta['source_sha256'])
 
 
 def audit(lines, *, integrity=True):
-    data = prior.audit(base_lines(lines), integrity=False)
+    sources = audit_provenance(lines, integrity=integrity)
+    data = prior.audit(base_lines(lines), integrity=False, policy_sources=sources)
     proposals, results = audit_orderings(data, lines)
-    audit_provenance(lines, integrity=integrity)
     # Compare complete non-timing records, including failure strings discarded
     # by the legacy field parser. The predecessor includes all numerical work.
     prefixes = ('S_', 'P_', 'K_', 'D_RESULT ', 'D_CONTROL ')

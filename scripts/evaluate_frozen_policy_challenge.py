@@ -17,6 +17,7 @@ import time
 from fractions import Fraction as Q
 
 import evaluate_ordering_equilibration as frozen
+from historical_evidence import ORDERING_REVISION, source_snapshot, verified_inventory, verify_files
 from evaluate_basis_reliability import norm, vector
 from evaluate_connected_challenge import check_coercive_request
 from evaluate_connected_signed import directed, residual, sparse
@@ -26,6 +27,8 @@ ROOT = frozen.ROOT
 VERSION = 'frozen-policy-challenge-non-adoption-v1'
 POLICY = 'combined-comparison-rounded-v1'
 HANDOFF = ROOT / 'docs/benchmarks/reusable-readiness-inventory-v1.json'
+# Recorded in the ticket-44 challenge inventory.
+HANDOFF_SHA256 = '4d88e875efc79f77afb3835953246d16452bb4ae7706457a42d2793ec2931170'
 MANIFEST = ROOT / 'docs/benchmarks/frozen-policy-challenge-inventory-v1.json'
 
 
@@ -52,7 +55,7 @@ def actual_inputs(data):
 
 
 def audit_handoff(data, lines):
-    handoff = json.loads(HANDOFF.read_text())
+    handoff = verified_inventory(HANDOFF, HANDOFF_SHA256)
     assert handoff['version'] == 'reusable-readiness-retained-v1'
     assert handoff['selected_policy'] == POLICY
     assert handoff['operational_additions'] == handoff['operational_losses'] == 0
@@ -60,11 +63,11 @@ def audit_handoff(data, lines):
     meta = json.loads(next(line.split(' ', 1)[1] for line in lines if line.startswith('METADATA ')))
     assert meta['binary_sha256'] == handoff['binary_sha256'], 'changed frozen executable'
     assert frozen.prior.transcript(lines) == handoff['ordering_transcript_sha256']
-    for group in ('source_sha256', 'history_sha256'):
-        for path, expected in handoff[group].items():
-            assert frozen.prior.sha(ROOT / path) == expected, ('changed frozen identity', path)
+    assert handoff['review_base'] == ORDERING_REVISION, 'changed ticket-42 review base'
+    source_snapshot(ROOT, ORDERING_REVISION, handoff['source_sha256'])
+    verify_files(ROOT, handoff['history_sha256'])
     for row in handoff['captures'].values():
-        assert frozen.prior.sha(ROOT / row['path']) == row['sha256'], 'changed handoff capture'
+        verify_files(ROOT, {row['path']: row['sha256']})
     return handoff
 
 

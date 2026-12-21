@@ -63,9 +63,9 @@ def check_certificate(a,b,row,point):
     assert row['signed']==('Supported' if supported else 'Rejected')
 
 
-def audit(lines, *, integrity=True):
+def audit(lines, *, integrity=True, policy_sources=None):
     assert lines, 'missing evidence'
-    try: return _audit(lines,integrity=integrity)
+    try: return _audit(lines,integrity=integrity,policy_sources=policy_sources)
     except (KeyError,ValueError,TypeError,IndexError) as error:
         raise AssertionError('malformed/incomplete evidence') from error
 
@@ -91,7 +91,7 @@ def provenance_identity(meta):
     return identity
 
 
-def _audit(lines, *, integrity=True):
+def _audit(lines, *, integrity=True, policy_sources=None):
     assert __debug__, 'run without -O'
     singles={'METADATA','PROCESS_RESOURCE','D_STUDY','D_END'}
     case_only={'S_SESSION','S_MATRIX','S_END','D_CONTROL'}
@@ -136,11 +136,11 @@ def _audit(lines, *, integrity=True):
         for path,digest in meta['source_sha256'].items():
             assert sha(ROOT/path)==digest, ('changed source',path)
         for path,digest in frozen['history_sha256'].items(): assert sha(ROOT/path)==digest, ('changed history',path)
-    # Current selected numerical sources retain ticket-29 byte identity. Only
+    # Check the selected numerical sources against ticket 29. Only
     # historical experimental module declarations were added to safeguards.rs.
     baseline=json.loads((ROOT/'docs/benchmarks/planning-gate-fixtures-v1.json').read_text())
     for path,digest in baseline['policy_sha256'].items():
-        content=(ROOT/path).read_bytes()
+        content=(ROOT/path).read_bytes() if policy_sources is None else policy_sources[path]
         if path.endswith('safeguards.rs'):
             content=content.replace(b'pub(crate) mod sparse_signed;\n',b'').replace(b'pub(crate) mod connected_signed;\n',b'')
         assert hashlib.sha256(content).hexdigest()==digest, ('changed operational policy',path)

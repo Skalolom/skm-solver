@@ -12,10 +12,13 @@ from run_signed_lu_defect import ROOT, ARCHIVE, sha, digest, load, requests
 from signed_sparse_action import POLICY, certify
 from evaluate_sparse_safeguards import fields
 from evaluate_signed_sparse_action import check_answer
+from historical_evidence import source_snapshot, verified_inventory, verify_files
 
 VERSION = 'signed-sparse-action-study-v1'
 UNION = 'combined-comparison-rounded-energy-ordered-lu-defect-sparse-action-v1'
 PARENT = ROOT/'docs/benchmarks/planning-reassessment-inventory-v1.json'
+# Parent digest from the ticket-52 signed sparse action inventory.
+PARENT_SHA256 = 'ddce96a4ebf65c18cff5577335b3731e7f00483ced6c6765e96c5e92a4c3c404'
 PREVIOUS = ROOT/'docs/benchmarks/signed-lu-defect-challenge-v1-2026-11-14.jsonl.xz'
 SOURCE_NAMES = ['scripts/signed_sparse_action.py', 'scripts/evaluate_signed_sparse_action.py',
                 'scripts/run_signed_sparse_action.py', 'scripts/test_signed_sparse_action.py']
@@ -33,13 +36,13 @@ def index_records(records, expected):
 
 
 def supplied_inputs():
-    parent = json.loads(PARENT.read_text())
+    parent = verified_inventory(PARENT, PARENT_SHA256)
     assert parent['selected_policy'] == 'combined-comparison-rounded-v1'
     assert parent['operational_additions'] == parent['operational_losses'] == 0
     assert parent['lp_engine_planning'] is False
-    for group in ('source_sha256', 'predecessor_sha256', 'publication_sha256'):
-        for name, expected in parent[group].items():
-            assert sha(ROOT/name) == expected, ('changed ticket-51 authority', name)
+    sources = source_snapshot(ROOT, parent['review_base'], parent['source_sha256'])
+    verify_files(ROOT, parent['predecessor_sha256'], sources=sources)
+    verify_files(ROOT, parent['publication_sha256'])
     previous_inventory = json.loads((ROOT/'docs/benchmarks/signed-lu-defect-challenge-inventory-v1.json').read_text())
     assert sha(PREVIOUS) == previous_inventory['artifact_sha256'][str(PREVIOUS.relative_to(ROOT))]
     with lzma.open(PREVIOUS, 'rt') as source:
