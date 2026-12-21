@@ -1,7 +1,10 @@
 # Validate archived benchmark evidence
 
-Use a full Git checkout with the tracked benchmark files, Python 3.11 or
-newer with LZMA support, and Git on PATH. From the repository root, run
+Use a full Git checkout on macOS or Linux with Git on PATH and Python 3.11
+or newer with the `resource` and `lzma` modules. Preserve the tracked bytes
+of local evidence, including Markdown line endings. On a machine configured
+for CRLF conversion, clone with `git clone -c core.autocrlf=false <repository-url>`.
+From the repository root, run
 
 ```sh
 (
@@ -11,9 +14,11 @@ newer with LZMA support, and Git on PATH. From the repository root, run
 )
 ```
 
-These 21 tests use the current Python validators to check archived inputs,
+These 22 tests use the current Python validators to check archived inputs,
 transcripts, proofs and provenance. The signed sparse action checks include
 the 129-row examples, all 2,998 supplied inputs and the 206 retained declines.
+They also check both compressed and decoded capture digests, the recorded
+metadata, each result's input identity and the published summary.
 They do not build the Rust solver, establish current solver accuracy or
 reproduce historical timings. The signed study recorder's `--verify` option
 separately requires a matching recorder and runtime.
@@ -24,10 +29,11 @@ separately requires a matching recorder and runtime.
 | --- | --- | --- |
 | Ordering and equilibration, frozen policy handoff | `0a84e8156aedbd00d2004c105dea07fd1d2a15ef` | The original capture recorded HEAD `4b7afbd` before the ordering changes were committed. The publication commit matches all 96 recorded source digests and is the handoff's review base. |
 | Signed sparse action inputs | `96991cce31cca5c2f54430e7bf2ac57d06a57add` | The planning reassessment's review base matches all 105 recorded source digests, including those repeated in its predecessor inventory. |
+| Signed sparse action results | `f1da87dcb9eb96daaac4c85098f65c149cfa8d73` | The publication commit matches all four Python sources recorded by the study. |
 
-The [source check](../scripts/historical_evidence.py) reads the Cargo files,
-Rust sources and Python scripts from one Git tree per inventory. It checks
-the full file list and each SHA-256 digest in memory. It never switches
+The [source check](../scripts/historical_evidence.py) reads raw Git blobs
+for every source listed in each pinned inventory, using a single revision
+per inventory. It checks each SHA-256 digest in memory. It never switches
 branches or runs code from the snapshot. The policy comparison uses these
 same verified bytes. Captures, manifests, prior publications and supporting
 documents are read from the checkout, so a missing or altered local artifact

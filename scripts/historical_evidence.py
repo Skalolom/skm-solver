@@ -3,7 +3,6 @@ import hashlib
 import io
 import json
 import subprocess
-import tarfile
 from pathlib import Path
 
 
@@ -32,34 +31,32 @@ def verified_inventory(path: Path, expected: str) -> dict:
 
 
 def source_snapshot(root: Path, revision: str, expected: dict[str, str]) -> dict[str, bytes]:
-    """Verify one Git source tree without checking it out or executing it."""
+    """Read every source named by a pinned inventory, without checkout filters."""
+    if not expected:
+        raise AssertionError(f'Empty historical source inventory for {revision}')
+    requests = ''.join(f'{revision}:{name}\n' for name in expected)
     result = subprocess.run(
-        ['git', '--no-replace-objects', 'archive', '--format=tar', revision,
-         'Cargo.toml', 'Cargo.lock', 'scripts', 'src'],
-        cwd=root, capture_output=True,
+        ['git', '--no-replace-objects', 'cat-file', '--batch'],
+        input=requests.encode(), cwd=root, capture_output=True,
     )
     if result.returncode:
         raise AssertionError(
             f'Cannot read historical sources at {revision}. Use a full Git checkout '
             f'with this commit available. {result.stderr.decode(errors="replace").strip()}'
         )
+    # Each successful reply is "<oid> blob <size>\n", raw bytes, then LF.
+    # A missing object is a per-request reply even when Git exits successfully.
+    stream = io.BytesIO(result.stdout)
     files = {}
-    with tarfile.open(fileobj=io.BytesIO(result.stdout), mode='r:') as archive:
-        for entry in archive:
-            if entry.isdir():
-                continue
-            source = archive.extractfile(entry) if entry.isfile() else None
-            if source is None:
-                raise AssertionError(f'Expected a source file at {revision}:{entry.name}')
-            files[entry.name] = source.read()
-    if files.keys() != expected.keys():
-        raise AssertionError(
-            f'Historical source inventory differs at {revision}: '
-            f'missing {sorted(expected.keys() - files.keys())}, '
-            f'unexpected {sorted(files.keys() - expected.keys())}'
-        )
     for name, digest in expected.items():
-        verify_digest(f'{revision}:{name}', files[name], digest)
+        identity = f'{revision}:{name}'
+        header = stream.readline().split()
+        if len(header) != 3 or header[1] != b'blob' or not header[2].isdigit():
+            raise AssertionError(f'Missing source {identity}. Use a full Git checkout with this commit.')
+        files[name] = stream.read(int(header[2]))
+        if stream.read(1) != b'\n':
+            raise AssertionError(f'Truncated Git response for {identity}')
+        verify_digest(identity, files[name], digest)
     return files
 
 
