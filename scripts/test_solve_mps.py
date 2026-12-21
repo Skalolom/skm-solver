@@ -84,6 +84,7 @@ class FileSolveTests(unittest.TestCase):
         self.assertAlmostEqual(values["X"], 5, delta=TOL)
         path.write_text(model + "BOUNDS\n UP LIMIT X 1\nENDATA\n")
         self.check_failure(path, "infeasible")
+        # Without the cap, X = 2 + t stays feasible and decreases -X.
         path.write_text(model + "ENDATA\n")
         self.check_failure(path, "unbounded")
 
@@ -92,7 +93,7 @@ class FileSolveTests(unittest.TestCase):
         path.write_text(
             "NAME ONLY_BOUNDS\nROWS\n N COST\nCOLUMNS\n"
             " X COST -3\n Y COST -2\n Z COST 1\nRHS\nBOUNDS\n"
-            " UP LIMIT Y 4\n UP LIMIT X 0\nENDATA\n"
+            " UP LIMIT Y 4\n UP LIMIT X -0e-500\nENDATA\n"
         )
         values = self.check_solution(path, -8)
         for name, expected in [("X", 0), ("Y", 4), ("Z", 0)]:
@@ -118,6 +119,29 @@ class FileSolveTests(unittest.TestCase):
         )
         self.check_failure(path, "unbounded")
 
+    def test_mixed_variable_upper_bounds_at_a_single_feasible_point(self):
+        # 4X + Y >= 5 requires both caps to be tight. The second row
+        # is slack at the only feasible point (2, -3).
+        path = self.model_path("mixed-bounds.mps")
+        path.write_text(
+            "NAME TIGHT\nROWS\n N COST\n G FLOOR\n L CAP\nCOLUMNS\n"
+            " X FLOOR 4 COST -2\n X CAP 2\n Y FLOOR 1 COST 3\n Y CAP 4\n"
+            "RHS\n CONST FLOOR 5 CAP 3\nBOUNDS\n UP B Y -3\n UP B X 2\nENDATA\n"
+        )
+        values = self.check_solution(path, -13)
+        self.assertAlmostEqual(values["X"], 2, delta=TOL)
+        self.assertAlmostEqual(values["Y"], -3, delta=TOL)
+
+    def test_variable_upper_bound_conflict_hidden_by_underflow(self):
+        # FIX forces X = 0, but the row product at the cap rounds to zero.
+        path = self.model_path("underflow.mps")
+        path.write_text(
+            "NAME UNDERFLOW\nROWS\n N COST\n E FIX\nCOLUMNS\n"
+            " X COST -1e200 FIX 1e-200\nRHS\n CONST FIX 0\n"
+            "BOUNDS\n UP B X -1e-200\nENDATA\n"
+        )
+        self.check_failure(path, "numerical failure")
+
     def test_invalid_variable_upper_bound_records(self):
         path = self.model_path("invalid-bounds.mps")
         for records, reason in [
@@ -126,6 +150,7 @@ class FileSolveTests(unittest.TestCase):
             (" UP B X 1\n UP OTHER Y 2", "multiple bound sets unsupported"),
             (" UP B X NaN", "nonfinite number"),
             (" UP B X 1e400", "nonfinite number"),
+            (" UP B X -1e-500", "number underflow"),
             (" UP B X invalid", "invalid number"),
             (" UP B X", "invalid UP record"),
             (" UP B X 5 extra", "invalid UP record"),
@@ -153,15 +178,6 @@ class FileSolveTests(unittest.TestCase):
                 else:
                     values = self.check_solution(path, 2)
                     self.assertAlmostEqual(values["X"], 2, delta=TOL)
-
-    def test_lower_row_allows_an_improving_ray(self):
-        # X = 2 + t stays feasible and decreases -X for all t >= 0.
-        path = self.model_path("lower-ray.mps")
-        path.write_text(
-            "NAME LOWER_RAY\nROWS\n N COST\n G FLOOR\nCOLUMNS\n"
-            " X FLOOR 1 COST -1\nRHS\n CONST FLOOR 2\nENDATA\n"
-        )
-        self.check_failure(path, "unbounded")
 
     def test_zero_rhs_lower_row_with_equality_and_upper_row(self):
         # X >= Y, X + Y = 6 and X <= 4 give 3 <= X <= 4.
