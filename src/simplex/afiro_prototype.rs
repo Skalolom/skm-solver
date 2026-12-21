@@ -391,15 +391,6 @@ fn has_verified_improving_ray(model: &Model, ray: &Array1<f64>) -> bool {
     false
 }
 
-fn objective_gap_within_tolerance(model: &Model, prices: &Array1<f64>, x: &Array1<f64>) -> bool {
-    if !verified_feasible(model, x, &model.rhs) {
-        return false;
-    }
-    let upper = objective_upper_bound(model, x);
-    objective_lower_bound(model, prices, &model.costs)
-        .is_some_and(|lower| (0. ..=OBJECTIVE_GAP_TOL).contains(&(upper - lower).next_up()))
-}
-
 // Bound |target - a^T b| from both sides, retaining exact zeros.
 fn residual_bound(target: f64, a: &Array1<f64>, b: &Array1<f64>) -> Option<f64> {
     let bound = |sign: f64| {
@@ -408,49 +399,84 @@ fn residual_bound(target: f64, a: &Array1<f64>, b: &Array1<f64>) -> Option<f64> 
                 .chain(a.iter().zip(b).map(|(&x, &y)| (-sign * x, y))),
         )
     };
-    let (lo, hi) = (bound(-1.), bound(1.));
-    (lo.is_finite() && hi.is_finite()).then_some(lo.max(hi))
+    let (positive, negative) = (bound(-1.), bound(1.));
+    (positive.is_finite() && negative.is_finite()).then_some(positive.max(negative))
 }
 
-// Rounded basic values need not satisfy the equalities exactly. Verify
-// that the exact basis solution lies in [0, 2*x] before bounding its cost.
-fn basis_objective_upper(
-    basis: &Basis,
-    basic: &[usize],
-    columns: &[Array1<f64>],
-    costs: &[f64],
-    rhs: &Array1<f64>,
-    x: &Array1<f64>,
-    prices: &Array1<f64>,
-) -> Option<f64> {
-    if x.iter().any(|&v| v < 0. || !(2. * v).is_finite()) {
-        return None;
-    }
-    let mut upper = -dot_lower(prices.iter().map(|&p| -p), rhs);
-    for (i, &j) in basic.iter().enumerate() {
-        // Row i of an approximate inverse R. If ||I - RB||_inf < 1 and
-        // R*b + (I - RB)*z stays in the box, its fixed point solves B*z=b.
-        let mut unit = Array1::zeros(basic.len());
-        unit[i] = 1.;
-        let row = basis.solve(&unit, Direction::Transpose).ok()?.values;
-        let mut error = residual_bound(x[i], &row, rhs)?;
-        for (k, &col) in basic.iter().enumerate() {
-            let defect = residual_bound(unit[k], &row, &columns[col])?;
-            if defect >= 1. / basic.len() as f64 {
-                return None;
-            }
-            if defect != 0. && x[k] != 0. {
-                error = defect.mul_add(2. * x[k], error).next_up();
-            }
+struct BasicPoint<'a> {
+    basis: &'a Basis,
+    basic: &'a [usize],
+    columns: &'a [Array1<f64>],
+    values: &'a Array1<f64>,
+}
+
+impl BasicPoint<'_> {
+    fn objective_gap_within_tolerance(
+        &self,
+        model: &Model,
+        prices: &Array1<f64>,
+        phase_one: &[f64],
+    ) -> bool {
+        let Some(lower) = objective_lower_bound(model, prices, &model.costs) else {
+            return false;
+        };
+        let point = project_to_original_variables(model.names.len(), self.basic, self.values);
+        let reported_upper = objective_upper_bound(model, &point);
+        if !reported_upper.is_finite() || (reported_upper - lower).next_up() > OBJECTIVE_GAP_TOL {
+            return false;
         }
-        if error > x[i] {
+        if verified_feasible(model, &point, &model.rhs) {
+            return reported_upper >= lower;
+        }
+        // A rounded point alone cannot establish a primal bound. Include
+        // both its cost and a feasible basis solution in the same interval.
+        if self.basic.iter().any(|&j| phase_one[j] != 0.) {
+            return false;
+        }
+        let reported_lower = dot_lower(model.costs.iter().copied(), &point);
+        reported_lower.is_finite()
+            && self.objective_upper(model, prices).is_some_and(|upper| {
+                let width = upper.max(reported_upper) - lower.min(reported_lower);
+                (0. ..=OBJECTIVE_GAP_TOL).contains(&width.next_up())
+            })
+    }
+
+    // Verify that the exact basis solution lies in [0, 2*x] before
+    // bounding its cost. Each component of x is a rounded basic value.
+    fn objective_upper(&self, model: &Model, prices: &Array1<f64>) -> Option<f64> {
+        let x = self.values;
+        let rhs = &model.rhs;
+        if x.iter().any(|&v| v < 0. || !(2. * v).is_finite()) {
             return None;
         }
-        // c^T z = prices^T b + (c - B^T prices)^T z.
-        let cost_error = residual_bound(costs[j], prices, &columns[j])?;
-        upper = cost_error.mul_add(2. * x[i], upper).next_up();
+        let mut upper = -dot_lower(prices.iter().map(|&p| -p), rhs);
+        for (i, &j) in self.basic.iter().enumerate() {
+            // Row i of an approximate inverse R. If ||I - RB||_inf < 1 and
+            // R*b + (I - RB)*z stays in the box, its fixed point solves B*z=b.
+            let mut unit = Array1::zeros(self.basic.len());
+            unit[i] = 1.;
+            let row = self.basis.solve(&unit, Direction::Transpose).ok()?.values;
+            let mut error = residual_bound(x[i], &row, rhs)?;
+            for (k, &col) in self.basic.iter().enumerate() {
+                let defect = residual_bound(unit[k], &row, &self.columns[col])?;
+                if defect >= 1. / self.basic.len() as f64 {
+                    return None;
+                }
+                if defect != 0. && x[k] != 0. {
+                    error = defect.mul_add(2. * x[k], error).next_up();
+                }
+            }
+            if error > x[i] {
+                return None;
+            }
+            // c^T z = prices^T b + (c - B^T prices)^T z.
+            // All auxiliary columns have zero objective cost.
+            let cost = model.costs.get(j).copied().unwrap_or(0.);
+            let cost_error = residual_bound(cost, prices, &self.columns[j])?;
+            upper = cost_error.mul_add(2. * x[i], upper).next_up();
+        }
+        upper.is_finite().then_some(upper)
     }
-    upper.is_finite().then_some(upper)
 }
 
 // Keep each product's FMA residual and the low parts of the sum separate.
@@ -637,9 +663,15 @@ fn solve(model: &Model) -> Result<Solution, String> {
         let objective_prices = optimizing.then(|| prices(&costs)).transpose()?;
         let primal = || project_to_original_variables(n, &basic, &values);
         let check_gap = || {
-            objective_prices
-                .as_ref()
-                .is_some_and(|prices| objective_gap_within_tolerance(model, prices, &primal()))
+            objective_prices.as_ref().is_some_and(|prices| {
+                BasicPoint {
+                    basis: &basis,
+                    basic: &basic,
+                    columns: &columns,
+                    values: &values,
+                }
+                .objective_gap_within_tolerance(model, prices, &phase_one)
+            })
         };
         let mut certified_gap = None;
         let mut price_correction = None;
@@ -742,7 +774,8 @@ fn solve(model: &Model) -> Result<Solution, String> {
                     // Nearly tied columns can pivot back and forth on
                     // roundoff. Prefer a clear improvement in either phase,
                     // keeping the first small price for a possible long step.
-                    if reduced_cost >= -TOL {
+                    // Preserve Bland's ordering for zero-length steps.
+                    if reduced_cost >= -TOL && values[leaving] > 0. {
                         deferred_pivot.get_or_insert((leaving, j));
                         continue;
                     }
@@ -768,35 +801,9 @@ fn solve(model: &Model) -> Result<Solution, String> {
             rejected_pivot = true;
         }
         if let Some((leaving, entering)) = deferred_pivot {
-            let bounded_gap = objective_prices.as_ref().is_some_and(|y| {
-                if basic.iter().any(|&j| phase_one[j] != 0.) {
-                    return false;
-                }
-                let Some(lower) = objective_lower_bound(model, y, &model.costs) else {
-                    return false;
-                };
-                let point = primal();
-                let reported_upper = objective_upper_bound(model, &point);
-                let reported_lower = dot_lower(model.costs.iter().copied(), &point);
-                if !reported_lower.is_finite()
-                    || !reported_upper.is_finite()
-                    || (reported_upper - lower).next_up() > OBJECTIVE_GAP_TOL
-                {
-                    return false;
-                }
-                // Include both the emitted point and a feasible basis
-                // solution in the same objective interval.
-                basis_objective_upper(&basis, &basic, &columns, &costs, &model.rhs, &values, y)
-                    .is_some_and(|upper| {
-                        let width = upper.max(reported_upper) - lower.min(reported_lower);
-                        (0. ..=OBJECTIVE_GAP_TOL).contains(&width.next_up())
-                    })
-            });
-            if !bounded_gap {
-                basic[leaving] = entering;
-                pivots += 1;
-                continue;
-            }
+            basic[leaving] = entering;
+            pivots += 1;
+            continue;
         }
         const NO_RELIABLE_PIVOT: &str =
             "numerical failure: no reliable leaving pivot for improving direction";

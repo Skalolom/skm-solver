@@ -537,6 +537,34 @@ class FileSolveTests(unittest.TestCase):
         # Independent Netlib optimum in application-evidence-v1/netlib-readme.txt.
         self.check_solution(path, -70.0)
 
+    def test_tied_columns_with_an_indirect_bound(self):
+        # 3Z = 1 and 7(X + Y) <= Z. W is forced to zero, even when its
+        # blocker is too small to pivot on. Either split of X + Y is optimal.
+        path = self.model_path("indirect-tie.mps")
+        for blocker in (1, 1e-14):
+            with self.subTest(blocker=blocker):
+                path.write_text(
+                    "NAME INDIRECT_TIE\nROWS\n N COST\n L CAP\n E FIX\n L A\n L B\nCOLUMNS\n"
+                    " X CAP 7 COST -61\n Y CAP 7 COST -61\n Z CAP -1 FIX 3\n"
+                    f" W A {blocker} B -1\n W COST -1e-11\nRHS\n CONST CAP 0 FIX 1\nENDATA\n"
+                )
+                values = self.check_solution(path, -61 / 21)
+                self.assertAlmostEqual(values["X"] + values["Y"], 1 / 21, delta=TOL)
+
+    def test_small_reduced_cost_on_a_degenerate_step(self):
+        # A scaled Beale cycling example. Deferring a zero-length pivot
+        # on X lets a slack re-enter and restores the starting basis.
+        path = self.model_path("cycle.mps")
+        path.write_text(
+            "NAME CYCLE\nROWS\n N COST\n L A\n L B\n L C\nCOLUMNS\n"
+            " X A 0.015625 B 0.015625\n X C 0.03125 COST -3.125e-10\n"
+            " Y A -5.5 B -1.5\n Y COST 57e-9\n Z A -2.5 B -0.5\n Z COST 9e-9\n"
+            " W A 9 B 1\n W COST 24e-9\nRHS\n CONST C 10000\nENDATA\n"
+        )
+        values = self.check_solution(path, -1e-5)
+        self.assertAlmostEqual(values["X"], 320000, delta=TOL)
+        self.assertAlmostEqual(values["Z"], 10000, delta=TOL)
+
     def test_nearly_tied_columns_with_a_material_improvement(self):
         # 7(X + Y) <= Z and 3Z = 100000. Moving from X to Y gains
         # only 5e-10 per unit, but more than 1e-7 over the full step.
