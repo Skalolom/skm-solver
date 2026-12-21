@@ -108,6 +108,27 @@ class FileSolveTests(unittest.TestCase):
                 self.assertAlmostEqual(values["X"], x, delta=TOL)
                 self.assertAlmostEqual(values["Y"], y, delta=TOL)
 
+    def test_zero_rhs_lower_rows_allow_a_coupled_ray(self):
+        # Both rows are tight along (X, Y) = (2t, t), with cost -t.
+        path = self.model_path("coupled-ray.mps")
+        path.write_text(
+            "NAME COUPLED_RAY\nROWS\n N COST\n G A\n G B\nCOLUMNS\n"
+            " X A 1 B -0.9999999994\n X COST 1\n"
+            " Y A -2 B 1.9999999988\n Y COST -3\nRHS\n CONST A 0 B 0\nENDATA\n"
+        )
+        self.check_failure(path, "unbounded")
+
+    def test_lower_row_ray_with_cancelling_objective_terms(self):
+        # (1 + 1e16*t, t, 1e16*t, t) is feasible with objective 1 - t/2.
+        path = self.model_path("cancelling-ray.mps")
+        path.write_text(
+            "NAME CANCELLING_RAY\nROWS\n N COST\n G FLOOR\n E FIX2\n E FIX3\nCOLUMNS\n"
+            " X1 FLOOR 1 COST 1\n X2 FIX2 1 COST -1\n X3 FIX3 1 COST -1\n"
+            " Y FLOOR -1e16 FIX2 -1\n Y FIX3 -1e16 COST 0.5\n"
+            "RHS\n CONST FLOOR 1\nENDATA\n"
+        )
+        self.check_failure(path, "unbounded")
+
     def test_lower_row_requires_a_verified_start_for_unboundedness(self):
         # The ray increasing Y preserves both rows, but no binary64 X
         # satisfies both 3X >= 1 and 3X <= 1 exactly.

@@ -25,6 +25,22 @@ impl RowKind {
     fn has_upper(self) -> bool {
         self != Self::Lower
     }
+
+    fn dual_price(self, price: f64) -> f64 {
+        match self {
+            Self::Upper => price.min(0.),
+            Self::Lower => price.max(0.),
+            Self::Equality => price,
+        }
+    }
+
+    fn violation(self, residual: f64) -> f64 {
+        match self {
+            Self::Upper => residual.max(0.),
+            Self::Lower => (-residual).max(0.),
+            Self::Equality => residual.abs(),
+        }
+    }
 }
 
 struct Model {
@@ -155,9 +171,13 @@ struct Solution {
 // Round down unless the operation is exact. Widening even an exact product
 // can prevent verification of both sides of an equality.
 fn dot_lower(left: impl Iterator<Item = f64>, right: &Array1<f64>) -> f64 {
-    left.zip(right)
-        .filter(|&(a, &b)| a != 0. && b != 0.)
-        .fold(0., |sum, (a, &b)| {
+    sum_products_lower(left.zip(right.iter().copied()))
+}
+
+fn sum_products_lower(terms: impl Iterator<Item = (f64, f64)>) -> f64 {
+    terms
+        .filter(|&(a, b)| a != 0. && b != 0.)
+        .fold(0., |sum, (a, b)| {
             let product = a * b;
             let lower = if a.abs() == 1. || b.abs() == 1. || equal_products(a, b, product, 1.) {
                 product
@@ -185,11 +205,7 @@ fn objective_lower_bound(model: &Model, prices: &Array1<f64>, costs: &[f64]) -> 
     let dual: Vec<_> = prices
         .iter()
         .zip(&model.rows)
-        .map(|(&price, (_, kind))| match kind {
-            RowKind::Upper => price.min(0.),
-            RowKind::Lower => price.max(0.),
-            RowKind::Equality => price,
-        })
+        .map(|(&price, (_, kind))| kind.dual_price(price))
         .collect();
     let mut lower = dot_lower(dual.iter().copied(), &model.rhs);
     for (column, &cost) in model.columns.iter().zip(costs) {
@@ -299,7 +315,22 @@ fn has_verified_start(
 fn has_verified_improving_ray(model: &Model, ray: &Array1<f64>) -> bool {
     let zero = Array1::zeros(model.rows.len());
     let valid = |candidate: &Array1<f64>| {
-        verified_feasible(model, candidate, &zero) && objective_upper_bound(model, candidate) < 0.
+        if !verified_feasible(model, candidate, &zero) {
+            return false;
+        }
+        if objective_upper_bound(model, candidate) < 0. {
+            return true;
+        }
+        // Cancel large opposite terms first, then check the smaller terms
+        // with the same outward rounding. Require a strict decrease.
+        let mut terms: Vec<_> = model
+            .costs
+            .iter()
+            .map(|&c| -c)
+            .zip(candidate.iter().copied())
+            .collect();
+        terms.sort_by(|&(a, b), &(c, d)| (c * d).abs().total_cmp(&(a * b).abs()));
+        sum_products_lower(terms.into_iter()) > 0.
     };
     if valid(ray) {
         return true;
@@ -485,6 +516,13 @@ fn solve(model: &Model) -> Result<Solution, String> {
     let mut columns = model.columns.clone();
     let mut phase_one = vec![0.; n];
     let mut costs = model.costs.clone();
+    let mut add_auxiliary = |column, phase_one_cost| {
+        let index = columns.len();
+        columns.push(column);
+        phase_one.push(phase_one_cost);
+        costs.push(0.);
+        index
+    };
     let mut basic = Vec::with_capacity(m);
     for (i, (_, kind)) in model.rows.iter().enumerate() {
         let mut unit = Array1::zeros(m);
@@ -492,17 +530,18 @@ fn solve(model: &Model) -> Result<Solution, String> {
         // |rhs|. The original rows and their dual prices keep their signs.
         unit[i] = if model.rhs[i] < 0. { -1. } else { 1. };
         if *kind == RowKind::Lower {
-            // A*x - surplus = rhs. Start the surplus at zero and the
-            // artificial at rhs so Phase II can later exceed the lower bound.
-            columns.push(-&unit);
-            phase_one.push(0.);
-            costs.push(0.);
+            // A*x - surplus = rhs. At zero RHS the surplus is already
+            // feasible. An unnecessary artificial can hide an improving ray
+            // when Phase I prices nearly cancel.
+            let surplus = add_auxiliary(-&unit, 0.);
+            if model.rhs[i] == 0. {
+                basic.push(surplus);
+                continue;
+            }
         }
-        basic.push(columns.len());
-        columns.push(unit);
         // Upper rows start with slacks. Other rows need artificials.
-        phase_one.push(if *kind == RowKind::Upper { 0. } else { 1. });
-        costs.push(0.);
+        let phase_one_cost = if *kind == RowKind::Upper { 0. } else { 1. };
+        basic.push(add_auxiliary(unit, phase_one_cost));
     }
     let mut optimizing = false;
     let mut pivots = 0;
@@ -553,7 +592,13 @@ fn solve(model: &Model) -> Result<Solution, String> {
                 None if reduced < -phase_one_tol => reduced,
                 Some(y) if reduced.abs() <= phase_one_tol => {
                     let mut objective_reduced = costs[j] - y.dot(&columns[j]);
-                    if objective_reduced == 0. {
+                    // Cancellation can leave a positive reduced cost even
+                    // when the column improves the objective. Only skip
+                    // refinement if the price dot product rules that out.
+                    if objective_reduced == 0.
+                        || (objective_reduced > 0.
+                            && -dot_lower(y.iter().map(|&p| -p), &columns[j]) >= costs[j])
+                    {
                         let correction = match &price_correction {
                             Some(correction) => correction,
                             None => {
@@ -747,11 +792,7 @@ fn violation(model: &Model, x: &Array1<f64>) -> f64 {
         if !residual.is_finite() {
             return f64::INFINITY;
         }
-        worst = worst.max(match kind {
-            RowKind::Upper => residual,
-            RowKind::Lower => -residual,
-            RowKind::Equality => residual.abs(),
-        });
+        worst = worst.max(kind.violation(residual));
     }
     worst
 }
