@@ -88,13 +88,43 @@ impl Model {
         self.names.iter().position(|v| v == name)
     }
 
+    fn row_terms(&self, i: usize, x: &Array1<f64>) -> impl Iterator<Item = (f64, f64)> {
+        self.columns
+            .iter()
+            .zip(x)
+            .map(move |(a, &value)| (a[i], value))
+    }
+
     fn row_residual(&self, i: usize, x: &Array1<f64>) -> f64 {
         // Rounding large products before cancellation can hide a violation
         // even when the objective is insensitive to the error.
-        compensated_dot(
-            -self.rhs[i],
-            self.columns.iter().zip(x).map(|(a, &value)| (a[i], value)),
-        )
+        compensated_dot(-self.rhs[i], self.row_terms(i, x))
+    }
+
+    // A singleton column can absorb its row's residual without affecting
+    // another row. Keep the low part separate when x + dx would round to x.
+    fn singleton_corrections(&self, point: &Array1<f64>) -> Option<Array1<f64>> {
+        let mut low = Array1::zeros(point.len());
+        for (i, &(_, kind)) in self.rows.iter().enumerate() {
+            let residual = self.row_residual(i, point);
+            if !residual.is_finite() {
+                return None;
+            }
+            if kind.violation(residual) == 0. {
+                continue;
+            }
+            let j = self
+                .columns
+                .iter()
+                .position(|a| a[i].abs() == 1. && a.iter().filter(|&&v| v != 0.).count() == 1)?;
+            let a = self.columns[j][i];
+            low[j] = -residual * a;
+            let terms = self.row_terms(i, point).chain([(a, low[j])]);
+            if point[j] < -low[j] || compensated_dot(-self.rhs[i], terms) != 0. {
+                return None;
+            }
+        }
+        Some(low)
     }
 }
 
@@ -569,30 +599,7 @@ impl BasicPoint<'_> {
             return None;
         }
 
-        // A singleton column can absorb its row's residual without affecting
-        // another row. Keep the low part separate when x + dx would round to x.
-        let mut low = Array1::zeros(point.len());
-        for (i, &(_, kind)) in model.rows.iter().enumerate() {
-            let residual = model.row_residual(i, &point);
-            if !residual.is_finite() {
-                return None;
-            }
-            if kind.violation(residual) == 0. {
-                continue;
-            }
-            let j = model
-                .columns
-                .iter()
-                .position(|a| a[i].abs() == 1. && a.iter().filter(|&&v| v != 0.).count() == 1)?;
-            let a = model.columns[j][i];
-            low[j] = -residual * a;
-            let terms = model.columns.iter().zip(&point).map(|(c, &x)| (c[i], x));
-            if point[j] < -low[j]
-                || compensated_dot(-model.rhs[i], terms.chain([(a, low[j])])) != 0.
-            {
-                return None;
-            }
-        }
+        let low = model.singleton_corrections(&point)?;
         let solution = Solution::checked(model, point, pivots).ok()?;
         let costs = model.costs.iter().map(|&c| -c).cycle();
         let upper = -sum_products_lower(costs.zip(solution.x.iter().chain(&low).copied()));
@@ -957,16 +964,19 @@ fn solve_rows(model: &Model) -> Result<Solution, String> {
         };
         let feasibility_prices = prices(&phase_one)?;
         let objective_prices = optimizing.then(|| prices(&costs)).transpose()?;
+        let price_norm = objective_prices
+            .as_ref()
+            .map_or(0., |y| y.iter().fold(0_f64, |norm, p| norm.max(p.abs())));
         let primal = || project_to_original_variables(n, &basic, &values);
+        let current = BasicPoint {
+            basis: &basis,
+            basic: &basic,
+            columns: &columns,
+            values: &values,
+        };
         let check_gap = || {
             objective_prices.as_ref().is_some_and(|prices| {
-                BasicPoint {
-                    basis: &basis,
-                    basic: &basic,
-                    columns: &columns,
-                    values: &values,
-                }
-                .objective_gap_within_tolerance(model, prices, &phase_one)
+                current.objective_gap_within_tolerance(model, prices, &phase_one)
             })
         };
         let mut certified_gap = None;
@@ -993,14 +1003,14 @@ fn solve_rows(model: &Model) -> Result<Solution, String> {
                 .zip(&columns[j])
                 .fold(phase_one[j], |s, (p, a)| s + (p * a).abs());
             let phase_one_tol = TOL * price_scale.min(1.);
-            let mut cancellation = false;
             let reduced_cost = match &objective_prices {
                 None if reduced < -phase_one_tol => reduced,
                 Some(y) if reduced.abs() <= phase_one_tol => {
                     let mut objective_reduced = costs[j] - y.dot(&columns[j]);
-                    // Cancellation can give a tied column either sign. Refine
-                    // small prices as well as uncertain positive prices.
-                    if objective_reduced.abs() <= TOL
+                    // Cancellation can leave a positive reduced cost even
+                    // when the column improves the objective. Only skip
+                    // refinement if the price dot product rules that out.
+                    if objective_reduced == 0.
                         || (objective_reduced > 0.
                             && -dot_lower(y.iter().map(|&p| -p), &columns[j]) >= costs[j])
                     {
@@ -1028,11 +1038,6 @@ fn solve_rows(model: &Model) -> Result<Solution, String> {
                         let prices = y.iter().chain(correction).map(|&p| -p);
                         let column = columns[j].iter().chain(&columns[j]).copied();
                         objective_reduced = compensated_dot(costs[j], prices.zip(column));
-                        let magnitude = y
-                            .iter()
-                            .zip(&columns[j])
-                            .fold(costs[j].abs(), |s, (p, a)| s + (p * a).abs());
-                        cancellation = objective_reduced.abs() <= f64::EPSILON * magnitude.max(1.);
                         if objective_reduced < 0.
                             && basic.iter().any(|&k| {
                                 proportional_column(&columns[j], costs[j], &columns[k], costs[k])
@@ -1098,7 +1103,12 @@ fn solve_rows(model: &Model) -> Result<Solution, String> {
                     // Preserve Bland's order at zero steps unless the price
                     // itself is at roundoff scale. Keep that pivot available
                     // until another pivot or a verified gap settles the tie.
-                    if reduced_cost >= -TOL && (values[leaving] > 0. || cancellation) {
+                    let cancellation = || {
+                        let magnitude = costs[j].abs()
+                            + price_norm * columns[j].iter().map(|a| a.abs()).sum::<f64>();
+                        optimizing && reduced_cost.abs() <= f64::EPSILON * magnitude
+                    };
+                    if reduced_cost >= -TOL && (values[leaving] > 0. || cancellation()) {
                         deferred_pivot.get_or_insert((leaving, j));
                         continue;
                     }
@@ -1188,6 +1198,7 @@ fn solve_rows(model: &Model) -> Result<Solution, String> {
             }
             return Err("numerical failure: could not verify infeasibility".into());
         }
+        let negative = values.iter().zip(&correction).any(|(&x, &dx)| x < -dx);
         // A zero artificial left in the basis can restrict Phase II to a
         // proper face. Exchange it at zero step for a real column or slack.
         let Some(prices) = objective_prices.as_ref() else {
@@ -1198,32 +1209,41 @@ fn solve_rows(model: &Model) -> Result<Solution, String> {
                 let mut unit = Array1::zeros(m);
                 unit[i] = 1.;
                 let row = basis.solve(&unit, Direction::Transpose)?.values;
+                // This exchange is optional. A redundant row can leave
+                // cancellation noise well above the absolute Phase I
+                // tolerance, so also scale the cutoff by the dot products.
                 if let Some((j, _)) = (0..columns.len())
                     .filter(|&j| phase_one[j] == 0. && !basic.contains(&j))
                     .map(|j| (j, row.dot(&columns[j]).abs()))
-                    .filter(|&(_, pivot)| pivot > TOL)
+                    .filter(|&(j, pivot)| {
+                        let scale = row
+                            .iter()
+                            .zip(&columns[j])
+                            .map(|(r, a)| (r * a).abs())
+                            .sum::<f64>();
+                        pivot > TOL * scale.max(1.)
+                    })
                     .max_by(|a, b| a.1.total_cmp(&b.1))
+                    && let Ok(report) = basis.solve(&columns[j], Direction::Normal)
                 {
+                    let norm = report.values.iter().fold(0_f64, |max, d| max.max(d.abs()));
+                    if report.values[i].abs() <= REPLACEMENT_PIVOT_RATIO_LIMIT * norm {
+                        continue;
+                    }
                     basic[i] = j;
+                    require_gap = true;
                     pivots += 1;
                     continue 'iterations;
                 }
             }
-            require_gap |= values.iter().zip(&correction).any(|(&x, &dx)| x < -dx);
+            require_gap |= negative;
             optimizing = true;
             continue;
         };
-        let negative = values.iter().zip(&correction).any(|(&x, &dx)| x < -dx);
-        if require_gap || negative || deferred_pivot.is_some() || rejected_pivot {
-            let current = BasicPoint {
-                basis: &basis,
-                basic: &basic,
-                columns: &columns,
-                values: &values,
-            };
-            if let Some(solution) = current.recover_optimum(model, prices, &correction, pivots) {
-                return Ok(solution);
-            }
+        if (require_gap || negative || deferred_pivot.is_some() || rejected_pivot)
+            && let Some(solution) = current.recover_optimum(model, prices, &correction, pivots)
+        {
+            return Ok(solution);
         }
         if let Some((leaving, entering)) = deferred_pivot {
             basic[leaving] = entering;

@@ -550,6 +550,32 @@ class FileSolveTests(unittest.TestCase):
         )
         self.check_failure(path, "numerical failure")
 
+    def test_redundant_scaled_equality_preserves_an_improving_ray(self):
+        # A = 49 B. The dependent column Y cannot remove a redundant
+        # equality, and X = Z = t with Y = 0 decreases the cost without limit.
+        path = self.model_path("redundant.mps")
+        path.write_text(
+            "NAME DEP\nROWS\n N COST\n E A\n E B\nCOLUMNS\n"
+            " X A 49 B 1\n Y A -4900000000 B -100000000\n Y COST 1\n"
+            " Z A -49 B -1\n Z COST -1\nRHS\n R A 0 B 0\nENDATA\n"
+        )
+        self.check_failure(path, "unbounded")
+
+    def test_refined_price_cannot_hide_a_small_improvement(self):
+        # X = Z = Y cancels the large costs exactly, leaving -1e-10 Y.
+        path = self.model_path("price-sign.mps")
+        model = (
+            "NAME PRICE_SIGN\nROWS\n N COST\n E A\n E B\nCOLUMNS\n"
+            " X A 25 COST 1e25\n Z B 1 COST -1e25\n"
+            " Y A -25 B -1\n Y COST -1e-10\nRHS\n CONST A 0 B 0\n"
+        )
+        path.write_text(model + "ENDATA\n")
+        self.check_failure(path, "unbounded")
+        path.write_text(model + "BOUNDS\n UP S Y 1e10\nENDATA\n")
+        values = self.check_solution(path, -1)
+        for value in values.values():
+            self.assertAlmostEqual(value, 1e10, delta=TOL)
+
     def test_reduced_cost_rounded_to_zero(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "zero-rounded.mps"
@@ -819,15 +845,19 @@ class FileSolveTests(unittest.TestCase):
         # A scaled Beale cycling example. Deferring a zero-length pivot
         # on X lets a slack re-enter and restores the starting basis.
         path = self.model_path("cycle.mps")
-        path.write_text(
-            "NAME CYCLE\nROWS\n N COST\n L A\n L B\n L C\nCOLUMNS\n"
-            " X A 0.015625 B 0.015625\n X C 0.03125 COST -3.125e-10\n"
-            " Y A -5.5 B -1.5\n Y COST 57e-9\n Z A -2.5 B -0.5\n Z COST 9e-9\n"
-            " W A 9 B 1\n W COST 24e-9\nRHS\n CONST C 10000\nENDATA\n"
-        )
-        values = self.check_solution(path, -1e-5)
-        self.assertAlmostEqual(values["X"], 320000, delta=TOL)
-        self.assertAlmostEqual(values["Z"], 10000, delta=TOL)
+        # Scale the variables up and costs down, keeping the optimum fixed.
+        for scale in [1, 2**23]:
+            with self.subTest(scale=scale):
+                path.write_text(
+                    "NAME CYCLE\nROWS\n N COST\n L A\n L B\n L C\nCOLUMNS\n"
+                    f" X A 0.015625 B 0.015625\n X C 0.03125 COST {-3.125e-10 / scale}\n"
+                    f" Y A -5.5 B -1.5\n Y COST {57e-9 / scale}\n"
+                    f" Z A -2.5 B -0.5\n Z COST {9e-9 / scale}\n"
+                    f" W A 9 B 1\n W COST {24e-9 / scale}\nRHS\n CONST C {10000 * scale}\nENDATA\n"
+                )
+                values = self.check_solution(path, -1e-5)
+                self.assertAlmostEqual(values["X"], 320000 * scale, delta=TOL)
+                self.assertAlmostEqual(values["Z"], 10000 * scale, delta=TOL)
 
     def test_nearly_tied_columns_with_a_material_improvement(self):
         # 7(X + Y) <= Z and 3Z = 100000. Moving from X to Y gains
