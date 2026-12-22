@@ -144,6 +144,39 @@ impl SimplexSolver {
 #[cfg(test)]
 mod tests {
     #[test]
+    fn test_recover_zero_slack_without_accepting_a_tighter_cap() {
+        // The equalities force X = Y = 1. The slack in CAP is exactly
+        // zero at 15, but strictly negative one binary64 step below it.
+        let solve = |cap: f64| {
+            super::afiro_prototype::run_mps(&format!(
+                "\
+NAME ZERO_SLACK
+ROWS
+ N COST
+ E A
+ E B
+ L CAP
+COLUMNS
+ X A 4 B 3
+ X CAP 9 COST 1
+ Y A 14 B 11
+ Y CAP 6 COST 1
+RHS
+ R A 18 B 14
+ R CAP {cap}
+ENDATA
+"
+            ))
+        };
+        solve(15.).unwrap();
+        let error = solve(15_f64.next_down()).unwrap_err();
+        assert!(
+            error == "infeasible" || error.starts_with("numerical failure"),
+            "{error}"
+        );
+    }
+
+    #[test]
     fn test_name_annotation_can_contain_spaces() {
         let input = "\
 NAME          BLEND (base model)

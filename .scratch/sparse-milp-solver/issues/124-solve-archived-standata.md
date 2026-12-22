@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-- [ ] Pin the archived MPS bytes by SHA-256 `a513e8587cb8d72ac1f6fb07b33642a212f55646fb2c04521cdfd04b959c6fb1` and use the same command as ADLITTLE.
-- [ ] Check one finite named value for each of 1,075 original variables, all 359 rows (160 equalities and 199 upper bounds), 104 UP bounds, 16 fixed values and all default bounds.
-- [ ] Independently recompute the objective from the original coefficients. Require agreement with the reported value and 1257.6995 within absolute tolerance 1e−7. Use the same tolerance for feasibility.
-- [ ] Rerun the MPS regressions without loosening tolerances.
+- [x] Pin the archived MPS bytes by SHA-256 `a513e8587cb8d72ac1f6fb07b33642a212f55646fb2c04521cdfd04b959c6fb1` and use the same command as ADLITTLE.
+- [x] Check one finite named value for each of 1,075 original variables, all 359 rows (160 equalities and 199 upper bounds), 104 UP bounds, 16 fixed values and all default bounds.
+- [x] Independently recompute the objective from the original coefficients. Require agreement with the reported value and 1257.6995 within absolute tolerance 1e−7. Use the same tolerance for feasibility.
+- [x] Rerun the MPS regressions without loosening tolerances.

@@ -552,6 +552,55 @@ struct BasicPoint<'a> {
 }
 
 impl BasicPoint<'_> {
+    // A degenerate basis can leave roundoff of either sign even after one
+    // correction. Try the zero face, but require a feasible witness and a
+    // dual bound before accepting any change to the reported point.
+    fn recover_optimum(
+        &self,
+        model: &Model,
+        prices: &Array1<f64>,
+        correction: &Array1<f64>,
+        pivots: usize,
+    ) -> Option<Solution> {
+        let lower = objective_lower_bound(model, prices, &model.costs)?;
+        let refined = (self.values + correction).mapv(|v| if v.abs() <= TOL { 0. } else { v });
+        let point = project_to_original_variables(model.names.len(), self.basic, &refined);
+        if point.iter().any(|&v| v < 0. || !v.is_finite()) {
+            return None;
+        }
+
+        // A singleton column can absorb its row's residual without affecting
+        // another row. Keep the low part separate when x + dx would round to x.
+        let mut low = Array1::zeros(point.len());
+        for (i, &(_, kind)) in model.rows.iter().enumerate() {
+            let residual = model.row_residual(i, &point);
+            if !residual.is_finite() {
+                return None;
+            }
+            if kind.violation(residual) == 0. {
+                continue;
+            }
+            let j = model
+                .columns
+                .iter()
+                .position(|a| a[i].abs() == 1. && a.iter().filter(|&&v| v != 0.).count() == 1)?;
+            let a = model.columns[j][i];
+            low[j] = -residual * a;
+            let terms = model.columns.iter().zip(&point).map(|(c, &x)| (c[i], x));
+            if point[j] < -low[j]
+                || compensated_dot(-model.rhs[i], terms.chain([(a, low[j])])) != 0.
+            {
+                return None;
+            }
+        }
+        let solution = Solution::checked(model, point, pivots).ok()?;
+        let costs = model.costs.iter().map(|&c| -c).cycle();
+        let upper = -sum_products_lower(costs.zip(solution.x.iter().chain(&low).copied()));
+        let width = upper.max(solution.objective) - lower.min(solution.objective);
+        (upper.is_finite() && upper >= lower && width.next_up() <= OBJECTIVE_GAP_TOL)
+            .then_some(solution)
+    }
+
     fn objective_gap_within_tolerance(
         &self,
         model: &Model,
@@ -892,6 +941,7 @@ fn solve_rows(model: &Model) -> Result<Solution, String> {
         basic.push(add_auxiliary(unit, phase_one_cost));
     }
     let mut optimizing = false;
+    let mut require_gap = false;
     let mut pivots = 0;
     'iterations: while pivots < 10_000 {
         let basis = factor_basis(&columns, &basic)?;
@@ -943,14 +993,14 @@ fn solve_rows(model: &Model) -> Result<Solution, String> {
                 .zip(&columns[j])
                 .fold(phase_one[j], |s, (p, a)| s + (p * a).abs());
             let phase_one_tol = TOL * price_scale.min(1.);
+            let mut cancellation = false;
             let reduced_cost = match &objective_prices {
                 None if reduced < -phase_one_tol => reduced,
                 Some(y) if reduced.abs() <= phase_one_tol => {
                     let mut objective_reduced = costs[j] - y.dot(&columns[j]);
-                    // Cancellation can leave a positive reduced cost even
-                    // when the column improves the objective. Only skip
-                    // refinement if the price dot product rules that out.
-                    if objective_reduced == 0.
+                    // Cancellation can give a tied column either sign. Refine
+                    // small prices as well as uncertain positive prices.
+                    if objective_reduced.abs() <= TOL
                         || (objective_reduced > 0.
                             && -dot_lower(y.iter().map(|&p| -p), &columns[j]) >= costs[j])
                     {
@@ -978,6 +1028,11 @@ fn solve_rows(model: &Model) -> Result<Solution, String> {
                         let prices = y.iter().chain(correction).map(|&p| -p);
                         let column = columns[j].iter().chain(&columns[j]).copied();
                         objective_reduced = compensated_dot(costs[j], prices.zip(column));
+                        let magnitude = y
+                            .iter()
+                            .zip(&columns[j])
+                            .fold(costs[j].abs(), |s, (p, a)| s + (p * a).abs());
+                        cancellation = objective_reduced.abs() <= f64::EPSILON * magnitude.max(1.);
                         if objective_reduced < 0.
                             && basic.iter().any(|&k| {
                                 proportional_column(&columns[j], costs[j], &columns[k], costs[k])
@@ -1003,7 +1058,27 @@ fn solve_rows(model: &Model) -> Result<Solution, String> {
             if reduced_cost >= 0. {
                 continue;
             }
-            let (direction, step) = step_for(&columns[j])?;
+            let (direction, mut step) = step_for(&columns[j])?;
+            // Near a degenerate point, roundoff in a zero direction entry
+            // can make an unusable pivot look like the first blocker.
+            // Try a stable exchange only within primal feasibility tolerance.
+            // Never infer an unbounded ray from the filtered direction.
+            if optimizing && matches!(step, Step::Unreliable) {
+                let norm = direction.iter().fold(0_f64, |max, d| max.max(d.abs()));
+                let mut filtered = direction.clone();
+                for (d, &x) in filtered.iter_mut().zip(&values) {
+                    if x <= TOL && d.abs() / norm <= REPLACEMENT_PIVOT_RATIO_LIMIT {
+                        *d = 0.;
+                    }
+                }
+                if let Step::Pivot(i) = ratio_test(&values, &filtered, &basic) {
+                    let distance = values[i].max(0.) / direction[i];
+                    if (0..m).all(|k| (-distance).mul_add(direction[k], values[k]) >= -TOL) {
+                        step = Step::Pivot(i);
+                        require_gap = true;
+                    }
+                }
+            }
             match step {
                 Step::Pivot(leaving) => {
                     // A long step can round away a material improvement.
@@ -1020,8 +1095,10 @@ fn solve_rows(model: &Model) -> Result<Solution, String> {
                     // Nearly tied columns can pivot back and forth on
                     // roundoff. Prefer a clear improvement in either phase,
                     // keeping the first small price for a possible long step.
-                    // Preserve Bland's ordering for zero-length steps.
-                    if reduced_cost >= -TOL && values[leaving] > 0. {
+                    // Preserve Bland's order at zero steps unless the price
+                    // itself is at roundoff scale. Keep that pivot available
+                    // until another pivot or a verified gap settles the tie.
+                    if reduced_cost >= -TOL && (values[leaving] > 0. || cancellation) {
                         deferred_pivot.get_or_insert((leaving, j));
                         continue;
                     }
@@ -1046,7 +1123,7 @@ fn solve_rows(model: &Model) -> Result<Solution, String> {
             }
             rejected_pivot = true;
         }
-        if let Some((leaving, entering)) = deferred_pivot {
+        if !optimizing && let Some((leaving, entering)) = deferred_pivot {
             basic[leaving] = entering;
             pivots += 1;
             continue;
@@ -1111,16 +1188,52 @@ fn solve_rows(model: &Model) -> Result<Solution, String> {
             }
             return Err("numerical failure: could not verify infeasibility".into());
         }
-        // A slack or original variable can also round to zero from below
-        // after every artificial has left the basis.
-        if values.iter().zip(&correction).any(|(&x, &dx)| x < -dx) {
-            return Err("numerical failure: negative corrected basic value".into());
-        }
+        // A zero artificial left in the basis can restrict Phase II to a
+        // proper face. Exchange it at zero step for a real column or slack.
         let Some(prices) = objective_prices.as_ref() else {
+            for i in 0..m {
+                if phase_one[basic[i]] == 0. {
+                    continue;
+                }
+                let mut unit = Array1::zeros(m);
+                unit[i] = 1.;
+                let row = basis.solve(&unit, Direction::Transpose)?.values;
+                if let Some((j, _)) = (0..columns.len())
+                    .filter(|&j| phase_one[j] == 0. && !basic.contains(&j))
+                    .map(|j| (j, row.dot(&columns[j]).abs()))
+                    .filter(|&(_, pivot)| pivot > TOL)
+                    .max_by(|a, b| a.1.total_cmp(&b.1))
+                {
+                    basic[i] = j;
+                    pivots += 1;
+                    continue 'iterations;
+                }
+            }
+            require_gap |= values.iter().zip(&correction).any(|(&x, &dx)| x < -dx);
             optimizing = true;
             continue;
         };
-        if rejected_pivot && !*certified_gap.get_or_insert_with(check_gap) {
+        let negative = values.iter().zip(&correction).any(|(&x, &dx)| x < -dx);
+        if require_gap || negative || deferred_pivot.is_some() || rejected_pivot {
+            let current = BasicPoint {
+                basis: &basis,
+                basic: &basic,
+                columns: &columns,
+                values: &values,
+            };
+            if let Some(solution) = current.recover_optimum(model, prices, &correction, pivots) {
+                return Ok(solution);
+            }
+        }
+        if let Some((leaving, entering)) = deferred_pivot {
+            basic[leaving] = entering;
+            pivots += 1;
+            continue;
+        }
+        if negative {
+            return Err("numerical failure: negative corrected basic value".into());
+        }
+        if (rejected_pivot || require_gap) && !*certified_gap.get_or_insert_with(check_gap) {
             return Err(NO_RELIABLE_PIVOT.into());
         }
         // A rounded basic value can leave a residual invisible in B*x.

@@ -858,6 +858,26 @@ class FileSolveTests(unittest.TestCase):
         values = self.check_solution(path, 225494.9631623805)
         self.assertEqual(len(values), 97)
 
+    def test_archived_standata(self):
+        path = ARCHIVE / "documented-application-v1/standata.mps"
+        self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(),
+                         "a513e8587cb8d72ac1f6fb07b33642a212f55646fb2c04521cdfd04b959c6fb1")
+        model = import_mps(path)["model"]
+        rows = model["rows"]
+        self.assertEqual(len(rows), 359)
+        self.assertEqual(sum(row["lower"] == row["upper"] for row in rows), 160)
+        self.assertEqual(sum(row["lower"] is None for row in rows), 199)
+        bounds = model["bounds"]
+        self.assertEqual(len(bounds), 1075)
+        self.assertEqual(bounds.count([0.0.hex(), None]), 955)
+        self.assertEqual(sum(lo == hi for lo, hi in bounds), 16)
+        self.assertEqual(sum(lo == 0.0.hex() and hi is not None and hi != lo
+                             for lo, hi in bounds), 104)
+
+        # Netlib reference in application-evidence-v1/netlib-readme.txt.
+        values = self.check_solution(path, 1257.6995)
+        self.assertEqual(len(values), 1075)
+
 
 if __name__ == "__main__":
     unittest.main()
