@@ -118,14 +118,24 @@ fn finite_number(text: &str, line: &str) -> Result<f64, String> {
 }
 
 fn parse_model_name(fields: &[&str], line: &str) -> Result<String, String> {
-    let Some((&name, annotation)) = fields
-        .split_first()
-        .filter(|(name, _)| !name.starts_with('('))
-    else {
-        return Err(format!("missing model name: {line}"));
-    };
-    if name.contains(['(', ')']) {
+    let (name, annotation) = fields.split_first().unwrap_or((&"", &[]));
+    // A(1)B is a name, but a standalone (BASE) is only an annotation.
+    let mut has_name = false;
+    let mut depth = 0usize;
+    for byte in name.bytes() {
+        match byte {
+            b'(' => depth += 1,
+            b')' if depth == 0 => return Err(format!("invalid model name: {line}")),
+            b')' => depth -= 1,
+            _ if depth == 0 => has_name = true,
+            _ => {}
+        }
+    }
+    if depth != 0 {
         return Err(format!("invalid model name: {line}"));
+    }
+    if !has_name {
+        return Err(format!("missing model name: {line}"));
     }
     if !annotation.is_empty() {
         let note = annotation.join(" ");
@@ -134,7 +144,7 @@ fn parse_model_name(fields: &[&str], line: &str) -> Result<String, String> {
             return Err(format!("invalid NAME annotation: {line}"));
         }
     }
-    Ok(name.to_owned())
+    Ok(name.to_string())
 }
 
 fn parse(input: &str) -> Result<Model, String> {

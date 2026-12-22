@@ -85,7 +85,10 @@ class FileSolveTests(unittest.TestCase):
             " X SUM 1 COST 1\n Y SUM 1 COST -1\n Y CAP 1\n"
             "RHS\n CONST SUM 5 CAP 3\nENDATA\n"
         )
-        for name, note in [("STANDMPS", "STANDATA"), ("BLEND", "BASE")]:
+        for name, note in [
+            ("STANDMPS", "STANDATA"), ("BLEND", "BASE"),
+            ("A(1)B", "V2"), ("(A)B(C)", "V3"),
+        ]:
             with self.subTest(name=name):
                 path.write_text(f"NAME {name}" + body)
                 plain_header, plain_cost, plain = self.read_solution(path)
