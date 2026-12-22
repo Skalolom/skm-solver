@@ -117,6 +117,26 @@ fn finite_number(text: &str, line: &str) -> Result<f64, String> {
     Ok(value)
 }
 
+fn parse_model_name(fields: &[&str], line: &str) -> Result<String, String> {
+    let Some((&name, annotation)) = fields
+        .split_first()
+        .filter(|(name, _)| !name.starts_with('('))
+    else {
+        return Err(format!("missing model name: {line}"));
+    };
+    if name.contains(['(', ')']) {
+        return Err(format!("invalid model name: {line}"));
+    }
+    if !annotation.is_empty() {
+        let note = annotation.join(" ");
+        let content = note.strip_prefix('(').and_then(|s| s.strip_suffix(')'));
+        if content.is_none_or(|s| s.trim().is_empty() || s.contains(['(', ')'])) {
+            return Err(format!("invalid NAME annotation: {line}"));
+        }
+    }
+    Ok(name.to_owned())
+}
+
 fn parse(input: &str) -> Result<Model, String> {
     let mut model = Model {
         name: String::new(),
@@ -138,8 +158,8 @@ fn parse(input: &str) -> Result<Model, String> {
         let fields: Vec<_> = line.split_whitespace().collect();
         if !line.starts_with(char::is_whitespace) {
             match fields.as_slice() {
-                ["NAME", name] if section.is_empty() => {
-                    model.name = name.to_string();
+                ["NAME", fields @ ..] if section.is_empty() => {
+                    model.name = parse_model_name(fields, line)?;
                     section = "NAME";
                 }
                 ["ROWS"] if section == "NAME" => section = "ROWS",

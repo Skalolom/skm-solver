@@ -6,6 +6,6 @@
 
 **Status:** ready-for-agent
 
-- [ ] Solve a hand-checked LP with the header NAME STANDMPS (STANDATA). Require the output name STANDMPS and the same named values and objective as the unannotated model within absolute tolerance 1e−7.
-- [ ] Verify the same behavior on a different model name. Reject missing names, unmatched parentheses and unrelated trailing tokens with explicit diagnostics and no solution.
-- [ ] Rerun the MPS regressions with plain model names.
+- [x] Solve a hand-checked LP with the header NAME STANDMPS (STANDATA). Require the output name STANDMPS and the same named values and objective as the unannotated model within absolute tolerance 1e−7.
+- [x] Verify the same behavior on a different model name. Reject missing names, unmatched parentheses and unrelated trailing tokens with explicit diagnostics and no solution.
+- [x] Rerun the MPS regressions with plain model names.

@@ -32,14 +32,10 @@ class FileSolveTests(unittest.TestCase):
         self.assertFalse(run.stdout)
         self.assertRegex(run.stderr, rf"(?m)^{re.escape(str(path))}: {re.escape(reason)}\b")
 
-    def check_solution(self, path, optimum, *, objective_tol=TOL):
-        original = import_mps(path)
+    def read_solution(self, path):
         run = run_mps(path)
         self.assertEqual(run.returncode, 0, run.stderr)
         header, summary, *records = run.stdout.splitlines()
-        self.assertEqual(header.split()[0], original["model_name"])
-        self.assertIn(f"rows={len(original['row_names'])}", header.split())
-        self.assertIn(f"variables={len(original['column_names'])}", header.split())
         key, value = summary.split()[0].split("=")
         self.assertEqual(key, "objective")
         reported = float(value)
@@ -49,6 +45,14 @@ class FileSolveTests(unittest.TestCase):
             self.assertNotIn(name, named)
             named[name] = float(number)
             self.assertTrue(math.isfinite(named[name]), name)
+        return header.split(), reported, named
+
+    def check_solution(self, path, optimum, *, objective_tol=TOL):
+        original = import_mps(path)
+        header, reported, named = self.read_solution(path)
+        self.assertEqual(header[0], original["model_name"])
+        self.assertIn(f"rows={len(original['row_names'])}", header)
+        self.assertIn(f"variables={len(original['column_names'])}", header)
         self.assertEqual(set(named), set(original["column_names"]))
         values = [named[name] for name in original["column_names"]]
         model = original["model"]
@@ -72,6 +76,54 @@ class FileSolveTests(unittest.TestCase):
 
     def model_path(self, name):
         return Path(self.enterContext(tempfile.TemporaryDirectory())) / name
+
+    def test_name_annotation_preserves_model_name_and_solution(self):
+        path = self.model_path("annotated.mps")
+        # Minimize X - Y with X + Y = 5 and Y <= 3, giving (2, 3).
+        body = (
+            "\nROWS\n N COST\n E SUM\n L CAP\nCOLUMNS\n"
+            " X SUM 1 COST 1\n Y SUM 1 COST -1\n Y CAP 1\n"
+            "RHS\n CONST SUM 5 CAP 3\nENDATA\n"
+        )
+        for name, note in [("STANDMPS", "STANDATA"), ("BLEND", "BASE")]:
+            with self.subTest(name=name):
+                path.write_text(f"NAME {name}" + body)
+                plain_header, plain_cost, plain = self.read_solution(path)
+                self.assertEqual(plain_header[0], name)
+                self.assertAlmostEqual(plain_cost, -1, delta=TOL)
+                self.assertEqual(set(plain), {"X", "Y"})
+                self.assertAlmostEqual(plain["X"], 2, delta=TOL)
+                self.assertAlmostEqual(plain["Y"], 3, delta=TOL)
+
+                path.write_text(f"NAME {name} ({note})" + body)
+                header, cost, values = self.read_solution(path)
+                self.assertEqual(header[:2], [name, "rows=2"])
+                self.assertAlmostEqual(cost, plain_cost, delta=TOL)
+                self.assertEqual(set(values), set(plain))
+                for variable, expected in plain.items():
+                    self.assertAlmostEqual(values[variable], expected, delta=TOL)
+
+    def test_invalid_name_headers_produce_no_solution(self):
+        path = self.model_path("bad-name.mps")
+        for header, reason in [
+            ("NAME", "missing model name"),
+            ("NAME (BASE)", "missing model name"),
+            ("NAME BLEND(", "invalid model name"),
+            ("NAME BLEND)", "invalid model name"),
+            ("NAME BLEND (BASE", "invalid NAME annotation"),
+            ("NAME BLEND BASE)", "invalid NAME annotation"),
+            ("NAME BLEND (BASE))", "invalid NAME annotation"),
+            ("NAME BLEND ()", "invalid NAME annotation"),
+            ("NAME BLEND EXTRA", "invalid NAME annotation"),
+            ("NAME BLEND (BASE) EXTRA", "invalid NAME annotation"),
+            ("NAME BLEND (BASE) (OTHER)", "invalid NAME annotation"),
+        ]:
+            with self.subTest(header=header):
+                path.write_text(
+                    f"{header}\nROWS\n N COST\n E FIX\nCOLUMNS\n"
+                    " X FIX 1 COST 1\nRHS\n CONST FIX 2\nENDATA\n"
+                )
+                self.check_failure(path, reason)
 
     def test_fixed_variable_contributes_to_row_and_objective(self):
         path = self.model_path("fixed.mps")

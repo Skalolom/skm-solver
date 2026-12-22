@@ -144,6 +144,22 @@ impl SimplexSolver {
 #[cfg(test)]
 mod tests {
     #[test]
+    fn test_name_annotation_can_contain_spaces() {
+        let input = "\
+NAME          BLEND (base model)
+ROWS
+ N COST
+ E FIX
+COLUMNS
+ X FIX 1 COST 1
+RHS
+ CONST FIX 2
+ENDATA
+";
+        super::afiro_prototype::run_mps(input).unwrap();
+    }
+
+    #[test]
     fn test_fixed_value_below_a_lower_row_proves_infeasibility() {
         // Even a contradiction smaller than the feasibility tolerance
         // excludes every point when X is fixed at zero.
