@@ -71,10 +71,7 @@ impl WarmBasis {
         // Refine possible zero steps using the actual columns. Only discard
         // signs cancelled to within roundoff of the correction, never a
         // small but accurately computed negative value.
-        if x.iter()
-            .enumerate()
-            .any(|(i, &v)| v.abs() <= TOL && (v < 0. || self.phase_one[state.basic[i]] != 0.))
-        {
+        if x.iter().any(|v| v.abs() <= TOL) {
             let point = BasicPoint {
                 basis: &state.basis,
                 basic: &state.basic,
@@ -149,8 +146,9 @@ impl WarmBasis {
                     .cmp(&product_magnitude(reduced[k], p))
                     .then(j.cmp(&k))
             });
-            // A cancellation-sized entry can win the ratio test. Try the
-            // next usable pivot only within the skipped columns' dual slack.
+            // Tiny entries from cancellation can win a ratio test.
+            // Any replacement must preserve dual feasibility to tolerance.
+            // The final bound charges even sub-tolerance reduced costs.
             let mut max_step = f64::INFINITY;
             for (j, coefficient) in candidates {
                 let step = reduced[j] / coefficient;
@@ -198,14 +196,37 @@ fn validate(model: &Model, solution: &Solution, prices: &Array1<f64>) -> Result<
         .copied()
         .zip(model.rhs.iter().copied())
         .collect();
-    for ((a, &c), bound) in model.columns.iter().zip(&model.costs).zip(&model.bounds) {
+    let mut caps = None;
+    for (j, ((a, &c), bound)) in model
+        .columns
+        .iter()
+        .zip(&model.costs)
+        .zip(&model.bounds)
+        .enumerate()
+    {
         let r = compensated_dot(c, prices.iter().zip(a).map(|(&p, &v)| (-p, v)));
         let side = if r < 0. { bound.upper } else { bound.lower };
         if !r.is_finite() || (!side.is_finite() && r.abs() > ACCURACY) {
             return Err("numerical failure: original dual residual".into());
         }
-        if side.is_finite() {
-            terms.push((r, side));
+        // An almost dual-feasible price can still miss a large improvement.
+        // Price it at a proved cap for the *changed* RHS, or fail closed.
+        let side = if r < 0. && !side.is_finite() {
+            caps.get_or_insert_with(|| variable_caps(model))[j]
+        } else {
+            side
+        };
+        if r != 0. {
+            if !side.is_finite() {
+                return Err("numerical failure: unbounded dual residual".into());
+            }
+            // Propagated zero bounds can be subnormal after outward
+            // rounding. Keep a lower bound even for a product underflow.
+            if (r * side).abs() < 2. * f64::MIN_POSITIVE / f64::EPSILON {
+                terms.push(((r * side).next_down(), 1.));
+            } else {
+                terms.push((r, side));
+            }
         }
     }
     let gap = compensated_dot(-solution.objective, terms.into_iter());
@@ -215,9 +236,11 @@ fn validate(model: &Model, solution: &Solution, prices: &Array1<f64>) -> Result<
     Ok(())
 }
 
-fn metrics(time: Duration, stats: &SolveStats) -> String {
+fn metrics(time: Duration, stats: &SolveStats, input: &InputTimes) -> String {
     format!(
-        r#"{{"solve_ns":{},"pivots":{},"lu":{},"eta":{},"limit_lu":{},"replacement_lu":{},"solve_lu":{},"verification_lu":{}}}"#,
+        r#"{{"parse_ns":{},"import_ns":{},"solve_ns":{},"pivots":{},"lu":{},"eta":{},"limit_lu":{},"replacement_lu":{},"solve_lu":{},"verification_lu":{}}}"#,
+        input.parse.as_nanos(),
+        input.import.as_nanos(),
         time.as_nanos(),
         stats.pivots,
         stats.main + stats.auxiliary,
@@ -230,8 +253,19 @@ fn metrics(time: Duration, stats: &SolveStats) -> String {
 }
 
 pub fn reoptimize_mps(original: &str, changed: &str, mode: BasisMode) -> Result<(), String> {
-    let old = parse(original)?;
-    let new = parse(changed)?;
+    let (old, original_times) = parse_timed(original)?;
+    let (new, changed_times) = parse_timed(changed)?;
+    let (solution, _) = solve_pair(&old, &new, mode, &original_times, &changed_times)?;
+    print_solution(&new, &solution, violation(&new, &solution.x))
+}
+
+pub(super) fn solve_pair(
+    old: &Model,
+    new: &Model,
+    mode: BasisMode,
+    original_times: &InputTimes,
+    changed_times: &InputTimes,
+) -> Result<(Solution, SolveStats), String> {
     if old.rows != new.rows
         || old.names != new.names
         || old.columns != new.columns
@@ -243,35 +277,30 @@ pub fn reoptimize_mps(original: &str, changed: &str, mode: BasisMode) -> Result<
     let mut stats = SolveStats::default();
     let start = Instant::now();
     let (first, mut retained) =
-        solve_retained(&old, mode, &mut stats).map_err(|e| format!("initial solve: {e}"))?;
-    if violation(&old, &first.x) > ACCURACY {
+        solve_retained(old, mode, &mut stats).map_err(|e| format!("initial solve: {e}"))?;
+    if violation(old, &first.x) > ACCURACY {
         return Err("numerical failure: initial primal residual".into());
     }
-    let initial = metrics(start.elapsed(), &stats);
+    let initial = metrics(start.elapsed(), &stats, original_times);
     let start = Instant::now();
     let mut warm_stats = SolveStats::default();
     let result = (|| {
         if new.bounds.iter().any(VariableBounds::is_fixed) {
-            let fixed = Array1::from_iter(
-                new.bounds
-                    .iter()
-                    .map(|b| if b.is_fixed() { b.lower } else { 0. }),
-            );
-            active_rows(&new, &fixed)?;
+            new.fixed_and_active()?;
         }
         match retained.as_mut() {
-            Some(basis) => basis.reoptimize(&new, &mut warm_stats),
+            Some(basis) => basis.reoptimize(new, &mut warm_stats),
             None => {
                 let prices = Array1::zeros(new.rows.len());
-                validate(&new, &first, &prices)?;
+                validate(new, &first, &prices)?;
                 Ok((first, prices))
             }
         }
     })();
-    let warm = metrics(start.elapsed(), &warm_stats);
+    let warm = metrics(start.elapsed(), &warm_stats, changed_times);
     let prices = result
         .as_ref()
         .map_or(&[][..], |(_, y)| y.as_slice().unwrap());
     eprintln!(r#"{{"initial":{initial},"warm":{warm},"prices":{prices:?}}}"#);
-    print_solution(&new, &result?.0)
+    Ok((result?.0, warm_stats))
 }

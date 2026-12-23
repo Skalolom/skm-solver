@@ -142,6 +142,60 @@ class ReoptimizationTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 validate_pair(original, warm, cold, bad)
 
+    def test_tiny_pivot_cannot_hide_a_cheaper_long_step(self):
+        # X = 1e14, Y = 0 attains -2. Pivoting on Y instead looks dual
+        # feasible to 1e-14 but loses a whole unit of objective.
+        model = ("NAME LONG\nROWS\n N COST\n L NEED\n L CAP\nCOLUMNS\n"
+                 " Z NEED 1 COST -1\n X NEED -1e-14 CAP 1\n Y NEED -1 COST 1\n"
+                 "RHS\n R NEED {} CAP 1e15\nBOUNDS\n FX B Z 2\nENDATA\n")
+        run = self.run_pair(model.format(3), model.format(1))
+        if run.returncode:
+            self.assertFalse(run.stdout)
+            self.assertIn("numerical failure", run.stderr)
+        else:
+            self.assertAlmostEqual(parse_solution(run.stdout)[1], -2, delta=1e-9)
+
+    def test_tiny_reduced_cost_is_charged_at_changed_capacity(self):
+        model = ("NAME CHANGE\nROWS\n N COST\n L A\nCOLUMNS\n X A 1 COST -1e-10\n"
+                 "RHS\n R A {}\nENDATA\n")
+        run = self.run_pair(model.format(0), model.format("1e10"))
+        if run.returncode:
+            self.assertFalse(run.stdout)
+            self.assertIn("numerical failure", run.stderr)
+        else:
+            self.assertAlmostEqual(parse_solution(run.stdout)[1], -1, delta=1e-9)
+
+    def test_zero_rounded_slack_needs_a_material_correction(self):
+        model = ("NAME EXACT\nROWS\n N COST\n E EQ\n L CAP\nCOLUMNS\n X EQ 3 CAP 1\n"
+                 " Y EQ 1 COST 1e12\nRHS\n R EQ 1 CAP {}\nENDATA\n")
+        run = self.run_pair(model.format(1), model.format("0.3333333333333333"))
+        if run.returncode:
+            self.assertFalse(run.stdout)
+            self.assertIn("numerical failure", run.stderr)
+        else:
+            self.assertAlmostEqual(parse_solution(run.stdout)[1], 1e12 * 2**-54, delta=1e-9)
+
+    def test_validate_a_single_success_and_charge_unmatched_price(self):
+        from documented_application import import_mps
+        from run_reoptimization_benchmark import check, validate_pair
+
+        with tempfile.TemporaryDirectory() as directory:
+            p = Path(directory) / "lp.mps"
+            p.write_text("NAME LP\nROWS\n N COST\n L A\nCOLUMNS\n X A 1 COST -1e-10\n"
+                         "RHS\n R A 1e10\nENDATA\n")
+            original = import_mps(p)
+        header = "LP rows=1 variables=1 pivots=0\n"
+        wrong = header + "objective=0\nX 0\n"
+        with self.assertRaises(ValueError):
+            validate_pair(original, wrong, wrong, [0.])
+        for stage, key in (("warm", "solution"), ("cold", "reference")):
+            stats = dict(pivots=0, lu=0, solve_ns=1)
+            sample = dict(warm=stats, initial=stats, cold=stats, warm_status="numerical failure",
+                          cold_status="numerical failure", prices=[-1e-10], solution="", reference="")
+            sample[stage + "_status"] = "optimal"
+            sample[key] = header + "objective=1e-10\nX -1\n"
+            with self.assertRaises(ValueError):
+                check(original, sample)
 
 if __name__ == "__main__":
     unittest.main()

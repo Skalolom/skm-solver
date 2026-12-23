@@ -92,6 +92,16 @@ struct Model {
 }
 
 impl Model {
+    fn fixed_and_active(&self) -> Result<(Array1<f64>, Vec<usize>), String> {
+        let fixed = Array1::from_iter(
+            self.bounds
+                .iter()
+                .map(|b| if b.is_fixed() { b.lower } else { 0. }),
+        );
+        let active = active_rows(self, &fixed)?;
+        Ok((fixed, active))
+    }
+
     fn column_index(&self, name: &str) -> Option<usize> {
         self.names.iter().position(|v| v == name)
     }
@@ -192,7 +202,36 @@ fn parse_model_name(fields: &[&str], line: &str) -> Result<String, String> {
     Ok(name.to_string())
 }
 
+#[cfg(test)]
 fn parse(input: &str) -> Result<Model, String> {
+    parse_timed(input).map(|(model, _)| model)
+}
+
+struct InputTimes {
+    parse: Duration,
+    import: Duration,
+}
+
+fn parse_timed(input: &str) -> Result<(Model, InputTimes), String> {
+    let start = Instant::now();
+    let records: Vec<_> = input
+        .lines()
+        .filter(|l| !l.trim().is_empty() && !l.starts_with('*'))
+        .map(|line| (line, line.split_whitespace().collect::<Vec<_>>()))
+        .collect();
+    let parse = start.elapsed();
+    let start = Instant::now();
+    let model = import_records(records)?;
+    Ok((
+        model,
+        InputTimes {
+            parse,
+            import: start.elapsed(),
+        },
+    ))
+}
+
+fn import_records(records: Vec<(&str, Vec<&str>)>) -> Result<Model, String> {
     let mut model = Model {
         name: String::new(),
         rows: vec![],
@@ -206,11 +245,7 @@ fn parse(input: &str) -> Result<Model, String> {
     let mut objective = None;
     let mut rhs_name = None;
     let mut bound_name = None;
-    for line in input
-        .lines()
-        .filter(|l| !l.trim().is_empty() && !l.starts_with('*'))
-    {
-        let fields: Vec<_> = line.split_whitespace().collect();
+    for (line, fields) in records {
         if !line.starts_with(char::is_whitespace) {
             match fields.as_slice() {
                 ["NAME", fields @ ..] if section.is_empty() => {
@@ -388,7 +423,12 @@ fn sum_products_lower(terms: impl Iterator<Item = (f64, f64)>) -> f64 {
 // For a*x <= b, move each negative term to the right using a known
 // variable cap. A second pass also sees caps from later rows.
 fn variable_caps(model: &Model) -> Vec<f64> {
-    let mut caps = vec![f64::INFINITY; model.columns.len()];
+    let mut caps: Vec<_> = model.bounds.iter().map(|b| b.upper).collect();
+    // Row propagation below requires nonnegative variables. Before
+    // reflection, retain only the explicit caps for signed models.
+    if model.bounds.iter().any(|b| b.lower < 0.) {
+        return caps;
+    }
     for _ in 0..2 {
         for (i, (_, kind)) in model.rows.iter().enumerate() {
             for sign in [1., -1.] {
@@ -979,13 +1019,7 @@ fn solve_retained(
         return solve_rows(model, mode, counts, (0..model.rows.len()).collect(), vec![]);
     }
     let active = if model.bounds.iter().any(VariableBounds::is_fixed) {
-        let fixed = Array1::from_iter(
-            model
-                .bounds
-                .iter()
-                .map(|b| if b.is_fixed() { b.lower } else { 0. }),
-        );
-        let active = active_rows(model, &fixed)?;
+        let (fixed, active) = model.fixed_and_active()?;
         if model.bounds.iter().all(VariableBounds::is_fixed) {
             return Ok((Solution::checked(model, fixed, 0)?, None));
         }
@@ -1689,24 +1723,31 @@ pub fn run_mps(input: &str) -> Result<(), String> {
 }
 
 pub fn execute_mps(input: &str, mode: BasisMode, load: Option<Duration>) -> Result<(), String> {
-    let start = Instant::now();
-    let model = parse(input)?;
-    let parsed = start.elapsed();
+    let (model, input_times) = parse_timed(input)?;
     let mut counts = SolveStats::default();
     let start = Instant::now();
     let result = solve(&model, mode, &mut counts);
+    let elapsed = start.elapsed();
+    let residual = result
+        .as_ref()
+        .map(|s| violation(&model, &s.x))
+        .unwrap_or_default();
     if let Some(load) = load {
-        let elapsed = start.elapsed();
+        let checked = start.elapsed();
         eprintln!(
             concat!(
                 r#"{{"load_ns":{},"parse_import_ns":{},"solve_ns":{},"#,
+                r#""parse_ns":{},"import_ns":{},"checked_solve_ns":{},"#,
                 r#""pivots":{},"initial_lu":{},"refactor_lu":{},"auxiliary_lu":{},"#,
                 r#""basis_mode":"{}","eta_phase_one":{},"eta_phase_two":{},"#,
                 r#""limit_lu":{},"replacement_lu":{},"solve_lu":{},"verification_lu":{}}}"#
             ),
             load.as_nanos(),
-            parsed.as_nanos(),
+            (input_times.parse + input_times.import).as_nanos(),
             elapsed.as_nanos(),
+            input_times.parse.as_nanos(),
+            input_times.import.as_nanos(),
+            checked.as_nanos(),
             counts.pivots,
             counts.main.min(1),
             counts.main.saturating_sub(1),
@@ -1723,11 +1764,10 @@ pub fn execute_mps(input: &str, mode: BasisMode, load: Option<Duration>) -> Resu
             counts.verification_lu
         );
     }
-    print_solution(&model, &result?)
+    print_solution(&model, &result?, residual)
 }
 
-fn print_solution(model: &Model, result: &Solution) -> Result<(), String> {
-    let residual = violation(model, &result.x);
+fn print_solution(model: &Model, result: &Solution, residual: f64) -> Result<(), String> {
     if residual > 1e-7 {
         return Err(format!(
             "numerical failure: original model violation {residual}"
@@ -1756,6 +1796,14 @@ fn print_solution(model: &Model, result: &Solution) -> Result<(), String> {
 pub(super) mod basis_checks {
     use super::*;
     use ndarray::array;
+
+    pub fn warm_result(original: &str, changed: &str) -> Result<(f64, usize, usize), String> {
+        let (old, old_times) = parse_timed(original)?;
+        let (new, new_times) = parse_timed(changed)?;
+        let (solution, stats) =
+            dual::solve_pair(&old, &new, BasisMode::Eta, &old_times, &new_times)?;
+        Ok((solution.objective, stats.pivots, stats.limit_lu))
+    }
 
     fn compare_fresh(state: &SimplexState, columns: &[Array1<f64>]) {
         let fresh = factor_basis(columns, &state.basic, &mut 0).unwrap();

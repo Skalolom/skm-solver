@@ -7,17 +7,42 @@ import math
 from pathlib import Path
 import subprocess
 import tempfile
+import time
 
 from documented_application import import_mps, require, sha
 from mps_solution import TOL, parse_solution, validate_solution
 from run_mps_benchmark import ROOT, build, pinned_cases
 
 
+def number(value):
+    return Fraction(float.fromhex(value))
+
+
+def implied_caps(model):
+    """Propagate upper bounds using exact arithmetic on the changed rows."""
+    caps = [number(hi) if hi else None for _, hi in model["bounds"]]
+    if any(not lo or number(lo) < 0 for lo, _ in model["bounds"]):
+        return caps
+    for _ in range(2):
+        for row in model["rows"]:
+            for key, sign in (("upper", 1), ("lower", -1)):
+                if row[key] is None:
+                    continue
+                rhs = sign * number(row[key])
+                entries = [(j, sign * number(v)) for j, v in row["a"]]
+                if any(a < 0 and caps[j] is None for j, a in entries):
+                    continue
+                rhs -= sum(a * caps[j] for j, a in entries if a < 0)
+                for j, a in entries:
+                    if a > 0 and (caps[j] is None or caps[j] * a > rhs):
+                        caps[j] = rhs / a
+    return caps
+
+
 def validate_pair(original, warm, cold, prices):
     """Check both optima against the same dual vector in original coordinates."""
     model = original["model"]
     require(len(prices) == len(model["rows"]) and all(map(math.isfinite, prices)), "invalid prices")
-    number = lambda value: Fraction(float.fromhex(value))
     reduced = list(map(number, model["c"]))
     dual = worst = Fraction(0)
     for row, y in zip(model["rows"], map(Fraction, prices), strict=True):
@@ -27,18 +52,24 @@ def validate_pair(original, warm, cold, prices):
             dual += y * number(side)
             for j, a in row["a"]:
                 reduced[j] -= y * number(a)
-    for r, bounds in zip(reduced, model["bounds"], strict=True):
+    caps = implied_caps(model)
+    for j, (r, bounds) in enumerate(zip(reduced, model["bounds"], strict=True)):
+        if not r:
+            continue
         side = bounds[0 if r > 0 else 1]
         if side is None:
             worst = max(worst, abs(r))
+            require(r < 0 and caps[j] is not None, "unbounded dual residual")
+            dual += r * caps[j]
         else:
             dual += r * number(side)
     require(worst <= TOL, "dual violation")
     checks = {"max_dual_violation": float(worst), "dual_objective": float(dual)}
-    for label, output in (("warm", warm), ("cold", cold)):
-        checks[label] = validate_solution(original, *parse_solution(output), dual)
-    require(abs(checks["warm"]["objective"] - checks["cold"]["objective"]) <= TOL,
-            "objectives disagree")
+    checks["warm"] = validate_solution(original, *parse_solution(warm), dual)
+    if cold:
+        checks["cold"] = validate_solution(original, *parse_solution(cold), dual)
+        require(abs(checks["warm"]["objective"] - checks["cold"]["objective"]) <= TOL,
+                "objectives disagree")
     return checks
 
 
@@ -91,9 +122,11 @@ def infeasible_by_bounds(original):
 
 
 def invoke(binary, *args):
+    start = time.perf_counter_ns()
     run = subprocess.run([binary, *args], cwd=ROOT, capture_output=True, text=True)
+    elapsed = time.perf_counter_ns() - start
     metrics, *errors = run.stderr.splitlines()
-    data = json.loads(metrics)
+    data = dict(json.loads(metrics), end_to_end_ns=elapsed)
     if run.returncode == 0:
         require(not errors and run.stdout, "invalid optimal output")
         return "optimal", data, run.stdout
@@ -106,6 +139,7 @@ def measure_pair(binary, source, changed):
     cold, control, reference = invoke(binary, "--benchmark-mps", "--basis=eta", changed)
     control["lu"] = sum(control[k] for k in ("initial_lu", "refactor_lu", "auxiliary_lu"))
     return dict(initial=stats["initial"], warm=stats["warm"], cold=control,
+                initial_and_warm_ns=stats["end_to_end_ns"],
                 warm_status=warm, cold_status=cold, prices=stats["prices"],
                 solution=solution, reference=reference)
 
@@ -126,49 +160,54 @@ def check(original, sample):
             require(not sample[key], "unexpected solution on failure")
             require((status == "infeasible" and infeasible) or status.startswith("numerical failure"),
                     f"unverified {stage} outcome: {status}")
-    if sample["warm_status"] == sample["cold_status"] == "optimal":
+    if sample["warm_status"] == "optimal":
         return validate_pair(original, sample["solution"], sample["reference"], sample["prices"])
+    if sample["cold_status"] == "optimal":
+        # No dual vector survived. Check every primal value and the printed
+        # objective, making the missing optimality comparison explicit.
+        parsed = parse_solution(sample["reference"])
+        return dict(cold=validate_solution(original, *parsed, parsed[1]), dual_verified=False)
     return {"infeasible_by_bounds": infeasible}
 
 
-def run(output, machine):
-    if machine:
-        subprocess.run(["git", "diff", "--quiet", "HEAD", "--", __file__], check=True)
-        binary, metadata = build(machine)
-        output.mkdir(parents=True, exist_ok=False)
-        report = dict(metadata=metadata, started=datetime.now(timezone.utc).isoformat(),
-                      repeats=REPEATS, tolerance=TOL, cases={})
-    else:
-        report = json.loads((output / "report.json").read_text())
-        require(report["repeats"] == REPEATS and report["tolerance"] == TOL, "wrong protocol")
+def record(output, machine):
+    subprocess.run(["git", "diff", "--quiet", "HEAD", "--", __file__], check=True)
+    binary, metadata = build(machine)
+    output.mkdir(parents=True, exist_ok=False)
+    report = dict(metadata=metadata, started=datetime.now(timezone.utc).isoformat(),
+                  repeats=REPEATS, tolerance=TOL, cases={})
+    path = output / "report.json"
+    with tempfile.TemporaryDirectory() as directory:
+        for name, source, changed in scenarios(Path(directory)):
+            original = import_mps(changed)
+            row = dict(input_sha256=sha(source), changed_sha256=sha(changed), samples=[])
+            report["cases"][name] = row
+            for index in range(REPEATS):
+                sample = measure_pair(binary, source, changed)
+                row["samples"].append(sample)
+                print(name, index + 1, sample["warm_status"], sample["cold_status"], flush=True)
+                # Retain actual outputs even if a validation check fails.
+                try:
+                    sample["checks"] = check(original, sample)
+                finally:
+                    path.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
+
+
+def verify(output):
+    report = json.loads((output / "report.json").read_text())
+    require(report["repeats"] == REPEATS and report["tolerance"] == TOL, "wrong protocol")
     with tempfile.TemporaryDirectory() as directory:
         cases = list(scenarios(Path(directory)))
-        if not machine:
-            require(set(report["cases"]) == {k for k, _, _ in cases}, "wrong cohort")
+        require(set(report["cases"]) == {k for k, _, _ in cases}, "wrong cohort")
         for name, source, changed in cases:
             original = import_mps(changed)
-            if machine:
-                row = dict(input_sha256=sha(source), changed_sha256=sha(changed), samples=[])
-                report["cases"][name] = row
-                for index in range(REPEATS):
-                    sample = measure_pair(binary, source, changed)
-                    row["samples"].append(sample)
-                    print(name, index + 1, sample["warm_status"], sample["cold_status"], flush=True)
-                # Retain the actual outputs before validation, including failures.
-                (output / "report.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
             row = report["cases"][name]
             require(row["input_sha256"] == sha(source) and row["changed_sha256"] == sha(changed),
                     "input changed")
             require(len(row["samples"]) == REPEATS, "wrong sample count")
             for sample in row["samples"]:
-                checks = check(original, sample)
-                if machine:
-                    sample["checks"] = checks
-                else:
-                    require(sample["checks"] == checks, "changed validation metrics")
+                require(sample["checks"] == check(original, sample), "changed validation metrics")
             print(name, "verified", flush=True)
-    if machine:
-        (output / "report.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
 
 
 if __name__ == "__main__":
@@ -178,4 +217,7 @@ if __name__ == "__main__":
     action.add_argument("--machine")
     action.add_argument("--verify", action="store_true")
     args = parser.parse_args()
-    run(args.output, args.machine)
+    if args.verify:
+        verify(args.output)
+    else:
+        record(args.output, args.machine)

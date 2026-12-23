@@ -144,6 +144,32 @@ impl SimplexSolver {
 #[cfg(test)]
 mod tests {
     #[test]
+    fn test_reoptimize_demand_from_retained_basis() {
+        use afiro_prototype::basis_checks::warm_result;
+        let demand = |n: usize, b: usize| {
+            let mut rows = String::new();
+            let mut cols = String::new();
+            let mut rhs = String::new();
+            let mut bounds = String::new();
+            for i in 0..n {
+                rows += &format!(" G D{i}\n");
+                cols += &format!(" X{i} D{i} 1 COST 1\n Y{i} D{i} 1 COST 2\n");
+                rhs += &format!(" R D{i} {b}\n");
+                bounds += &format!(" UP B X{i} 3\n");
+            }
+            format!(
+                "NAME DEMAND\nROWS\n N COST\n{rows}COLUMNS\n{cols}RHS\n{rhs}BOUNDS\n{bounds}ENDATA\n"
+            )
+        };
+        let (obj, pivots, _) = warm_result(&demand(1, 1), &demand(1, 2)).unwrap();
+        assert_eq!(pivots, 0);
+        assert!((obj - 2.).abs() < 1e-9);
+        let (obj, pivots, limits) = warm_result(&demand(10, 1), &demand(10, 5)).unwrap();
+        assert!(pivots > 0 && limits > 0);
+        assert!((obj - 70.).abs() < 1e-9);
+    }
+
+    #[test]
     fn test_eta_chain_matches_fresh_until_limit_and_after_restart() {
         let columns = [
             array![1., 0.],
