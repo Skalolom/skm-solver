@@ -22,6 +22,9 @@ def read_test_model(path):
             continue
         fields = line.split()
         if not line[0].isspace():
+            # The pinned importer requires an explicit empty RHS section.
+            if section == "COLUMNS" and fields[0] == "BOUNDS":
+                lines[i] = "RHS\n" + line
             section = fields[0]
         elif section == "BOUNDS" and fields[0] == "FR":
             _, label, name = fields
@@ -57,7 +60,8 @@ def parse_solution(stdout):
     return header.split(), reported, named
 
 
-def validate_solution(original, header, reported, named, optimum, *, objective_tol=TOL):
+def validate_solution(original, header, reported, named, optimum, *, objective_tol=TOL,
+                      corrected_bound=None):
     """Compare exact products of the imported binary64 data and printed values."""
     rows, columns = original["row_names"], original["column_names"]
     if header[:3] != [original["model_name"], f"rows={len(rows)}", f"variables={len(columns)}"]:
@@ -83,7 +87,10 @@ def validate_solution(original, header, reported, named, optimum, *, objective_t
 
     objective = sum(Fraction(float.fromhex(c)) * x
                     for c, x in zip(model["c"], values, strict=True))
-    for actual, expected in [(objective, reported), (objective, optimum), (reported, optimum)]:
+    comparisons = [(objective, reported), (objective, optimum), (reported, optimum)]
+    if corrected_bound is not None:
+        comparisons.extend([(objective, corrected_bound), (reported, corrected_bound)])
+    for actual, expected in comparisons:
         if abs(Fraction(actual) - Fraction(expected)) > objective_tol:
             raise ValueError(f"objective mismatch: {float(actual)} vs {float(expected)}")
     return dict(objective=float(objective), max_violation=float(worst),

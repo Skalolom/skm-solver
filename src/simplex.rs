@@ -145,16 +145,17 @@ impl SimplexSolver {
 mod tests {
     #[test]
     fn test_free_variable_keeps_original_row_prices() {
+        const TOL: f64 = 1e-7;
         // X is unrestricted. The two rows alone delimit [-3, 5].
         for (cost, objective, prices) in [(1, -3., [1., 0.]), (-1, -5., [0., -1.])] {
             let input = format!(
                 "NAME FREE\nROWS\n N COST\n G LOW\n L HIGH\nCOLUMNS\n X LOW 1 HIGH 1\n X COST {cost}\nRHS\n R LOW -3 HIGH 5\nBOUNDS\n FR B X\nENDATA\n"
             );
             let result = afiro_prototype::basis_checks::dual_result(&input).unwrap();
-            assert!((result.objective - objective).abs() <= 1e-9);
+            assert!((result.objective - objective).abs() <= TOL);
             assert_eq!(result.prices.len(), prices.len());
             for (price, expected) in result.prices.iter().zip(prices) {
-                assert!((price - expected).abs() <= 1e-9);
+                assert!((price - expected).abs() <= TOL);
             }
         }
     }

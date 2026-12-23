@@ -960,7 +960,7 @@ class ColdStartTests(unittest.TestCase):
     def setUp(self):
         self.path = Path(self.enterContext(tempfile.TemporaryDirectory())) / "signed.mps"
 
-    def check_optimum(self, model, optimum, x=None, y=None):
+    def check_optimum(self, model, optimum, **expected):
         from run_dual_cold_benchmark import measure
         from run_reoptimization_benchmark import validate_pair
 
@@ -972,10 +972,8 @@ class ColdStartTests(unittest.TestCase):
             self.assertEqual(run["status"], "optimal", algorithm)
             parsed = parse_solution(run["solution"])
             validate_solution(original, *parsed, optimum)
-            if x is not None:
-                self.assertAlmostEqual(parsed[2]["X"], x, delta=TOL)
-            if y is not None:
-                self.assertAlmostEqual(parsed[2]["Y"], y, delta=TOL)
+            for name, value in expected.items():
+                self.assertAlmostEqual(parsed[2][name], value, delta=TOL)
         validate_pair(original, sample["dual"]["solution"], sample["primal"]["solution"],
                       sample["dual"]["prices"])
 
@@ -985,19 +983,19 @@ class ColdStartTests(unittest.TestCase):
                 model = ("NAME FREE\nROWS\n N COST\n G LOW\n L HIGH\nCOLUMNS\n"
                          f" X LOW 1 HIGH 1\n X COST {cost}\nRHS\n R LOW -3 HIGH 5\n"
                          "BOUNDS\n FR B X\nENDATA\n")
-                self.check_optimum(model, cost * x, x)
+                self.check_optimum(model, cost * x, X=x)
 
     def test_free_and_bounded_variables_in_one_equality(self):
         # 2X + Y = 2 - Y is minimized at Y = 3, forcing X = -2.
         model = ("NAME MIXED\nROWS\n N COST\n E SUM\nCOLUMNS\n X COST 2 SUM 1\n Y COST 1 SUM 1\n"
                  "RHS\n R SUM 1\nBOUNDS\n FR B X\n UP B Y 3\nENDATA\n")
-        self.check_optimum(model, -1, x=-2, y=3)
+        self.check_optimum(model, -1, X=-2, Y=3)
 
     def test_two_free_variables_keep_their_names_and_prices(self):
         model = ("NAME BOTH\nROWS\n N COST\n E SUM\n E DIFF\nCOLUMNS\n"
                  " X SUM 1 DIFF 1\n X COST 1\n Y SUM 1 DIFF -1\n Y COST 2\n"
                  "RHS\n R SUM 1 DIFF -5\nBOUNDS\n FR B Y\n FR B X\nENDATA\n")
-        self.check_optimum(model, 4, x=-2, y=3)
+        self.check_optimum(model, 4, X=-2, Y=3)
 
     def test_free_variable_with_fractional_row_price(self):
         # A binary64 price cannot make 3 * price exactly equal to 1.
@@ -1005,7 +1003,7 @@ class ColdStartTests(unittest.TestCase):
             with self.subTest(cost=cost):
                 model = ("NAME THIRD\nROWS\n N COST\n E FIX\nCOLUMNS\n"
                          f" X FIX 3 COST {cost}\nRHS\n R FIX 1\nBOUNDS\n FR B X\nENDATA\n")
-                self.check_optimum(model, cost / 3, 1 / 3)
+                self.check_optimum(model, cost / 3, X=1 / 3)
 
     def test_free_variable_without_rows_has_two_improving_directions(self):
         # With no rows the origin is feasible and -sign(cost) is an improving ray.
@@ -1014,6 +1012,11 @@ class ColdStartTests(unittest.TestCase):
                 model = (f"NAME FREE\nROWS\n N COST\nCOLUMNS\n X COST {cost}\n"
                          "BOUNDS\n FR B X\nENDATA\n")
                 self.check_failure(model, "unbounded")
+
+    def test_rowless_free_variable_with_flat_objective(self):
+        # Every finite X is optimal. No RHS or row prices are needed.
+        model = "NAME FLAT\nROWS\n N COST\nCOLUMNS\n X COST 0\nBOUNDS\n FR B X\nENDATA\n"
+        self.check_optimum(model, 0)
 
     def test_free_variable_ray_requires_verified_feasibility(self):
         # Decreasing Y improves the objective, but the available denominator
@@ -1025,14 +1028,14 @@ class ColdStartTests(unittest.TestCase):
     def test_explicit_lower_bound_preserves_equality_and_cost(self):
         model = ("NAME FLOOR\nROWS\n N COST\n E SUM\nCOLUMNS\n X COST 3 SUM 1\n Y COST 1 SUM 1\n"
                  "RHS\n R SUM 5\nBOUNDS\n LO B X 2\nENDATA\n")
-        self.check_optimum(model, 9, 2)
+        self.check_optimum(model, 9, X=2)
 
     def test_explicit_lower_bound_without_rows(self):
         for lower in (0, 3, -3):
             with self.subTest(lower=lower):
                 model = ("NAME ONLY\nROWS\n N COST\nCOLUMNS\n X COST 1\n"
                          f"RHS\nBOUNDS\n LO B X {lower}\nENDATA\n")
-                self.check_optimum(model, lower, lower)
+                self.check_optimum(model, lower, X=lower)
 
     def test_explicit_lower_bound_on_negative_interval_in_either_order(self):
         for bounds in [" LO B X -5\n UP B X -2", " UP B X -2\n LO B X -5"]:
@@ -1040,7 +1043,7 @@ class ColdStartTests(unittest.TestCase):
                 with self.subTest(bounds=bounds, cost=cost):
                     model = (f"NAME INTERVAL\nROWS\n N COST\nCOLUMNS\n X COST {cost}\n"
                              f"RHS\nBOUNDS\n{bounds}\nENDATA\n")
-                    self.check_optimum(model, cost * x, x)
+                    self.check_optimum(model, cost * x, X=x)
 
     def test_signed_variables_match_shifted_nonnegative_model(self):
         # Set X = P - 3 and Y = Q - 2. Then P + Q = 6 and
@@ -1051,14 +1054,14 @@ class ColdStartTests(unittest.TestCase):
                          f" X SUM 1 COST {2*sign}\n Y SUM 1 COST {sign}\n"
                          "RHS\n R SUM {}\nBOUNDS\n{}ENDATA\n")
                 self.check_optimum(model.format(1, " LO B X -3\n UP B X 2\n LO B Y -2\n UP B Y 4\n"),
-                                   cost, x)
-                self.check_optimum(model.format(6, " UP B X 5\n UP B Y 6\n"), cost + 8*sign, x + 3)
+                                   cost, X=x)
+                self.check_optimum(model.format(6, " UP B X 5\n UP B Y 6\n"), cost + 8*sign, X=x + 3)
 
     def test_equality_forces_both_variables_to_their_negative_floors(self):
         # The maximum of -4X - 3Y is 18, attained only at (-3, -2).
         model = ("NAME TIGHT\nROWS\n N COST\n E FIX\nCOLUMNS\n X FIX -4 COST 1\n Y FIX -3 COST -1\n"
                  "RHS\n R FIX 18\nBOUNDS\n LO B X -3\n LO B Y -2\nENDATA\n")
-        self.check_optimum(model, -1, -3)
+        self.check_optimum(model, -1, X=-3)
 
     def check_failure(self, model, expected):
         from run_dual_cold_benchmark import measure
@@ -1103,14 +1106,14 @@ class ColdStartTests(unittest.TestCase):
                     model = (f"NAME INTERVAL\nROWS\n N COST\n {low} LOW\n {high} HIGH\nCOLUMNS\n"
                              f" X LOW {sign} HIGH {sign}\n X COST {cost}\n"
                              f"RHS\n R LOW {3*sign} HIGH {5*sign}\nENDATA\n")
-                    self.check_optimum(model, cost * x, x)
+                    self.check_optimum(model, cost * x, X=x)
 
     def test_signed_inequalities_with_equality_zero_rhs_and_variable_cap(self):
         # X + Y = 5 and Y <= 1 raise the minimum from 3 to 4.
         model = ("NAME MIXED\nROWS\n N COST\n L LOW\n G HIGH\n E SUM\n G ORDER\nCOLUMNS\n"
                  " X LOW -1 HIGH -1\n X COST 1 SUM 1\n X ORDER 1\n Y SUM 1 ORDER -1\n"
                  "RHS\n R LOW -3 HIGH -5\n R SUM 5 ORDER 0\nBOUNDS\n UP B Y 1\nENDATA\n")
-        self.check_optimum(model, 4, 4)
+        self.check_optimum(model, 4, X=4)
 
     def test_signed_inequality_certificates(self):
         # X = 3 and direction +1 prove unboundedness unless the cap conflicts.

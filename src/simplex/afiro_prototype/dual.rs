@@ -374,14 +374,12 @@ impl WarmBasis {
     }
 }
 
-// A free variable can still be bounded by a row containing only that
-// variable. Round the implied endpoint outward in the direction in
-// which the residual could improve the objective.
-fn singleton_bound(model: &Model, j: usize, lower: bool) -> f64 {
-    let mut bound = if lower {
-        f64::NEG_INFINITY
-    } else {
-        f64::INFINITY
+// Rows containing only x can bound even a free variable. Dividing by a
+// negative coefficient reverses the inequality. Round both endpoints out.
+fn singleton_bounds(model: &Model, j: usize) -> VariableBounds {
+    let mut bounds = VariableBounds {
+        lower: f64::NEG_INFINITY,
+        upper: f64::INFINITY,
     };
     for (i, (_, kind)) in model.rows.iter().enumerate() {
         let a = model.columns[j][i];
@@ -394,17 +392,15 @@ fn singleton_bound(model: &Model, j: usize, lower: bool) -> f64 {
         {
             continue;
         }
-        let uses_lower = lower == (a > 0.);
-        if (uses_lower && kind.has_lower()) || (!uses_lower && kind.has_upper()) {
-            let value = model.rhs[i] / a;
-            bound = if lower {
-                bound.max(value.next_down())
-            } else {
-                bound.min(value.next_up())
-            };
+        let value = model.rhs[i] / a;
+        if (a > 0. && kind.has_lower()) || (a < 0. && kind.has_upper()) {
+            bounds.lower = bounds.lower.max(value.next_down());
+        }
+        if (a > 0. && kind.has_upper()) || (a < 0. && kind.has_lower()) {
+            bounds.upper = bounds.upper.min(value.next_up());
         }
     }
-    bound
+    bounds
 }
 
 // Compute the dual objective in original coordinates. Each variable contributes
@@ -431,15 +427,15 @@ fn validate(model: &Model, solution: &Solution, prices: &Array1<f64>) -> Result<
         if r == 0. {
             continue;
         }
-        let side = if r < 0. { bound.upper } else { bound.lower };
+        let side = bound.minimizing_endpoint(r);
         if !r.is_finite() || (!side.is_finite() && r.abs() > ACCURACY) {
             return Err("numerical failure: original dual residual".into());
         }
         // An almost dual-feasible price can still miss a large improvement.
         // Price it at a proved cap for the *changed* RHS, or fail closed.
-        let free = !bound.lower.is_finite() && !bound.upper.is_finite();
+        let free = bound.is_free();
         let side = if free {
-            singleton_bound(model, j, r > 0.)
+            singleton_bounds(model, j).minimizing_endpoint(r)
         } else if r < 0. && !side.is_finite() {
             caps.get_or_insert_with(|| variable_caps(model))[j]
         } else {

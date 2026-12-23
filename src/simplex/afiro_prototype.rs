@@ -66,6 +66,18 @@ impl VariableBounds {
     fn is_fixed(&self) -> bool {
         self.lower == self.upper
     }
+
+    fn is_free(&self) -> bool {
+        self.lower == f64::NEG_INFINITY && self.upper == f64::INFINITY
+    }
+
+    fn minimizing_endpoint(&self, reduced_cost: f64) -> f64 {
+        if reduced_cost < 0. {
+            self.upper
+        } else {
+            self.lower
+        }
+    }
 }
 
 // Omitted endpoints use MPS defaults. FR explicitly sets both infinities

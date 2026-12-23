@@ -77,3 +77,5 @@ python3 -B scripts/test_solve_mps.py -k invalid_variable_bound_records
 Both cold starts and retained bases use X = P − N with P and N nonnegative. The tests move the optimum from −2 to 1 and back by changing a row RHS, then check infeasibility above the cap of 3. With no constraints, the origin and a unit ray in the improving direction certify unboundedness for either sign of the objective.
 
 The independent checker recomputes reduced costs and the objective in the original coordinates. A free variable contributes no bound multiplier. For a rounded row price such as 1/3 in 3X = 1, the solver checks both the original gap and the gap after bounding the possible improvement using a row containing only X. Both gaps and the reduced cost must be within 1e−7. If a nonzero residual has no verified bound in the improving direction, verification fails.
+
+One limit remains for coupled rows. When minimizing X + Y with 3X + Y = 1, X free and Y ≥ 0, primal simplex finds (1/3, 0). The rounded dual price leaves a small positive reduced cost on X. There is no separate row bounding X below, so dual simplex reports a numerical failure.

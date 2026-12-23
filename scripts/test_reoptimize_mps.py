@@ -235,6 +235,21 @@ class ReoptimizationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unbounded dual residual"):
             validate_pair(read_test_model(path), solution, None, [2. + 1e-10])
 
+    def test_free_variable_requires_both_duality_gaps(self):
+        from mps_solution import read_test_model
+        from run_reoptimization_benchmark import validate_pair
+
+        # A zero price misses 0.1 of attainable improvement. X = 0 matches
+        # only the uncorrected dual objective and X = -1e9 only the corrected one.
+        path = Path(self.enterContext(tempfile.TemporaryDirectory())) / "free.mps"
+        path.write_text("NAME FREE\nROWS\n N COST\n L LIMIT\nCOLUMNS\n X LIMIT -1 COST 1e-10\n"
+                        "RHS\n R LIMIT 1e9\nBOUNDS\n FR B X\nENDATA\n")
+        original = read_test_model(path)
+        for x, objective in [(0, 0), (-1e9, -0.1)]:
+            solution = f"FREE rows=1 variables=1 pivots=1\nobjective={objective}\nX {x}\n"
+            with self.assertRaisesRegex(ValueError, "objective mismatch"):
+                validate_pair(original, solution, None, [0.])
+
     def test_small_gap_cannot_hide_wrong_reduced_cost_at_a_bound(self):
         from documented_application import import_mps
         from run_reoptimization_benchmark import validate_pair

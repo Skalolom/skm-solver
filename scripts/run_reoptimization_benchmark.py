@@ -88,9 +88,8 @@ def validate_pair(original, warm, cold, prices):
 
     def check_point(solution):
         parsed = parse_solution(solution)
-        result = validate_solution(original, *parsed, dual)
-        if free_correction:
-            validate_solution(original, *parsed, dual + free_correction)
+        corrected = dual + free_correction if free_correction else None
+        result = validate_solution(original, *parsed, dual, corrected_bound=corrected)
         # A small gap alone cannot identify the correct end of a narrow
         # interval. A material reduced cost requires its minimizing bound
         # to be active, including at a different optimum from the other run.
