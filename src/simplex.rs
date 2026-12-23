@@ -144,6 +144,41 @@ impl SimplexSolver {
 #[cfg(test)]
 mod tests {
     #[test]
+    fn test_recover_linked_equalities_without_relaxing_the_cap() {
+        // X = 1 - Y rounds up at Y = 0.2. Correcting X must satisfy both
+        // TOTAL and CAP. Their exact activities are 1 and 3, respectively.
+        let solve = |cap: f64| {
+            super::afiro_prototype::run_mps(&format!(
+                "\
+NAME LINKED
+ROWS
+ N COST
+ E TOTAL
+ E FIX
+ L CAP
+ E ZERO
+COLUMNS
+ X TOTAL 1 CAP 3
+ X COST 1
+ Y TOTAL 1 FIX 1
+ Y CAP 3
+ W ZERO -1
+RHS
+ R TOTAL 1 FIX 0.2
+ R CAP {cap}
+ENDATA
+"
+            ))
+        };
+        solve(3.).unwrap();
+        let error = solve(3_f64.next_down()).unwrap_err();
+        assert!(
+            error == "infeasible" || error.starts_with("numerical failure"),
+            "{error}"
+        );
+    }
+
+    #[test]
     fn test_recover_zero_slack_without_accepting_a_tighter_cap() {
         // The equalities force X = Y = 1. The slack in CAP is exactly
         // zero at 15, but strictly negative one binary64 step below it.

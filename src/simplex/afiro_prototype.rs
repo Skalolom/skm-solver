@@ -103,10 +103,15 @@ impl Model {
 
     // A singleton column can absorb its row's residual without affecting
     // another row. Keep the low part separate when x + dx would round to x.
-    fn singleton_corrections(&self, point: &Array1<f64>) -> Option<Array1<f64>> {
+    fn singleton_corrections(
+        &self,
+        point: &Array1<f64>,
+        extra: &Array1<f64>,
+    ) -> Option<Array1<f64>> {
         let mut low = Array1::zeros(point.len());
         for (i, &(_, kind)) in self.rows.iter().enumerate() {
-            let residual = self.row_residual(i, point);
+            let terms = || self.row_terms(i, point).chain(self.row_terms(i, extra));
+            let residual = compensated_dot(-self.rhs[i], terms());
             if !residual.is_finite() {
                 return None;
             }
@@ -119,8 +124,9 @@ impl Model {
                 .position(|a| a[i].abs() == 1. && a.iter().filter(|&&v| v != 0.).count() == 1)?;
             let a = self.columns[j][i];
             low[j] = -residual * a;
-            let terms = self.row_terms(i, point).chain([(a, low[j])]);
-            if point[j] < -low[j] || compensated_dot(-self.rhs[i], terms) != 0. {
+            let terms = terms().chain([(a, low[j])]);
+            let value = compensated_dot(point[j], [(1., extra[j]), (1., low[j])].into_iter());
+            if !value.is_finite() || value < 0. || compensated_dot(-self.rhs[i], terms) != 0. {
                 return None;
             }
         }
@@ -582,6 +588,22 @@ struct BasicPoint<'a> {
 }
 
 impl BasicPoint<'_> {
+    fn price_correction(&self, model: &Model, prices: &Array1<f64>) -> Result<Array1<f64>, String> {
+        let residual = Array1::from_iter(self.basic.iter().map(|&j| {
+            // Auxiliary columns have zero cost in Phase II.
+            let cost = model.costs.get(j).copied().unwrap_or(0.);
+            let terms = prices
+                .iter()
+                .map(|&p| -p)
+                .zip(self.columns[j].iter().copied());
+            compensated_dot(cost, terms)
+        }));
+        self.basis
+            .solve(&residual, Direction::Transpose)
+            .map(|report| report.values)
+            .map_err(|error| format!("numerical failure: refining objective prices: {error}"))
+    }
+
     // A degenerate basis can leave roundoff of either sign even after one
     // correction. Try the zero face, but require a feasible witness and a
     // dual bound before accepting any change to the reported point.
@@ -592,20 +614,74 @@ impl BasicPoint<'_> {
         correction: &Array1<f64>,
         pivots: usize,
     ) -> Option<Solution> {
-        let lower = objective_lower_bound(model, prices, &model.costs)?;
+        // A price rounded one ulp too high can leave a column without a
+        // finite cap. Retry the same bound with refined dual multipliers.
+        let lower = objective_lower_bound(model, prices, &model.costs).or_else(|| {
+            let refined = prices + &self.price_correction(model, prices).ok()?;
+            objective_lower_bound(model, &refined, &model.costs)
+        })?;
         let refined = (self.values + correction).mapv(|v| if v.abs() <= TOL { 0. } else { v });
         let point = project_to_original_variables(model.names.len(), self.basic, &refined);
         if point.iter().any(|&v| v < 0. || !v.is_finite()) {
             return None;
         }
 
-        let low = model.singleton_corrections(&point)?;
+        let mut extra = Array1::zeros(point.len());
+        let low = model.singleton_corrections(&point, &extra).or_else(|| {
+            extra = self.coupled_corrections(model, &refined)?;
+            model.singleton_corrections(&point, &extra)
+        })?;
         let solution = Solution::checked(model, point, pivots).ok()?;
         let costs = model.costs.iter().map(|&c| -c).cycle();
-        let upper = -sum_products_lower(costs.zip(solution.x.iter().chain(&low).copied()));
+        let upper =
+            -sum_products_lower(costs.zip(solution.x.iter().chain(&extra).chain(&low).copied()));
         let width = upper.max(solution.objective) - lower.min(solution.objective);
         (upper.is_finite() && upper >= lower && width.next_up() <= OBJECTIVE_GAP_TOL)
             .then_some(solution)
+    }
+
+    // A row without a singleton may need several linked basic variables to
+    // move together. Solve for a low part, then refine that low part once.
+    // The candidate still has to pass every row and the objective gap check.
+    fn coupled_corrections(&self, model: &Model, refined: &Array1<f64>) -> Option<Array1<f64>> {
+        let mut delta = Array1::zeros(refined.len());
+        for _ in 0..2 {
+            let residual = self.basis_residual(&model.rhs, refined, Some(&delta));
+            delta += &self.basis.solve(&residual, Direction::Normal).ok()?.values;
+        }
+        // Keep the zero face and discard noise below the resolution of the
+        // low part (~epsilon times a correction of size epsilon * x).
+        for (dx, &x) in delta.iter_mut().zip(refined) {
+            if x == 0. || dx.abs() < f64::EPSILON.powi(2) * x.abs() {
+                *dx = 0.;
+            }
+            if !dx.is_finite() || x < -*dx {
+                return None;
+            }
+        }
+        Some(project_to_original_variables(
+            model.names.len(),
+            self.basic,
+            &delta,
+        ))
+    }
+
+    fn basis_residual(
+        &self,
+        rhs: &Array1<f64>,
+        point: &Array1<f64>,
+        low: Option<&Array1<f64>>,
+    ) -> Array1<f64> {
+        Array1::from_shape_fn(rhs.len(), |i| {
+            let entries = point.iter().chain(low.into_iter().flatten());
+            let terms = self
+                .basic
+                .iter()
+                .cycle()
+                .zip(entries)
+                .map(|(&j, &x)| (-self.columns[j][i], x));
+            compensated_dot(rhs[i], terms)
+        })
     }
 
     fn objective_gap_within_tolerance(
@@ -964,9 +1040,14 @@ fn solve_rows(model: &Model) -> Result<Solution, String> {
         };
         let feasibility_prices = prices(&phase_one)?;
         let objective_prices = optimizing.then(|| prices(&costs)).transpose()?;
+        // Phase I prices can also introduce roundoff at a zero step.
+        // Scale the tie test using the active phase's prices and costs.
+        let active_costs = if optimizing { &costs } else { &phase_one };
         let price_norm = objective_prices
             .as_ref()
-            .map_or(0., |y| y.iter().fold(0_f64, |norm, p| norm.max(p.abs())));
+            .unwrap_or(&feasibility_prices)
+            .iter()
+            .fold(0_f64, |norm, p| norm.max(p.abs()));
         let primal = || project_to_original_variables(n, &basic, &values);
         let current = BasicPoint {
             basis: &basis,
@@ -1016,22 +1097,7 @@ fn solve_rows(model: &Model) -> Result<Solution, String> {
                     {
                         let correction = match &price_correction {
                             Some(correction) => correction,
-                            None => {
-                                let residual = Array1::from_iter(basic.iter().map(|&k| {
-                                    compensated_dot(
-                                        costs[k],
-                                        y.iter().map(|&p| -p).zip(columns[k].iter().copied()),
-                                    )
-                                }));
-                                let report = basis.solve(&residual, Direction::Transpose).map_err(
-                                    |error| {
-                                        format!(
-                                            "numerical failure: refining objective prices: {error}"
-                                        )
-                                    },
-                                )?;
-                                price_correction.insert(report.values)
-                            }
+                            None => price_correction.insert(current.price_correction(model, y)?),
                         };
                         // Keep the correction separate: adding it to the
                         // prices first can round away its contribution again.
@@ -1068,7 +1134,7 @@ fn solve_rows(model: &Model) -> Result<Solution, String> {
             // can make an unusable pivot look like the first blocker.
             // Try a stable exchange only within primal feasibility tolerance.
             // Never infer an unbounded ray from the filtered direction.
-            if optimizing && matches!(step, Step::Unreliable) {
+            if matches!(step, Step::Unreliable) {
                 let norm = direction.iter().fold(0_f64, |max, d| max.max(d.abs()));
                 let mut filtered = direction.clone();
                 for (d, &x) in filtered.iter_mut().zip(&values) {
@@ -1104,9 +1170,9 @@ fn solve_rows(model: &Model) -> Result<Solution, String> {
                     // itself is at roundoff scale. Keep that pivot available
                     // until another pivot or a verified gap settles the tie.
                     let cancellation = || {
-                        let magnitude = costs[j].abs()
+                        let magnitude = active_costs[j].abs()
                             + price_norm * columns[j].iter().map(|a| a.abs()).sum::<f64>();
-                        optimizing && reduced_cost.abs() <= f64::EPSILON * magnitude
+                        reduced_cost.abs() <= f64::EPSILON * magnitude
                     };
                     if reduced_cost >= -TOL && (values[leaving] > 0. || cancellation()) {
                         deferred_pivot.get_or_insert((leaving, j));
@@ -1146,24 +1212,17 @@ fn solve_rows(model: &Model) -> Result<Solution, String> {
         // A basic artificial can round to zero even for contradictory rows.
         // Solve for the correction separately so residuals shared by duplicate
         // equalities cancel even if their common solution rounds (e.g. 1/3).
-        let residual = Array1::from_shape_fn(m, |i| {
-            compensated_dot(
-                model.rhs[i],
-                basic
-                    .iter()
-                    .zip(&values)
-                    .map(|(&j, &x)| (-columns[j][i], x)),
-            )
-        });
+        let residual = current.basis_residual(&model.rhs, &values, None);
         let correction = basis
             .solve(&residual, Direction::Normal)
             .map_err(|error| format!("numerical failure: refining feasibility: {error}"))?
             .values;
-        if basic
+        const UNVERIFIED_INFEASIBILITY: &str = "numerical failure: could not verify infeasibility";
+        let nonzero_artificial = basic
             .iter()
             .enumerate()
-            .any(|(i, &j)| phase_one[j] != 0. && (values[i] != 0. || correction[i] != 0.))
-        {
+            .any(|(i, &j)| phase_one[j] != 0. && (values[i] != 0. || correction[i] != 0.));
+        if nonzero_artificial {
             // Every feasible original point has zero Phase I cost. A strictly
             // positive lower bound using only the original rows and variables
             // proves a contradiction, even below the feasibility tolerance.
@@ -1196,7 +1255,17 @@ fn solve_rows(model: &Model) -> Result<Solution, String> {
                     }
                 }
             }
-            return Err("numerical failure: could not verify infeasibility".into());
+            // A cancellation residual can remain on a degenerate artificial.
+            // Allow a stable exchange below, but never start Phase II with
+            // an unverified artificial, however small its value.
+            if optimizing
+                || basic
+                    .iter()
+                    .enumerate()
+                    .any(|(i, &j)| phase_one[j] != 0. && (values[i] + correction[i]).abs() > TOL)
+            {
+                return Err(UNVERIFIED_INFEASIBILITY.into());
+            }
         }
         let negative = values.iter().zip(&correction).any(|(&x, &dx)| x < -dx);
         // A zero artificial left in the basis can restrict Phase II to a
@@ -1235,6 +1304,9 @@ fn solve_rows(model: &Model) -> Result<Solution, String> {
                     pivots += 1;
                     continue 'iterations;
                 }
+            }
+            if nonzero_artificial {
+                return Err(UNVERIFIED_INFEASIBILITY.into());
             }
             require_gap |= negative;
             optimizing = true;
