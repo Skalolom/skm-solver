@@ -6,7 +6,7 @@ The solution on stdout describes the **changed** LP. Its pivot count covers reop
 
 ## Results on Apple M4
 
-All five feasible changes reached matching optima on every run. With a basis already available, the five warm reoptimizations took **29 pivots and 6 LU factorizations** in total. Cold solves took **2,248 pivots and 290 LU factorizations**. The sums of per-model medians were 16.88 ms warm, 12,785.52 ms cold and 12,771.09 ms for obtaining the original bases. No warm median exceeded its cold counterpart. Most of the difference comes from STANDMPS, where the changed row leaves the basis optimal. These edits illustrate specific cases and do not estimate speedups for arbitrary RHS changes.
+All five feasible changes reached matching optima on every run. With a basis already available, the five warm reoptimizations took **29 pivots and 6 LU factorizations** in total. Cold solves took **2,248 pivots and 290 LU factorizations**. The sums of per-model medians were 23.42 ms warm, 12,946.50 ms cold and 12,928.43 ms for obtaining the original bases. No warm median exceeded its cold counterpart. Most of the difference comes from STANDMPS, where the changed row leaves the basis optimal. These edits illustrate specific cases and do not estimate speedups for arbitrary RHS changes.
 
 Both extra changes are provably infeasible. In LY....T1 the term KIN1..T1 is fixed at 1 and the other terms are nonnegative, so the activity cannot be at most 0.9. The independent checker reproduces this contradiction from the original variable bounds. Warm solves classified both cases correctly. Cold solves confirmed STANDATA but **failed numerically on STANDMPS** in all three repetitions after 984 pivots, reporting no reliable leaving pivot. The final cold timing below measures that failed attempt.
 
@@ -14,36 +14,50 @@ Each row reports median milliseconds across three runs. The last three columns c
 
 | Case | Initial ms | Warm ms | Cold ms | Initial pivots / LU | Warm pivots / LU | Cold pivots / LU |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| AFIRO | 0.5569 | 0.0517 | 0.6818 | 40 / 7 | 1 / 1 | 40 / 7 |
-| SC50B | 0.7263 | 0.0300 | 0.7284 | 48 / 8 | 0 / 0 | 48 / 8 |
-| ADLITTLE | 9.6421 | 1.5447 | 8.5863 | 266 / 35 | 27 / 4 | 236 / 31 |
-| STANDATA | 1558.3748 | 10.0265 | 1505.9435 | 470 / 61 | 1 / 1 | 441 / 57 |
-| STANDATA-infeasible | 1554.0407 | 3.3488 | 308.9063 | 470 / 61 | 0 / 0 | 249 / 33 |
-| STANDMPS | 11201.7874 | 5.2284 | 11269.5845 | 1562 / 197 | 0 / 0 | 1483 / 187 |
-| STANDMPS-infeasible | 11014.6604 | 4.6913 | 7805.0857 | 1562 / 197 | 0 / 0 | 984 / 124 |
+| AFIRO | 0.5396 | 0.0607 | 0.5471 | 40 / 7 | 1 / 1 | 40 / 7 |
+| SC50B | 0.7113 | 0.0488 | 0.7214 | 48 / 8 | 0 / 0 | 48 / 8 |
+| ADLITTLE | 9.5730 | 1.9128 | 8.5654 | 266 / 35 | 27 / 4 | 236 / 31 |
+| STANDATA | 1579.8965 | 13.4059 | 1491.6112 | 470 / 61 | 1 / 1 | 441 / 57 |
+| STANDATA-infeasible | 1516.7115 | 3.5088 | 302.3291 | 470 / 61 | 0 / 0 | 249 / 33 |
+| STANDMPS | 11337.7051 | 7.9874 | 11445.0535 | 1562 / 197 | 0 / 0 | 1483 / 187 |
+| STANDMPS-infeasible | 11439.9667 | 5.1363 | 7758.8306 | 1562 / 197 | 0 / 0 | 984 / 124 |
 
 ## Independent checks
 
-The validator imports the changed MPS separately and uses exact rational products of its binary64 values and the printed variables and prices. It checks every name, row and variable bound. For minimization, the price of an upper row must be nonpositive and that of a lower row nonnegative. It computes reduced costs from the original objective and matrix, assigns each residual to the appropriate finite variable bound and measures unmatched residuals at infinite bounds. It compares both primal objectives with the same dual objective and with each other at absolute tolerance 1e-7. The two solutions may use different optimal points. The last column is the larger absolute primal-dual gap of the two solutions.
+The validator imports the changed MPS separately and uses exact rational products of its binary64 values and the printed variables and prices. It checks every name, row and variable bound. For minimization, the price of an upper row must be nonpositive and that of a lower row nonnegative. It computes reduced costs from the original objective and matrix, assigns each residual to the appropriate finite variable bound and measures unmatched residuals at infinite bounds. The checker charges every unmatched negative reduced cost against an implied upper bound derived from the changed rows. A missing finite bound leaves the dual objective unverified. It compares both primal objectives with this common lower bound and with each other at absolute tolerance 1e-7. The two solutions may use different optimal points. The last column is the larger absolute primal-dual gap of the two solutions.
 
 | LP | Changed objective | Warm primal violation | Cold primal violation | Dual violation | Max gap |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| AFIRO | -457.98781671159 | 7.82e-14 | 7.82e-14 | 1.11e-16 | 1.01e-14 |
-| SC50B | -68.25 | 2.84e-14 | 2.84e-14 | 5.79e-17 | 1.61e-14 |
-| ADLITTLE | 256865.328477574 | 1.06e-13 | 8.33e-14 | 4.58e-12 | 2.33e-10 |
-| STANDATA | 1257.6995 | 4.26e-14 | 4.26e-14 | 2.58e-15 | 1.22e-13 |
-| STANDMPS | 1406.0175 | 1.04e-13 | 1.04e-13 | 7.11e-15 | 4.38e-13 |
+| AFIRO | -457.98781671159 | 2.63e-14 | 7.82e-14 | 1.11e-16 | 5.3e-14 |
+| SC50B | -68.25 | 2.13e-14 | 2.84e-14 | 5.79e-17 | 7.09e-14 |
+| ADLITTLE | 256865.328477574 | 2.91e-14 | 8.33e-14 | 4.58e-12 | 2.44e-10 |
+| STANDATA | 1257.6995 | 4.26e-14 | 4.26e-14 | 2.58e-15 | 2.46e-12 |
+| STANDMPS | 1406.0175 | 1.04e-13 | 1.04e-13 | 7.11e-15 | 5.8e-12 |
 
 ## Experiment
 
 The [raw report](report.json) records the release build, revision, toolchain, input hashes, timings, outcomes, prices and named values. The runner uses the pinned Netlib inputs from ticket 126. Each edit replaces the first RHS value. AFIRO changes X50 from 310 to 279, SC50B changes ROW00001 from 300 to 270, ADLITTLE changes ....02 from 52.6 to 47.34 and both STAND models change LY....T1 from 1 to 1.1. The two additional infeasible cases reduce LY....T1 to 0.9.
 
-Each repetition starts a fresh process for the original solve plus warm reoptimization and a second process for the changed cold solve. Both use eta mode. All three repetitions count, with no excluded warm-up. Timings exclude loading, parsing, process startup, printing and independent validation. The initial and warm timers include original-model checks. The cold timer follows ticket 126 and ends just before the final original-model violation check. Small timings can vary substantially. Reproduce in a clean checkout with a new output directory and the actual hardware description.
+Each repetition starts a fresh process for the original solve plus warm reoptimization and a second process for the changed cold solve. Both use eta mode. All three repetitions count, with no excluded warm-up. Timings exclude loading, parsing, process startup, printing and independent validation. All three solve timings above include original-model checks. The cold figure uses checked_solve_ns. The raw cold solve_ns excludes that last check for compatibility with ticket 126. Small timings can vary substantially. Reproduce in a clean checkout with a new output directory and the actual hardware description.
 
 ```sh
 python3 -B scripts/run_reoptimization_benchmark.py /tmp/skm-dual-rerun --machine "Apple M4, Mac16,13, 10 CPU cores, 24 GiB RAM"
 python3 -B scripts/run_reoptimization_benchmark.py docs/benchmarks/mps-reoptimization-v1 --verify
 ```
+
+## Input and process timings
+
+Median milliseconds. Total times include file loading, both streams and process startup and exit. The pair process reads both files and solves twice. The cold process reads only the modified file. Parse splits input into MPS records and fields. Import validates and converts these into the solver model. Each group of three input timings follows the order original, changed for warm, changed for cold.
+
+| Case | Pair total | Cold total | Parse original | Parse warm | Parse cold | Import original | Import warm | Import cold |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| AFIRO | 4.0893 | 3.3838 | 0.0185 | 0.0108 | 0.0197 | 0.0233 | 0.0153 | 0.0236 |
+| SC50B | 4.1372 | 3.6067 | 0.0220 | 0.0142 | 0.0221 | 0.0295 | 0.0221 | 0.0295 |
+| ADLITTLE | 15.1862 | 12.1497 | 0.0529 | 0.0409 | 0.0533 | 0.1057 | 0.0995 | 0.1059 |
+| STANDATA | 1608.5084 | 1499.1466 | 0.2675 | 0.2417 | 0.2617 | 3.0493 | 3.0168 | 3.1051 |
+| STANDATA-infeasible | 1531.7181 | 309.5567 | 0.2710 | 0.2389 | 0.2595 | 3.0797 | 3.0417 | 3.0696 |
+| STANDMPS | 11361.0091 | 11453.8882 | 0.3272 | 0.2974 | 0.3254 | 4.1000 | 4.0699 | 4.1182 |
+| STANDMPS-infeasible | 11459.0205 | 7770.2094 | 0.3223 | 0.2949 | 0.3211 | 4.1100 | 4.0405 | 4.1086 |
 
 ## Pivot and recovery policy
 
