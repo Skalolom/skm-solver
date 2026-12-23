@@ -75,7 +75,7 @@ impl WarmBasis {
         // A fractional equality may need a different point along the
         // ray for an outward-rounded proof. Recheck each candidate.
         let verified = |x: &Array1<f64>| verified_feasible(model, x, &model.rhs);
-        if verified(&point) {
+        if verified(&point) || has_scaled_start(model, &point) {
             return Err("unbounded".into());
         }
         // A surplus may be the only nonbasic component increasing on
@@ -349,14 +349,53 @@ impl WarmBasis {
         for &j in &self.reflected {
             primal[j] = -primal[j];
         }
-        let mut prices = Array1::zeros(model.rows.len());
-        for (i, &row) in self.active.iter().enumerate() {
-            prices[row] = model.rows[row].1.dual_price(y[i]);
-        }
         let solution = Solution::checked(model, primal, pivots).map_err(numerical_failure)?;
-        validate(model, &solution, &prices)?;
+        let original_prices = |y: &Array1<f64>| {
+            let mut prices = Array1::zeros(model.rows.len());
+            for (i, &row) in self.active.iter().enumerate() {
+                prices[row] = model.rows[row].1.dual_price(y[i]);
+            }
+            prices
+        };
+        let mut prices = original_prices(&y);
+        if let Err(error) = validate(model, &solution, &prices) {
+            // Retry on fresh factors first. A tiny negative reduced cost
+            // on an uncapped column cannot simply be rounded to zero.
+            if state.basis.inner.update_count() != 0 {
+                return Err(error);
+            }
+            // Aim just inside the dual constraints Bᵀy <= c_B. A few
+            // rounding units leave room for the transpose solve. This
+            // only proposes prices; the original costs and gap still
+            // decide acceptance, including all nonbasic columns.
+            let interior = cb.mapv(|c| c - 8. * f64::EPSILON * c.abs().max(1.));
+            let candidate = state.basis.solve(&interior, Direction::Transpose)?.values;
+            prices = original_prices(&candidate);
+            validate(model, &solution, &prices).map_err(|_| error)?;
+        }
         Ok(Decision::Done(DualOutcome::Optimal((solution, prices))))
     }
+}
+
+// A point p/q can satisfy an equality even when no binary64 point does.
+// Check A p against q b in the normalized model (bounds included). Reject
+// rounded RHS products, since even a single ulp could hide a contradiction.
+// The denominator limit bounds search work, never the proof tolerance.
+fn has_scaled_start(model: &Model, point: &Array1<f64>) -> bool {
+    (1..=128).any(|q| {
+        let q = f64::from(q);
+        let rhs = &model.rhs * q;
+        if !model
+            .rhs
+            .iter()
+            .zip(&rhs)
+            .all(|(&b, &scaled)| equal_products(b, q, scaled, 1.))
+        {
+            return false;
+        }
+        let numerator = point.mapv(|v| (v * q).round());
+        verified_feasible(model, &numerator, &rhs)
+    })
 }
 
 // Compute the dual objective in original coordinates. Each variable contributes

@@ -144,6 +144,83 @@ impl SimplexSolver {
 #[cfg(test)]
 mod tests {
     #[test]
+    fn test_dual_cold_start_charges_tiny_reduced_cost_over_long_step() {
+        // A price of zero misses an improvement of one at the cap.
+        let input = "NAME LONG\nROWS\n N COST\n L CAP\nCOLUMNS\n X CAP 1 COST -1e-10\nRHS\n R CAP 1e10\nENDATA\n";
+        let result = afiro_prototype::basis_checks::dual_result(input).unwrap();
+        assert!((result.objective + 1.).abs() <= 1e-7);
+        assert!((result.prices[0] * 1e10 - result.objective).abs() <= 1e-7);
+    }
+
+    #[test]
+    fn test_dual_cold_start_recovers_prices_without_variable_caps() {
+        use afiro_prototype::basis_checks::dual_result;
+        // The binding rows give (19/11, 2/11) and (9/5, 1/5).
+        // Neither variable has a finite upper bound in either model.
+        for (input, objective) in [
+            (
+                "NAME LOWER\nROWS\n N COST\n G A\n G B\n G C\nCOLUMNS\n X COST 1\n Y COST -2\n X A 2 C 1\n Y A 3 B 3\n Y C -4\nRHS\n R A 4 C 1\nENDATA\n",
+                15. / 11.,
+            ),
+            (
+                "NAME UPPER\nROWS\n N COST\n L A\n L B\n L C\nCOLUMNS\n X COST -3\n Y COST 3\n X A 3 B 2\n X C -2\n Y A -2 B -3\n Y C -4\nRHS\n R A 5 B 3\n R C 4\nENDATA\n",
+                -24. / 5.,
+            ),
+        ] {
+            let result = dual_result(input).unwrap();
+            assert!((result.objective - objective).abs() <= 1e-7);
+        }
+    }
+
+    #[test]
+    fn test_dual_cold_start_checks_all_rows_for_improving_rays() {
+        use afiro_prototype::basis_checks::dual_result;
+        // (5, 3) + t (4, 3) and (2, 0) + t (1, 0) satisfy both rows
+        // for every t >= 0. Their respective cost slopes are -6 and -2.
+        for input in [
+            "NAME LINK\nROWS\n N COST\n E A\n G B\nCOLUMNS\n X COST -3\n Y COST 2\n X A 3 B 4\n Y A -4 B 4\nRHS\n R A 3 B 6\nENDATA\n",
+            "NAME FLOOR\nROWS\n N COST\n G A\n G B\nCOLUMNS\n X COST -2\n Y COST -2\n X A 3 B 2\n Y A -3 B 3\nRHS\n R A 4 B 2\nENDATA\n",
+        ] {
+            assert_eq!(dual_result(input).err().unwrap(), "unbounded");
+        }
+    }
+
+    #[test]
+    fn test_dual_cold_start_rejects_unverified_scaled_points() {
+        use afiro_prototype::basis_checks::dual_result;
+        // The cap is strictly below 1/3, even though multiplying it by
+        // three in binary64 rounds to one. Y alone can grow indefinitely.
+        let input = "NAME SHORT\nROWS\n N COST\n E A\nCOLUMNS\n X A 3\n Y COST -1\nRHS\n R A 1\nBOUNDS\n UP B X 0.3333333333333333\nENDATA\n";
+        let error = dual_result(input).err().unwrap();
+        assert!(error == "infeasible" || error.starts_with("numerical failure"));
+        // A rounded equality alone cannot certify a point beyond the
+        // denominator search budget.
+        let input =
+            "NAME LARGE\nROWS\n N COST\n E A\nCOLUMNS\n X A 131\n Y COST -1\nRHS\n R A 1\nENDATA\n";
+        assert!(
+            dual_result(input)
+                .err()
+                .unwrap()
+                .starts_with("numerical failure")
+        );
+    }
+
+    #[test]
+    fn test_dual_cold_start_verifies_fractional_point_before_unboundedness() {
+        use afiro_prototype::basis_checks::dual_result;
+        // (0, 1/3) + t (1, 1) is feasible and improves -y. No pair
+        // of binary64 numbers has difference exactly 1/3.
+        let lp = |bounds| {
+            format!(
+                "NAME THIRD\nROWS\n N COST\n E LINK\nCOLUMNS\n X LINK -3\n Y LINK 3 COST -1\nRHS\n R LINK 1\n{bounds}ENDATA\n"
+            )
+        };
+        assert_eq!(dual_result(&lp("")).err().unwrap(), "unbounded");
+        let bounded = dual_result(&lp("BOUNDS\n UP B Y 1\n")).unwrap();
+        assert!((bounded.objective + 1.).abs() <= 1e-7);
+    }
+
+    #[test]
     fn test_dual_cold_start_skips_phase_one_for_nonnegative_costs() {
         let input =
             "NAME LP\nROWS\n N COST\n G NEED\nCOLUMNS\n X NEED 1 COST 2\nRHS\n R NEED 3\nENDATA\n";
