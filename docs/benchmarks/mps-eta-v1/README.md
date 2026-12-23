@@ -64,6 +64,8 @@ Both modes use the same two-phase primal revised simplex pivot search and 10,000
 
 The [baseline](../mps-baseline-v1/README.md), [full control](full/report.json) and [eta run](eta/report.json) use the same five input hashes, reference objectives, machine, lockfile and toolchain. Both new runs used one release executable built from `f74aaca101f66498988604b4ad16f451ca3b27b7` on an Apple M4 (Mac16,13, 10 CPU cores, 24 GiB), macOS 26.6.2 arm64, Rust 1.99.1 and Python 3.14.6.
 
+After review, revision `d4ecc3ce9481ea3dfa55729a7f5c8ad21b8d46d6` separated basis mode from counters and classified errors after a failed retry. A release rerun of all ten model and mode combinations reproduced the archived solution files byte for byte, including pivot counts. All validation metrics, LU counts, update counts and trigger counts also matched. The timings above remain those of the original measured revision.
+
 The runner completed the full cohort first, then the eta cohort. For each model it started one warm-up process and three timed processes in sequence. Solve time includes bound transformations, both phases, all basis work and internal numerical checks. End-to-end time includes process startup, file loading, parsing, final checks and output capture. Independent validation and archiving occur outside both timers. The JSON reports include all individual samples and the minimum, median and maximum of each timed stage. Each model has one saved solution per mode because all four outputs within a mode matched exactly.
 
 Run from the repository root with fresh output directories and the actual hardware description.
