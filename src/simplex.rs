@@ -143,6 +143,15 @@ impl SimplexSolver {
 
 #[cfg(test)]
 mod tests {
+    fn check_tight_cap(cap: f64, solve: impl Fn(f64) -> Result<(), String>) {
+        solve(cap).unwrap();
+        let error = solve(cap.next_down()).unwrap_err();
+        assert!(
+            error == "infeasible" || error.starts_with("numerical failure"),
+            "{error}"
+        );
+    }
+
     #[test]
     fn test_recover_linked_equalities_without_relaxing_the_cap() {
         // X = 1 - Y rounds up at Y = 0.2. Correcting X must satisfy both
@@ -170,12 +179,7 @@ ENDATA
 "
             ))
         };
-        solve(3.).unwrap();
-        let error = solve(3_f64.next_down()).unwrap_err();
-        assert!(
-            error == "infeasible" || error.starts_with("numerical failure"),
-            "{error}"
-        );
+        check_tight_cap(3., solve);
     }
 
     #[test]
@@ -203,12 +207,7 @@ ENDATA
 "
             ))
         };
-        solve(15.).unwrap();
-        let error = solve(15_f64.next_down()).unwrap_err();
-        assert!(
-            error == "infeasible" || error.starts_with("numerical failure"),
-            "{error}"
-        );
+        check_tight_cap(15., solve);
     }
 
     #[test]

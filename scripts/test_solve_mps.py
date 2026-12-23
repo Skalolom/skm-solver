@@ -740,6 +740,29 @@ class FileSolveTests(unittest.TestCase):
                     )
                     self.check_solution(path, -1.0)
 
+    def test_small_phase_one_blocker_prevents_infeasible_exchange(self):
+        # A tiny but exact blocker forces X = 0. Only Y can satisfy TOTAL.
+        path = self.model_path("phase-one-blocker.mps")
+        path.write_text(
+            "NAME BLOCKER\nROWS\n N COST\n E TOTAL\n L CAP\nCOLUMNS\n"
+            " X TOTAL 1 CAP 1e-14\n X COST 1\n Y TOTAL 1 COST 1\n"
+            "RHS\n R TOTAL 1\nENDATA\n"
+        )
+        values = self.check_solution(path, 1.)
+        self.assertAlmostEqual(values["X"], 0., delta=TOL)
+        self.assertAlmostEqual(values["Y"], 1., delta=TOL)
+
+    def test_small_artificial_cannot_force_a_negative_variable(self):
+        # Z is one million. Dividing the remaining ulp by -0.001 would
+        # introduce a negative X well outside the feasibility tolerance.
+        path = self.model_path("small-artificial.mps")
+        path.write_text(
+            "NAME ARTIFICIAL\nROWS\n N COST\n E BALANCE\n E FIX\nCOLUMNS\n"
+            " X BALANCE -0.001 COST 1\n Z BALANCE 1 FIX 3\n"
+            "RHS\n R BALANCE 1000000.0000000001 FIX 3000000\nENDATA\n"
+        )
+        self.check_failure(path, "numerical failure")
+
     def test_small_pivot_can_block_an_improving_step(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "blocking-row.mps"

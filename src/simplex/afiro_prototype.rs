@@ -106,11 +106,11 @@ impl Model {
     fn singleton_corrections(
         &self,
         point: &Array1<f64>,
-        extra: &Array1<f64>,
+        coupled: &Array1<f64>,
     ) -> Option<Array1<f64>> {
-        let mut low = Array1::zeros(point.len());
+        let mut singleton = Array1::zeros(point.len());
         for (i, &(_, kind)) in self.rows.iter().enumerate() {
-            let terms = || self.row_terms(i, point).chain(self.row_terms(i, extra));
+            let terms = || self.row_terms(i, point).chain(self.row_terms(i, coupled));
             let residual = compensated_dot(-self.rhs[i], terms());
             if !residual.is_finite() {
                 return None;
@@ -123,14 +123,15 @@ impl Model {
                 .iter()
                 .position(|a| a[i].abs() == 1. && a.iter().filter(|&&v| v != 0.).count() == 1)?;
             let a = self.columns[j][i];
-            low[j] = -residual * a;
-            let terms = terms().chain([(a, low[j])]);
-            let value = compensated_dot(point[j], [(1., extra[j]), (1., low[j])].into_iter());
+            singleton[j] = -residual * a;
+            let terms = terms().chain([(a, singleton[j])]);
+            let value =
+                compensated_dot(point[j], [(1., coupled[j]), (1., singleton[j])].into_iter());
             if !value.is_finite() || value < 0. || compensated_dot(-self.rhs[i], terms) != 0. {
                 return None;
             }
         }
-        Some(low)
+        Some(singleton)
     }
 }
 
@@ -584,14 +585,15 @@ struct BasicPoint<'a> {
     basis: &'a Basis,
     basic: &'a [usize],
     columns: &'a [Array1<f64>],
+    costs: &'a [f64],
     values: &'a Array1<f64>,
 }
 
 impl BasicPoint<'_> {
-    fn price_correction(&self, model: &Model, prices: &Array1<f64>) -> Result<Array1<f64>, String> {
+    fn price_correction(&self, prices: &Array1<f64>) -> Result<Array1<f64>, String> {
         let residual = Array1::from_iter(self.basic.iter().map(|&j| {
             // Auxiliary columns have zero cost in Phase II.
-            let cost = model.costs.get(j).copied().unwrap_or(0.);
+            let cost = self.costs[j];
             let terms = prices
                 .iter()
                 .map(|&p| -p)
@@ -617,7 +619,7 @@ impl BasicPoint<'_> {
         // A price rounded one ulp too high can leave a column without a
         // finite cap. Retry the same bound with refined dual multipliers.
         let lower = objective_lower_bound(model, prices, &model.costs).or_else(|| {
-            let refined = prices + &self.price_correction(model, prices).ok()?;
+            let refined = prices + &self.price_correction(prices).ok()?;
             objective_lower_bound(model, &refined, &model.costs)
         })?;
         let refined = (self.values + correction).mapv(|v| if v.abs() <= TOL { 0. } else { v });
@@ -626,15 +628,16 @@ impl BasicPoint<'_> {
             return None;
         }
 
-        let mut extra = Array1::zeros(point.len());
-        let low = model.singleton_corrections(&point, &extra).or_else(|| {
-            extra = self.coupled_corrections(model, &refined)?;
-            model.singleton_corrections(&point, &extra)
+        let mut coupled = Array1::zeros(point.len());
+        let singleton = model.singleton_corrections(&point, &coupled).or_else(|| {
+            coupled = self.coupled_corrections(model, &refined)?;
+            model.singleton_corrections(&point, &coupled)
         })?;
         let solution = Solution::checked(model, point, pivots).ok()?;
         let costs = model.costs.iter().map(|&c| -c).cycle();
-        let upper =
-            -sum_products_lower(costs.zip(solution.x.iter().chain(&extra).chain(&low).copied()));
+        let upper = -sum_products_lower(
+            costs.zip(solution.x.iter().chain(&coupled).chain(&singleton).copied()),
+        );
         let width = upper.max(solution.objective) - lower.min(solution.objective);
         (upper.is_finite() && upper >= lower && width.next_up() <= OBJECTIVE_GAP_TOL)
             .then_some(solution)
@@ -672,14 +675,17 @@ impl BasicPoint<'_> {
         point: &Array1<f64>,
         low: Option<&Array1<f64>>,
     ) -> Array1<f64> {
+        // Pivot directions are usually sparse. Skip zero entries once,
+        // before accumulating the residual in each row.
+        let entries: Vec<_> = self
+            .basic
+            .iter()
+            .cycle()
+            .zip(point.iter().chain(low.into_iter().flatten()))
+            .filter(|&(_, &x)| x != 0.)
+            .collect();
         Array1::from_shape_fn(rhs.len(), |i| {
-            let entries = point.iter().chain(low.into_iter().flatten());
-            let terms = self
-                .basic
-                .iter()
-                .cycle()
-                .zip(entries)
-                .map(|(&j, &x)| (-self.columns[j][i], x));
+            let terms = entries.iter().map(|&(&j, &x)| (-self.columns[j][i], x));
             compensated_dot(rhs[i], terms)
         })
     }
@@ -744,7 +750,7 @@ impl BasicPoint<'_> {
             }
             // c^T z = prices^T b + (c - B^T prices)^T z.
             // All auxiliary columns have zero objective cost.
-            let cost = model.costs.get(j).copied().unwrap_or(0.);
+            let cost = self.costs[j];
             let cost_error = residual_bound(cost, prices, &self.columns[j])?;
             upper = cost_error.mul_add(2. * x[i], upper).next_up();
         }
@@ -1053,6 +1059,7 @@ fn solve_rows(model: &Model) -> Result<Solution, String> {
             basis: &basis,
             basic: &basic,
             columns: &columns,
+            costs: &costs,
             values: &values,
         };
         let check_gap = || {
@@ -1097,7 +1104,7 @@ fn solve_rows(model: &Model) -> Result<Solution, String> {
                     {
                         let correction = match &price_correction {
                             Some(correction) => correction,
-                            None => price_correction.insert(current.price_correction(model, y)?),
+                            None => price_correction.insert(current.price_correction(y)?),
                         };
                         // Keep the correction separate: adding it to the
                         // prices first can round away its contribution again.
@@ -1137,8 +1144,26 @@ fn solve_rows(model: &Model) -> Result<Solution, String> {
             if matches!(step, Step::Unreliable) {
                 let norm = direction.iter().fold(0_f64, |max, d| max.max(d.abs()));
                 let mut filtered = direction.clone();
-                for (d, &x) in filtered.iter_mut().zip(&values) {
-                    if x <= TOL && d.abs() / norm <= REPLACEMENT_PIVOT_RATIO_LIMIT {
+                // In Phase I a small, genuine blocker can exclude an entire
+                // candidate. Only filter an entry if refinement removes
+                // more than half its magnitude. Keep exact small entries intact.
+                let correction = if optimizing {
+                    None
+                } else {
+                    let residual = current.basis_residual(&columns[j], &direction, None);
+                    let Ok(report) = basis.solve(&residual, Direction::Normal) else {
+                        rejected_pivot = true;
+                        continue;
+                    };
+                    Some(report.values)
+                };
+                for (k, (d, &x)) in filtered.iter_mut().zip(&values).enumerate() {
+                    if x <= TOL
+                        && d.abs() / norm <= REPLACEMENT_PIVOT_RATIO_LIMIT
+                        && correction
+                            .as_ref()
+                            .is_none_or(|dx| (*d + dx[k]).abs() < 0.5 * d.abs())
+                    {
                         *d = 0.;
                     }
                 }
@@ -1218,10 +1243,8 @@ fn solve_rows(model: &Model) -> Result<Solution, String> {
             .map_err(|error| format!("numerical failure: refining feasibility: {error}"))?
             .values;
         const UNVERIFIED_INFEASIBILITY: &str = "numerical failure: could not verify infeasibility";
-        let nonzero_artificial = basic
-            .iter()
-            .enumerate()
-            .any(|(i, &j)| phase_one[j] != 0. && (values[i] != 0. || correction[i] != 0.));
+        let artificials = || (0..m).filter(|&i| phase_one[basic[i]] != 0.);
+        let nonzero_artificial = artificials().any(|i| values[i] != 0. || correction[i] != 0.);
         if nonzero_artificial {
             // Every feasible original point has zero Phase I cost. A strictly
             // positive lower bound using only the original rows and variables
@@ -1258,12 +1281,7 @@ fn solve_rows(model: &Model) -> Result<Solution, String> {
             // A cancellation residual can remain on a degenerate artificial.
             // Allow a stable exchange below, but never start Phase II with
             // an unverified artificial, however small its value.
-            if optimizing
-                || basic
-                    .iter()
-                    .enumerate()
-                    .any(|(i, &j)| phase_one[j] != 0. && (values[i] + correction[i]).abs() > TOL)
-            {
+            if optimizing || artificials().any(|i| (values[i] + correction[i]).abs() > TOL) {
                 return Err(UNVERIFIED_INFEASIBILITY.into());
             }
         }
@@ -1298,6 +1316,21 @@ fn solve_rows(model: &Model) -> Result<Solution, String> {
                     let norm = report.values.iter().fold(0_f64, |max, d| max.max(d.abs()));
                     if report.values[i].abs() <= REPLACEMENT_PIVOT_RATIO_LIMIT * norm {
                         continue;
+                    }
+                    // A tiny artificial can require a large or negative step
+                    // when the pivot is small. Check the entering value and
+                    // the remaining basic variables before changing basis.
+                    if nonzero_artificial {
+                        let distance = (values[i] + correction[i]) / report.values[i];
+                        if !distance.is_finite()
+                            || distance < -TOL
+                            || !(0..m).all(|k| {
+                                (-distance).mul_add(report.values[k], values[k] + correction[k])
+                                    >= -TOL
+                            })
+                        {
+                            continue;
+                        }
                     }
                     basic[i] = j;
                     require_gap = true;
