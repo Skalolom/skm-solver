@@ -10,9 +10,9 @@ import subprocess
 import time
 
 from documented_application import import_mps, require, sha
+from mps_cli import ROOT, build_binary
 from mps_solution import TOL, parse_solution, validate_solution
 
-ROOT = Path(__file__).resolve().parents[1]
 ARCHIVE = ROOT / "docs/benchmarks"
 # Same input bytes and reference objectives as the MPS regression suite.
 CASES = {
@@ -49,22 +49,12 @@ def pinned_cases():
         yield path, optimum
 
 
-def build_binary(command):
-    # Cargo may use a target triple subdirectory even for native builds.
-    messages = subprocess.check_output(command, cwd=ROOT, text=True)
-    artifacts = (json.loads(line) for line in messages.splitlines())
-    binary, = (Path(msg["executable"]) for msg in artifacts
-               if msg["reason"] == "compiler-artifact" and msg["target"]["name"] == "skm-solver"
-               and msg["executable"])
-    return binary
-
-
 def build(machine):
     def output(*args):
         return subprocess.check_output(args, cwd=ROOT, text=True).strip()
 
     subprocess.run(["git", "diff", "--quiet", "HEAD", "--", "src", "Cargo.toml", "Cargo.lock",
-                    "scripts/run_mps_benchmark.py", "scripts/mps_solution.py",
+                    "scripts/run_mps_benchmark.py", "scripts/mps_cli.py", "scripts/mps_solution.py",
                     "scripts/documented_application.py"], cwd=ROOT, check=True)
     command = ["cargo", "build", "--release", "--locked", "--target-dir", "target",
                "--message-format=json-render-diagnostics"]

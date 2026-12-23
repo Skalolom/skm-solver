@@ -357,21 +357,28 @@ impl WarmBasis {
             }
             prices
         };
-        let mut prices = original_prices(&y);
+        let prices = original_prices(&y);
         if let Err(error) = validate(model, &solution, &prices) {
             // Retry on fresh factors first. A tiny negative reduced cost
             // on an uncapped column cannot simply be rounded to zero.
-            if state.basis.inner.update_count() != 0 {
+            if !state.basis.is_fresh() {
                 return Err(error);
             }
             // Aim just inside the dual constraints Bᵀy <= c_B. A few
             // rounding units leave room for the transpose solve. This
             // only proposes prices; the original costs and gap still
             // decide acceptance, including all nonbasic columns.
-            let interior = cb.mapv(|c| c - 8. * f64::EPSILON * c.abs().max(1.));
-            let candidate = state.basis.solve(&interior, Direction::Transpose)?.values;
-            prices = original_prices(&candidate);
-            validate(model, &solution, &prices).map_err(|_| error)?;
+            // Retry closer to the boundary when the RHS magnifies
+            // even this margin into a material objective gap.
+            for units in [8., 1.] {
+                let interior = cb.mapv(|c| c - units * f64::EPSILON * c.abs().max(1.));
+                let candidate = state.basis.solve(&interior, Direction::Transpose)?.values;
+                let prices = original_prices(&candidate);
+                if validate(model, &solution, &prices).is_ok() {
+                    return Ok(Decision::Done(DualOutcome::Optimal((solution, prices))));
+                }
+            }
+            return Err(error);
         }
         Ok(Decision::Done(DualOutcome::Optimal((solution, prices))))
     }
@@ -442,9 +449,15 @@ fn validate(model: &Model, solution: &Solution, prices: &Array1<f64>) -> Result<
             }
         }
     }
-    let gap = compensated_dot(-solution.objective, terms.into_iter());
-    if !gap.is_finite() || gap.abs() > ACCURACY {
-        return Err(format!("numerical failure: original duality gap {gap}"));
+    // Rounding cᵀx to the reported objective can mask a gap just
+    // outside tolerance. Include the original products in the sum too.
+    let reported_gap = compensated_dot(-solution.objective, terms.iter().copied());
+    let primal = model.costs.iter().zip(&solution.x).map(|(&c, &x)| (-c, x));
+    let original_gap = compensated_dot(0., terms.into_iter().chain(primal));
+    for gap in [reported_gap, original_gap] {
+        if !gap.is_finite() || gap.abs() > ACCURACY {
+            return Err(format!("numerical failure: original duality gap {gap}"));
+        }
     }
     Ok(())
 }

@@ -25,11 +25,11 @@ For the 125 optima the largest absolute primal violation was 1.78e−15, the lar
 
 Every nonempty feasible region in this cohort has a vertex because the variables are nonnegative. The Python checker enumerates independent pairs of boundary lines, including both axes, and tests the intersections using rational arithmetic. It checks feasibility before searching for improving recession directions on x + y = 1. This slice contains a positive multiple of every nonzero nonnegative direction.
 
-For optimal LPs, the checker reads the MPS separately, recomputes activities and costs from the printed variables, and compares both objectives with the exact minimum. It checks the signs of row prices, reduced costs and the gap using exact products of the binary64 values. Any negative reduced cost needs a verified finite cap to bound its effect. Different optimal points are allowed.
+For optimal LPs, the checker uses the original generated coefficients to recompute activities and costs from the printed variables. It compares the reported and recomputed primal objectives and the dual objective with the exact minimum. It checks the signs of row prices, reduced costs and the gap using exact products of the binary64 values. For a negative reduced cost it independently maximizes that variable by vertex enumeration and charges the residual against the resulting cap. A missing finite cap fails verification. Different optimal points are allowed.
 
 ## Recovery limits
 
-- In cases 33 and 499, rounding left a negative reduced cost without a finite variable cap. After a fresh factorization the solver can propose prices slightly inside the basic dual constraints. It still checks them against the original objective. The verified minima are 15/11 and −24/5.
+- In cases 33 and 499, rounding left a negative reduced cost without a finite variable cap. After a fresh factorization the solver can propose prices slightly inside the basic dual constraints. It checks the dual bound against both the reported objective and the original cost products to avoid hiding an excessive gap through rounding. The verified minima are 15/11 and −24/5.
 - In cases 219, 305 and 340 the solver had verified a strictly improving ray but lacked a verified feasible point. It can now test a candidate p/q by checking A p against q b for positive integer q up to 128, including bound rows. The scaled RHS must be exact. This verifies (0, 1/3) for −3x + 3y = 1 without rounding the fraction to a binary64 point.
 
 These are bounded recovery attempts. Inconclusive checks still produce numerical failure.

@@ -7,9 +7,9 @@ import math
 from pathlib import Path
 import subprocess
 import tempfile
-import time
 
 from documented_application import import_mps, require, sha
+from mps_cli import invoke
 from mps_solution import TOL, parse_solution, validate_solution
 from run_mps_benchmark import ROOT, build, pinned_cases
 
@@ -119,19 +119,6 @@ def infeasible_by_bounds(original):
             if minimum > Fraction(float.fromhex(row["upper"])):
                 return True
     return False
-
-
-def invoke(binary, *args):
-    start = time.perf_counter_ns()
-    run = subprocess.run([binary, *args], cwd=ROOT, capture_output=True, text=True)
-    elapsed = time.perf_counter_ns() - start
-    metrics, *errors = run.stderr.splitlines()
-    data = dict(json.loads(metrics), end_to_end_ns=elapsed)
-    if run.returncode == 0:
-        require(not errors and run.stdout, "invalid optimal output")
-        return "optimal", data, run.stdout
-    require(run.returncode == 1 and not run.stdout and len(errors) == 1, run.stderr)
-    return errors[0].removeprefix(str(args[-1]) + ": "), data, ""
 
 
 def measure_pair(binary, source, changed):

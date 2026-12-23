@@ -8,10 +8,8 @@ from pathlib import Path
 from random import Random
 import tempfile
 
-from documented_application import import_mps, require
-from mps_solution import TOL, parse_solution, validate_solution
-from run_mps_benchmark import ROOT, build_binary
-from run_reoptimization_benchmark import invoke, validate_pair
+from mps_cli import ROOT, build_binary, invoke, require
+from mps_solution import TOL, parse_solution
 
 EXPECTED = {"infeasible": 305, "optimal": 125, "unbounded": 70}
 # Concatenated ASCII MPS records in generation order from ticket 129.
@@ -63,20 +61,56 @@ def reference(costs, rows):
     return "optimal", optimum
 
 
-def check(path, expected, optimum, status, metrics, solution):
+def check(costs, rows, expected, optimum, status, metrics, solution):
     require(metrics["algorithm"] == "dual" and metrics["basis_mode"] == "eta",
             "expected dual cold start with eta updates")
     require(status == expected, f"expected {expected}, got {status}")
     if status != "optimal":
         require(not solution, "unexpected solution")
         return {}
-    original = import_mps(path)
-    # Check the emitted point against the exact optimum, then independently
-    # reprice every column and check the gap against the reported multipliers.
-    primal = validate_solution(original, *parse_solution(solution), optimum)
-    dual = validate_pair(original, solution, "", metrics["prices"])
-    return dict(primal, max_dual_violation=dual["max_dual_violation"],
-                gap=dual["warm"]["error_vs_reference"])
+
+    header, reported, named = parse_solution(solution)
+    require(header[:3] == ["RANDOM", f"rows={len(rows)}", "variables=2"], "wrong model")
+    require(named.keys() == {"X", "Y"}, "wrong variables")
+    x, y = Fraction(named["X"]), Fraction(named["Y"])
+    primal = costs[0]*x + costs[1]*y
+    violation = max(0, -x, -y)
+    dual = Fraction(0)
+    rx, ry = costs
+    for (a, b, rhs, sense), price in zip(rows, metrics["prices"], strict=True):
+        price = Fraction(price)
+        residual = a*x + b*y - rhs
+        if sense != "G":
+            violation = max(violation, residual)
+        if sense != "L":
+            violation = max(violation, -residual)
+        require(not (sense == "L" and price > 0 or sense == "G" and price < 0),
+                "wrong row price sign")
+        dual += price*rhs
+        rx -= price*a
+        ry -= price*b
+
+    require(violation <= TOL, "primal violation")
+    dual_violation = max(0, -rx, -ry)
+    require(dual_violation <= TOL, "dual violation")
+    # Charge even a sub-tolerance negative reduced cost against an exact
+    # upper bound. An uncapped variable cannot support that correction.
+    bound = dual
+    for reduced, direction in [(rx, (-1, 0)), (ry, (0, -1))]:
+        if reduced < 0:
+            _, negative_cap = reference(direction, rows)
+            require(negative_cap is not None, "unbounded dual residual")
+            bound -= reduced*negative_cap
+    reported = Fraction(reported)
+    require(max(abs(primal - reported), abs(primal - optimum),
+                abs(reported - optimum)) <= TOL, "objective mismatch")
+    gap = max(abs(primal - dual), abs(primal - bound))
+    require(max(gap, abs(reported - dual), abs(reported - bound),
+                abs(dual - optimum), abs(bound - optimum)) <= TOL, "duality gap")
+    return dict(objective=float(primal), max_violation=float(violation),
+                max_dual_violation=float(dual_violation), gap=float(gap),
+                error_vs_reported=float(abs(primal - reported)),
+                error_vs_reference=float(abs(primal - optimum)))
 
 
 def run(binary, output):
@@ -98,7 +132,7 @@ def run(binary, output):
             status, metrics, solution = invoke(
                 binary, "--benchmark-mps", "--algorithm=dual", "--basis=eta", path)
             result.update(status=status, algorithm=metrics["algorithm"], basis_mode=metrics["basis_mode"])
-            result.update(check(path, expected, optimum, status, metrics, solution))
+            result.update(check(costs, rows, expected, optimum, status, metrics, solution))
         except (ValueError, KeyError, TypeError, IndexError, ArithmeticError) as error:
             result.update(error=str(error), input=path.name)
             failures.append(index)

@@ -1242,12 +1242,16 @@ impl IterationBasis {
         false
     }
 
+    fn is_fresh(&self) -> bool {
+        self.inner.update_count() == 0
+    }
+
     fn needs_refactor<T>(
         &self,
         decision: &Result<Decision<T>, String>,
         counts: &mut SolveStats,
     ) -> bool {
-        if self.inner.update_count() == 0 {
+        if self.is_fresh() {
             return false;
         }
         if self.failed.get() || decision.is_err() {
