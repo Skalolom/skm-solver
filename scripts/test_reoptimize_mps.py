@@ -5,7 +5,7 @@ import subprocess
 import tempfile
 import unittest
 
-from mps_solution import parse_solution
+from mps_solution import TOL, parse_solution
 from run_mps_benchmark import ROOT, build_binary
 
 
@@ -45,6 +45,49 @@ class ReoptimizationTests(unittest.TestCase):
             self.assertEqual(stats["initial_algorithm"], "dual")
             self.assertEqual(stats["warm"]["pivots"] > 0, exchange)
             self.assertAlmostEqual(parse_solution(run.stdout)[1], objective, delta=1e-7)
+
+    def test_reuse_basis_when_rhs_crosses_zero(self):
+        from documented_application import import_mps
+        from mps_cli import invoke
+        from run_reoptimization_benchmark import validate_pair
+
+        model = ("NAME CROSS\nROWS\n N COST\n L LOW\nCOLUMNS\n X LOW -1 COST 1\n"
+                 "RHS\n R LOW {}\nENDATA\n")
+        path = Path(self.enterContext(tempfile.TemporaryDirectory())) / "changed.mps"
+        for algorithm in ("primal", "dual"):
+            option = "--algorithm=" + algorithm
+            for before, after, x in [(1, -3, 3), (-3, 1, 0)]:
+                with self.subTest(algorithm=algorithm, rhs=after):
+                    changed = model.format(after)
+                    path.write_text(changed)
+                    status, metrics, cold = invoke(self.binary, "--benchmark-mps", "--basis=eta", option, path)
+                    self.assertEqual(status, "optimal")
+                    self.assertEqual(metrics["algorithm"], algorithm)
+                    run = self.run_pair(model.format(before), changed, "eta", option)
+                    self.assertEqual(run.returncode, 0, run.stderr)
+                    stats = json.loads(run.stderr)
+                    self.assertEqual(stats["initial_algorithm"], algorithm)
+                    warm = stats["warm"]
+                    self.assertGreater(warm["eta"], 0)
+                    self.assertEqual(warm["lu"], warm["verification_lu"])
+                    original = import_mps(path)
+                    validate_pair(original, run.stdout, cold, stats["prices"])
+                    if algorithm == "dual":
+                        validate_pair(original, cold, run.stdout, metrics["prices"])
+                    for solution in (run.stdout, cold):
+                        _, objective, values = parse_solution(solution)
+                        self.assertAlmostEqual(values["X"], x, delta=TOL)
+                        self.assertAlmostEqual(objective, x, delta=TOL)
+
+            # -X >= 1 conflicts with X >= 0 after a feasible start at -X >= -1.
+            cap = model.replace(" L LOW", " G LOW")
+            path.write_text(cap.format(1))
+            status, _, _ = invoke(self.binary, "--benchmark-mps", "--basis=eta", option, path)
+            self.assertEqual(status, "infeasible")
+            run = self.run_pair(cap.format(-1), cap.format(1), "eta", option)
+            self.assertNotEqual(run.returncode, 0)
+            self.assertFalse(run.stdout)
+            self.assertTrue(run.stderr.strip().endswith(": infeasible"), run.stderr)
 
     def test_raise_demand_past_cheapest_capacity(self):
         model = ("NAME DEMAND\nROWS\n N COST\n G NEED\nCOLUMNS\n X NEED 1 COST 1\n"

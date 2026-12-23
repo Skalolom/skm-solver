@@ -1,8 +1,8 @@
 # Dual revised simplex after an RHS change
 
-Run `skm-solver --reoptimize-mps [--basis=eta|full] original.mps changed.mps` to solve the first LP with the two-phase primal method and reuse its basis for the second LP in the same process. The parser must yield the same ordered rows, row senses, variable names, matrix, bounds and objective. Only the numerical RHS may change. Existing MPS input restrictions apply, including nonnegative RHS values on inequalities. Eta updates are the default. Use `--basis=full` for fresh LU on each exchange.
+Run `skm-solver --reoptimize-mps [--basis=eta|full] [--algorithm=primal|dual] original.mps changed.mps` to solve the first LP and reuse its basis for the second LP in the same process. The parser must yield the same ordered rows, row senses, variable names, matrix, bounds and objective. Only the numerical RHS may change. All row senses accept [finite RHS values that can cross zero](../mps-dual-regression-v1/README.md#signed-inequalities). Primal initialization and eta updates are the defaults. Use `--basis=full` for fresh LU on each exchange.
 
-The solution on stdout describes the **changed** LP. Its pivot count covers reoptimization only. A JSON line on stderr gives the initial and warm solve statistics and row prices in original MPS row order. An unsuccessful warm solve emits no solution and appends the error after the metrics. The command keeps a basis for a single RHS change. It provides no cold dual initialization or on-disk basis format.
+The solution on stdout describes the **changed** LP. Its pivot count covers reoptimization only. A JSON line on stderr gives the initial and warm solve statistics and row prices in original MPS row order. An unsuccessful warm solve emits no solution and appends the error after the metrics. The command keeps a basis in memory for a single RHS change.
 
 ## Results on Apple M4
 

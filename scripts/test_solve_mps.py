@@ -416,16 +416,6 @@ class FileSolveTests(unittest.TestCase):
                 )
                 self.check_failure(path, "infeasible")
 
-    def test_negative_rhs_on_inequality_is_unsupported(self):
-        path = self.model_path("negative-cap.mps")
-        for kind in ("L", "G"):
-            with self.subTest(kind=kind):
-                path.write_text(
-                    f"NAME NEGATIVE_CAP\nROWS\n N COST\n E FIX\n {kind} CAP\nCOLUMNS\n"
-                    " X FIX -1 CAP -1\n X COST 1\nRHS\n CONST FIX -2 CAP -1\nENDATA\n"
-                )
-                self.check_failure(path, f"negative RHS unsupported for {kind} row CAP")
-
     def test_small_feasible_equality(self):
         # The usual absolute tolerance would also accept X = 0 and cost 0.
         values = self.check_solution(self.single_equality(1, 1e-10), 1e-10, objective_tol=1e-15)
@@ -912,6 +902,61 @@ class FileSolveTests(unittest.TestCase):
             "93bd6bc6251b7fee0f943e1c69a7b7e836b4b34e4c011c1a871be66a1cb7e00d",
             equalities=268, optimum=1406.0175,
         )
+
+
+class SignedRhsTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from mps_cli import build_binary
+        cls.binary = build_binary(["cargo", "build", "--locked", "--message-format=json-render-diagnostics"])
+
+    def setUp(self):
+        self.path = Path(self.enterContext(tempfile.TemporaryDirectory())) / "signed.mps"
+
+    def check_optimum(self, model, optimum, x):
+        from run_dual_cold_benchmark import check, measure
+
+        self.path.write_text(model)
+        sample = measure(self.binary, self.path)
+        check(import_mps(self.path), optimum, sample)
+        for run in sample.values():
+            self.assertEqual(run["status"], "optimal")
+            self.assertAlmostEqual(parse_solution(run["solution"])[2]["X"], x, delta=TOL)
+
+    def test_signed_inequalities_bound_both_ends_of_interval(self):
+        for sign, low, high in [(-1, "L", "G"), (1, "G", "L")]:
+            for cost, x in [(1, 3), (-1, 5)]:
+                with self.subTest(sign=sign, cost=cost):
+                    model = (f"NAME INTERVAL\nROWS\n N COST\n {low} LOW\n {high} HIGH\nCOLUMNS\n"
+                             f" X LOW {sign} HIGH {sign}\n X COST {cost}\n"
+                             f"RHS\n R LOW {3*sign} HIGH {5*sign}\nENDATA\n")
+                    self.check_optimum(model, cost * x, x)
+
+    def test_signed_inequalities_with_equality_zero_rhs_and_variable_cap(self):
+        # X + Y = 5 and Y <= 1 raise the minimum from 3 to 4.
+        model = ("NAME MIXED\nROWS\n N COST\n L LOW\n G HIGH\n E SUM\n G ORDER\nCOLUMNS\n"
+                 " X LOW -1 HIGH -1\n X COST 1 SUM 1\n X ORDER 1\n Y SUM 1 ORDER -1\n"
+                 "RHS\n R LOW -3 HIGH -5\n R SUM 5 ORDER 0\nBOUNDS\n UP B Y 1\nENDATA\n")
+        self.check_optimum(model, 4, 4)
+
+    def test_signed_inequality_certificates(self):
+        from run_dual_cold_benchmark import measure
+
+        # X = 3 and direction +1 prove unboundedness unless the cap conflicts.
+        ray = "NAME RAY\nROWS\n N COST\n L LOW\nCOLUMNS\n X LOW -1 COST -1\nRHS\n R LOW -3\nENDATA\n"
+        conflict = ("NAME CONFLICT\nROWS\n N COST\n L LOW\n G HIGH\nCOLUMNS\n"
+                    " X LOW -1 HIGH -1\n X COST -1\nRHS\n R LOW -3 HIGH -2\nENDATA\n")
+        # A rounded X = 1/131 cannot establish a feasible point for the Y ray.
+        uncertain = ("NAME SHORT\nROWS\n N COST\n L LOW\n G HIGH\nCOLUMNS\n"
+                     " X LOW -131 HIGH -131\n Y COST -1\nRHS\n R LOW -1 HIGH -1\nENDATA\n")
+        for model, expected in [(ray, "unbounded"), (conflict, "infeasible"),
+                                (uncertain, "numerical failure")]:
+            self.path.write_text(model)
+            for algorithm, run in measure(self.binary, self.path).items():
+                with self.subTest(expected=expected, algorithm=algorithm):
+                    self.assertEqual(run["algorithm"], algorithm)
+                    self.assertEqual(run["status"].split(":")[0], expected)
+                    self.assertFalse(run["solution"])
 
 
 if __name__ == "__main__":

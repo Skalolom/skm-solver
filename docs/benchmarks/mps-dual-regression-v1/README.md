@@ -33,3 +33,19 @@ For optimal LPs, the checker uses the original generated coefficients to recompu
 - In cases 219, 305 and 340 the solver had verified a strictly improving ray but lacked a verified feasible point. It can now test a candidate p/q by checking A p against q b for positive integer q up to 128, including bound rows. The scaled RHS must be exact. This verifies (0, 1/3) for −3x + 3y = 1 without rounding the fraction to a binary64 point.
 
 These are bounded recovery attempts. Inconclusive checks still produce numerical failure.
+
+## Signed inequalities
+
+Ticket 131 adds a separate regression for both primal and dual cold starts.
+
+```sh
+python3 -B scripts/run_dual_regression.py --signed-rhs
+```
+
+In the original case and row order, each inequality with a positive RHS produces one variant. Negate both coefficients and the RHS, exchange `L` and `G`, and leave the other rows unchanged. This gives 428 negative `L` rows and 449 negative `G` rows across 877 LPs. The default command still checks the original 500 inputs byte for byte.
+
+The runner writes a separate report for each algorithm and retains unresolved inputs. Both algorithms matched the exact rational reference on all 877 LPs, with 620 infeasible, 169 optimal and 88 unbounded. The largest objective error was 1.78e−15. For dual cold starts, the largest primal-dual gap was 2.54e−14. The same absolute tolerance of 1e−7 applies.
+
+The solver keeps the original row senses and prices. A slack always has coefficient +1 and a surplus always has coefficient −1, so a change in RHS sign leaves the basis columns intact. Primal simplex starts an artificial at the absolute RHS when the slack or surplus would be negative. Dual simplex can start with a negative basic value.
+
+Eight variants of original cases 184, 342 and 384 exposed rounding in primal Phase I. For example, combining twice `X − 3Y ≥ −1` with three times `−4X + 2Y ≥ 3` gives `−10X ≥ 7`, impossible for nonnegative X. When the initial cost bound is inconclusive, the solver can now use the same certificate check as dual simplex. It tries multipliers with common denominators up to 128 and verifies each contradiction with outward rounding.

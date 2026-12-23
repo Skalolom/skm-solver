@@ -551,6 +551,14 @@ ENDATA
     }
 
     #[test]
+    fn test_signed_inequalities_with_fractional_infeasibility_certificate() {
+        // 2*(X - 3Y) + 3*(-4X + 2Y) >= -2 + 9 contradicts X >= 0.
+        // The Phase I price on the first row rounds when expressed as 2/3.
+        let input = "NAME CONFLICT\nROWS\n N COST\n G A\n G B\nCOLUMNS\n X A 1 B -4\n Y A -3 B 2\nRHS\n R A -1 B 3\nENDATA\n";
+        assert_eq!(afiro_prototype::run_mps(input).unwrap_err(), "infeasible");
+    }
+
+    #[test]
     fn test_negative_rhs_equality_conflicts_with_upper_row() {
         // X = Y + 2 forces X >= 2, while CAP requires X <= 1.
         let input = "\

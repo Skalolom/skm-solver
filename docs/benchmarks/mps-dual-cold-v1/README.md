@@ -10,7 +10,7 @@ target/release/skm-solver --benchmark-mps --algorithm=dual --basis=eta "$mps"
 target/release/skm-solver --benchmark-mps --algorithm=primal --basis=eta "$mps"
 ```
 
-With `--reoptimize-mps --algorithm=dual original.mps changed.mps`, the first solve also starts with dual simplex. Only the RHS may change. The second solve reuses the first basis and always uses Dual Phase II. Existing MPS restrictions apply, including nonnegative RHS values on inequalities.
+With `--reoptimize-mps --algorithm=dual original.mps changed.mps`, the first solve also starts with dual simplex. Only the RHS may change. The second solve reuses the first basis and always uses Dual Phase II. All row senses accept [finite signed RHS values](../mps-dual-regression-v1/README.md#signed-inequalities).
 
 ## Results
 

@@ -6,7 +6,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from run_dual_regression import COHORT_SHA256, cases, check, reference, run
+from run_dual_regression import COHORT_SHA256, SIGNED_SHA256, cases, check, reference, run, signed_cases
 from mps_cli import build_binary, invoke
 from mps_solution import TOL, parse_solution
 
@@ -64,3 +64,25 @@ class DualRegressionTests(unittest.TestCase):
             report = run(self.binary, Path(directory))
             self.assertEqual(report["failures"], [])
             self.assertEqual(report["verified"], {"infeasible": 305, "optimal": 125, "unbounded": 70})
+
+    def test_signed_variants_preserve_the_exact_lp_outcome(self):
+        variants = signed_cases()
+        for costs, rows, _ in cases():
+            expected = reference(costs, rows)
+            for i, (a, b, rhs, sense) in enumerate(rows):
+                if sense == "E" or not rhs:
+                    continue
+                objective, signed, _ = next(variants)
+                self.assertEqual(objective, costs)
+                self.assertEqual(signed[i], (-a, -b, -rhs, {"L": "G", "G": "L"}[sense]))
+                self.assertEqual(signed[:i] + signed[i+1:], rows[:i] + rows[i+1:])
+                self.assertEqual(reference(objective, signed), expected)
+        self.assertIsNone(next(variants, None))
+
+    def test_both_cold_starts_on_signed_variants(self):
+        for algorithm in ("primal", "dual"):
+            with self.subTest(algorithm=algorithm), tempfile.TemporaryDirectory() as directory:
+                report = run(self.binary, Path(directory), signed_rhs=True, algorithm=algorithm)
+                self.assertEqual(report["input_sha256"], SIGNED_SHA256)
+                self.assertEqual(report["failures"], [])
+                self.assertEqual(report["verified"], {"infeasible": 620, "optimal": 169, "unbounded": 88})

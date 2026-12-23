@@ -1,6 +1,6 @@
 //! Primal and dual revised simplex for MPS models.
 //! Minimization with MPS UP and FX bounds, equalities and one-sided rows.
-//! Only equalities may have negative right-hand sides.
+//! All row senses accept finite signed right-hand sides.
 
 mod dual;
 use dual::WarmBasis;
@@ -344,17 +344,10 @@ fn import_records(records: Vec<(&str, Vec<&str>)>) -> Result<Model, String> {
                     .iter()
                     .position(|(r, _)| r == pair[0])
                     .ok_or_else(|| format!("unknown row: {}", pair[0]))?;
-                let (_, kind) = model.rows[i];
                 if let Some(j) = col {
                     model.columns[j][i] += value;
-                } else if kind == RowKind::Equality || value >= 0. {
-                    model.rhs[i] = value;
                 } else {
-                    let code = if kind == RowKind::Lower { "G" } else { "L" };
-                    return Err(format!(
-                        "negative RHS unsupported for {code} row {}",
-                        pair[0]
-                    ));
+                    model.rhs[i] = value;
                 }
             }
         }
@@ -479,6 +472,35 @@ fn objective_lower_bound(model: &Model, prices: &Array1<f64>, costs: &[f64]) -> 
         lower = (lower + (reduced_lower * cap).next_down()).next_down();
     }
     lower.is_finite().then_some(lower)
+}
+
+fn proves_infeasibility(
+    row: &Array1<f64>,
+    columns: &[Array1<f64>],
+    phase_one: &[f64],
+    rhs: &Array1<f64>,
+) -> bool {
+    // Farkas contradiction on the equivalent nonnegative system, including
+    // all slack and bound columns: w^T A >= 0, yet w^T b < 0.
+    let verified = |w: &Array1<f64>| {
+        let upper = -dot_lower(w.iter().map(|&v| -v), rhs);
+        upper.is_finite()
+            && upper < 0.
+            && columns
+                .iter()
+                .enumerate()
+                .all(|(j, a)| phase_one[j] != 0. || dot_lower(w.iter().copied(), a) >= 0.)
+    };
+    if verified(row) {
+        return true;
+    }
+    // A multiplier such as 1/3 can spoil an exact zero in w^T A.
+    // Try small common denominators, always rechecking with outward
+    // rounding. The search budget limits work, never the proof accuracy.
+    (1..=128).any(|scale| {
+        let w = row.mapv(|v| (v * f64::from(scale)).round());
+        w.iter().all(|v| v.is_finite()) && verified(&w)
+    })
 }
 
 // A tolerance-feasible point cannot establish a primal bound or unboundedness.
@@ -1131,7 +1153,9 @@ fn solve_rows(
     let mut columns = model.columns.clone();
     let mut phase_one = vec![0.; n];
     let mut costs = model.costs.clone();
-    let mut add_auxiliary = |column, phase_one_cost| {
+    let mut add_auxiliary = |row: usize, sign, phase_one_cost| {
+        let mut column = Array1::zeros(m);
+        column[row] = sign;
         let index = columns.len();
         columns.push(column);
         phase_one.push(phase_one_cost);
@@ -1140,23 +1164,19 @@ fn solve_rows(
     };
     let mut basic = Vec::with_capacity(m);
     for (i, (_, kind)) in model.rows.iter().enumerate() {
-        let mut unit = Array1::zeros(m);
-        // Give each artificial the sign of its RHS so its initial value is
-        // |rhs|. The original rows and their dual prices keep their signs.
-        unit[i] = if model.rhs[i] < 0. { -1. } else { 1. };
-        if *kind == RowKind::Lower {
-            // A*x - surplus = rhs. At zero RHS the surplus is already
-            // feasible. An unnecessary artificial can hide an improving ray
-            // when Phase I prices nearly cancel.
-            let surplus = add_auxiliary(-&unit, 0.);
-            if algorithm == Algorithm::Dual || model.rhs[i] == 0. {
-                basic.push(surplus);
+        // Keep A*x + slack = rhs and A*x - surplus = rhs unchanged across
+        // RHS updates. Only dual simplex can start with a negative basic value.
+        if *kind != RowKind::Equality {
+            let sign = if *kind == RowKind::Upper { 1. } else { -1. };
+            let logical = add_auxiliary(i, sign, 0.);
+            if algorithm == Algorithm::Dual || sign * model.rhs[i] >= 0. {
+                basic.push(logical);
                 continue;
             }
         }
-        // Upper rows start with slacks. Other rows need artificials.
-        let phase_one_cost = if *kind == RowKind::Upper { 0. } else { 1. };
-        basic.push(add_auxiliary(unit, phase_one_cost));
+        // Start the artificial at |rhs| without reversing the original row.
+        let sign = if model.rhs[i] < 0. { -1. } else { 1. };
+        basic.push(add_auxiliary(i, sign, 1.));
     }
     let mut basis = WarmBasis {
         state: SimplexState::new(mode, &columns, basic, counts)?,
@@ -1658,6 +1678,11 @@ impl SimplexState {
             // Allow a stable exchange below, but never start Phase II with
             // an unverified artificial, however small its value.
             if optimizing || artificials().any(|i| (values[i] + correction[i]).abs() > TOL) {
+                // Negated Phase I prices are Farkas multipliers. Try small
+                // common denominators when rounding spoiled the cost bound.
+                if proves_infeasibility(&(-&feasibility_prices), columns, phase_one, &model.rhs) {
+                    return Ok(Decision::Infeasible);
+                }
                 return Err(UNVERIFIED_INFEASIBILITY.into());
             }
         }

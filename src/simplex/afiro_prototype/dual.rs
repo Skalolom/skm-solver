@@ -153,30 +153,6 @@ impl WarmBasis {
         Err("numerical failure: dual pivot limit reached".into())
     }
 
-    fn proves_infeasibility(&self, row: &Array1<f64>) -> bool {
-        // Farkas contradiction on the equivalent nonnegative system, including
-        // all slack and bound columns: w^T A >= 0, yet w^T b < 0.
-        let verified =
-            |w: &Array1<f64>| {
-                let upper = -dot_lower(w.iter().map(|&v| -v), &self.rhs);
-                upper.is_finite()
-                    && upper < 0.
-                    && self.columns.iter().enumerate().all(|(j, a)| {
-                        self.phase_one[j] != 0. || dot_lower(w.iter().copied(), a) >= 0.
-                    })
-            };
-        if verified(row) {
-            return true;
-        }
-        // A multiplier such as 1/3 can spoil an exact zero in w^T A.
-        // Try small common denominators, always rechecking with outward
-        // rounding. The search budget limits work, never the proof accuracy.
-        (1..=128).any(|scale| {
-            let w = row.mapv(|v| (v * f64::from(scale)).round());
-            w.iter().all(|v| v.is_finite()) && verified(&w)
-        })
-    }
-
     fn decide(
         &self,
         model: &Model,
@@ -289,7 +265,9 @@ impl WarmBasis {
                 }
             }
             if candidates.is_empty() {
-                if !phase_one && self.proves_infeasibility(&row) {
+                if !phase_one
+                    && proves_infeasibility(&row, &self.columns, &self.phase_one, &self.rhs)
+                {
                     return Ok(Decision::Infeasible);
                 }
                 return Err("numerical failure: could not verify infeasibility".into());
