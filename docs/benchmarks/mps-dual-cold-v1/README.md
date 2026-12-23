@@ -20,11 +20,11 @@ The times are medians in milliseconds over three runs. Counts were identical acr
 
 | Model | Primal ms | Dual ms | Primal pivots / LU | Dual pivots / LU |
 | --- | ---: | ---: | ---: | ---: |
-| AFIRO | 0.5467 | 0.4707 | 40 / 7 | 8 + 11 = 19 / 4 |
-| SC50B | 0.7264 | 1.7764 | 48 / 8 | 5 + 48 = 53 / 8 |
-| ADLITTLE | 9.7709 | 15.6417 | 266 / 35 | 37 + 220 = 257 / 35 |
-| STANDATA | 1597.4313 | 329.3728 | 470 / 61 | 0 + 97 = 97 / 14 |
-| STANDMPS | 11167.9470 | 7198.1448 | 1562 / 197 | 0 + 1578 = 1578 / 199 |
+| AFIRO | 0.6898 | 0.3836 | 40 / 7 | 8 + 11 = 19 / 4 |
+| SC50B | 0.7173 | 1.7501 | 48 / 8 | 5 + 48 = 53 / 8 |
+| ADLITTLE | 10.9708 | 16.7714 | 266 / 35 | 37 + 220 = 257 / 35 |
+| STANDATA | 1630.2069 | 307.8984 | 470 / 61 | 0 + 97 = 97 / 14 |
+| STANDMPS | 11242.3886 | 7194.1557 | 1562 / 197 | 0 + 1578 = 1578 / 199 |
 
 ## Validation
 
@@ -51,11 +51,11 @@ Use a new output directory and supply the actual machine description. The follow
 
 | Model | Parse | Import | Process |
 | --- | ---: | ---: | ---: |
-| AFIRO | 0.0194 / 0.0220 | 0.0269 / 0.0252 | 4.2229 / 3.7902 |
-| SC50B | 0.0237 / 0.0215 | 0.0310 / 0.0305 | 4.0981 / 5.1600 |
-| ADLITTLE | 0.0541 / 0.0533 | 0.1075 / 0.1091 | 13.1780 / 19.2065 |
-| STANDATA | 0.2737 / 0.4893 | 3.3069 / 4.0749 | 1605.5788 / 340.8202 |
-| STANDMPS | 0.3467 / 0.3295 | 4.2198 / 4.1423 | 11176.8700 / 7207.7070 |
+| AFIRO | 0.0189 / 0.0183 | 0.0244 / 0.0240 | 4.4674 / 3.6414 |
+| SC50B | 0.0219 / 0.0220 | 0.0303 / 0.0310 | 4.0675 / 4.8570 |
+| ADLITTLE | 0.0607 / 0.0525 | 0.1247 / 0.1064 | 14.7982 / 20.4909 |
+| STANDATA | 0.2737 / 0.2815 | 3.0943 / 3.4089 | 1639.4427 / 316.4749 |
+| STANDMPS | 0.3407 / 0.3343 | 4.0824 / 4.1616 | 11251.7763 / 7203.6609 |
 
 ## Initialization and reliability
 
@@ -64,3 +64,19 @@ The initial basis consists of slacks, surpluses and equality artificials fixed a
 For negative costs, Dual Phase I uses the original objective with zero RHS and temporary unit caps on negative-cost variables. Starting those variables at their caps makes all reduced costs dual feasible for the auxiliary problem. The zero vector is feasible and any improving recession direction can be scaled into the caps. Dual pivots track which nonbasic variables are at their cap. Before removing the caps and restoring the RHS, the solver checks the original reduced costs on fresh factors. Phase II uses the same dual iterations as an RHS warm start. Both phases retry failed decisions after refactorization and share a 10,000-pivot budget per cold solve.
 
 A negative auxiliary optimum requires an independently checked improving ray. A zero-cost dual feasibility search on the actual RHS must also produce a verified starting point before reporting unboundedness. Infeasibility requires a checked contradiction from the rows and bounds. An unreliable pivot or inconclusive certificate yields numerical failure.
+
+## Additional numerical limits
+
+A separate untimed check used 500 two-variable LPs with small integer data, nonnegative variables and up to five rows. The check used exact rational vertex enumeration and tested recession directions on the slice x + y = 1. Of these, 305 infeasible, 123 optimal and 67 unbounded results agreed with the independent check. Five returned numerical failure. None of the five contributed to the Netlib timings.
+
+To reproduce the inputs, use Python 3.14 with one `random.Random(129)` instance. For each LP draw two objective coefficients with `randint(-3, 3)`, then the row count with `randint(1, 5)`. For each row draw two coefficients with `randint(-4, 4)`, an RHS with `randint(0, 6)` and the row sense with `choice(["L", "G", "E"])`. Keep the generated row and column order and use eta mode.
+
+These are the five unresolved cases. Each minimizes the listed objective over nonnegative x and y. For the first two, the computed prices left a small negative reduced cost without a finite variable cap to bound its effect. For the remaining three, the solver found an improving ray but could not verify a feasible starting point with outward rounding. The last column gives the independent result.
+
+| Objective | Constraints | Independent result |
+| --- | --- | --- |
+| x − 2y | 2x + 3y ≥ 4, 3y ≥ 0, x − 4y ≥ 1 | Minimum 15/11 |
+| −3x + 3y | 3x − 2y ≤ 5, 2x − 3y ≤ 3, −2x − 4y ≤ 4 | Minimum −24/5 |
+| −3x + 2y | 3x − 4y = 3, 4x + 4y ≥ 6 | Unbounded from (5, 3) along (4, 3) |
+| −2x − 2y | 3x − 3y ≥ 4, 2x + 3y ≥ 2 | Unbounded from (2, 0) along (1, 0) |
+| −y | −3x + 3y = 1 | Unbounded from (0, 1/3) along (1, 1) |
