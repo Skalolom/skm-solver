@@ -617,18 +617,28 @@ fn run_basis_benchmark() -> bool {
 
 fn main() {
     let mut args = std::env::args_os().skip(1);
-    if args.next().as_deref() == Some(std::ffi::OsStr::new("--solve-mps")) {
+    let command = args.next();
+    if let Some(mode @ ("--solve-mps" | "--benchmark-mps")) =
+        command.as_deref().and_then(|s| s.to_str())
+    {
         let Some(path) = args
             .next()
             .map(std::path::PathBuf::from)
             .filter(|_| args.next().is_none())
         else {
-            eprintln!("Usage: skm-solver --solve-mps <file.mps>");
+            eprintln!("Usage: skm-solver {mode} <file.mps>");
             std::process::exit(2);
         };
+        let start = Instant::now();
         let result = std::fs::read_to_string(&path)
             .map_err(|error| error.to_string())
-            .and_then(|input| simplex::afiro_prototype::run_mps(&input));
+            .and_then(|input| {
+                if mode == "--benchmark-mps" {
+                    simplex::afiro_prototype::benchmark_mps(&input, start.elapsed())
+                } else {
+                    simplex::afiro_prototype::run_mps(&input)
+                }
+            });
         if let Err(error) = result {
             eprintln!("{}: {error}", path.display());
             std::process::exit(1);

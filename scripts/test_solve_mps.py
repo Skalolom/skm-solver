@@ -1,8 +1,6 @@
 """Run from the repository root with python3 scripts/test_solve_mps.py."""
 from decimal import Decimal
-from fractions import Fraction
 import hashlib
-import math
 from pathlib import Path
 import re
 import subprocess
@@ -10,12 +8,12 @@ import tempfile
 import unittest
 
 from documented_application import import_mps
+from mps_solution import TOL, parse_solution, validate_solution
 
 ROOT = Path(__file__).resolve().parents[1]
 ARCHIVE = ROOT / "docs/benchmarks"
 AFIRO = ARCHIVE / "mathematical-benchmark-v1/afiro.mps"
 AFIRO_OPTIMUM = -464.7531428571428
-TOL = 1e-7  # Absolute, for original row activities, variables, and objectives.
 
 
 def run_mps(path):
@@ -35,43 +33,12 @@ class FileSolveTests(unittest.TestCase):
     def read_solution(self, path):
         run = run_mps(path)
         self.assertEqual(run.returncode, 0, run.stderr)
-        header, summary, *records = run.stdout.splitlines()
-        key, value = summary.split()[0].split("=")
-        self.assertEqual(key, "objective")
-        reported = float(value)
-        named = {}
-        for record in records:
-            name, number = record.split()
-            self.assertNotIn(name, named)
-            named[name] = float(number)
-            self.assertTrue(math.isfinite(named[name]), name)
-        return header.split(), reported, named
+        return parse_solution(run.stdout)
 
     def check_solution(self, path, optimum, *, objective_tol=TOL):
         original = import_mps(path)
         header, reported, named = self.read_solution(path)
-        self.assertEqual(header[0], original["model_name"])
-        self.assertIn(f"rows={len(original['row_names'])}", header)
-        self.assertIn(f"variables={len(original['column_names'])}", header)
-        self.assertEqual(set(named), set(original["column_names"]))
-        values = [named[name] for name in original["column_names"]]
-        model = original["model"]
-
-        def check_bounds(label, value, lower, upper):
-            if lower is not None:
-                self.assertLessEqual(Fraction(float.fromhex(lower)) - Fraction(value), TOL, label)
-            if upper is not None:
-                self.assertLessEqual(Fraction(value) - Fraction(float.fromhex(upper)), TOL, label)
-
-        for name, value, bounds in zip(original["column_names"], values, model["bounds"]):
-            check_bounds(name, value, *bounds)
-        # Exact products matter when two rounded products would cancel.
-        for name, row in zip(original["row_names"], model["rows"]):
-            activity = sum(Fraction(float.fromhex(a)) * Fraction(values[j]) for j, a in row["a"])
-            check_bounds(name, activity, row["lower"], row["upper"])
-        objective = sum(Fraction(float.fromhex(c)) * Fraction(x) for c, x in zip(model["c"], values))
-        for actual, expected in [(objective, reported), (objective, optimum), (reported, optimum)]:
-            self.assertAlmostEqual(Fraction(actual), Fraction(expected), delta=objective_tol)
+        validate_solution(original, header, reported, named, optimum, objective_tol=objective_tol)
         return named
 
     def model_path(self, name):

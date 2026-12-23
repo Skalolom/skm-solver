@@ -5,6 +5,7 @@
 use super::basis_probe::{Basis, Direction, REPLACEMENT_PIVOT_RATIO_LIMIT};
 use ndarray::{Array1, Array2};
 use std::cmp::Ordering;
+use std::time::{Duration, Instant};
 
 const AFIRO: &str = include_str!("../../docs/benchmarks/mathematical-benchmark-v1/afiro.mps");
 const TOL: f64 = 1e-9;
@@ -455,9 +456,16 @@ fn objective_upper_bound(model: &Model, x: &Array1<f64>) -> f64 {
     -dot_lower(model.costs.iter().map(|&cost| -cost), x)
 }
 
-fn factor_basis(columns: &[Array1<f64>], basic: &[usize]) -> Result<Basis, String> {
+fn factor_basis(
+    columns: &[Array1<f64>],
+    basic: &[usize],
+    completed: &mut usize,
+) -> Result<Basis, String> {
     let m = basic.len();
-    Basis::factor(Array2::from_shape_fn((m, m), |(i, j)| columns[basic[j]][i]))
+    let basis = Basis::factor(Array2::from_shape_fn((m, m), |(i, j)| columns[basic[j]][i]))?;
+    // Count completed LUs even when a subsequent solve or check fails.
+    *completed += 1;
+    Ok(basis)
 }
 
 fn project_to_original_variables(
@@ -481,6 +489,7 @@ fn has_verified_start(
     entering: usize,
     point: &Array1<f64>,
     ray: &Array1<f64>,
+    counts: &mut LuCounts,
 ) -> bool {
     if verified_feasible(model, point, &model.rhs) {
         return true;
@@ -497,7 +506,7 @@ fn has_verified_start(
         });
         let mut alternate = basic.to_vec();
         alternate[position] = entering;
-        let Ok(result) = factor_basis(columns, &alternate)
+        let Ok(result) = factor_basis(columns, &alternate, &mut counts.auxiliary)
             .and_then(|basis| basis.solve(&rhs, Direction::Normal))
         else {
             continue;
@@ -928,12 +937,18 @@ fn active_rows(model: &Model, fixed: &Array1<f64>) -> Result<Vec<usize>, String>
     Ok(active)
 }
 
-fn solve(model: &Model) -> Result<Solution, String> {
+#[derive(Default)]
+struct LuCounts {
+    main: usize,
+    auxiliary: usize,
+}
+
+fn solve(model: &Model, counts: &mut LuCounts) -> Result<Solution, String> {
     let (reflected, capped): (Vec<_>, Vec<_>) = (0..model.bounds.len())
         .filter(|&j| model.bounds[j].upper.is_finite())
         .partition(|&j| model.bounds[j].upper < 0.);
     if reflected.is_empty() && capped.is_empty() {
-        return solve_rows(model);
+        return solve_rows(model, counts);
     }
     let active = if model.bounds.iter().any(VariableBounds::is_fixed) {
         let fixed = Array1::from_iter(
@@ -989,14 +1004,14 @@ fn solve(model: &Model) -> Result<Solution, String> {
             bounded.rows.push((model.names[j].clone(), kind));
         }
     }
-    let mut result = solve_rows(&bounded)?;
+    let mut result = solve_rows(&bounded, counts)?;
     for j in reflected {
         result.x[j] = -result.x[j];
     }
     Ok(result)
 }
 
-fn solve_rows(model: &Model) -> Result<Solution, String> {
+fn solve_rows(model: &Model, counts: &mut LuCounts) -> Result<Solution, String> {
     let m = model.rows.len();
     let n = model.names.len();
     let mut columns = model.columns.clone();
@@ -1033,7 +1048,8 @@ fn solve_rows(model: &Model) -> Result<Solution, String> {
     let mut require_gap = false;
     let mut pivots = 0;
     'iterations: while pivots < 10_000 {
-        let basis = factor_basis(&columns, &basic)?;
+        // The phase transition can refactor the same basis without a pivot.
+        let basis = factor_basis(&columns, &basic, &mut counts.main)?;
         let values = basis.solve(&model.rhs, Direction::Normal)?.values;
         if values.iter().any(|v| *v < -TOL) {
             return Err("lost primal feasibility".into());
@@ -1215,7 +1231,7 @@ fn solve_rows(model: &Model) -> Result<Solution, String> {
                         ray[j] = 1.;
                     }
                     if has_verified_improving_ray(model, &ray)
-                        && has_verified_start(model, &columns, &basic, j, &primal(), &ray)
+                        && has_verified_start(model, &columns, &basic, j, &primal(), &ray, counts)
                     {
                         return Err("unbounded".into());
                     }
@@ -1400,8 +1416,36 @@ pub fn run() -> Result<(), String> {
 }
 
 pub fn run_mps(input: &str) -> Result<(), String> {
+    execute_mps(input, None)
+}
+
+pub fn benchmark_mps(input: &str, load: Duration) -> Result<(), String> {
+    execute_mps(input, Some(load))
+}
+
+fn execute_mps(input: &str, load: Option<Duration>) -> Result<(), String> {
+    let start = Instant::now();
     let model = parse(input)?;
-    let result = solve(&model)?;
+    let parsed = start.elapsed();
+    let mut counts = LuCounts::default();
+    let start = Instant::now();
+    let result = solve(&model, &mut counts);
+    if let Some(load) = load {
+        let elapsed = start.elapsed();
+        eprintln!(
+            concat!(
+                r#"{{"load_ns":{},"parse_import_ns":{},"solve_ns":{},"#,
+                r#""initial_lu":{},"refactor_lu":{},"auxiliary_lu":{}}}"#
+            ),
+            load.as_nanos(),
+            parsed.as_nanos(),
+            elapsed.as_nanos(),
+            counts.main.min(1),
+            counts.main.saturating_sub(1),
+            counts.auxiliary
+        );
+    }
+    let result = result?;
     let residual = violation(&model, &result.x);
     if residual > 1e-7 {
         return Err(format!(
@@ -1431,7 +1475,7 @@ mod tests {
     #[test]
     fn test_afiro_matches_reference() {
         let model = parse(AFIRO).unwrap();
-        let result = solve(&model).unwrap();
+        let result = solve(&model, &mut LuCounts::default()).unwrap();
         assert_eq!((model.rows.len(), model.names.len()), (27, 32));
         assert!(violation(&model, &result.x) <= 1e-7);
         // Independently retained HiGHS solution to this exact MPS.
@@ -1456,7 +1500,7 @@ RHS
 ENDATA
 ";
         let model = parse(input).unwrap();
-        let result = solve(&model).unwrap();
+        let result = solve(&model, &mut LuCounts::default()).unwrap();
         assert!(violation(&model, &result.x) <= 1e-7);
         assert!((result.x[1] - 20480.).abs() <= TOL);
         // Exact binary64 coefficients at X = 0, Y = 20480, W = 1 give -64.
@@ -1467,7 +1511,7 @@ ENDATA
     fn test_solves_small_well_scaled_pivot() {
         // The small column still caps X at 1e10, where the objective is -5.
         let input = "NAME SMALLPIVOT\nROWS\n N COST\n L CAP\nCOLUMNS\n X CAP 1e-10 COST -5e-10\nRHS\n CONST CAP 1\nENDATA\n";
-        let result = solve(&parse(input).unwrap()).unwrap();
+        let result = solve(&parse(input).unwrap(), &mut LuCounts::default()).unwrap();
         assert!((result.x[0] - 1e10).abs() <= TOL);
         assert!((result.objective + 5.).abs() <= OBJECTIVE_GAP_TOL);
     }
@@ -1489,7 +1533,7 @@ RHS
  CONST FIX 1e-10 CAP 1e-10
 ENDATA
 ";
-        let result = solve(&parse(input).unwrap()).unwrap();
+        let result = solve(&parse(input).unwrap(), &mut LuCounts::default()).unwrap();
         assert!((result.x[0] - 1.).abs() <= TOL);
         assert!((result.objective - (1. - 5e-10)).abs() <= OBJECTIVE_GAP_TOL);
     }

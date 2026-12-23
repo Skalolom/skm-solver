@@ -1,0 +1,91 @@
+"""Public MPS benchmark interface and retained solution checks."""
+import json
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+
+
+class BenchmarkTests(unittest.TestCase):
+    def run_file(self, model, command="--benchmark-mps"):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "probe.mps"
+            path.write_text(model)
+            return subprocess.run(
+                ["cargo", "run", "--quiet", "--locked", "--", command, path],
+                capture_output=True, text=True,
+            )
+
+    def metrics(self, result):
+        records = [json.loads(line) for line in result.stderr.splitlines() if line.startswith("{")]
+        self.assertEqual(len(records), 1, result.stderr)
+        return records[0]
+
+    def test_measurement_preserves_solution_and_counts_phase_transition(self):
+        model = ("NAME FIX\nROWS\n N COST\n E SUM\nCOLUMNS\n X SUM 1 COST 1\n"
+                 "RHS\n R SUM 2\nENDATA\n")
+        normal = self.run_file(model, "--solve-mps")
+        measured = self.run_file(model)
+        self.assertEqual(normal.returncode, 0, normal.stderr)
+        self.assertEqual(measured.returncode, 0, measured.stderr)
+        self.assertEqual(measured.stdout, normal.stdout)
+        self.assertNotIn("initial_lu", normal.stderr)
+        self.assertIn("pivots=1", measured.stdout)
+        row = self.metrics(measured)
+        # One exchange in Phase I, then Phase II starts on the same basis.
+        self.assertEqual((row["initial_lu"], row["refactor_lu"], row["auxiliary_lu"]), (1, 2, 0))
+        for key in ("load_ns", "parse_import_ns", "solve_ns"):
+            self.assertGreaterEqual(row[key], 0)
+
+    def test_auxiliary_lu_for_unbounded_ray_is_separate(self):
+        # The rounded point (1/3, 0) needs an alternate basis to verify (1, 2).
+        result = self.run_file("NAME RAY\nROWS\n N COST\n E FIX\nCOLUMNS\n"
+                               " X FIX 3\n Y FIX -1 COST -1\nRHS\n R FIX 1\nENDATA\n")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(": unbounded", result.stderr)
+        row = self.metrics(result)
+        self.assertEqual((row["initial_lu"], row["refactor_lu"], row["auxiliary_lu"]), (1, 2, 1))
+
+    def test_all_fixed_model_needs_no_lu(self):
+        result = self.run_file("NAME FIXED\nROWS\n N COST\n E SUM\nCOLUMNS\n"
+                               " X SUM 1 COST 1\nRHS\n R SUM 2\nBOUNDS\n FX B X 2\nENDATA\n")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        row = self.metrics(result)
+        self.assertEqual((row["initial_lu"], row["refactor_lu"], row["auxiliary_lu"]), (0, 0, 0))
+
+    def test_warmup_excluded_from_all_timing_summaries(self):
+        from run_mps_benchmark import summarize
+
+        samples = [dict(load_ns=x, parse_import_ns=2*x, solve_ns=3*x, end_to_end_ns=7*x)
+                   for x in (100, 8, 3, 5)]
+        stats = summarize(samples, warmups=1)
+        for key, factor in (("load_ns", 1), ("parse_import_ns", 2),
+                            ("solve_ns", 3), ("end_to_end_ns", 7)):
+            self.assertEqual(stats[key], dict(min=3*factor, median=5*factor, max=8*factor))
+
+    def test_validate_recorded_solution_against_original_model(self):
+        from documented_application import import_mps
+        from mps_solution import parse_solution, validate_solution
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "bound.mps"
+            path.write_text("NAME BOUND\nROWS\n N COST\n L CAP\nCOLUMNS\n"
+                            " X CAP 1 COST -1\n Y CAP 1\nRHS\n R CAP 2\nENDATA\n")
+            original = import_mps(path)
+        header = "BOUND  rows=1  variables=2  pivots=1\nobjective=-2  max_primal_violation=0\n"
+        valid = header + "Y 0\nX 2\n"
+        checks = validate_solution(original, *parse_solution(valid), -2)
+        self.assertEqual(checks["objective"], -2)
+        self.assertEqual(checks["max_violation"], 0)
+        for text in (header + "X 2\n", valid + "Y 0\n", header + "X 2\nZ 0\n",
+                     header + "X 2\nY nan\n", header + "X 2\nY 1\n",
+                     header + "X 2\nY -1\n", header + "X 1\nY 0\n",
+                     valid.replace("objective=-2", "objective=0")):
+            with self.subTest(text=text), self.assertRaises(ValueError):
+                validate_solution(original, *parse_solution(text), -2)
+        with self.assertRaises(ValueError):
+            validate_solution(original, *parse_solution(valid), -1)
+
+
+if __name__ == "__main__":
+    unittest.main()

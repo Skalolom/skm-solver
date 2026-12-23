@@ -1,0 +1,141 @@
+"""Measure the five archived LPs, or independently recheck a saved run."""
+import argparse
+from datetime import datetime, timezone
+import json
+import os
+from pathlib import Path
+import platform
+from statistics import median
+import subprocess
+import time
+
+from documented_application import import_mps, require, sha
+from mps_solution import TOL, parse_solution, validate_solution
+
+ROOT = Path(__file__).resolve().parents[1]
+ARCHIVE = ROOT / "docs/benchmarks"
+# Same input bytes and reference objectives as the MPS regression suite.
+CASES = {
+    "AFIRO": ("mathematical-benchmark-v1", -464.7531428571428,
+              "04992b87e57e57c1c417c96b846833bfa12e055eeaa623f043c45fc773b5be41"),
+    "SC50B": ("application-evidence-v1", -70.0,
+              "bfc47ffcf8f037552130a75142a203dc768d82d15c3b7b9f718c444ffa472f15"),
+    "ADLITTLE": ("application-evidence-v1", 225494.9631623805,
+                 "db211f7bf735518a246a2a0e385ec51abc09cd601da7ae50d6c3fe083cb6f94b"),
+    "STANDATA": ("documented-application-v1", 1257.6995,
+                 "a513e8587cb8d72ac1f6fb07b33642a212f55646fb2c04521cdfd04b959c6fb1"),
+    "STANDMPS": ("documented-application-v1", 1406.0175,
+                 "93bd6bc6251b7fee0f943e1c69a7b7e836b4b34e4c011c1a871be66a1cb7e00d"),
+}
+WARMUPS, REPEATS = 1, 3
+TIMES = ("load_ns", "parse_import_ns", "solve_ns", "end_to_end_ns")
+COUNTS = ("initial_lu", "refactor_lu", "auxiliary_lu")
+
+
+def summarize(samples, warmups):
+    summary = {}
+    for key in TIMES:
+        values = [sample[key] for sample in samples[warmups:]]
+        summary[key] = dict(min=min(values), median=median(values), max=max(values))
+    return summary
+
+
+def build(machine):
+    def output(*args):
+        return subprocess.check_output(args, cwd=ROOT, text=True).strip()
+
+    subprocess.run(["git", "diff", "--quiet", "HEAD", "--", "src", "Cargo.toml", "Cargo.lock",
+                    "scripts/run_mps_benchmark.py", "scripts/mps_solution.py",
+                    "scripts/documented_application.py"], cwd=ROOT, check=True)
+    command = ["cargo", "build", "--release", "--locked", "--target-dir", "target"]
+    subprocess.run(command, cwd=ROOT, check=True)
+    binary = ROOT / "target/release/skm-solver"
+    return binary, dict(revision=output("git", "rev-parse", "HEAD"), machine=machine,
+                        platform=platform.platform(), rustc=output("rustc", "-Vv"),
+                        cargo=output("cargo", "-V"), python=platform.python_version(),
+                        build=command, binary_sha256=sha(binary), lock_sha256=sha(ROOT / "Cargo.lock"),
+                        overrides={key: val for key, val in os.environ.items()
+                                   if key.startswith(("CARGO_PROFILE_RELEASE_", "RUSTFLAGS",
+                                                      "CARGO_ENCODED_RUSTFLAGS"))})
+
+
+def measure(binary, path):
+    command = [binary, "--benchmark-mps", path]
+    start = time.perf_counter_ns()
+    run = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
+    elapsed = time.perf_counter_ns() - start
+    require(run.returncode == 0, f"{path.name}: {run.stderr}")
+    return run.stdout, dict(json.loads(run.stderr), end_to_end_ns=elapsed)
+
+
+def check_run(original, optimum, stdout, sample):
+    for key in TIMES + COUNTS:
+        require(type(sample[key]) is int and sample[key] >= 0, f"invalid {key}")
+    require(sum(sample[key] for key in TIMES[:3]) <= sample["end_to_end_ns"], "invalid timing")
+    header, reported, named = parse_solution(stdout)
+    checks = validate_solution(original, header, reported, named, optimum)
+    key, value = header[3].split("=")
+    require(key == "pivots" and int(value) >= 0, "missing pivot count")
+    return dict(outcome="optimal", pivots=int(value), reported=reported, **checks)
+
+
+def benchmark(output, machine):
+    output.mkdir(parents=True, exist_ok=False)
+    binary, metadata = build(machine)
+    report = dict(metadata=metadata, started_utc=datetime.now(timezone.utc).isoformat(),
+                  warmups=WARMUPS, repeats=REPEATS, tolerance=TOL, models={})
+    for name, (directory, optimum, digest) in CASES.items():
+        path = ARCHIVE / directory / (name.lower() + ".mps")
+        require(sha(path) == digest, f"{name}: input changed")
+        original = import_mps(path)
+        samples = []
+        solution = output / (name + ".txt")
+        for i in range(WARMUPS + REPEATS):
+            stdout, sample = measure(binary, path)
+            # All validation and file writes happen after the child has exited.
+            result = check_run(original, optimum, stdout, sample)
+            if i == 0:
+                solution.write_text(stdout)
+            else:
+                require(stdout == solution.read_text(), f"{name}: solution changed between runs")
+            samples.append(sample)
+            print(name, i + 1, sample["solve_ns"], "ns", flush=True)
+        report["models"][name] = dict(input_sha256=digest, reference=optimum,
+                                      solution_sha256=sha(solution), **result, samples=samples,
+                                      timings=summarize(samples, WARMUPS))
+    (output / "report.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
+
+
+def verify(output):
+    report = json.loads((output / "report.json").read_text())
+    require(report["models"].keys() == CASES.keys(), "wrong cohort")
+    require((report["warmups"], report["repeats"], report["tolerance"]) ==
+            (WARMUPS, REPEATS, TOL), "wrong protocol")
+    for name, (directory, optimum, digest) in CASES.items():
+        path = ARCHIVE / directory / (name.lower() + ".mps")
+        row = report["models"][name]
+        solution = output / (name + ".txt")
+        require(sha(path) == digest == row["input_sha256"], f"{name}: input mismatch")
+        require(sha(solution) == row["solution_sha256"], f"{name}: solution mismatch")
+        original = import_mps(path)
+        samples = row["samples"]
+        require(len(samples) == WARMUPS + REPEATS, f"{name}: wrong sample count")
+        require(row["timings"] == summarize(samples, WARMUPS), f"{name}: wrong summary")
+        require(row["reference"] == optimum, f"{name}: wrong reference")
+        for sample in samples:
+            result = check_run(original, optimum, solution.read_text(), sample)
+            require(all(row[k] == v for k, v in result.items()), f"{name}: wrong solution metrics")
+        print(name, "verified")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--machine", help="hardware description for a new measurement")
+    mode.add_argument("--verify", action="store_true", help="check saved solutions and summaries")
+    args = parser.parse_args()
+    if args.verify:
+        verify(args.output)
+    else:
+        benchmark(args.output, args.machine)
