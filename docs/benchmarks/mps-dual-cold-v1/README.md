@@ -1,0 +1,66 @@
+# Dual revised simplex from a cold start
+
+Run either algorithm on the same MPS file. The default remains primal. Ordinary solves default to eta updates. Benchmarks default to fresh LU. Pass an explicit basis mode to compare like with like.
+
+```sh
+cargo build --locked --release
+mps=docs/benchmarks/mathematical-benchmark-v1/afiro.mps
+target/release/skm-solver --solve-mps --algorithm=dual "$mps"
+target/release/skm-solver --benchmark-mps --algorithm=dual --basis=eta "$mps"
+target/release/skm-solver --benchmark-mps --algorithm=primal --basis=eta "$mps"
+```
+
+With `--reoptimize-mps --algorithm=dual original.mps changed.mps`, the first solve also starts with dual simplex. Only the RHS may change. The second solve reuses the first basis and always uses Dual Phase II. Existing MPS restrictions apply, including nonnegative RHS values on inequalities.
+
+## Results
+
+All 30 runs reached independently verified optima. Dual was slower on SC50B and ADLITTLE, and faster on AFIRO, STANDATA and STANDMPS by median time. On STANDMPS dual used more pivots and more LU factorizations despite taking less time. These five inputs give no general speed guarantee.
+
+The times are medians in milliseconds over three runs. Counts were identical across repetitions. Dual pivots split into Phase I and Phase II. Full LU totals include initialization, replacements, recovery, verification and auxiliary factorizations.
+
+| Model | Primal ms | Dual ms | Primal pivots / LU | Dual pivots / LU |
+| --- | ---: | ---: | ---: | ---: |
+| AFIRO | 0.5467 | 0.4707 | 40 / 7 | 8 + 11 = 19 / 4 |
+| SC50B | 0.7264 | 1.7764 | 48 / 8 | 5 + 48 = 53 / 8 |
+| ADLITTLE | 9.7709 | 15.6417 | 266 / 35 | 37 + 220 = 257 / 35 |
+| STANDATA | 1597.4313 | 329.3728 | 470 / 61 | 0 + 97 = 97 / 14 |
+| STANDMPS | 11167.9470 | 7198.1448 | 1562 / 197 | 0 + 1578 = 1578 / 199 |
+
+## Validation
+
+The Python checker imports each pinned MPS independently. It uses exact rational products of binary64 inputs and printed values. It checks all variable bounds and row activities, row price signs, reduced costs and the dual objective in original coordinates. Any unmatched negative reduced cost is charged against a finite implied upper bound. Both solutions must agree with the corresponding printed objective, the pinned reference and the same dual bound to absolute tolerance 1e-7. The two points can differ. The final column shows the larger of the two absolute primal-dual gaps.
+
+| Model | Reference objective | Primal run violation | Dual run primal violation | Dual violation | Max gap |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| AFIRO | -464.753142857143 | 1.42e-14 | 1.42e-14 | 7.58e-17 | 1.23e-14 |
+| SC50B | -70 | 5.68e-14 | 1.42e-14 | 3.85e-17 | 4.15e-14 |
+| ADLITTLE | 225494.963162381 | 1.84e-13 | 1.56e-13 | 1.27e-13 | 1.84e-10 |
+| STANDATA | 1257.6995 | 4.26e-14 | 4.26e-14 | 3.55e-15 | 2.01e-13 |
+| STANDMPS | 1406.0175 | 1.04e-13 | 1.04e-13 | 1.07e-14 | 1.03e-11 |
+
+## Reproduction
+
+The [raw report](report.json) includes the revision, input hashes, build, machine, solution vectors, prices, outcomes and timings. The runner builds once in locked release mode and launches a fresh process for each solve, primal then dual, using eta updates. All three pairs count. The table uses `checked_solve_ns`, from the imported model through initialization, all pivots and original-model checks. It excludes file I/O, parsing, import, output and Python validation. The runner checks each process's reported algorithm and retains numerical failures.
+
+```sh
+python3 -B scripts/run_dual_cold_benchmark.py /tmp/skm-dual-cold-rerun --machine "Apple M4, Mac16,13, 10 CPU cores, 24 GiB RAM"
+python3 -B scripts/run_dual_cold_benchmark.py docs/benchmarks/mps-dual-cold-v1 --verify
+```
+
+Use a new output directory and supply the actual machine description. The following medians are milliseconds, primal / dual. Process time includes startup, input, solving, printing and exit.
+
+| Model | Parse | Import | Process |
+| --- | ---: | ---: | ---: |
+| AFIRO | 0.0194 / 0.0220 | 0.0269 / 0.0252 | 4.2229 / 3.7902 |
+| SC50B | 0.0237 / 0.0215 | 0.0310 / 0.0305 | 4.0981 / 5.1600 |
+| ADLITTLE | 0.0541 / 0.0533 | 0.1075 / 0.1091 | 13.1780 / 19.2065 |
+| STANDATA | 0.2737 / 0.4893 | 3.3069 / 4.0749 | 1605.5788 / 340.8202 |
+| STANDMPS | 0.3467 / 0.3295 | 4.2198 / 4.1423 | 11176.8700 / 7207.7070 |
+
+## Initialization and reliability
+
+The initial basis consists of slacks, surpluses and equality artificials fixed at zero. With zero logical costs the initial prices are zero. Nonnegative normalized costs skip Phase I, as on STANDATA and STANDMPS.
+
+For negative costs, Dual Phase I uses the original objective with zero RHS and temporary unit caps on negative-cost variables. Starting those variables at their caps makes all reduced costs dual feasible for the auxiliary problem. The zero vector is feasible and any improving recession direction can be scaled into the caps. Dual pivots track which nonbasic variables are at their cap. Before removing the caps and restoring the RHS, the solver checks the original reduced costs on fresh factors. Phase II uses the same dual iterations as an RHS warm start. Both phases retry failed decisions after refactorization and share a 10,000-pivot budget per cold solve.
+
+A negative auxiliary optimum requires an independently checked improving ray. A zero-cost dual feasibility search on the actual RHS must also produce a verified starting point before reporting unboundedness. Infeasibility requires a checked contradiction from the rows and bounds. An unreliable pivot or inconclusive certificate yields numerical failure.
