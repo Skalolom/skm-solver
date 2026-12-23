@@ -2,6 +2,10 @@
 //! Minimization with MPS UP and FX bounds, equalities and one-sided rows.
 //! Only equalities may have negative right-hand sides.
 
+mod dual;
+use dual::WarmBasis;
+pub use dual::reoptimize_mps;
+
 use super::basis_probe::{
     Basis, Direction, REPLACEMENT_PIVOT_RATIO_LIMIT, RecoveryPolicy, SolveReport,
 };
@@ -10,6 +14,7 @@ use std::cmp::Ordering;
 use std::time::{Duration, Instant};
 
 const AFIRO: &str = include_str!("../../docs/benchmarks/mathematical-benchmark-v1/afiro.mps");
+const PIVOT_LIMIT: usize = 10_000;
 const TOL: f64 = 1e-9;
 const OBJECTIVE_GAP_TOL: f64 = 1e-7;
 
@@ -46,7 +51,7 @@ impl RowKind {
     }
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq)]
 struct VariableBounds {
     lower: f64,
     upper: f64,
@@ -947,6 +952,7 @@ pub enum BasisMode {
 
 #[derive(Default)]
 struct SolveStats {
+    pivots: usize,
     eta_phase_one: usize,
     eta_phase_two: usize,
     limit_lu: usize,
@@ -958,11 +964,19 @@ struct SolveStats {
 }
 
 fn solve(model: &Model, mode: BasisMode, counts: &mut SolveStats) -> Result<Solution, String> {
+    solve_retained(model, mode, counts).map(|(solution, _)| solution)
+}
+
+fn solve_retained(
+    model: &Model,
+    mode: BasisMode,
+    counts: &mut SolveStats,
+) -> Result<(Solution, Option<WarmBasis>), String> {
     let (reflected, capped): (Vec<_>, Vec<_>) = (0..model.bounds.len())
         .filter(|&j| model.bounds[j].upper.is_finite())
         .partition(|&j| model.bounds[j].upper < 0.);
     if reflected.is_empty() && capped.is_empty() {
-        return solve_rows(model, mode, counts);
+        return solve_rows(model, mode, counts, (0..model.rows.len()).collect(), vec![]);
     }
     let active = if model.bounds.iter().any(VariableBounds::is_fixed) {
         let fixed = Array1::from_iter(
@@ -973,7 +987,7 @@ fn solve(model: &Model, mode: BasisMode, counts: &mut SolveStats) -> Result<Solu
         );
         let active = active_rows(model, &fixed)?;
         if model.bounds.iter().all(VariableBounds::is_fixed) {
-            return Solution::checked(model, fixed, 0);
+            return Ok((Solution::checked(model, fixed, 0)?, None));
         }
         active
     } else {
@@ -1018,14 +1032,20 @@ fn solve(model: &Model, mode: BasisMode, counts: &mut SolveStats) -> Result<Solu
             bounded.rows.push((model.names[j].clone(), kind));
         }
     }
-    let mut result = solve_rows(&bounded, mode, counts)?;
+    let (mut result, retained) = solve_rows(&bounded, mode, counts, active, reflected.clone())?;
     for j in reflected {
         result.x[j] = -result.x[j];
     }
-    Ok(result)
+    Ok((result, retained))
 }
 
-fn solve_rows(model: &Model, mode: BasisMode, counts: &mut SolveStats) -> Result<Solution, String> {
+fn solve_rows(
+    model: &Model,
+    mode: BasisMode,
+    counts: &mut SolveStats,
+    active: Vec<usize>,
+    reflected: Vec<usize>,
+) -> Result<(Solution, Option<WarmBasis>), String> {
     let m = model.rows.len();
     let n = model.names.len();
     let mut columns = model.columns.clone();
@@ -1065,7 +1085,7 @@ fn solve_rows(model: &Model, mode: BasisMode, counts: &mut SolveStats) -> Result
         phase_one: &phase_one,
         costs: &costs,
     };
-    while state.pivots < 10_000 {
+    while counts.pivots < PIVOT_LIMIT {
         match state.checked_decision(&problem, counts)? {
             Decision::Exchange { leaving, entering } => {
                 state.exchange(&columns, leaving, entering, counts)?;
@@ -1081,7 +1101,20 @@ fn solve_rows(model: &Model, mode: BasisMode, counts: &mut SolveStats) -> Result
                 }
                 state.optimizing = true;
             }
-            Decision::Done(solution) => return Ok(solution),
+            Decision::Done(solution) => {
+                return Ok((
+                    solution,
+                    Some(WarmBasis {
+                        state,
+                        columns,
+                        phase_one,
+                        costs,
+                        active,
+                        reflected,
+                        rhs: model.rhs.clone(),
+                    }),
+                ));
+            }
             Decision::Infeasible => return Err("infeasible".into()),
             Decision::Unbounded => return Err("unbounded".into()),
         }
@@ -1089,10 +1122,10 @@ fn solve_rows(model: &Model, mode: BasisMode, counts: &mut SolveStats) -> Result
     Err("prototype pivot limit reached".into())
 }
 
-enum Decision {
+enum Decision<T = Solution> {
     Exchange { leaving: usize, entering: usize },
     Optimize,
-    Done(Solution),
+    Done(T),
     Infeasible,
     Unbounded,
 }
@@ -1128,7 +1161,11 @@ impl IterationBasis {
         false
     }
 
-    fn needs_refactor(&self, decision: &Result<Decision, String>, counts: &mut SolveStats) -> bool {
+    fn needs_refactor<T>(
+        &self,
+        decision: &Result<Decision<T>, String>,
+        counts: &mut SolveStats,
+    ) -> bool {
         if self.inner.update_count() == 0 {
             return false;
         }
@@ -1163,7 +1200,6 @@ struct SimplexState {
     basis: IterationBasis,
     optimizing: bool,
     require_gap: bool,
-    pivots: usize,
 }
 
 impl SimplexState {
@@ -1179,7 +1215,6 @@ impl SimplexState {
             basic,
             optimizing: false,
             require_gap: false,
-            pivots: 0,
         })
     }
 
@@ -1201,7 +1236,7 @@ impl SimplexState {
             self.factor_replacement(columns, leaving, entering, counts)?;
         }
         self.basic[leaving] = entering;
-        self.pivots += 1;
+        counts.pivots += 1;
         Ok(())
     }
 
@@ -1230,6 +1265,22 @@ impl SimplexState {
         Ok(())
     }
 
+    fn refresh_if_needed<T>(
+        &mut self,
+        columns: &[Array1<f64>],
+        decision: &Result<Decision<T>, String>,
+        counts: &mut SolveStats,
+    ) -> Result<bool, String> {
+        if !self.basis.needs_refactor(decision, counts) {
+            return Ok(false);
+        }
+        self.basis = IterationBasis::new(
+            factor_basis(columns, &self.basic, &mut counts.main)
+                .map_err(|e| format!("numerical failure: basis recovery: {e}"))?,
+        );
+        Ok(true)
+    }
+
     fn checked_decision(
         &mut self,
         problem: &SimplexProblem<'_>,
@@ -1239,13 +1290,9 @@ impl SimplexState {
         let decision = self.decide(problem, counts);
         // Retry the whole decision on the same basic columns. In particular,
         // never certify a terminal status or switch phases on an eta chain.
-        if !self.basis.needs_refactor(&decision, counts) {
+        if !self.refresh_if_needed(problem.columns, &decision, counts)? {
             return decision;
         }
-        self.basis = IterationBasis::new(
-            factor_basis(problem.columns, &self.basic, &mut counts.main)
-                .map_err(|e| format!("numerical failure: basis recovery: {e}"))?,
-        );
         self.require_gap = require_gap;
         // Preserve the usual diagnostics on a first solve. After a retry,
         // every remaining error means fresh LU could not recover the result.
@@ -1274,7 +1321,7 @@ impl SimplexState {
         let basic = self.basic.as_slice();
         let basis = &self.basis;
         let optimizing = self.optimizing;
-        let pivots = self.pivots;
+        let pivots = counts.pivots;
         let values = basis.solve(&model.rhs, Direction::Normal)?.values;
         if values.iter().any(|v| *v < -TOL) {
             return Err("numerical failure: lost primal feasibility".into());
@@ -1653,13 +1700,14 @@ pub fn execute_mps(input: &str, mode: BasisMode, load: Option<Duration>) -> Resu
         eprintln!(
             concat!(
                 r#"{{"load_ns":{},"parse_import_ns":{},"solve_ns":{},"#,
-                r#""initial_lu":{},"refactor_lu":{},"auxiliary_lu":{},"#,
+                r#""pivots":{},"initial_lu":{},"refactor_lu":{},"auxiliary_lu":{},"#,
                 r#""basis_mode":"{}","eta_phase_one":{},"eta_phase_two":{},"#,
                 r#""limit_lu":{},"replacement_lu":{},"solve_lu":{},"verification_lu":{}}}"#
             ),
             load.as_nanos(),
             parsed.as_nanos(),
             elapsed.as_nanos(),
+            counts.pivots,
             counts.main.min(1),
             counts.main.saturating_sub(1),
             counts.auxiliary,
@@ -1675,8 +1723,11 @@ pub fn execute_mps(input: &str, mode: BasisMode, load: Option<Duration>) -> Resu
             counts.verification_lu
         );
     }
-    let result = result?;
-    let residual = violation(&model, &result.x);
+    print_solution(&model, &result?)
+}
+
+fn print_solution(model: &Model, result: &Solution) -> Result<(), String> {
+    let residual = violation(model, &result.x);
     if residual > 1e-7 {
         return Err(format!(
             "numerical failure: original model violation {residual}"
@@ -1739,7 +1790,7 @@ pub(super) mod basis_checks {
                 assert_eq!(state.basis.inner.update_count(), previous);
             }
             assert_eq!(state.basic, basic);
-            assert_eq!(state.pivots, pivots);
+            assert_eq!(stats.pivots, pivots);
             compare_fresh(&state, columns);
         }
         (stats.eta_phase_one, stats.limit_lu, stats.replacement_lu)
@@ -1760,7 +1811,7 @@ pub(super) mod basis_checks {
             },
             &mut stats,
         );
-        assert_eq!((stats.solve_lu, stats.main, state.pivots), (1, 2, 1));
+        assert_eq!((stats.solve_lu, stats.main, stats.pivots), (1, 2, 1));
         assert_eq!(state.basic, [0]);
         result.map(|decision| matches!(decision, Decision::Optimize))
     }

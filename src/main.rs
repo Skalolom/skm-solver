@@ -618,7 +618,7 @@ fn run_basis_benchmark() -> bool {
 fn main() {
     let mut args = std::env::args_os().skip(1);
     let command = args.next();
-    if let Some(mode @ ("--solve-mps" | "--benchmark-mps")) =
+    if let Some(mode @ ("--solve-mps" | "--benchmark-mps" | "--reoptimize-mps")) =
         command.as_deref().and_then(|s| s.to_str())
     {
         use simplex::afiro_prototype::BasisMode;
@@ -640,24 +640,40 @@ fn main() {
             _ if benchmark => BasisMode::Full,
             _ => BasisMode::Eta,
         };
-        let Some(path) = args
-            .next()
-            .map(std::path::PathBuf::from)
-            .filter(|_| args.next().is_none())
-        else {
-            eprintln!("Usage: skm-solver {mode} [--basis=full|eta] <file.mps>");
-            std::process::exit(2);
-        };
+        let paths: Vec<_> = args.map(std::path::PathBuf::from).collect();
         let start = Instant::now();
-        let result = std::fs::read_to_string(&path)
-            .map_err(|error| error.to_string())
-            .and_then(|input| {
-                simplex::afiro_prototype::execute_mps(
-                    &input,
-                    basis,
-                    benchmark.then(|| start.elapsed()),
-                )
-            });
+        let read = |path: &std::path::Path| {
+            std::fs::read_to_string(path).map_err(|error| error.to_string())
+        };
+        let (path, result) = match (mode, paths.as_slice()) {
+            ("--reoptimize-mps", [original, changed]) => (
+                changed,
+                read(original)
+                    .map_err(|e| format!("initial model {}: {e}", original.display()))
+                    .and_then(|input| {
+                        simplex::afiro_prototype::reoptimize_mps(&input, &read(changed)?, basis)
+                    }),
+            ),
+            ("--solve-mps" | "--benchmark-mps", [path]) => (
+                path,
+                read(path).and_then(|input| {
+                    simplex::afiro_prototype::execute_mps(
+                        &input,
+                        basis,
+                        benchmark.then(|| start.elapsed()),
+                    )
+                }),
+            ),
+            _ => {
+                let files = if mode == "--reoptimize-mps" {
+                    "<original.mps> <changed.mps>"
+                } else {
+                    "<file.mps>"
+                };
+                eprintln!("Usage: skm-solver {mode} [--basis=full|eta] {files}");
+                std::process::exit(2);
+            }
+        };
         if let Err(error) = result {
             eprintln!("{}: {error}", path.display());
             std::process::exit(1);

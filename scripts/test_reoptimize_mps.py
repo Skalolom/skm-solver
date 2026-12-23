@@ -1,0 +1,147 @@
+"""Public MPS reoptimization and independent original-model checks."""
+import json
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+
+from mps_solution import parse_solution
+from run_mps_benchmark import ROOT, build_binary
+
+
+class ReoptimizationTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.binary = build_binary(["cargo", "build", "--locked", "--message-format=json-render-diagnostics"])
+
+    def run_pair(self, initial, changed, mode="eta"):
+        with tempfile.TemporaryDirectory() as directory:
+            paths = [Path(directory) / name for name in ("initial.mps", "changed.mps")]
+            for path, model in zip(paths, (initial, changed)):
+                path.write_text(model)
+            return subprocess.run([self.binary, "--reoptimize-mps", "--basis=" + mode, *paths],
+                                  cwd=ROOT, capture_output=True, text=True)
+
+    def test_retained_optimum_updates_values_without_pivot_or_lu(self):
+        model = "NAME LP\nROWS\n N COST\n L CAP\nCOLUMNS\n X CAP 1 COST -2\nRHS\n R CAP {}\nENDATA\n"
+        run = self.run_pair(model.format(4), model.format(3))
+        self.assertEqual(run.returncode, 0, run.stderr)
+        _, objective, values = parse_solution(run.stdout)
+        self.assertAlmostEqual(values["X"], 3, delta=1e-9)
+        self.assertAlmostEqual(objective, -6, delta=1e-9)
+        stats = json.loads(run.stderr)
+        self.assertGreater(stats["initial"]["lu"], 0)
+        self.assertEqual((stats["warm"]["pivots"], stats["warm"]["lu"]), (0, 0))
+        self.assertAlmostEqual(stats["prices"][0], -2, delta=1e-9)
+
+    def test_raise_demand_past_cheapest_capacity(self):
+        model = ("NAME DEMAND\nROWS\n N COST\n G NEED\nCOLUMNS\n X NEED 1 COST 1\n"
+                 " Y NEED 1 COST 2\nRHS\n R NEED {}\nBOUNDS\n UP B X 3\nENDATA\n")
+        for mode in ("eta", "full"):
+            run = self.run_pair(model.format(1), model.format(5), mode)
+            self.assertEqual(run.returncode, 0, run.stderr)
+            _, objective, values = parse_solution(run.stdout)
+            self.assertAlmostEqual(values["X"], 3, delta=1e-9)
+            self.assertAlmostEqual(values["Y"], 2, delta=1e-9)
+            self.assertAlmostEqual(objective, 7, delta=1e-9)
+            stats = json.loads(run.stderr)
+            self.assertAlmostEqual(stats["prices"][0], 2, delta=1e-9)
+            self.assertGreater(stats["warm"]["pivots"], 0)
+            self.assertEqual(stats["warm"]["eta"] > 0, mode == "eta")
+
+    def test_infeasible_changes_need_a_certificate(self):
+        for rows, column, rhs in [
+            (" G NEED\n L CAP", " NEED 1 CAP 1", " NEED {} CAP 2"),
+            (" E FIX\n E COPY", " FIX 1 COPY 1", " FIX {} COPY 1"),
+        ]:
+            model = f"NAME LP\nROWS\n N COST\n{rows}\nCOLUMNS\n X{column}\nRHS\n R{rhs}\nENDATA\n"
+            run = self.run_pair(model.format(1), model.format(3))
+            self.assertNotEqual(run.returncode, 0)
+            self.assertFalse(run.stdout)
+            self.assertTrue(run.stderr.strip().endswith(": infeasible"), run.stderr)
+
+    def test_degenerate_dual_tie_avoids_an_unusable_pivot(self):
+        # X and Y have the same zero reduced cost. X has a tiny pivot
+        # relative to its coefficient in CAP. Y can restore feasibility.
+        model = ("NAME TIE\nROWS\n N COST\n L NEED\n L CAP\nCOLUMNS\n"
+                 " Z NEED 1 COST -1\n X NEED -1e-14 CAP 1\n Y NEED -1\n"
+                 "RHS\n R NEED {} CAP 1\nBOUNDS\n FX B Z 2\nENDATA\n")
+        run = self.run_pair(model.format(3), model.format(1))
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertAlmostEqual(parse_solution(run.stdout)[2]["Y"], 1, delta=1e-9)
+        unsafe = model.replace(" Y NEED -1\n", "")
+        run = self.run_pair(unsafe.format(3), unsafe.format(1))
+        self.assertNotEqual(run.returncode, 0)
+        self.assertFalse(run.stdout)
+        self.assertIn("numerical failure", run.stderr)
+
+    def test_limit_rebuilds_lu_during_dual_pivots(self):
+        def demand(b):
+            rows = "".join(f" G D{i}\n" for i in range(10))
+            columns = "".join(f" X{i} D{i} 1 COST 1\n Y{i} D{i} 1 COST 2\n" for i in range(10))
+            rhs = "".join(f" R D{i} {b}\n" for i in range(10))
+            bounds = "".join(f" UP B X{i} 3\n" for i in range(10))
+            return f"NAME MANY\nROWS\n N COST\n{rows}COLUMNS\n{columns}RHS\n{rhs}BOUNDS\n{bounds}ENDATA\n"
+
+        run = self.run_pair(demand(1), demand(5))
+        self.assertEqual(run.returncode, 0, run.stderr)
+        stats = json.loads(run.stderr)["warm"]
+        self.assertGreater(stats["limit_lu"], 0)
+        self.assertGreater(stats["eta"], 0)
+        self.assertAlmostEqual(parse_solution(run.stdout)[1], 70, delta=1e-9)
+
+    def test_infeasibility_with_a_fractional_multiplier(self):
+        # X = 1/3, so lowering its cap below 1/3 is infeasible.
+        model = ("NAME THIRD\nROWS\n N COST\n E FIX\n L CAP\nCOLUMNS\n"
+                 " X FIX 3 CAP 1\nRHS\n R FIX 1 CAP {}\nENDATA\n")
+        run = self.run_pair(model.format(1), model.format("0.25"))
+        self.assertNotEqual(run.returncode, 0)
+        self.assertTrue(run.stderr.strip().endswith(": infeasible"), run.stderr)
+
+    def test_requires_matching_matrix_bounds_costs_and_rows(self):
+        model = ("NAME LP\nROWS\n N COST\n L A\nCOLUMNS\n X A 1 COST -1\n"
+                 "RHS\n R A 1\nBOUNDS\n UP B X 3\nENDATA\n")
+        for before, after in (("X A 1", "X A 2"), ("COST -1", "COST -2"),
+                              ("L A", "G A"), ("X 3", "X 2")):
+            run = self.run_pair(model, model.replace(before, after))
+            self.assertNotEqual(run.returncode, 0)
+            self.assertFalse(run.stdout)
+            self.assertIn("only RHS", run.stderr)
+
+    def test_reflection_and_fixed_only_row_survive_reoptimization(self):
+        model = ("NAME LP\nROWS\n N COST\n E FIX\n E TOTAL\nCOLUMNS\n"
+                 " X TOTAL 1 COST 2\n Z FIX 1 TOTAL 1\nRHS\n R FIX 2 TOTAL {}\n"
+                 "BOUNDS\n UP B X -1\n FX B Z 2\nENDATA\n")
+        run = self.run_pair(model.format(1), model.format(-1))
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertAlmostEqual(parse_solution(run.stdout)[2]["X"], -3, delta=1e-9)
+        self.assertEqual(len(json.loads(run.stderr)["prices"]), 2)
+        run = self.run_pair(model.format(1), model.format(-1).replace("R FIX 2", "R FIX 3"))
+        self.assertTrue(run.stderr.strip().endswith(": infeasible"), run.stderr)
+
+    def test_tiny_negative_basic_value_cannot_hide_material_objective_error(self):
+        model = ("NAME TINY\nROWS\n N COST\n E EQ\nCOLUMNS\n"
+                 " X EQ 1 COST 1e12\n Y EQ -1 COST 1\nRHS\n R EQ {}\nENDATA\n")
+        run = self.run_pair(model.format(1), model.format("-1e-10"))
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertAlmostEqual(parse_solution(run.stdout)[1], 1e-10, delta=1e-12)
+
+    def test_independent_check_rejects_bad_prices_and_accepts_alternate_optima(self):
+        from documented_application import import_mps
+        from run_reoptimization_benchmark import validate_pair
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "lp.mps"
+            path.write_text("NAME LP\nROWS\n N COST\n L A\nCOLUMNS\n X A 1 COST -1\n"
+                            " Y A 1 COST -1\nRHS\n R A 1\nENDATA\n")
+            original = import_mps(path)
+        header = "LP rows=1 variables=2 pivots=1\nobjective=-1\n"
+        warm, cold = header + "X 1\nY 0\n", header + "X 0\nY 1\n"
+        validate_pair(original, warm, cold, [-1.])
+        for bad in ([0.], [1.], [-2.], []):
+            with self.assertRaises(ValueError):
+                validate_pair(original, warm, cold, bad)
+
+
+if __name__ == "__main__":
+    unittest.main()
