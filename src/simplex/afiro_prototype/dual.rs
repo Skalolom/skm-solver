@@ -353,7 +353,7 @@ impl WarmBasis {
         for (i, &row) in self.active.iter().enumerate() {
             prices[row] = model.rows[row].1.dual_price(y[i]);
         }
-        let solution = Solution::checked(model, primal, pivots)?;
+        let solution = Solution::checked(model, primal, pivots).map_err(numerical_failure)?;
         validate(model, &solution, &prices)?;
         Ok(Decision::Done(DualOutcome::Optimal((solution, prices))))
     }

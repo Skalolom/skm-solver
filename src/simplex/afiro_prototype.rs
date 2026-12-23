@@ -373,7 +373,7 @@ impl Solution {
         let terms = model.costs.iter().copied().zip(x.iter().copied());
         let objective = compensated_dot(0., terms.clone());
         if !objective.is_finite() && terms.clone().any(|(a, b)| !(a * b).is_finite()) {
-            return Err("numerical failure: nonfinite objective".into());
+            return Err("nonfinite objective".into());
         }
         // Include the reported value in the compensated sum. Subtracting
         // after rounding would hide errors such as (1e16 + 1) - 1e16.
@@ -1283,6 +1283,14 @@ struct SimplexState {
     require_gap: bool,
 }
 
+fn numerical_failure(error: String) -> String {
+    if error.starts_with("numerical failure:") {
+        error
+    } else {
+        format!("numerical failure: {error}")
+    }
+}
+
 impl SimplexState {
     fn new(
         mode: BasisMode,
@@ -1378,13 +1386,7 @@ impl SimplexState {
         self.require_gap = require_gap;
         // Preserve the usual diagnostics on a first solve. After a retry,
         // every remaining error means fresh LU could not recover the result.
-        self.decide(problem, counts).map_err(|error| {
-            if error.starts_with("numerical failure:") {
-                error
-            } else {
-                format!("numerical failure: {error}")
-            }
-        })
+        self.decide(problem, counts).map_err(numerical_failure)
     }
 
     fn decide(
