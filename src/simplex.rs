@@ -143,6 +143,51 @@ impl SimplexSolver {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn test_eta_chain_matches_fresh_until_limit_and_after_restart() {
+        let columns = [
+            array![1., 0.],
+            array![0., 1.],
+            array![2., 1.],
+            array![1., 3.],
+        ];
+        let limit = basis_probe::RecoveryPolicy::default().max_updates;
+        let steps: Vec<_> = (0..=limit)
+            .map(|i| (i % 2, [2, 3, 0, 1][i % 4], true))
+            .collect();
+        let (updates, limits, rejected) =
+            afiro_prototype::basis_checks::check_exchanges(&columns, &steps);
+        assert_eq!((updates, limits, rejected), (limit, 1, 0));
+    }
+
+    #[test]
+    fn test_rejected_exchange_recovers_or_keeps_previous_eta_chain() {
+        let columns = [
+            array![1., 0.],
+            array![0., 1.],
+            array![0., 2.],
+            array![1e-14, 1.],
+        ];
+        // A singular exchange must preserve the previous eta. The final
+        // small relative pivot also fails the eta check but fresh LU works.
+        let steps = [(1, 2, true), (0, 1, false), (0, 3, true)];
+        let (updates, limits, rejected) =
+            afiro_prototype::basis_checks::check_exchanges(&columns, &steps);
+        assert_eq!((updates, limits, rejected), (1, 0, 2));
+    }
+
+    #[test]
+    fn test_eta_solve_retries_once_on_the_same_basic_columns() {
+        use afiro_prototype::basis_checks::retry_phase_one;
+        // Old LU overflows on the large RHS before the eta can rescale it.
+        assert!(retry_phase_one(1.).unwrap());
+        assert!(
+            retry_phase_one(2e-100)
+                .unwrap_err()
+                .starts_with("numerical failure")
+        );
+    }
+
     fn check_tight_cap(cap: f64, solve: impl Fn(f64) -> Result<(), String>) {
         solve(cap).unwrap();
         let error = solve(cap.next_down()).unwrap_err();

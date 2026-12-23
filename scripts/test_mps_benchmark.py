@@ -57,6 +57,8 @@ class BenchmarkTests(unittest.TestCase):
         self.check_counts(row, (1, 2, 0))
 
     def test_artificial_cleanup_and_deferred_objective_exchange(self):
+        from mps_solution import parse_solution
+
         # -X = 0 leaves a zero artificial after the Phase I price scan.
         # Y has a tiny negative reduced cost but permits a long step.
         model = ("NAME DEFER\nROWS\n N COST\n E FIX\n L CAP\nCOLUMNS\n"
@@ -65,10 +67,19 @@ class BenchmarkTests(unittest.TestCase):
             result = self.run_file(model, "--benchmark-mps", "--basis=" + mode)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn("pivots=2", result.stdout)
-            self.assertIn("objective=-0.5 ", result.stdout)
+            self.assertAlmostEqual(parse_solution(result.stdout)[1], -0.5, delta=1e-9)
             row = self.metrics(result)
             self.assertEqual(row["eta_phase_one"], int(mode == "eta"))
             self.assertEqual(row["eta_phase_two"], int(mode == "eta"))
+
+    def test_unrecoverable_objective_overflow_reports_numerical_failure(self):
+        model = ("NAME OVERFLOW\nROWS\n N COST\n L CAP\nCOLUMNS\n"
+                 " X CAP 1 COST -1e200\nRHS\n R CAP 1e200\nENDATA\n")
+        result = self.run_file(model, "--benchmark-mps", "--basis=eta")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse(result.stdout)
+        self.assertEqual(self.metrics(result)["solve_lu"], 1)
+        self.assertIn("numerical failure: nonfinite objective", result.stderr)
 
     def test_eta_counts_reconcile_with_pivots_and_recoveries(self):
         from run_mps_benchmark import check_counts

@@ -87,7 +87,7 @@ def measure(binary, path, basis):
     return run, elapsed
 
 
-def check_run(original, optimum, stdout, sample):
+def check_run(original, optimum, stdout, sample, basis):
     for key in TIMES + COUNTS:
         require(type(sample[key]) is int and sample[key] >= 0, f"invalid {key}")
     require(sum(sample[key] for key in TIMES[:3]) <= sample["end_to_end_ns"], "invalid timing")
@@ -95,6 +95,7 @@ def check_run(original, optimum, stdout, sample):
     checks = validate_solution(original, header, reported, named, optimum)
     key, value = header[3].split("=")
     require(key == "pivots" and int(value) >= 0, "missing pivot count")
+    check_counts(basis, int(value), sample)
     return dict(outcome="optimal", pivots=int(value), reported=reported, **checks)
 
 
@@ -137,8 +138,7 @@ def record_cohort(output, binary, metadata, cohort, basis="full"):
             try:
                 require(run.returncode == 0, f"exit {run.returncode}: {run.stderr.strip()}")
                 sample = dict(json.loads(run.stderr), end_to_end_ns=elapsed)
-                result = check_run(original, optimum, run.stdout, sample)
-                check_counts(basis, result["pivots"], sample)
+                result = check_run(original, optimum, run.stdout, sample, basis)
                 if i == 0:
                     solution.write_text(run.stdout)
                 else:
@@ -181,9 +181,8 @@ def verify(output):
         require(row["reference"] == optimum, f"{name}: wrong reference")
         stdout = solution.read_text()
         for sample in samples:
-            result = check_run(original, optimum, stdout, sample)
+            result = check_run(original, optimum, stdout, sample, report.get("basis_mode"))
             require(all(row[k] == v for k, v in result.items()), f"{name}: wrong solution metrics")
-            check_counts(report.get("basis_mode"), result["pivots"], sample)
             require(all(sample.get(k) == samples[0].get(k) for k in COUNTS + ETA_COUNTS),
                     f"{name}: LU counts changed between runs")
         print(name, "verified")
