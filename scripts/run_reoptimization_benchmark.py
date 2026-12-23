@@ -50,32 +50,54 @@ def free_residual_bound(model, j, residual):
         side = row["lower" if factor > 0 else "upper"]
         if side is not None:
             candidates.append(factor * number(side))
-    require(candidates, "unbounded dual residual")
-    return max(candidates)
+    return max(candidates, default=None)
 
 
-def validate_pair(original, warm, cold, prices):
-    """Check both optima against the same dual vector in original coordinates."""
-    model = original["model"]
-    require(len(prices) == len(model["rows"]) and all(map(math.isfinite, prices)), "invalid prices")
+def dual_terms(model, prices):
     reduced = list(map(number, model["c"]))
-    dual = worst = Fraction(0)
-    for row, y in zip(model["rows"], map(Fraction, prices), strict=True):
+    dual = Fraction(0)
+    for row, y in zip(model["rows"], prices, strict=True):
         side = row["lower" if y > 0 else "upper"]
         require(side is not None or not y, "wrong row price sign")
         if y:
             dual += y * number(side)
             for j, a in row["a"]:
                 reduced[j] -= y * number(a)
+    return dual, reduced
+
+
+def fractional_dual_bound(model, prices):
+    """Reconstruct each price independently and verify the full bound exactly."""
+    fractions = [Fraction(y).limit_denominator(128) for y in prices]
+    require(all(float(p) == y for p, y in zip(fractions, prices)), "unbounded dual residual")
+    dual, reduced = dual_terms(model, fractions)
+    for r, bounds in zip(reduced, model["bounds"], strict=True):
+        if r:
+            side = bounds[0 if r > 0 else 1]
+            require(side is not None, "unbounded dual residual")
+            dual += r * number(side)
+    return dual
+
+
+def validate_pair(original, warm, cold, prices):
+    """Check both optima against the same dual vector in original coordinates."""
+    model = original["model"]
+    require(len(prices) == len(model["rows"]) and all(map(math.isfinite, prices)), "invalid prices")
+    dual, reduced = dual_terms(model, map(Fraction, prices))
     caps = implied_caps(model)
-    free_correction = Fraction(0)
+    worst = free_correction = Fraction(0)
+    needs_fractional_bound = False
     for j, (r, bounds) in enumerate(zip(reduced, model["bounds"], strict=True)):
         if not r:
             continue
         if all(side is None for side in bounds):
             worst = max(worst, abs(r))
             require(abs(r) <= TOL, "nonzero reduced cost for free variable")
-            free_correction += free_residual_bound(model, j, r)
+            correction = free_residual_bound(model, j, r)
+            if correction is None:
+                needs_fractional_bound = True
+            else:
+                free_correction += correction
             continue
         side = bounds[0 if r > 0 else 1]
         if side is None:
@@ -85,10 +107,12 @@ def validate_pair(original, warm, cold, prices):
         else:
             dual += r * number(side)
     require(worst <= TOL, "dual violation")
+    corrected = dual + free_correction if free_correction else None
+    if needs_fractional_bound:
+        corrected = fractional_dual_bound(model, prices)
 
     def check_point(solution):
         parsed = parse_solution(solution)
-        corrected = dual + free_correction if free_correction else None
         result = validate_solution(original, *parsed, dual, corrected_bound=corrected)
         # A small gap alone cannot identify the correct end of a narrow
         # interval. A material reduced cost requires its minimizing bound

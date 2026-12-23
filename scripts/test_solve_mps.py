@@ -997,6 +997,40 @@ class ColdStartTests(unittest.TestCase):
                  "RHS\n R SUM 1 DIFF -5\nBOUNDS\n FR B Y\n FR B X\nENDATA\n")
         self.check_optimum(model, 4, X=-2, Y=3)
 
+    def test_free_variable_with_coupled_fractional_price(self):
+        model = ("NAME MIX\nROWS\n N COST\n E LINK\nCOLUMNS\n X COST 1 LINK 3\n Y COST 1 LINK 1\n"
+                 "RHS\n R LINK 1\nBOUNDS\n FR B X\nENDATA\n")
+        self.check_optimum(model, 1 / 3, X=1 / 3, Y=0)
+
+    def test_coupled_fractional_price_includes_upper_bound(self):
+        # 3(X - Y) = 1 - 4Y. The dual bound needs the contribution at Y = 4.
+        model = ("NAME CAP\nROWS\n N COST\n E LINK\nCOLUMNS\n X COST 1 LINK 3\n Y COST -1 LINK 1\n"
+                 "RHS\n R LINK 1\nBOUNDS\n FR B X\n UP B Y 4\nENDATA\n")
+        self.check_optimum(model, -5, X=-1, Y=4)
+
+    def test_coupled_free_variable_with_tiny_improvement(self):
+        # The origin is feasible. Moving by (-1, 3) preserves LINK and
+        # improves the objective by 3e-9, below the gap tolerance.
+        model = ("NAME RAY\nROWS\n N COST\n E LINK\nCOLUMNS\n X COST 3 LINK 3\n"
+                 " Y COST 0.999999999 LINK 1\nRHS\n R LINK 0\nBOUNDS\n FR B X\nENDATA\n")
+        self.check_failure(model, "unbounded")
+
+    def test_coupled_fractional_price_cannot_hide_an_improving_ray(self):
+        from run_dual_cold_benchmark import measure
+        from run_reoptimization_benchmark import validate_pair
+
+        # At the printed price, Y appears to have zero reduced cost.
+        # At exactly 1/3 it is negative, so (-1, 3) improves the objective.
+        self.path.write_text(
+            "NAME RAY\nROWS\n N COST\n E LINK\nCOLUMNS\n X COST 1 LINK 3\n"
+            " Y COST 0.3333333333333333 LINK 1\nRHS\n R LINK 0\nBOUNDS\n FR B X\nENDATA\n")
+        for algorithm, run in measure(self.binary, self.path).items():
+            self.assertIn(run["status"].split(":")[0], ("unbounded", "numerical failure"), algorithm)
+            self.assertFalse(run["solution"])
+        origin = "RAY rows=1 variables=2 pivots=0\nobjective=0\nX 0\nY 0\n"
+        with self.assertRaisesRegex(ValueError, "unbounded dual residual"):
+            validate_pair(read_test_model(self.path), origin, None, [1 / 3])
+
     def test_free_variable_with_fractional_row_price(self):
         # A binary64 price cannot make 3 * price exactly equal to 1.
         for cost in (1, -1):

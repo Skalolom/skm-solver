@@ -78,4 +78,14 @@ Both cold starts and retained bases use X = P − N with P and N nonnegative. Th
 
 The independent checker recomputes reduced costs and the objective in the original coordinates. A free variable contributes no bound multiplier. For a rounded row price such as 1/3 in 3X = 1, the solver checks both the original gap and the gap after bounding the possible improvement using a row containing only X. Both gaps and the reduced cost must be within 1e−7. If a nonzero residual has no verified bound in the improving direction, verification fails.
 
-One limit remains for coupled rows. When minimizing X + Y with 3X + Y = 1, X free and Y ≥ 0, primal simplex finds (1/3, 0). The rounded dual price leaves a small positive reduced cost on X. There is no separate row bounding X below, so dual simplex reports a numerical failure.
+## Fractional prices in coupled rows
+
+Ticket 134 covers minimizing X + Y subject to 3X + Y = b, X free and Y ≥ 0. The rounded price 1/3 leaves a small positive reduced cost on X, which has no lower bound. Multiply the objective by three and substitute the equality to get 3(X + Y) = b + 2Y. The lower bound on Y proves the optimum b/3 at (b/3, 0). Both cold starts and retained bases give this result when b changes between 1 and −2.
+
+```sh
+python3 -B -m unittest discover -s scripts -p 'test_*mps*.py' -k coupled
+```
+
+When a free variable has a residual that a single-variable row cannot bound, the solver tries common denominators up to 128. Each candidate fraction must round back to the reported price. The solver bounds all scaled reduced costs with outward rounding, requires zero on every free column and includes contributions from finite variable bounds. It checks the original and recovered gaps against the same absolute tolerance of 1e−7. The independent Python check reconstructs prices separately and evaluates the bound with exact fractions.
+
+An inconclusive check still gives numerical failure. For example, simply ignoring a small residual could miss an improving ray. At b = 0 with objective 3X + 0.999999999Y, both algorithms verify unboundedness from the origin along (−1, 3).

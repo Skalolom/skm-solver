@@ -144,6 +144,20 @@ impl SimplexSolver {
 #[cfg(test)]
 mod tests {
     #[test]
+    fn test_dual_price_for_free_variable_in_coupled_equality() {
+        // X + Y = 1/3 + 2Y/3. The lower bound on Y proves the optimum
+        // even though X has no lower bound and 1/3 rounds in binary64.
+        let input = "NAME MIX\nROWS\n N COST\n E LINK\nCOLUMNS\n X COST 1 LINK 3\n Y COST 1 LINK 1\nRHS\n R LINK 1\nBOUNDS\n FR B X\nENDATA\n";
+        let result = afiro_prototype::basis_checks::dual_result(input).unwrap();
+        assert!((result.objective - 1. / 3.).abs() <= 1e-7);
+        assert_eq!(result.prices.len(), 1);
+        let price = result.prices[0];
+        assert!((price - 1. / 3.).abs() <= 1e-7);
+        assert!(3_f64.mul_add(-price, 1.).abs() <= 1e-7);
+        assert!((1. - price - 2. / 3.).abs() <= 1e-7);
+    }
+
+    #[test]
     fn test_free_variable_keeps_original_row_prices() {
         const TOL: f64 = 1e-7;
         // X is unrestricted. The two rows alone delimit [-3, 5].

@@ -46,7 +46,7 @@ class ReoptimizationTests(unittest.TestCase):
             self.assertEqual(stats["warm"]["pivots"] > 0, exchange)
             self.assertAlmostEqual(parse_solution(run.stdout)[1], objective, delta=1e-7)
 
-    def check_minimum_x_after_rhs_change(self, model, changes, infeasible):
+    def check_minimum_x_after_rhs_change(self, model, changes, infeasible=None, **other_values):
         from mps_cli import invoke
         from mps_solution import read_test_model
         from run_reoptimization_benchmark import validate_pair
@@ -72,12 +72,17 @@ class ReoptimizationTests(unittest.TestCase):
                     original = read_test_model(path)
                     validate_pair(original, run.stdout, cold, stats["prices"])
                     if algorithm == "dual":
+                        self.assertAlmostEqual(metrics["prices"][0], price, delta=TOL)
                         validate_pair(original, cold, run.stdout, metrics["prices"])
                     for solution in (run.stdout, cold):
                         _, objective, values = parse_solution(solution)
                         self.assertAlmostEqual(values["X"], x, delta=TOL)
                         self.assertAlmostEqual(objective, x, delta=TOL)
+                        for name, value in other_values.items():
+                            self.assertAlmostEqual(values[name], value, delta=TOL)
 
+            if infeasible is None:
+                continue
             initial, changed = infeasible
             path.write_text(changed)
             status, _, _ = invoke(self.binary, "--benchmark-mps", "--basis=eta", option, path)
@@ -106,6 +111,13 @@ class ReoptimizationTests(unittest.TestCase):
                  " X COST 1\nRHS\n R NEED {} CAP 3\nBOUNDS\n FR B X\nENDATA\n")
         self.check_minimum_x_after_rhs_change(
             model, [(-2, 1, 1, 1), (1, -2, -2, 1)], (model.format(1), model.format(4)))
+
+    def test_coupled_fractional_price_survives_rhs_sign_change(self):
+        model = ("NAME MIX\nROWS\n N COST\n E LINK\nCOLUMNS\n X COST 1 LINK 3\n Y COST 1 LINK 1\n"
+                 "RHS\n R LINK {}\nBOUNDS\n FR B X\nENDATA\n")
+        # X + Y = b/3 + 2Y/3. Only Y = 0 attains the lower bound.
+        self.check_minimum_x_after_rhs_change(
+            model, [(1, -2, -2 / 3, 1 / 3), (-2, 1, 1 / 3, 1 / 3)], Y=0)
 
     def test_raise_demand_past_cheapest_capacity(self):
         model = ("NAME DEMAND\nROWS\n N COST\n G NEED\nCOLUMNS\n X NEED 1 COST 1\n"

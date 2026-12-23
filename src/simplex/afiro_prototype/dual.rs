@@ -403,6 +403,46 @@ fn singleton_bounds(model: &Model, j: usize) -> VariableBounds {
     bounds
 }
 
+// A rounded price can leave a residual on a free column even when the
+// coupled row proves a bound. For 3X + Y = b, price 1/3 gives the scaled
+// identity 3(X + Y) = b + 2Y. Verify the entire bound before dividing by q.
+fn scaled_dual_bound(model: &Model, prices: &Array1<f64>, q: f64) -> Option<f64> {
+    let p = prices.mapv(|y| (q * y).round());
+    if p.iter()
+        .zip(prices)
+        .any(|(&n, &y)| !n.is_finite() || n / q != y)
+    {
+        return None;
+    }
+
+    let mut terms: Vec<_> = p.iter().copied().zip(model.rhs.iter().copied()).collect();
+    for ((a, &cost), bounds) in model.columns.iter().zip(&model.costs).zip(&model.bounds) {
+        // Enclose q*c - Aᵀp from both sides with outward rounding. Both
+        // endpoints must be zero for an unrestricted variable.
+        let lower = |sign: f64| {
+            sum_products_lower(
+                std::iter::once((sign * cost, q))
+                    .chain(p.iter().zip(a).map(|(&n, &v)| (-sign * n, v))),
+            )
+        };
+        let mut contribution = f64::INFINITY;
+        for r in [lower(1.), -lower(-1.)] {
+            let side = if r == 0. {
+                0.
+            } else {
+                bounds.minimizing_endpoint(r)
+            };
+            if !r.is_finite() || !side.is_finite() {
+                return None;
+            }
+            contribution = contribution.min(sum_products_lower(std::iter::once((r, side))));
+        }
+        terms.push((contribution, 1.));
+    }
+    let bound = (sum_products_lower(terms.into_iter()) / q).next_down();
+    bound.is_finite().then_some(bound)
+}
+
 // Compute the dual objective in original coordinates. Each variable contributes
 // the minimum of its reduced cost times x over its original interval.
 fn validate(model: &Model, solution: &Solution, prices: &Array1<f64>) -> Result<(), String> {
@@ -416,6 +456,7 @@ fn validate(model: &Model, solution: &Solution, prices: &Array1<f64>) -> Result<
         .collect();
     let mut caps = None;
     let mut free_corrections = Vec::new();
+    let mut needs_scaled_bound = false;
     for (j, ((a, &c), bound)) in model
         .columns
         .iter()
@@ -441,6 +482,10 @@ fn validate(model: &Model, solution: &Solution, prices: &Array1<f64>) -> Result<
         } else {
             side
         };
+        if free && !side.is_finite() {
+            needs_scaled_bound = true;
+            continue;
+        }
         if !side.is_finite() {
             return Err("numerical failure: unbounded dual residual".into());
         }
@@ -460,6 +505,18 @@ fn validate(model: &Model, solution: &Solution, prices: &Array1<f64>) -> Result<
     // Free variables have no bound multiplier. Verify the reported prices
     // themselves as well as the bound corrected for any rounding residual.
     check_gap(model, solution, &terms)?;
+    if needs_scaled_bound {
+        // As for fractional feasibility certificates, the denominator
+        // limit bounds search work. It never relaxes the gap tolerance.
+        for q in 2..=128 {
+            if let Some(bound) = scaled_dual_bound(model, prices, f64::from(q))
+                && check_gap(model, solution, &[(bound, 1.)]).is_ok()
+            {
+                return Ok(());
+            }
+        }
+        return Err("numerical failure: unbounded dual residual".into());
+    }
     if !free_corrections.is_empty() {
         terms.extend(free_corrections);
         check_gap(model, solution, &terms)?;
