@@ -82,7 +82,7 @@ class DualRegressionTests(unittest.TestCase):
     def test_both_cold_starts_on_signed_variants(self):
         for algorithm in ("primal", "dual"):
             with self.subTest(algorithm=algorithm), tempfile.TemporaryDirectory() as directory:
-                report = run(self.binary, Path(directory), signed_rhs=True, algorithm=algorithm)
+                report = run(self.binary, Path(directory), cohort=signed_cases, algorithm=algorithm)
                 self.assertEqual(report["input_sha256"], SIGNED_SHA256)
                 self.assertEqual(report["failures"], [])
                 self.assertEqual(report["verified"], {"infeasible": 620, "optimal": 169, "unbounded": 88})

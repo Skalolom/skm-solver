@@ -416,6 +416,15 @@ class FileSolveTests(unittest.TestCase):
                 )
                 self.check_failure(path, "infeasible")
 
+    def test_negative_rhs_with_both_inequalities_slack(self):
+        # Neither end of the interval binds at the equality X = 2.
+        path = self.model_path("negative-cap.mps")
+        path.write_text(
+            "NAME NEGATIVE_CAP\nROWS\n N COST\n E FIX\n L LOW\n G HIGH\nCOLUMNS\n"
+            " X FIX -1 COST 1\n X LOW -1 HIGH -1\nRHS\n R FIX -2 LOW -1\n R HIGH -3\nENDATA\n"
+        )
+        self.assertAlmostEqual(self.check_solution(path, 2)["X"], 2, delta=TOL)
+
     def test_small_feasible_equality(self):
         # The usual absolute tolerance would also accept X = 0 and cost 0.
         values = self.check_solution(self.single_equality(1, 1e-10), 1e-10, objective_tol=1e-15)

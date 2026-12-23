@@ -134,13 +134,12 @@ def check(costs, rows, expected, optimum, status, metrics, solution, *, algorith
     return dict(checks, max_dual_violation=float(dual_violation), gap=float(gap))
 
 
-def run(binary, output, *, signed_rhs=False, algorithm="dual"):
+def run(binary, output, *, cohort=cases, algorithm="dual"):
     verified = Counter()
     failures = []
     results = []
     digest = hashlib.sha256()
-    cohort = signed_cases() if signed_rhs else cases()
-    for index, (costs, rows, text) in enumerate(cohort):
+    for index, (costs, rows, text) in enumerate(cohort()):
         digest.update(text.encode("ascii"))
         path = output / f"case-{index:03d}.mps"
         with path.open("x", encoding="ascii", newline="\n") as model:
@@ -162,7 +161,7 @@ def run(binary, output, *, signed_rhs=False, algorithm="dual"):
         else:
             verified[status] += 1
             path.unlink()
-    report = dict(seed=129, signed_rhs=signed_rhs, algorithm=algorithm,
+    report = dict(seed=129, cohort=cohort.__name__, algorithm=algorithm,
                   input_sha256=digest.hexdigest(), tolerance=TOL,
                   verified=verified, failures=failures, cases=results)
     (output / "report.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
@@ -172,15 +171,19 @@ def run(binary, output, *, signed_rhs=False, algorithm="dual"):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--signed-rhs", action="store_true", help="run both algorithms on signed variants")
-    signed = parser.parse_args().signed_rhs
+    if parser.parse_args().signed_rhs:
+        cohort, expected, digest = signed_cases, SIGNED_EXPECTED, SIGNED_SHA256
+        algorithms = ("primal", "dual")
+    else:
+        cohort, expected, digest = cases, EXPECTED, COHORT_SHA256
+        algorithms = ("dual",)
     binary = build_binary(["cargo", "build", "--release", "--locked", "--target-dir", "target",
                            "--message-format=json-render-diagnostics"])
-    expected, digest = (SIGNED_EXPECTED, SIGNED_SHA256) if signed else (EXPECTED, COHORT_SHA256)
     failed = False
-    for algorithm in (("primal", "dual") if signed else ("dual",)):
+    for algorithm in algorithms:
         output = Path(tempfile.mkdtemp(prefix=f"{algorithm}-regression-", dir=ROOT / "target"))
         print("Report and failing inputs in", output, flush=True)
-        report = run(binary, output, signed_rhs=signed, algorithm=algorithm)
+        report = run(binary, output, cohort=cohort, algorithm=algorithm)
         print(algorithm.title(), "cold starts with eta updates.", dict(report["verified"]))
         if report["input_sha256"] != digest:
             raise SystemExit("Generated inputs differ from the pinned cohort")
