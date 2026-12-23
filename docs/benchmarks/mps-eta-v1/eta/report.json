@@ -1,0 +1,530 @@
+{
+  "metadata": {
+    "revision": "f74aaca101f66498988604b4ad16f451ca3b27b7",
+    "machine": "Apple M4, Mac16,13, 10 CPU cores, 24 GiB RAM",
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)\nbinary: rustc\ncommit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67\ncommit-date: 2026-10-13\nhost: aarch64-apple-darwin\nrelease: 1.99.1\nLLVM version: 23.1.1",
+    "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+    "python": "3.14.6",
+    "build": [
+      "cargo",
+      "build",
+      "--release",
+      "--locked",
+      "--target-dir",
+      "target",
+      "--message-format=json-render-diagnostics"
+    ],
+    "target": null,
+    "binary_sha256": "f3e9673e3c0ef05bbc925f8ec1b3f599745e6704e7b5656898975ef30a5b19e4",
+    "lock_sha256": "f6ee55b6de3d4b8091df5feba408b23f2698285f35d8712431d11985f0227aeb",
+    "overrides": {}
+  },
+  "basis_mode": "eta",
+  "started_utc": "2026-12-23T08:49:03.186469+00:00",
+  "warmups": 1,
+  "repeats": 3,
+  "tolerance": 1e-07,
+  "models": {
+    "AFIRO": {
+      "input_sha256": "04992b87e57e57c1c417c96b846833bfa12e055eeaa623f043c45fc773b5be41",
+      "reference": -464.7531428571428,
+      "samples": [
+        {
+          "load_ns": 92125,
+          "parse_import_ns": 220709,
+          "solve_ns": 1678292,
+          "initial_lu": 1,
+          "refactor_lu": 6,
+          "auxiliary_lu": 0,
+          "basis_mode": "eta",
+          "eta_phase_one": 29,
+          "eta_phase_two": 7,
+          "limit_lu": 4,
+          "replacement_lu": 0,
+          "solve_lu": 1,
+          "verification_lu": 1,
+          "end_to_end_ns": 379165792
+        },
+        {
+          "load_ns": 35542,
+          "parse_import_ns": 69625,
+          "solve_ns": 1003833,
+          "initial_lu": 1,
+          "refactor_lu": 6,
+          "auxiliary_lu": 0,
+          "basis_mode": "eta",
+          "eta_phase_one": 29,
+          "eta_phase_two": 7,
+          "limit_lu": 4,
+          "replacement_lu": 0,
+          "solve_lu": 1,
+          "verification_lu": 1,
+          "end_to_end_ns": 6687541
+        },
+        {
+          "load_ns": 19917,
+          "parse_import_ns": 40750,
+          "solve_ns": 561292,
+          "initial_lu": 1,
+          "refactor_lu": 6,
+          "auxiliary_lu": 0,
+          "basis_mode": "eta",
+          "eta_phase_one": 29,
+          "eta_phase_two": 7,
+          "limit_lu": 4,
+          "replacement_lu": 0,
+          "solve_lu": 1,
+          "verification_lu": 1,
+          "end_to_end_ns": 3891209
+        },
+        {
+          "load_ns": 20583,
+          "parse_import_ns": 40542,
+          "solve_ns": 561000,
+          "initial_lu": 1,
+          "refactor_lu": 6,
+          "auxiliary_lu": 0,
+          "basis_mode": "eta",
+          "eta_phase_one": 29,
+          "eta_phase_two": 7,
+          "limit_lu": 4,
+          "replacement_lu": 0,
+          "solve_lu": 1,
+          "verification_lu": 1,
+          "end_to_end_ns": 4021833
+        }
+      ],
+      "outcome": "optimal",
+      "pivots": 40,
+      "reported": -464.75314285714285,
+      "objective": -464.75314285714285,
+      "max_violation": 1.4210854715202004e-14,
+      "error_vs_reported": 2.046118829923671e-14,
+      "error_vs_reference": 7.730460716004473e-14,
+      "solution_sha256": "f646daf5473a9b71c597e71eb9dd3b68cefc9993442dc059b68c3dca92dd1117",
+      "timings": {
+        "load_ns": {
+          "min": 19917,
+          "median": 20583,
+          "max": 35542
+        },
+        "parse_import_ns": {
+          "min": 40542,
+          "median": 40750,
+          "max": 69625
+        },
+        "solve_ns": {
+          "min": 561000,
+          "median": 561292,
+          "max": 1003833
+        },
+        "end_to_end_ns": {
+          "min": 3891209,
+          "median": 4021833,
+          "max": 6687541
+        }
+      }
+    },
+    "SC50B": {
+      "input_sha256": "bfc47ffcf8f037552130a75142a203dc768d82d15c3b7b9f718c444ffa472f15",
+      "reference": -70.0,
+      "samples": [
+        {
+          "load_ns": 17458,
+          "parse_import_ns": 50459,
+          "solve_ns": 742334,
+          "initial_lu": 1,
+          "refactor_lu": 7,
+          "auxiliary_lu": 0,
+          "basis_mode": "eta",
+          "eta_phase_one": 32,
+          "eta_phase_two": 11,
+          "limit_lu": 5,
+          "replacement_lu": 0,
+          "solve_lu": 0,
+          "verification_lu": 2,
+          "end_to_end_ns": 4182042
+        },
+        {
+          "load_ns": 20583,
+          "parse_import_ns": 51500,
+          "solve_ns": 734250,
+          "initial_lu": 1,
+          "refactor_lu": 7,
+          "auxiliary_lu": 0,
+          "basis_mode": "eta",
+          "eta_phase_one": 32,
+          "eta_phase_two": 11,
+          "limit_lu": 5,
+          "replacement_lu": 0,
+          "solve_lu": 0,
+          "verification_lu": 2,
+          "end_to_end_ns": 4368500
+        },
+        {
+          "load_ns": 21958,
+          "parse_import_ns": 52584,
+          "solve_ns": 743250,
+          "initial_lu": 1,
+          "refactor_lu": 7,
+          "auxiliary_lu": 0,
+          "basis_mode": "eta",
+          "eta_phase_one": 32,
+          "eta_phase_two": 11,
+          "limit_lu": 5,
+          "replacement_lu": 0,
+          "solve_lu": 0,
+          "verification_lu": 2,
+          "end_to_end_ns": 4148708
+        },
+        {
+          "load_ns": 21959,
+          "parse_import_ns": 53000,
+          "solve_ns": 745750,
+          "initial_lu": 1,
+          "refactor_lu": 7,
+          "auxiliary_lu": 0,
+          "basis_mode": "eta",
+          "eta_phase_one": 32,
+          "eta_phase_two": 11,
+          "limit_lu": 5,
+          "replacement_lu": 0,
+          "solve_lu": 0,
+          "verification_lu": 2,
+          "end_to_end_ns": 4148042
+        }
+      ],
+      "outcome": "optimal",
+      "pivots": 48,
+      "reported": -70.0,
+      "objective": -70.0,
+      "max_violation": 5.684341886080802e-14,
+      "error_vs_reported": 0.0,
+      "error_vs_reference": 0.0,
+      "solution_sha256": "abfab906d3987633edb6a607b2fd5e4b473d04346161f521def404305e7b881a",
+      "timings": {
+        "load_ns": {
+          "min": 20583,
+          "median": 21958,
+          "max": 21959
+        },
+        "parse_import_ns": {
+          "min": 51500,
+          "median": 52584,
+          "max": 53000
+        },
+        "solve_ns": {
+          "min": 734250,
+          "median": 743250,
+          "max": 745750
+        },
+        "end_to_end_ns": {
+          "min": 4148042,
+          "median": 4148708,
+          "max": 4368500
+        }
+      }
+    },
+    "ADLITTLE": {
+      "input_sha256": "db211f7bf735518a246a2a0e385ec51abc09cd601da7ae50d6c3fe083cb6f94b",
+      "reference": 225494.9631623805,
+      "samples": [
+        {
+          "load_ns": 23667,
+          "parse_import_ns": 162125,
+          "solve_ns": 9598458,
+          "initial_lu": 1,
+          "refactor_lu": 34,
+          "auxiliary_lu": 0,
+          "basis_mode": "eta",
+          "eta_phase_one": 139,
+          "eta_phase_two": 95,
+          "limit_lu": 32,
+          "replacement_lu": 0,
+          "solve_lu": 0,
+          "verification_lu": 2,
+          "end_to_end_ns": 13015666
+        },
+        {
+          "load_ns": 23916,
+          "parse_import_ns": 164250,
+          "solve_ns": 9879500,
+          "initial_lu": 1,
+          "refactor_lu": 34,
+          "auxiliary_lu": 0,
+          "basis_mode": "eta",
+          "eta_phase_one": 139,
+          "eta_phase_two": 95,
+          "limit_lu": 32,
+          "replacement_lu": 0,
+          "solve_lu": 0,
+          "verification_lu": 2,
+          "end_to_end_ns": 13375959
+        },
+        {
+          "load_ns": 70208,
+          "parse_import_ns": 204250,
+          "solve_ns": 10180916,
+          "initial_lu": 1,
+          "refactor_lu": 34,
+          "auxiliary_lu": 0,
+          "basis_mode": "eta",
+          "eta_phase_one": 139,
+          "eta_phase_two": 95,
+          "limit_lu": 32,
+          "replacement_lu": 0,
+          "solve_lu": 0,
+          "verification_lu": 2,
+          "end_to_end_ns": 14277083
+        },
+        {
+          "load_ns": 24041,
+          "parse_import_ns": 158167,
+          "solve_ns": 9790125,
+          "initial_lu": 1,
+          "refactor_lu": 34,
+          "auxiliary_lu": 0,
+          "basis_mode": "eta",
+          "eta_phase_one": 139,
+          "eta_phase_two": 95,
+          "limit_lu": 32,
+          "replacement_lu": 0,
+          "solve_lu": 0,
+          "verification_lu": 2,
+          "end_to_end_ns": 13839708
+        }
+      ],
+      "outcome": "optimal",
+      "pivots": 266,
+      "reported": 225494.96316238036,
+      "objective": 225494.96316238036,
+      "max_violation": 1.8421548743378038e-13,
+      "error_vs_reported": 1.4192968023168479e-12,
+      "error_vs_reference": 1.4409985548135167e-10,
+      "solution_sha256": "f38dfdb8047880ac1dfbc982a3a6271637440bfba2f84b52bd18a955df30af33",
+      "timings": {
+        "load_ns": {
+          "min": 23916,
+          "median": 24041,
+          "max": 70208
+        },
+        "parse_import_ns": {
+          "min": 158167,
+          "median": 164250,
+          "max": 204250
+        },
+        "solve_ns": {
+          "min": 9790125,
+          "median": 9879500,
+          "max": 10180916
+        },
+        "end_to_end_ns": {
+          "min": 13375959,
+          "median": 13839708,
+          "max": 14277083
+        }
+      }
+    },
+    "STANDATA": {
+      "input_sha256": "a513e8587cb8d72ac1f6fb07b33642a212f55646fb2c04521cdfd04b959c6fb1",
+      "reference": 1257.6995,
+      "samples": [
+        {
+          "load_ns": 32000,
+          "parse_import_ns": 3571916,
+          "solve_ns": 1541152541,
+          "initial_lu": 1,
+          "refactor_lu": 60,
+          "auxiliary_lu": 0,
+          "basis_mode": "eta",
+          "eta_phase_one": 232,
+          "eta_phase_two": 180,
+          "limit_lu": 58,
+          "replacement_lu": 0,
+          "solve_lu": 0,
+          "verification_lu": 2,
+          "end_to_end_ns": 1550523125
+        },
+        {
+          "load_ns": 37292,
+          "parse_import_ns": 3533167,
+          "solve_ns": 1558975541,
+          "initial_lu": 1,
+          "refactor_lu": 60,
+          "auxiliary_lu": 0,
+          "basis_mode": "eta",
+          "eta_phase_one": 232,
+          "eta_phase_two": 180,
+          "limit_lu": 58,
+          "replacement_lu": 0,
+          "solve_lu": 0,
+          "verification_lu": 2,
+          "end_to_end_ns": 1568060125
+        },
+        {
+          "load_ns": 34625,
+          "parse_import_ns": 4019458,
+          "solve_ns": 1813592083,
+          "initial_lu": 1,
+          "refactor_lu": 60,
+          "auxiliary_lu": 0,
+          "basis_mode": "eta",
+          "eta_phase_one": 232,
+          "eta_phase_two": 180,
+          "limit_lu": 58,
+          "replacement_lu": 0,
+          "solve_lu": 0,
+          "verification_lu": 2,
+          "end_to_end_ns": 1823529667
+        },
+        {
+          "load_ns": 47583,
+          "parse_import_ns": 4065584,
+          "solve_ns": 1594987334,
+          "initial_lu": 1,
+          "refactor_lu": 60,
+          "auxiliary_lu": 0,
+          "basis_mode": "eta",
+          "eta_phase_one": 232,
+          "eta_phase_two": 180,
+          "limit_lu": 58,
+          "replacement_lu": 0,
+          "solve_lu": 0,
+          "verification_lu": 2,
+          "end_to_end_ns": 1605055958
+        }
+      ],
+      "outcome": "optimal",
+      "pivots": 470,
+      "reported": 1257.6995,
+      "objective": 1257.6995,
+      "max_violation": 4.263256414560601e-14,
+      "error_vs_reported": 5.684341886080802e-14,
+      "error_vs_reference": 5.684341886080802e-14,
+      "solution_sha256": "00cfd4e4d6ae769c207f893fb2aedafb64094e41e5f18b72a8dd9c05cb19ceab",
+      "timings": {
+        "load_ns": {
+          "min": 34625,
+          "median": 37292,
+          "max": 47583
+        },
+        "parse_import_ns": {
+          "min": 3533167,
+          "median": 4019458,
+          "max": 4065584
+        },
+        "solve_ns": {
+          "min": 1558975541,
+          "median": 1594987334,
+          "max": 1813592083
+        },
+        "end_to_end_ns": {
+          "min": 1568060125,
+          "median": 1605055958,
+          "max": 1823529667
+        }
+      }
+    },
+    "STANDMPS": {
+      "input_sha256": "93bd6bc6251b7fee0f943e1c69a7b7e836b4b34e4c011c1a871be66a1cb7e00d",
+      "reference": 1406.0175,
+      "samples": [
+        {
+          "load_ns": 38917,
+          "parse_import_ns": 5172166,
+          "solve_ns": 11135129667,
+          "initial_lu": 1,
+          "refactor_lu": 196,
+          "auxiliary_lu": 0,
+          "basis_mode": "eta",
+          "eta_phase_one": 724,
+          "eta_phase_two": 644,
+          "limit_lu": 194,
+          "replacement_lu": 0,
+          "solve_lu": 1,
+          "verification_lu": 1,
+          "end_to_end_ns": 11146278542
+        },
+        {
+          "load_ns": 44250,
+          "parse_import_ns": 4719792,
+          "solve_ns": 11051726708,
+          "initial_lu": 1,
+          "refactor_lu": 196,
+          "auxiliary_lu": 0,
+          "basis_mode": "eta",
+          "eta_phase_one": 724,
+          "eta_phase_two": 644,
+          "limit_lu": 194,
+          "replacement_lu": 0,
+          "solve_lu": 1,
+          "verification_lu": 1,
+          "end_to_end_ns": 11062680916
+        },
+        {
+          "load_ns": 298042,
+          "parse_import_ns": 4726375,
+          "solve_ns": 10981740500,
+          "initial_lu": 1,
+          "refactor_lu": 196,
+          "auxiliary_lu": 0,
+          "basis_mode": "eta",
+          "eta_phase_one": 724,
+          "eta_phase_two": 644,
+          "limit_lu": 194,
+          "replacement_lu": 0,
+          "solve_lu": 1,
+          "verification_lu": 1,
+          "end_to_end_ns": 10994144458
+        },
+        {
+          "load_ns": 305792,
+          "parse_import_ns": 4689792,
+          "solve_ns": 11189298375,
+          "initial_lu": 1,
+          "refactor_lu": 196,
+          "auxiliary_lu": 0,
+          "basis_mode": "eta",
+          "eta_phase_one": 724,
+          "eta_phase_two": 644,
+          "limit_lu": 194,
+          "replacement_lu": 0,
+          "solve_lu": 1,
+          "verification_lu": 1,
+          "end_to_end_ns": 11201663125
+        }
+      ],
+      "outcome": "optimal",
+      "pivots": 1562,
+      "reported": 1406.0175,
+      "objective": 1406.0175,
+      "max_violation": 1.0392287030924763e-13,
+      "error_vs_reported": 2.1316282072803006e-14,
+      "error_vs_reference": 2.1316282072803006e-14,
+      "solution_sha256": "a9a55cb9b11648a8ae41396e4da905deb5a1aa1480c91f920374d9934026bdbf",
+      "timings": {
+        "load_ns": {
+          "min": 44250,
+          "median": 298042,
+          "max": 305792
+        },
+        "parse_import_ns": {
+          "min": 4689792,
+          "median": 4719792,
+          "max": 4726375
+        },
+        "solve_ns": {
+          "min": 10981740500,
+          "median": 11051726708,
+          "max": 11189298375
+        },
+        "end_to_end_ns": {
+          "min": 10994144458,
+          "median": 11062680916,
+          "max": 11201663125
+        }
+      }
+    }
+  }
+}
