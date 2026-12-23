@@ -46,17 +46,15 @@ class ReoptimizationTests(unittest.TestCase):
             self.assertEqual(stats["warm"]["pivots"] > 0, exchange)
             self.assertAlmostEqual(parse_solution(run.stdout)[1], objective, delta=1e-7)
 
-    def test_reuse_basis_when_rhs_crosses_zero(self):
+    def check_minimum_x_after_rhs_change(self, model, changes, infeasible):
         from documented_application import import_mps
         from mps_cli import invoke
         from run_reoptimization_benchmark import validate_pair
 
-        model = ("NAME CROSS\nROWS\n N COST\n L LOW\nCOLUMNS\n X LOW -1 COST 1\n"
-                 "RHS\n R LOW {}\nENDATA\n")
         path = Path(self.enterContext(tempfile.TemporaryDirectory())) / "changed.mps"
         for algorithm in ("primal", "dual"):
             option = "--algorithm=" + algorithm
-            for before, after, x in [(1, -3, 3), (-3, 1, 0)]:
+            for before, after, x, price in changes:
                 with self.subTest(algorithm=algorithm, rhs=after):
                     changed = model.format(after)
                     path.write_text(changed)
@@ -67,6 +65,7 @@ class ReoptimizationTests(unittest.TestCase):
                     self.assertEqual(run.returncode, 0, run.stderr)
                     stats = json.loads(run.stderr)
                     self.assertEqual(stats["initial_algorithm"], algorithm)
+                    self.assertAlmostEqual(stats["prices"][0], price, delta=TOL)
                     warm = stats["warm"]
                     self.assertGreater(warm["eta"], 0)
                     self.assertEqual(warm["lu"], warm["verification_lu"])
@@ -79,15 +78,28 @@ class ReoptimizationTests(unittest.TestCase):
                         self.assertAlmostEqual(values["X"], x, delta=TOL)
                         self.assertAlmostEqual(objective, x, delta=TOL)
 
-            # -X >= 1 conflicts with X >= 0 after a feasible start at -X >= -1.
-            cap = model.replace(" L LOW", " G LOW")
-            path.write_text(cap.format(1))
+            initial, changed = infeasible
+            path.write_text(changed)
             status, _, _ = invoke(self.binary, "--benchmark-mps", "--basis=eta", option, path)
             self.assertEqual(status, "infeasible")
-            run = self.run_pair(cap.format(-1), cap.format(1), "eta", option)
+            run = self.run_pair(initial, changed, "eta", option)
             self.assertNotEqual(run.returncode, 0)
             self.assertFalse(run.stdout)
             self.assertTrue(run.stderr.strip().endswith(": infeasible"), run.stderr)
+
+    def test_reuse_basis_when_rhs_crosses_zero(self):
+        model = ("NAME CROSS\nROWS\n N COST\n L LOW\nCOLUMNS\n X LOW -1 COST 1\n"
+                 "RHS\n R LOW {}\nENDATA\n")
+        # -X >= 1 conflicts with X >= 0 after a feasible start at -X >= -1.
+        cap = model.replace(" L LOW", " G LOW")
+        self.check_minimum_x_after_rhs_change(
+            model, [(1, -3, 3, -1), (-3, 1, 0, 0)], (cap.format(-1), cap.format(1)))
+
+    def test_row_crosses_negative_variable_floor_with_retained_basis(self):
+        model = ("NAME FLOOR\nROWS\n N COST\n G NEED\nCOLUMNS\n X NEED 1 COST 1\n"
+                 "RHS\n R NEED {}\nBOUNDS\n LO B X -3\n UP B X 2\nENDATA\n")
+        self.check_minimum_x_after_rhs_change(
+            model, [(1, -4, -3, 0), (-4, 1, 1, 1)], (model.format(1), model.format(3)))
 
     def test_raise_demand_past_cheapest_capacity(self):
         model = ("NAME DEMAND\nROWS\n N COST\n G NEED\nCOLUMNS\n X NEED 1 COST 1\n"

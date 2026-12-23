@@ -1,5 +1,5 @@
 //! Primal and dual revised simplex for MPS models.
-//! Minimization with MPS UP and FX bounds, equalities and one-sided rows.
+//! Minimization with MPS LO, UP and FX bounds, equalities and one-sided rows.
 //! All row senses accept finite signed right-hand sides.
 
 mod dual;
@@ -63,18 +63,10 @@ impl VariableBounds {
         upper: f64::INFINITY,
     };
 
-    fn from_upper(upper: f64) -> Self {
-        // MPS changes the default lower bound to -infinity for a negative UP.
-        let lower = if upper < 0. { f64::NEG_INFINITY } else { 0. };
-        Self { lower, upper }
-    }
-
-    fn fixed(value: f64) -> Self {
-        Self {
-            lower: value,
-            upper: value,
-        }
-    }
+    const UNSPECIFIED: Self = Self {
+        lower: f64::NEG_INFINITY,
+        upper: f64::INFINITY,
+    };
 
     fn is_fixed(&self) -> bool {
         self.lower == self.upper
@@ -269,6 +261,13 @@ fn import_records(records: Vec<(&str, Vec<&str>)>) -> Result<Model, String> {
                     if model.rows.is_empty() && bound_name.is_none() {
                         return Err("missing constraints or bounds".into());
                     }
+                    // LO and UP may arrive in either order. Only a negative
+                    // UP leaves an omitted lower bound at minus infinity.
+                    for bounds in &mut model.bounds {
+                        if !bounds.lower.is_finite() && bounds.upper >= 0. {
+                            bounds.lower = 0.;
+                        }
+                    }
                     return Ok(model);
                 }
                 _ => return Err(format!("unsupported MPS header: {line}")),
@@ -293,11 +292,9 @@ fn import_records(records: Vec<(&str, Vec<&str>)>) -> Result<Model, String> {
         }
         if section == "BOUNDS" {
             let kind = fields[0];
-            let make_bounds = match kind {
-                "UP" => VariableBounds::from_upper,
-                "FX" => VariableBounds::fixed,
-                _ => return Err(format!("unsupported bound type: {kind}")),
-            };
+            if !matches!(kind, "LO" | "UP" | "FX") {
+                return Err(format!("unsupported bound type: {kind}"));
+            }
             let [_, set, name, text] = fields.as_slice() else {
                 return Err(format!("invalid {kind} record: {line}"));
             };
@@ -308,12 +305,22 @@ fn import_records(records: Vec<(&str, Vec<&str>)>) -> Result<Model, String> {
                 .column_index(name)
                 .ok_or_else(|| format!("unknown bound variable: {name}"))?;
             let value = finite_number(text, line)?;
-            if model.bounds[j].upper.is_finite() {
-                return Err(format!(
-                    "duplicate {kind} bound or conflicting bounds for {name}"
-                ));
+            let bounds = &mut model.bounds[j];
+            match kind {
+                "LO" if !bounds.lower.is_finite() => bounds.lower = value,
+                "UP" if !bounds.upper.is_finite() => bounds.upper = value,
+                "FX" if *bounds == VariableBounds::UNSPECIFIED => {
+                    *bounds = VariableBounds {
+                        lower: value,
+                        upper: value,
+                    };
+                }
+                _ => {
+                    return Err(format!(
+                        "duplicate {kind} bound or conflicting bounds for {name}"
+                    ));
+                }
             }
-            model.bounds[j] = make_bounds(value);
             continue;
         }
         if !matches!(section, "COLUMNS" | "RHS") || !matches!(fields.len(), 3 | 5) {
@@ -323,7 +330,7 @@ fn import_records(records: Vec<(&str, Vec<&str>)>) -> Result<Model, String> {
         let col = if section == "COLUMNS" {
             Some(model.column_index(name).unwrap_or_else(|| {
                 model.names.push(name.to_owned());
-                model.bounds.push(VariableBounds::NONNEGATIVE);
+                model.bounds.push(VariableBounds::UNSPECIFIED);
                 model.columns.push(Array1::zeros(model.rows.len()));
                 model.costs.push(0.);
                 model.names.len() - 1
@@ -549,6 +556,27 @@ fn project_to_original_variables(
         }
     }
     x
+}
+
+// A point p/q can satisfy an equality even when no binary64 point does.
+// Check A p against q b in the normalized model (bounds included). Reject
+// rounded RHS products, since even a single ulp could hide a contradiction.
+// The denominator limit bounds search work, never the proof tolerance.
+fn has_scaled_start(model: &Model, point: &Array1<f64>) -> bool {
+    (1..=128).any(|q| {
+        let q = f64::from(q);
+        let rhs = &model.rhs * q;
+        if !model
+            .rhs
+            .iter()
+            .zip(&rhs)
+            .all(|(&b, &scaled)| equal_products(b, q, scaled, 1.))
+        {
+            return false;
+        }
+        let numerator = point.mapv(|v| (v * q).round());
+        verified_feasible(model, &numerator, &rhs)
+    })
 }
 
 fn has_verified_start(
@@ -1062,22 +1090,87 @@ fn solve(model: &Model, mode: BasisMode, counts: &mut SolveStats) -> Result<Solu
     .map(|(solution, _)| solution)
 }
 
+#[derive(Default)]
+struct VariableMap {
+    reflected: Vec<usize>,
+    // Negative parts of variables whose intervals cross zero, in column order.
+    split: Vec<usize>,
+}
+
+impl VariableMap {
+    // The negative parts follow all the original columns in split order.
+    fn opposite(&self, j: usize, normalized_count: usize) -> Option<usize> {
+        let n = normalized_count - self.split.len();
+        if j >= n {
+            self.split.get(j - n).copied()
+        } else {
+            self.split.binary_search(&j).ok().map(|k| n + k)
+        }
+    }
+
+    fn restore(&self, mut values: Array1<f64>) -> Array1<f64> {
+        for &j in &self.reflected {
+            values[j] = -values[j];
+        }
+        let n = values.len() - self.split.len();
+        for (k, &j) in self.split.iter().enumerate() {
+            values[j] -= values[n + k];
+        }
+        values.slice_move(ndarray::s![..n])
+    }
+}
+
 fn solve_retained(
     model: &Model,
     options: SolveOptions,
     counts: &mut SolveStats,
 ) -> Result<(Solution, Option<WarmBasis>), String> {
-    let (reflected, capped): (Vec<_>, Vec<_>) = (0..model.bounds.len())
-        .filter(|&j| model.bounds[j].upper.is_finite())
-        .partition(|&j| model.bounds[j].upper < 0.);
-    if reflected.is_empty() && capped.is_empty() {
+    let mut variables = VariableMap::default();
+    let mut lower_rows = Vec::new();
+    let mut upper_rows = Vec::new();
+    for (j, &bounds) in model.bounds.iter().enumerate() {
+        if bounds.lower > bounds.upper {
+            return Err("infeasible".into());
+        }
+        // Reflect x = -z on negative intervals, reversing both endpoints.
+        let (lower, upper) = if bounds.upper < 0. {
+            variables.reflected.push(j);
+            (-bounds.upper, -bounds.lower)
+        } else {
+            (bounds.lower, bounds.upper)
+        };
+        if bounds.is_fixed() {
+            let rows = if bounds.upper < 0. {
+                &mut lower_rows
+            } else {
+                &mut upper_rows
+            };
+            rows.push((j, RowKind::Equality, upper));
+            continue;
+        }
+        if lower < 0. {
+            variables.split.push(j);
+        }
+        if lower != 0. {
+            lower_rows.push((j, RowKind::Lower, lower));
+        }
+        if upper.is_finite() {
+            upper_rows.push((j, RowKind::Upper, upper));
+        }
+    }
+    // With only LO 0 records, every variable is nonnegative. Keep one
+    // such bound explicit so the simplex basis has at least one row.
+    if model.rows.is_empty() && lower_rows.is_empty() && upper_rows.is_empty() {
+        lower_rows.push((0, RowKind::Lower, 0.));
+    }
+    if lower_rows.is_empty() && upper_rows.is_empty() {
         return solve_rows(
             model,
             model,
             options,
             counts,
             (0..model.rows.len()).collect(),
-            vec![],
+            variables,
         );
     }
     let active = if model.bounds.iter().any(VariableBounds::is_fixed) {
@@ -1093,7 +1186,7 @@ fn solve_retained(
     };
     // Include each cap in both simplex phases, dual bounds and ray checks.
     // Keep the original model for reporting and independent validation.
-    let size = active.len() + reflected.len() + capped.len();
+    let size = active.len() + lower_rows.len() + upper_rows.len();
     let extend = |column: &Array1<f64>| {
         let mut extended = Array1::zeros(size);
         for (i, &row) in active.iter().enumerate() {
@@ -1110,34 +1203,28 @@ fn solve_retained(
         costs: model.costs.clone(),
         bounds: vec![VariableBounds::NONNEGATIVE; model.names.len()],
     };
-    // Reflect x = -z for negative fixed values and caps. Give these rows earlier
-    // auxiliary indices so a tied pivot can remove an artificial first.
-    for &j in &reflected {
+    for &j in &variables.reflected {
         bounded.columns[j].mapv_inplace(|a| -a);
         bounded.costs[j] = -bounded.costs[j];
     }
-    for (side, indices) in [(RowKind::Lower, &reflected), (RowKind::Upper, &capped)] {
-        for &j in indices {
-            let i = bounded.rows.len();
-            let bounds = model.bounds[j];
-            let kind = if bounds.is_fixed() {
-                RowKind::Equality
-            } else {
-                side
-            };
-            bounded.columns[j][i] = 1.;
-            bounded.rhs[i] = bounds.upper.abs();
-            bounded.rows.push((model.names[j].clone(), kind));
-        }
+    // Give lower rows earlier auxiliary indices so a tied pivot can
+    // remove a Phase I artificial first.
+    for (j, kind, value) in lower_rows.into_iter().chain(upper_rows) {
+        let i = bounded.rows.len();
+        bounded.columns[j][i] = 1.;
+        bounded.rhs[i] = value;
+        bounded.rows.push((model.names[j].clone(), kind));
     }
-    let (mut result, retained) =
-        solve_rows(&bounded, model, options, counts, active, reflected.clone())?;
-    if options.algorithm == Algorithm::Primal {
-        for j in reflected {
-            result.x[j] = -result.x[j];
-        }
+    // Use x = p - n for signed variables. Opposite columns, including
+    // both bound rows, cannot both be basic. Restoring x therefore
+    // avoids cancellation, even when the lower bound is very large.
+    for &j in &variables.split {
+        bounded.columns.push(-&bounded.columns[j]);
+        bounded.costs.push(-bounded.costs[j]);
+        bounded.names.push(model.names[j].clone());
+        bounded.bounds.push(VariableBounds::NONNEGATIVE);
     }
-    Ok((result, retained))
+    solve_rows(&bounded, model, options, counts, active, variables)
 }
 
 fn solve_rows(
@@ -1146,7 +1233,7 @@ fn solve_rows(
     SolveOptions { mode, algorithm }: SolveOptions,
     counts: &mut SolveStats,
     active: Vec<usize>,
-    reflected: Vec<usize>,
+    variables: VariableMap,
 ) -> Result<(Solution, Option<WarmBasis>), String> {
     let m = model.rows.len();
     let n = model.names.len();
@@ -1184,7 +1271,7 @@ fn solve_rows(
         phase_one,
         costs,
         active,
-        reflected,
+        variables,
         rhs: model.rhs.clone(),
     };
     if algorithm == Algorithm::Dual {
@@ -1195,6 +1282,7 @@ fn solve_rows(
     let state = &mut basis.state;
     let problem = SimplexProblem {
         model,
+        variables: &basis.variables,
         columns: &basis.columns,
         phase_one: &basis.phase_one,
         costs: &basis.costs,
@@ -1215,7 +1303,10 @@ fn solve_rows(
                 }
                 state.optimizing = true;
             }
-            Decision::Done(solution) => return Ok((solution, Some(basis))),
+            Decision::Done(mut solution) => {
+                solution.x = basis.variables.restore(solution.x);
+                return Ok((solution, Some(basis)));
+            }
             Decision::Infeasible => return Err("infeasible".into()),
             Decision::Unbounded => return Err("unbounded".into()),
         }
@@ -1294,6 +1385,7 @@ impl IterationBasis {
 
 struct SimplexProblem<'a> {
     model: &'a Model,
+    variables: &'a VariableMap,
     columns: &'a [Array1<f64>],
     phase_one: &'a [f64],
     costs: &'a [f64],
@@ -1420,6 +1512,7 @@ impl SimplexState {
     ) -> Result<Decision, String> {
         let SimplexProblem {
             model,
+            variables,
             columns,
             phase_one,
             costs,
@@ -1475,7 +1568,10 @@ impl SimplexState {
         let mut rejected_pivot = false;
         let mut deferred_pivot = None;
         for j in 0..columns.len() {
-            if basic.contains(&j) {
+            // Both the column and the cost of the other part of a signed
+            // variable are negated. Its exact reduced cost is zero if basic
+            // pricing has already accounted for its partner.
+            if basic.contains(&j) || variables.opposite(j, n).is_some_and(|k| basic.contains(&k)) {
                 continue;
             }
             let reduced = phase_one[j] - feasibility_prices.dot(&columns[j]);
@@ -1611,10 +1707,15 @@ impl SimplexState {
                     if j < n {
                         ray[j] = 1.;
                     }
-                    if has_verified_improving_ray(model, &ray)
-                        && has_verified_start(model, columns, basic, j, &primal(), &ray, counts)
-                    {
-                        return Ok(Decision::Unbounded);
+                    if has_verified_improving_ray(model, &ray) {
+                        let point = primal();
+                        // For split variables, certify a fractional start in
+                        // nonnegative coordinates before restoring any signs.
+                        if has_verified_start(model, columns, basic, j, &point, &ray, counts)
+                            || (!variables.split.is_empty() && has_scaled_start(model, &point))
+                        {
+                            return Ok(Decision::Unbounded);
+                        }
                     }
                 }
                 Step::Unblocked | Step::Unreliable => {}
@@ -2004,6 +2105,7 @@ pub(super) mod basis_checks {
         let result = state.checked_decision(
             &SimplexProblem {
                 model: &model,
+                variables: &VariableMap::default(),
                 columns: &columns,
                 phase_one: &[0., 1.],
                 costs: &[0., 0.],

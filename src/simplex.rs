@@ -144,6 +144,23 @@ impl SimplexSolver {
 #[cfg(test)]
 mod tests {
     #[test]
+    fn test_signed_variables_with_a_fractional_unbounded_start() {
+        // (0, 4/3) + t (1, 1) preserves the equality and decreases -Y.
+        let input = "NAME RAY\nROWS\n N COST\n E SUM\nCOLUMNS\n X SUM -3\n Y SUM 3 COST -1\nRHS\n R SUM 4\nBOUNDS\n LO B X -3\n LO B Y -2\nENDATA\n";
+        assert_eq!(afiro_prototype::run_mps(input).unwrap_err(), "unbounded");
+    }
+
+    #[test]
+    fn test_large_negative_lower_bound_preserves_small_rhs_and_price() {
+        // A direct shift would round 1 + 1e16 to 1e16 and lose the unit demand.
+        let input = "NAME WIDE\nROWS\n N COST\n G NEED\nCOLUMNS\n X NEED 1 COST 1\nRHS\n R NEED 1\nBOUNDS\n LO B X -1e16\nENDATA\n";
+        let result = afiro_prototype::basis_checks::dual_result(input).unwrap();
+        assert!((result.objective - 1.).abs() <= 1e-9);
+        assert_eq!(result.prices.len(), 1);
+        assert!((result.prices[0] - 1.).abs() <= 1e-9);
+    }
+
+    #[test]
     fn test_dual_cold_start_charges_tiny_reduced_cost_over_long_step() {
         // A price of zero misses an improvement of one at the cap.
         let input = "NAME LONG\nROWS\n N COST\n L CAP\nCOLUMNS\n X CAP 1 COST -1e-10\nRHS\n R CAP 1e10\nENDATA\n";

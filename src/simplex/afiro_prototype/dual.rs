@@ -8,7 +8,7 @@ pub(super) struct WarmBasis {
     pub(super) costs: Vec<f64>,
     // Original row indices preceding the generated variable-bound rows.
     pub(super) active: Vec<usize>,
-    pub(super) reflected: Vec<usize>,
+    pub(super) variables: VariableMap,
     pub(super) rhs: Array1<f64>,
 }
 
@@ -264,14 +264,7 @@ impl WarmBasis {
                     candidates.push((j, pivot));
                 }
             }
-            if candidates.is_empty() {
-                if !phase_one
-                    && proves_infeasibility(&row, &self.columns, &self.phase_one, &self.rhs)
-                {
-                    return Ok(Decision::Infeasible);
-                }
-                return Err("numerical failure: could not verify infeasibility".into());
-            };
+            let no_candidate = candidates.is_empty();
             candidates.sort_by(|&(j, p), &(k, q)| {
                 product_magnitude(reduced[j], q)
                     .cmp(&product_magnitude(reduced[k], p))
@@ -300,7 +293,16 @@ impl WarmBasis {
                 }
                 max_step = max_step.min((reduced[j] + TOL) / coefficient);
             }
-            return Err("numerical failure: unreliable dual pivot".into());
+            // A rounded zero on the opposite of a basic column can look
+            // like a tiny pivot. Require the same proof as for an empty row.
+            if !phase_one && proves_infeasibility(&row, &self.columns, &self.phase_one, &self.rhs) {
+                return Ok(Decision::Infeasible);
+            }
+            return Err(if no_candidate {
+                "numerical failure: could not verify infeasibility".into()
+            } else {
+                "numerical failure: unreliable dual pivot".into()
+            });
         }
         if phase_one {
             let mut ray = project_to_original_variables(model.names.len(), &state.basic, &x);
@@ -320,13 +322,14 @@ impl WarmBasis {
             }
             return Err("numerical failure: no dual-feasible basis".into());
         }
-        let mut primal = project_to_original_variables(model.names.len(), &state.basic, &x);
         if matches!(phase, DualPhase::VerifyPoint) {
+            let primal = project_to_original_variables(model.names.len(), &state.basic, &x);
             return Ok(Decision::Done(DualOutcome::CandidatePoint(primal)));
         }
-        for &j in &self.reflected {
-            primal[j] = -primal[j];
-        }
+        let n = model.names.len() + self.variables.split.len();
+        let primal = self
+            .variables
+            .restore(project_to_original_variables(n, &state.basic, &x));
         let solution = Solution::checked(model, primal, pivots).map_err(numerical_failure)?;
         let original_prices = |y: &Array1<f64>| {
             let mut prices = Array1::zeros(model.rows.len());
@@ -349,7 +352,14 @@ impl WarmBasis {
             // Retry closer to the boundary when the RHS magnifies
             // even this margin into a material objective gap.
             for units in [8., 1.] {
-                let interior = cb.mapv(|c| c - units * f64::EPSILON * c.abs().max(1.));
+                let interior = Array1::from_shape_fn(cb.len(), |i| {
+                    // For a negative part, move toward the interior in
+                    // original coordinates by reversing the perturbation.
+                    let c = cb[i];
+                    let negative_part = (model.names.len()..n).contains(&state.basic[i]);
+                    let step = units * f64::EPSILON * c.abs().max(1.);
+                    if negative_part { c + step } else { c - step }
+                });
                 let candidate = state.basis.solve(&interior, Direction::Transpose)?.values;
                 let prices = original_prices(&candidate);
                 if validate(model, &solution, &prices).is_ok() {
@@ -360,27 +370,6 @@ impl WarmBasis {
         }
         Ok(Decision::Done(DualOutcome::Optimal((solution, prices))))
     }
-}
-
-// A point p/q can satisfy an equality even when no binary64 point does.
-// Check A p against q b in the normalized model (bounds included). Reject
-// rounded RHS products, since even a single ulp could hide a contradiction.
-// The denominator limit bounds search work, never the proof tolerance.
-fn has_scaled_start(model: &Model, point: &Array1<f64>) -> bool {
-    (1..=128).any(|q| {
-        let q = f64::from(q);
-        let rhs = &model.rhs * q;
-        if !model
-            .rhs
-            .iter()
-            .zip(&rhs)
-            .all(|(&b, &scaled)| equal_products(b, q, scaled, 1.))
-        {
-            return false;
-        }
-        let numerator = point.mapv(|v| (v * q).round());
-        verified_feasible(model, &numerator, &rhs)
-    })
 }
 
 // Compute the dual objective in original coordinates. Each variable contributes

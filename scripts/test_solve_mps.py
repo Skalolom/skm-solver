@@ -282,9 +282,27 @@ class FileSolveTests(unittest.TestCase):
         )
         self.check_failure(path, "numerical failure")
 
+    def test_equal_lower_and_upper_bounds_fix_the_named_variable(self):
+        path = self.model_path("fixed.mps")
+        for value in (-2, 0, 2):
+            with self.subTest(value=value):
+                path.write_text(
+                    "NAME FIXED\nROWS\n N COST\nCOLUMNS\n X COST 3\nRHS\nBOUNDS\n"
+                    f" UP B X {value}\n LO B X {value}\nENDATA\n"
+                )
+                self.assertAlmostEqual(self.check_solution(path, 3 * value)["X"], value, delta=TOL)
+
     def test_invalid_variable_bound_records(self):
         path = self.model_path("invalid-bounds.mps")
         for records, reason in [
+            (" LO B UNKNOWN 1", "unknown bound variable"),
+            (" LO B X 0\n LO B X 1", "duplicate LO bound"),
+            (" LO B X -1\n UP OTHER X 2", "multiple bound sets unsupported"),
+            (" LO B X -inf", "nonfinite number"),
+            (" LO B X NaN", "nonfinite number"),
+            (" LO B X", "invalid LO record"),
+            (" LO B X 1\n FX B X 1", "duplicate FX bound or conflicting bounds"),
+            (" FX B X 1\n LO B X 1", "duplicate LO bound or conflicting bounds"),
             (" UP B UNKNOWN 1", "unknown bound variable"),
             (" UP B X 1\n UP B X 2", "duplicate UP bound"),
             (" UP B X 1\n UP OTHER Y 2", "multiple bound sets unsupported"),
@@ -913,7 +931,7 @@ class FileSolveTests(unittest.TestCase):
         )
 
 
-class SignedRhsTests(unittest.TestCase):
+class ColdStartTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         from mps_cli import build_binary
@@ -922,15 +940,96 @@ class SignedRhsTests(unittest.TestCase):
     def setUp(self):
         self.path = Path(self.enterContext(tempfile.TemporaryDirectory())) / "signed.mps"
 
-    def check_optimum(self, model, optimum, x):
-        from run_dual_cold_benchmark import check, measure
+    def check_optimum(self, model, optimum, x=None):
+        from run_dual_cold_benchmark import measure
+        from run_reoptimization_benchmark import validate_pair
 
         self.path.write_text(model)
+        original = import_mps(self.path)
         sample = measure(self.binary, self.path)
-        check(import_mps(self.path), optimum, sample)
-        for run in sample.values():
-            self.assertEqual(run["status"], "optimal")
-            self.assertAlmostEqual(parse_solution(run["solution"])[2]["X"], x, delta=TOL)
+        for algorithm, run in sample.items():
+            self.assertEqual(run["algorithm"], algorithm)
+            self.assertEqual(run["status"], "optimal", algorithm)
+            parsed = parse_solution(run["solution"])
+            validate_solution(original, *parsed, optimum)
+            if x is not None:
+                self.assertAlmostEqual(parsed[2]["X"], x, delta=TOL)
+        validate_pair(original, sample["dual"]["solution"], sample["primal"]["solution"],
+                      sample["dual"]["prices"])
+
+    def test_explicit_lower_bound_preserves_equality_and_cost(self):
+        model = ("NAME FLOOR\nROWS\n N COST\n E SUM\nCOLUMNS\n X COST 3 SUM 1\n Y COST 1 SUM 1\n"
+                 "RHS\n R SUM 5\nBOUNDS\n LO B X 2\nENDATA\n")
+        self.check_optimum(model, 9, 2)
+
+    def test_explicit_lower_bound_without_rows(self):
+        for lower in (0, 3, -3):
+            with self.subTest(lower=lower):
+                model = ("NAME ONLY\nROWS\n N COST\nCOLUMNS\n X COST 1\n"
+                         f"RHS\nBOUNDS\n LO B X {lower}\nENDATA\n")
+                self.check_optimum(model, lower, lower)
+
+    def test_explicit_lower_bound_on_negative_interval_in_either_order(self):
+        for bounds in [" LO B X -5\n UP B X -2", " UP B X -2\n LO B X -5"]:
+            for cost, x in [(1, -5), (-1, -2)]:
+                with self.subTest(bounds=bounds, cost=cost):
+                    model = (f"NAME INTERVAL\nROWS\n N COST\nCOLUMNS\n X COST {cost}\n"
+                             f"RHS\nBOUNDS\n{bounds}\nENDATA\n")
+                    self.check_optimum(model, cost * x, x)
+
+    def test_signed_variables_match_shifted_nonnegative_model(self):
+        # Set X = P - 3 and Y = Q - 2. Then P + Q = 6 and
+        # 2X + Y = 2P + Q - 8. Exercise each end of the X interval.
+        for sign, x, cost in [(1, -3, -2), (-1, 2, -3)]:
+            with self.subTest(sign=sign):
+                model = ("NAME SHIFT\nROWS\n N COST\n E SUM\nCOLUMNS\n"
+                         f" X SUM 1 COST {2*sign}\n Y SUM 1 COST {sign}\n"
+                         "RHS\n R SUM {}\nBOUNDS\n{}ENDATA\n")
+                self.check_optimum(model.format(1, " LO B X -3\n UP B X 2\n LO B Y -2\n UP B Y 4\n"),
+                                   cost, x)
+                self.check_optimum(model.format(6, " UP B X 5\n UP B Y 6\n"), cost + 8*sign, x + 3)
+
+    def test_equality_forces_both_variables_to_their_negative_floors(self):
+        # The maximum of -4X - 3Y is 18, attained only at (-3, -2).
+        model = ("NAME TIGHT\nROWS\n N COST\n E FIX\nCOLUMNS\n X FIX -4 COST 1\n Y FIX -3 COST -1\n"
+                 "RHS\n R FIX 18\nBOUNDS\n LO B X -3\n LO B Y -2\nENDATA\n")
+        self.check_optimum(model, -1, -3)
+
+    def check_failure(self, model, expected):
+        from run_dual_cold_benchmark import measure
+
+        self.path.write_text(model)
+        for algorithm, run in measure(self.binary, self.path).items():
+            with self.subTest(expected=expected, algorithm=algorithm):
+                self.assertEqual(run["algorithm"], algorithm)
+                self.assertEqual(run["status"].split(":")[0], expected)
+                self.assertFalse(run["solution"])
+
+    def test_negative_lower_bounds_against_exact_reference(self):
+        from run_dual_regression import cases, reference, render_mps
+
+        # Translate the original feasible region by (-3, -2). The
+        # independent reference still works on nonnegative variables.
+        for index, (costs, rows, _) in enumerate(cases()):
+            with self.subTest(index=index):
+                shifted = [(a, b, rhs - 3*a - 2*b, sense) for a, b, rhs, sense in rows]
+                model = render_mps(costs, shifted).replace(
+                    "ENDATA", "BOUNDS\n LO B X -3\n LO B Y -2\nENDATA")
+                status, optimum = reference(costs, rows)
+                if status == "optimal":
+                    self.check_optimum(model, optimum - 3*costs[0] - 2*costs[1])
+                else:
+                    self.check_failure(model, status)
+
+    def test_explicit_lower_bound_certificates(self):
+        conflict = ("NAME CONFLICT\nROWS\n N COST\n L CAP\nCOLUMNS\n X CAP 1 COST 1\n"
+                    "RHS\n R CAP 1\nBOUNDS\n LO B X 2\nENDATA\n")
+        # Starting at X = -3, direction +1 strictly decreases -X.
+        ray = "NAME RAY\nROWS\n N COST\nCOLUMNS\n X COST -1\nRHS\nBOUNDS\n LO B X -3\nENDATA\n"
+        crossed = ray.replace(" LO B X -3", " UP B X -1\n LO B X 0")
+        self.check_failure(conflict, "infeasible")
+        self.check_failure(crossed, "infeasible")
+        self.check_failure(ray, "unbounded")
 
     def test_signed_inequalities_bound_both_ends_of_interval(self):
         for sign, low, high in [(-1, "L", "G"), (1, "G", "L")]:
@@ -949,8 +1048,6 @@ class SignedRhsTests(unittest.TestCase):
         self.check_optimum(model, 4, 4)
 
     def test_signed_inequality_certificates(self):
-        from run_dual_cold_benchmark import measure
-
         # X = 3 and direction +1 prove unboundedness unless the cap conflicts.
         ray = "NAME RAY\nROWS\n N COST\n L LOW\nCOLUMNS\n X LOW -1 COST -1\nRHS\n R LOW -3\nENDATA\n"
         conflict = ("NAME CONFLICT\nROWS\n N COST\n L LOW\n G HIGH\nCOLUMNS\n"
@@ -958,14 +1055,10 @@ class SignedRhsTests(unittest.TestCase):
         # A rounded X = 1/131 cannot establish a feasible point for the Y ray.
         uncertain = ("NAME SHORT\nROWS\n N COST\n L LOW\n G HIGH\nCOLUMNS\n"
                      " X LOW -131 HIGH -131\n Y COST -1\nRHS\n R LOW -1 HIGH -1\nENDATA\n")
-        for model, expected in [(ray, "unbounded"), (conflict, "infeasible"),
-                                (uncertain, "numerical failure")]:
-            self.path.write_text(model)
-            for algorithm, run in measure(self.binary, self.path).items():
-                with self.subTest(expected=expected, algorithm=algorithm):
-                    self.assertEqual(run["algorithm"], algorithm)
-                    self.assertEqual(run["status"].split(":")[0], expected)
-                    self.assertFalse(run["solution"])
+        self.check_failure(ray, "unbounded")
+        self.check_failure(conflict, "infeasible")
+        self.check_failure(uncertain, "numerical failure")
+        self.check_failure(uncertain.replace("ENDATA", "BOUNDS\n LO B X -1\nENDATA"), "numerical failure")
 
 
 if __name__ == "__main__":

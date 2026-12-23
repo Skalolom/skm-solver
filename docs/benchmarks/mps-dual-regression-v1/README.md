@@ -49,3 +49,18 @@ The runner writes a separate report for each algorithm and retains unresolved in
 The solver keeps the original row senses and prices. A slack always has coefficient +1 and a surplus always has coefficient −1, so a change in RHS sign leaves the basis columns intact. Primal simplex starts an artificial at the absolute RHS when the slack or surplus would be negative. Dual simplex can start with a negative basic value.
 
 Eight variants of original cases 184, 342 and 384 exposed rounding in primal Phase I. For example, combining twice `X − 3Y ≥ −1` with three times `−4X + 2Y ≥ 3` gives `−10X ≥ 7`, impossible for nonnegative X. When the initial cost bound is inconclusive, the solver can now use the same certificate check as dual simplex. It tries multipliers with common denominators up to 128 and verifies each contradiction with outward rounding.
+
+## Explicit variable lower bounds
+
+Ticket 132 adds finite MPS `LO` bounds. An explicit lower bound can precede or follow `UP`. Equal endpoints fix the variable and crossed bounds prove infeasibility. Without `LO`, the default remains zero unless a negative `UP` leaves the variable unbounded below.
+
+Run the cold-start checks and the RHS change that moves the optimum between a variable bound and a row.
+
+```sh
+python3 -B scripts/test_solve_mps.py -k ColdStartTests
+python3 -B scripts/test_reoptimize_mps.py -k negative_variable_floor
+```
+
+The independent test translates the 500 original LPs by setting X = P − 3 and Y = Q − 2 for nonnegative P and Q. For a row with coefficients a and b, subtract 3a + 2b from the RHS. Subtract the same expression using the cost coefficients from the exact reference optimum. Both algorithms verified 305 infeasible, 125 optimal and 70 unbounded models. Checks use the translated variables, including lower-bound contributions to the dual objective.
+
+The solver reflects wholly negative intervals and represents variables spanning zero as a difference of nonnegative parts. Opposite columns keep the original RHS unchanged, even when adding a large offset would lose a small demand. A retained basis keeps this representation across RHS changes. Only original variable names and row prices appear in the results.
