@@ -1,0 +1,387 @@
+{
+  "metadata": {
+    "revision": "0c57ad87c663b5fa65c7960c9bd4270a169cf28b",
+    "machine": "Apple M4, Mac16,13, 10 CPU cores, 24 GiB RAM",
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)\nbinary: rustc\ncommit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67\ncommit-date: 2026-10-13\nhost: aarch64-apple-darwin\nrelease: 1.99.1\nLLVM version: 23.1.1",
+    "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+    "python": "3.14.6",
+    "build": [
+      "cargo",
+      "build",
+      "--release",
+      "--locked",
+      "--target-dir",
+      "target"
+    ],
+    "binary_sha256": "88c062a996c25e4f253e6fe6a88c7ec4f30be6ed99beea02882ab6d976bab6b6",
+    "lock_sha256": "f6ee55b6de3d4b8091df5feba408b23f2698285f35d8712431d11985f0227aeb",
+    "overrides": {}
+  },
+  "started_utc": "2026-12-23T06:22:51.198640+00:00",
+  "warmups": 1,
+  "repeats": 3,
+  "tolerance": 1e-07,
+  "models": {
+    "AFIRO": {
+      "input_sha256": "04992b87e57e57c1c417c96b846833bfa12e055eeaa623f043c45fc773b5be41",
+      "reference": -464.7531428571428,
+      "solution_sha256": "591fb670a13c4e776758cb2930599358839ac2fa9398f78dc0607e2c71146104",
+      "outcome": "optimal",
+      "pivots": 36,
+      "reported": -464.75314285714285,
+      "objective": -464.75314285714285,
+      "max_violation": 1.7763568394002505e-14,
+      "error_vs_reported": 2.046118829923671e-14,
+      "error_vs_reference": 7.730460716004473e-14,
+      "samples": [
+        {
+          "load_ns": 86416,
+          "parse_import_ns": 186708,
+          "solve_ns": 1552708,
+          "initial_lu": 1,
+          "refactor_lu": 37,
+          "auxiliary_lu": 0,
+          "end_to_end_ns": 264775833
+        },
+        {
+          "load_ns": 36291,
+          "parse_import_ns": 77208,
+          "solve_ns": 1068333,
+          "initial_lu": 1,
+          "refactor_lu": 37,
+          "auxiliary_lu": 0,
+          "end_to_end_ns": 6922666
+        },
+        {
+          "load_ns": 21417,
+          "parse_import_ns": 42542,
+          "solve_ns": 502750,
+          "initial_lu": 1,
+          "refactor_lu": 37,
+          "auxiliary_lu": 0,
+          "end_to_end_ns": 4423500
+        },
+        {
+          "load_ns": 18875,
+          "parse_import_ns": 40792,
+          "solve_ns": 498042,
+          "initial_lu": 1,
+          "refactor_lu": 37,
+          "auxiliary_lu": 0,
+          "end_to_end_ns": 3514083
+        }
+      ],
+      "timings": {
+        "load_ns": {
+          "min": 18875,
+          "median": 21417,
+          "max": 36291
+        },
+        "parse_import_ns": {
+          "min": 40792,
+          "median": 42542,
+          "max": 77208
+        },
+        "solve_ns": {
+          "min": 498042,
+          "median": 502750,
+          "max": 1068333
+        },
+        "end_to_end_ns": {
+          "min": 3514083,
+          "median": 4423500,
+          "max": 6922666
+        }
+      }
+    },
+    "SC50B": {
+      "input_sha256": "bfc47ffcf8f037552130a75142a203dc768d82d15c3b7b9f718c444ffa472f15",
+      "reference": -70.0,
+      "solution_sha256": "abfab906d3987633edb6a607b2fd5e4b473d04346161f521def404305e7b881a",
+      "outcome": "optimal",
+      "pivots": 48,
+      "reported": -70.0,
+      "objective": -70.0,
+      "max_violation": 5.684341886080802e-14,
+      "error_vs_reported": 0.0,
+      "error_vs_reference": 0.0,
+      "samples": [
+        {
+          "load_ns": 18875,
+          "parse_import_ns": 49625,
+          "solve_ns": 1303416,
+          "initial_lu": 1,
+          "refactor_lu": 49,
+          "auxiliary_lu": 0,
+          "end_to_end_ns": 4382125
+        },
+        {
+          "load_ns": 19791,
+          "parse_import_ns": 51209,
+          "solve_ns": 1283542,
+          "initial_lu": 1,
+          "refactor_lu": 49,
+          "auxiliary_lu": 0,
+          "end_to_end_ns": 4397209
+        },
+        {
+          "load_ns": 17334,
+          "parse_import_ns": 49292,
+          "solve_ns": 1413625,
+          "initial_lu": 1,
+          "refactor_lu": 49,
+          "auxiliary_lu": 0,
+          "end_to_end_ns": 4372416
+        },
+        {
+          "load_ns": 18708,
+          "parse_import_ns": 51542,
+          "solve_ns": 1303916,
+          "initial_lu": 1,
+          "refactor_lu": 49,
+          "auxiliary_lu": 0,
+          "end_to_end_ns": 4648791
+        }
+      ],
+      "timings": {
+        "load_ns": {
+          "min": 17334,
+          "median": 18708,
+          "max": 19791
+        },
+        "parse_import_ns": {
+          "min": 49292,
+          "median": 51209,
+          "max": 51542
+        },
+        "solve_ns": {
+          "min": 1283542,
+          "median": 1303916,
+          "max": 1413625
+        },
+        "end_to_end_ns": {
+          "min": 4372416,
+          "median": 4397209,
+          "max": 4648791
+        }
+      }
+    },
+    "ADLITTLE": {
+      "input_sha256": "db211f7bf735518a246a2a0e385ec51abc09cd601da7ae50d6c3fe083cb6f94b",
+      "reference": 225494.9631623805,
+      "solution_sha256": "fcea8ab9bd62250fbcceabda8fa8e67ca1f19cbbca73bdee986ad8ec7c95a59b",
+      "outcome": "optimal",
+      "pivots": 261,
+      "reported": 225494.9631623803,
+      "objective": 225494.9631623803,
+      "max_violation": 1.8818280267396403e-13,
+      "error_vs_reported": 1.4337798626149987e-11,
+      "error_vs_reference": 1.8938901457098594e-10,
+      "samples": [
+        {
+          "load_ns": 24834,
+          "parse_import_ns": 158542,
+          "solve_ns": 13747500,
+          "initial_lu": 1,
+          "refactor_lu": 262,
+          "auxiliary_lu": 0,
+          "end_to_end_ns": 16975875
+        },
+        {
+          "load_ns": 26458,
+          "parse_import_ns": 165125,
+          "solve_ns": 13763459,
+          "initial_lu": 1,
+          "refactor_lu": 262,
+          "auxiliary_lu": 0,
+          "end_to_end_ns": 17314708
+        },
+        {
+          "load_ns": 24375,
+          "parse_import_ns": 151000,
+          "solve_ns": 13975000,
+          "initial_lu": 1,
+          "refactor_lu": 262,
+          "auxiliary_lu": 0,
+          "end_to_end_ns": 17379500
+        },
+        {
+          "load_ns": 27417,
+          "parse_import_ns": 151958,
+          "solve_ns": 13640584,
+          "initial_lu": 1,
+          "refactor_lu": 262,
+          "auxiliary_lu": 0,
+          "end_to_end_ns": 17211291
+        }
+      ],
+      "timings": {
+        "load_ns": {
+          "min": 24375,
+          "median": 26458,
+          "max": 27417
+        },
+        "parse_import_ns": {
+          "min": 151000,
+          "median": 151958,
+          "max": 165125
+        },
+        "solve_ns": {
+          "min": 13640584,
+          "median": 13763459,
+          "max": 13975000
+        },
+        "end_to_end_ns": {
+          "min": 17211291,
+          "median": 17314708,
+          "max": 17379500
+        }
+      }
+    },
+    "STANDATA": {
+      "input_sha256": "a513e8587cb8d72ac1f6fb07b33642a212f55646fb2c04521cdfd04b959c6fb1",
+      "reference": 1257.6995,
+      "solution_sha256": "fbf7a96aac640e2beee03660830db900e202ce9c018f4e26a6235b9475ca54ea",
+      "outcome": "optimal",
+      "pivots": 460,
+      "reported": 1257.6995,
+      "objective": 1257.6995,
+      "max_violation": 4.263256414560601e-14,
+      "error_vs_reported": 5.684341886080802e-14,
+      "error_vs_reference": 5.684341886080802e-14,
+      "samples": [
+        {
+          "load_ns": 34334,
+          "parse_import_ns": 3281083,
+          "solve_ns": 1701619625,
+          "initial_lu": 1,
+          "refactor_lu": 461,
+          "auxiliary_lu": 0,
+          "end_to_end_ns": 1709688958
+        },
+        {
+          "load_ns": 35375,
+          "parse_import_ns": 3853167,
+          "solve_ns": 1778777958,
+          "initial_lu": 1,
+          "refactor_lu": 461,
+          "auxiliary_lu": 0,
+          "end_to_end_ns": 1787827875
+        },
+        {
+          "load_ns": 36500,
+          "parse_import_ns": 3371791,
+          "solve_ns": 1708667166,
+          "initial_lu": 1,
+          "refactor_lu": 461,
+          "auxiliary_lu": 0,
+          "end_to_end_ns": 1717401583
+        },
+        {
+          "load_ns": 37291,
+          "parse_import_ns": 3339958,
+          "solve_ns": 1714302125,
+          "initial_lu": 1,
+          "refactor_lu": 461,
+          "auxiliary_lu": 0,
+          "end_to_end_ns": 1722712917
+        }
+      ],
+      "timings": {
+        "load_ns": {
+          "min": 35375,
+          "median": 36500,
+          "max": 37291
+        },
+        "parse_import_ns": {
+          "min": 3339958,
+          "median": 3371791,
+          "max": 3853167
+        },
+        "solve_ns": {
+          "min": 1708667166,
+          "median": 1714302125,
+          "max": 1778777958
+        },
+        "end_to_end_ns": {
+          "min": 1717401583,
+          "median": 1722712917,
+          "max": 1787827875
+        }
+      }
+    },
+    "STANDMPS": {
+      "input_sha256": "93bd6bc6251b7fee0f943e1c69a7b7e836b4b34e4c011c1a871be66a1cb7e00d",
+      "reference": 1406.0175,
+      "solution_sha256": "4a61fa8cbe308039c1d954175c8c63089482dd94540dd46f6db20c1a908164c0",
+      "outcome": "optimal",
+      "pivots": 2174,
+      "reported": 1406.0175,
+      "objective": 1406.0175,
+      "max_violation": 1.0392287030924763e-13,
+      "error_vs_reported": 2.1316282072803006e-14,
+      "error_vs_reference": 2.1316282072803006e-14,
+      "samples": [
+        {
+          "load_ns": 35375,
+          "parse_import_ns": 4368375,
+          "solve_ns": 16738366750,
+          "initial_lu": 1,
+          "refactor_lu": 2175,
+          "auxiliary_lu": 0,
+          "end_to_end_ns": 16748841333
+        },
+        {
+          "load_ns": 43708,
+          "parse_import_ns": 4482291,
+          "solve_ns": 16761600333,
+          "initial_lu": 1,
+          "refactor_lu": 2175,
+          "auxiliary_lu": 0,
+          "end_to_end_ns": 16772390083
+        },
+        {
+          "load_ns": 45125,
+          "parse_import_ns": 4372375,
+          "solve_ns": 16698116000,
+          "initial_lu": 1,
+          "refactor_lu": 2175,
+          "auxiliary_lu": 0,
+          "end_to_end_ns": 16708640792
+        },
+        {
+          "load_ns": 47917,
+          "parse_import_ns": 4466416,
+          "solve_ns": 16855606667,
+          "initial_lu": 1,
+          "refactor_lu": 2175,
+          "auxiliary_lu": 0,
+          "end_to_end_ns": 16866304334
+        }
+      ],
+      "timings": {
+        "load_ns": {
+          "min": 43708,
+          "median": 45125,
+          "max": 47917
+        },
+        "parse_import_ns": {
+          "min": 4372375,
+          "median": 4466416,
+          "max": 4482291
+        },
+        "solve_ns": {
+          "min": 16698116000,
+          "median": 16761600333,
+          "max": 16855606667
+        },
+        "end_to_end_ns": {
+          "min": 16708640792,
+          "median": 16772390083,
+          "max": 16866304334
+        }
+      }
+    }
+  }
+}
