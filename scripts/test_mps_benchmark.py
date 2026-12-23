@@ -44,6 +44,44 @@ class BenchmarkTests(unittest.TestCase):
         for key in ("load_ns", "parse_import_ns", "solve_ns"):
             self.assertGreaterEqual(row[key], 0)
 
+    def test_explicit_cold_start_algorithms(self):
+        model = ("NAME BOTH\nROWS\n N COST\n L CAP\n G NEED\nCOLUMNS\n"
+                 " X CAP 1 COST -2\n Y NEED 1 COST 3\nRHS\n R CAP 4 NEED 2\nENDATA\n")
+        for algorithm in ("dual", "primal"):
+            run = self.run_file(model, "--benchmark-mps", "--basis=eta", "--algorithm=" + algorithm)
+            self.assertEqual(run.returncode, 0, run.stderr)
+            self.assertIn("objective=-2 ", run.stdout)
+            row = self.metrics(run)
+            self.assertEqual(row["algorithm"], algorithm)
+            if algorithm == "dual":
+                self.assertEqual(row["prices"], [-2., 3.])
+                self.assertGreater(row["phase_one_pivots"], 0)
+                self.assertGreater(row["pivots"], row["phase_one_pivots"])
+        self.assertEqual(self.run_file(model, "--solve-mps", "--algorithm=other").returncode, 2)
+
+    def test_cold_comparison_rejects_a_primal_run_as_dual(self):
+        from documented_application import import_mps
+        from run_dual_cold_benchmark import check, measure
+        from run_mps_benchmark import build_binary, pinned_cases
+
+        binary = build_binary(["cargo", "build", "--locked", "--message-format=json-render-diagnostics"])
+        path, reference = next(pinned_cases())
+        original = import_mps(path)
+        sample = measure(binary, path)
+        self.assertLessEqual(check(original, reference, sample)["max_dual_violation"], 1e-7)
+        sample["dual"] = sample["primal"]
+        with self.assertRaisesRegex(ValueError, "algorithm"):
+            check(original, reference, sample)
+
+    def test_inconclusive_dual_phase_one_is_not_unbounded(self):
+        model = ("NAME TINY\nROWS\n N COST\n L A\n L B\nCOLUMNS\n"
+                 " X A 1e-14 B 1\n X COST -1\nRHS\n R A 1 B 2\nENDATA\n")
+        run = self.run_file(model, "--benchmark-mps", "--algorithm=dual")
+        self.assertEqual(run.returncode, 1)
+        self.assertFalse(run.stdout)
+        self.assertIn("numerical failure", run.stderr)
+        self.assertTrue(self.metrics(run)["dual_phase_one"])
+
     def test_eta_updates_in_both_phases(self):
         model = ("NAME BOTH\nROWS\n N COST\n E FIX\n L CAP\nCOLUMNS\n"
                  " X FIX 1\n Y CAP 1 COST -1\nRHS\n R FIX 2 CAP 3\nENDATA\n")

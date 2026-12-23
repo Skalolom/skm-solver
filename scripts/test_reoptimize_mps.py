@@ -14,12 +14,12 @@ class ReoptimizationTests(unittest.TestCase):
     def setUpClass(cls):
         cls.binary = build_binary(["cargo", "build", "--locked", "--message-format=json-render-diagnostics"])
 
-    def run_pair(self, initial, changed, mode="eta"):
+    def run_pair(self, initial, changed, mode="eta", *options):
         with tempfile.TemporaryDirectory() as directory:
             paths = [Path(directory) / name for name in ("initial.mps", "changed.mps")]
             for path, model in zip(paths, (initial, changed)):
                 path.write_text(model)
-            return subprocess.run([self.binary, "--reoptimize-mps", "--basis=" + mode, *paths],
+            return subprocess.run([self.binary, "--reoptimize-mps", "--basis=" + mode, *options, *paths],
                                   cwd=ROOT, capture_output=True, text=True)
 
     def test_retained_optimum_updates_values_without_pivot_or_lu(self):
@@ -33,6 +33,18 @@ class ReoptimizationTests(unittest.TestCase):
         self.assertGreater(stats["initial"]["lu"], 0)
         self.assertEqual((stats["warm"]["pivots"], stats["warm"]["lu"]), (0, 0))
         self.assertAlmostEqual(stats["prices"][0], -2, delta=1e-9)
+
+    def test_reuse_dual_cold_basis_after_rhs_change(self):
+        # Increasing the first cap beyond the second changes which one binds.
+        model = ("NAME LP\nROWS\n N COST\n L A\n L B\nCOLUMNS\n X A 1 B 1\n X COST -2\n"
+                 "RHS\n R A {} B 4\nENDATA\n")
+        for cap, objective, exchange in [(3, -6, False), (5, -8, True)]:
+            run = self.run_pair(model.format(2), model.format(cap), "eta", "--algorithm=dual")
+            self.assertEqual(run.returncode, 0, run.stderr)
+            stats = json.loads(run.stderr)
+            self.assertEqual(stats["initial_algorithm"], "dual")
+            self.assertEqual(stats["warm"]["pivots"] > 0, exchange)
+            self.assertAlmostEqual(parse_solution(run.stdout)[1], objective, delta=1e-7)
 
     def test_raise_demand_past_cheapest_capacity(self):
         model = ("NAME DEMAND\nROWS\n N COST\n G NEED\nCOLUMNS\n X NEED 1 COST 1\n"

@@ -144,6 +144,74 @@ impl SimplexSolver {
 #[cfg(test)]
 mod tests {
     #[test]
+    fn test_dual_cold_start_skips_phase_one_for_nonnegative_costs() {
+        let input =
+            "NAME LP\nROWS\n N COST\n G NEED\nCOLUMNS\n X NEED 1 COST 2\nRHS\n R NEED 3\nENDATA\n";
+        let result = afiro_prototype::basis_checks::dual_result(input).unwrap();
+        assert_eq!(result.phase_one, 0);
+        assert!(result.phase_two > 0);
+        assert!((result.objective - 6.).abs() <= 1e-7);
+        assert!((result.prices[0] - 2.).abs() <= 1e-7);
+    }
+
+    #[test]
+    fn test_dual_cold_start_restores_original_costs_then_meets_demand() {
+        // min -2x + 3y, x <= 4, y >= 2. Phase I must price CAP
+        // at -2. With the original RHS, NEED still violates feasibility.
+        let input = "NAME LP\nROWS\n N COST\n L CAP\n G NEED\nCOLUMNS\n X CAP 1 COST -2\n Y NEED 1 COST 3\nRHS\n R CAP 4 NEED 2\nENDATA\n";
+        let result = afiro_prototype::basis_checks::dual_result(input).unwrap();
+        assert!(result.phase_one > 0 && result.phase_two > 0);
+        assert!((result.objective + 2.).abs() <= 1e-7);
+        assert!((result.prices[0] + 2.).abs() <= 1e-7);
+        assert!((result.prices[1] - 3.).abs() <= 1e-7);
+    }
+
+    #[test]
+    fn test_dual_cold_start_checks_feasibility_before_reporting_unbounded() {
+        use afiro_prototype::basis_checks::dual_result;
+        // Y is an improving ray in both LPs, but only the first has a
+        // feasible point. The second requires X >= 3 and X <= 2.
+        for (rhs, expected) in [(1, "unbounded"), (3, "infeasible")] {
+            let input = format!(
+                "NAME LP\nROWS\n N COST\n G NEED\n L CAP\nCOLUMNS\n X NEED 1 CAP 1\n Y COST -1\nRHS\n R NEED {rhs} CAP 2\nENDATA\n"
+            );
+            assert_eq!(dual_result(&input).err().unwrap(), expected);
+        }
+    }
+
+    #[test]
+    fn test_dual_cold_start_verifies_rescaled_ray_and_alternate_point() {
+        // The rounded (1/3, 0) fails strict verification, but (1, 2)
+        // is feasible and (1, 3) is an improving direction.
+        let input = "NAME LP\nROWS\n N COST\n E FIX\nCOLUMNS\n X FIX 3\n Y FIX -1 COST -1\nRHS\n R FIX 1\nENDATA\n";
+        assert_eq!(
+            afiro_prototype::basis_checks::dual_result(input)
+                .err()
+                .unwrap(),
+            "unbounded"
+        );
+    }
+
+    #[test]
+    fn test_dual_cold_start_refactorizes_in_both_phases() {
+        // Ten independent copies require more than one eta chain in
+        // each phase. Duplicate caps leave basic slacks at zero.
+        let mut rows = String::new();
+        let mut cols = String::new();
+        let mut rhs = String::new();
+        for i in 0..10 {
+            rows += &format!(" L C{i}\n L D{i}\n G N{i}\n");
+            cols += &format!(" X{i} C{i} 1 D{i} 1\n X{i} COST -2\n Y{i} N{i} 1 COST 3\n");
+            rhs += &format!(" R C{i} 4 D{i} 4\n R N{i} 2\n");
+        }
+        let input = format!("NAME MANY\nROWS\n N COST\n{rows}COLUMNS\n{cols}RHS\n{rhs}ENDATA\n");
+        let result = afiro_prototype::basis_checks::dual_result(&input).unwrap();
+        assert!((result.objective + 20.).abs() <= 1e-7);
+        assert!(result.eta_one > 0 && result.eta_two > 0);
+        assert!(result.limit_lu >= 2 && result.verification_lu >= 2);
+    }
+
+    #[test]
     fn test_reoptimize_demand_from_retained_basis() {
         use afiro_prototype::basis_checks::warm_result;
         let demand = |n: usize, b: usize| {

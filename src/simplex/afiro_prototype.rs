@@ -1,4 +1,4 @@
-//! Can two-phase primal revised simplex solve the archived AFIRO from its MPS?
+//! Primal and dual revised simplex for MPS models.
 //! Minimization with MPS UP and FX bounds, equalities and one-sided rows.
 //! Only equalities may have negative right-hand sides.
 
@@ -990,8 +990,26 @@ pub enum BasisMode {
     Eta,
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Algorithm {
+    Primal,
+    Dual,
+}
+
+impl Algorithm {
+    fn name(self) -> &'static str {
+        match self {
+            Self::Primal => "primal",
+            Self::Dual => "dual",
+        }
+    }
+}
+
 #[derive(Default)]
 struct SolveStats {
+    dual_phase_one: bool,
+    phase_one_pivots: usize,
+    prices: Vec<f64>,
     pivots: usize,
     eta_phase_one: usize,
     eta_phase_two: usize,
@@ -1003,24 +1021,34 @@ struct SolveStats {
     auxiliary: usize,
 }
 
+#[cfg(test)]
 fn solve(model: &Model, mode: BasisMode, counts: &mut SolveStats) -> Result<Solution, String> {
-    solve_retained(model, mode, counts).map(|(solution, _)| solution)
+    solve_retained(model, mode, counts, Algorithm::Primal).map(|(solution, _)| solution)
 }
 
 fn solve_retained(
     model: &Model,
     mode: BasisMode,
     counts: &mut SolveStats,
+    algorithm: Algorithm,
 ) -> Result<(Solution, Option<WarmBasis>), String> {
     let (reflected, capped): (Vec<_>, Vec<_>) = (0..model.bounds.len())
         .filter(|&j| model.bounds[j].upper.is_finite())
         .partition(|&j| model.bounds[j].upper < 0.);
     if reflected.is_empty() && capped.is_empty() {
-        return solve_rows(model, mode, counts, (0..model.rows.len()).collect(), vec![]);
+        return solve_rows(
+            model,
+            model,
+            algorithm,
+            mode,
+            counts,
+            (0..model.rows.len()).collect(),
+            vec![],
+        );
     }
     let active = if model.bounds.iter().any(VariableBounds::is_fixed) {
         let (fixed, active) = model.fixed_and_active()?;
-        if model.bounds.iter().all(VariableBounds::is_fixed) {
+        if algorithm == Algorithm::Primal && model.bounds.iter().all(VariableBounds::is_fixed) {
             return Ok((Solution::checked(model, fixed, 0)?, None));
         }
         active
@@ -1066,15 +1094,27 @@ fn solve_retained(
             bounded.rows.push((model.names[j].clone(), kind));
         }
     }
-    let (mut result, retained) = solve_rows(&bounded, mode, counts, active, reflected.clone())?;
-    for j in reflected {
-        result.x[j] = -result.x[j];
+    let (mut result, retained) = solve_rows(
+        &bounded,
+        model,
+        algorithm,
+        mode,
+        counts,
+        active,
+        reflected.clone(),
+    )?;
+    if algorithm == Algorithm::Primal {
+        for j in reflected {
+            result.x[j] = -result.x[j];
+        }
     }
     Ok((result, retained))
 }
 
 fn solve_rows(
     model: &Model,
+    original: &Model,
+    algorithm: Algorithm,
     mode: BasisMode,
     counts: &mut SolveStats,
     active: Vec<usize>,
@@ -1103,7 +1143,7 @@ fn solve_rows(
             // feasible. An unnecessary artificial can hide an improving ray
             // when Phase I prices nearly cancel.
             let surplus = add_auxiliary(-&unit, 0.);
-            if model.rhs[i] == 0. {
+            if algorithm == Algorithm::Dual || model.rhs[i] == 0. {
                 basic.push(surplus);
                 continue;
             }
@@ -1113,6 +1153,20 @@ fn solve_rows(
         basic.push(add_auxiliary(unit, phase_one_cost));
     }
     let mut state = SimplexState::new(mode, &columns, basic, counts)?;
+    if algorithm == Algorithm::Dual {
+        let mut basis = WarmBasis {
+            state,
+            columns,
+            phase_one,
+            costs,
+            active,
+            reflected,
+            rhs: model.rhs.clone(),
+        };
+        let (solution, prices) = basis.cold_start(model, original, counts)?;
+        counts.prices = prices.to_vec();
+        return Ok((solution, Some(basis)));
+    }
     let problem = SimplexProblem {
         model,
         columns: &columns,
@@ -1271,6 +1325,7 @@ impl SimplexState {
         }
         self.basic[leaving] = entering;
         counts.pivots += 1;
+        counts.phase_one_pivots += usize::from(!self.optimizing);
         Ok(())
     }
 
@@ -1719,14 +1774,19 @@ pub fn run() -> Result<(), String> {
 }
 
 pub fn run_mps(input: &str) -> Result<(), String> {
-    execute_mps(input, BasisMode::Eta, None)
+    execute_mps(input, BasisMode::Eta, Algorithm::Primal, None)
 }
 
-pub fn execute_mps(input: &str, mode: BasisMode, load: Option<Duration>) -> Result<(), String> {
+pub fn execute_mps(
+    input: &str,
+    mode: BasisMode,
+    algorithm: Algorithm,
+    load: Option<Duration>,
+) -> Result<(), String> {
     let (model, input_times) = parse_timed(input)?;
     let mut counts = SolveStats::default();
     let start = Instant::now();
-    let result = solve(&model, mode, &mut counts);
+    let result = solve_retained(&model, mode, &mut counts, algorithm).map(|(solution, _)| solution);
     let elapsed = start.elapsed();
     let residual = result
         .as_ref()
@@ -1739,6 +1799,7 @@ pub fn execute_mps(input: &str, mode: BasisMode, load: Option<Duration>) -> Resu
                 r#"{{"load_ns":{},"parse_import_ns":{},"solve_ns":{},"#,
                 r#""parse_ns":{},"import_ns":{},"checked_solve_ns":{},"#,
                 r#""pivots":{},"initial_lu":{},"refactor_lu":{},"auxiliary_lu":{},"#,
+                r#""algorithm":"{}","dual_phase_one":{},"phase_one_pivots":{},"prices":{:?},"#,
                 r#""basis_mode":"{}","eta_phase_one":{},"eta_phase_two":{},"#,
                 r#""limit_lu":{},"replacement_lu":{},"solve_lu":{},"verification_lu":{}}}"#
             ),
@@ -1752,6 +1813,10 @@ pub fn execute_mps(input: &str, mode: BasisMode, load: Option<Duration>) -> Resu
             counts.main.min(1),
             counts.main.saturating_sub(1),
             counts.auxiliary,
+            algorithm.name(),
+            counts.dual_phase_one,
+            counts.phase_one_pivots,
+            counts.prices,
             match mode {
                 BasisMode::Full => "full",
                 BasisMode::Eta => "eta",
@@ -1797,17 +1862,65 @@ pub(super) mod basis_checks {
     use super::*;
     use ndarray::array;
 
+    pub struct DualResult {
+        pub objective: f64,
+        pub prices: Vec<f64>,
+        pub phase_one: usize,
+        pub phase_two: usize,
+        pub eta_one: usize,
+        pub eta_two: usize,
+        pub limit_lu: usize,
+        pub verification_lu: usize,
+    }
+
+    pub fn dual_result(input: &str) -> Result<DualResult, String> {
+        let mut stats = SolveStats::default();
+        let (solution, _) =
+            solve_retained(&parse(input)?, BasisMode::Eta, &mut stats, Algorithm::Dual)?;
+        Ok(DualResult {
+            objective: solution.objective,
+            prices: stats.prices,
+            phase_one: stats.phase_one_pivots,
+            phase_two: stats.pivots - stats.phase_one_pivots,
+            eta_one: stats.eta_phase_one,
+            eta_two: stats.eta_phase_two,
+            limit_lu: stats.limit_lu,
+            verification_lu: stats.verification_lu,
+        })
+    }
+
     pub fn warm_result(original: &str, changed: &str) -> Result<(f64, usize, usize), String> {
         let (old, old_times) = parse_timed(original)?;
         let (new, new_times) = parse_timed(changed)?;
-        let (solution, stats) =
-            dual::solve_pair(&old, &new, BasisMode::Eta, &old_times, &new_times)?;
+        let (solution, stats) = dual::solve_pair(
+            &old,
+            &new,
+            BasisMode::Eta,
+            Algorithm::Primal,
+            &old_times,
+            &new_times,
+        )?;
         Ok((solution.objective, stats.pivots, stats.limit_lu))
+    }
+
+    pub(super) fn check_dual_transition(basis: &WarmBasis) {
+        let state = &basis.state;
+        compare_fresh(state, &basis.columns);
+        // Independently price the original costs using the columns
+        // named by the basis. Equality artificials are fixed at zero.
+        let fresh = factor_basis(&basis.columns, &state.basic, &mut 0).unwrap();
+        let cb = Array1::from_iter(state.basic.iter().map(|&j| basis.costs[j]));
+        let y = fresh.solve(&cb, Direction::Transpose).unwrap().values;
+        for (j, a) in basis.columns.iter().enumerate() {
+            if basis.phase_one[j] == 0. {
+                assert!(basis.costs[j] - y.dot(a) >= -1e-7);
+            }
+        }
     }
 
     fn compare_fresh(state: &SimplexState, columns: &[Array1<f64>]) {
         let fresh = factor_basis(columns, &state.basic, &mut 0).unwrap();
-        let rhs = array![3., -4.];
+        let rhs = Array1::from_shape_fn(state.basic.len(), |i| if i % 2 == 0 { 3. } else { -4. });
         for direction in [Direction::Normal, Direction::Transpose] {
             let actual = state.basis.solve(&rhs, direction).unwrap().values;
             let expected = fresh.solve(&rhs, direction).unwrap().values;

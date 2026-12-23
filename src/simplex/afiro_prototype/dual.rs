@@ -1,4 +1,4 @@
-//! Reoptimize the same LP after an RHS change, keeping the final Phase II LU.
+//! Dual revised simplex for cold starts and retained bases.
 use super::*;
 
 pub(super) struct WarmBasis {
@@ -15,30 +15,129 @@ pub(super) struct WarmBasis {
 const ACCURACY: f64 = 1e-7;
 type Optimum = (Solution, Array1<f64>);
 
+enum DualPhase {
+    One { upper: Vec<bool> },
+    VerifyPoint,
+    Two,
+}
+
+enum DualOutcome {
+    DualFeasible,
+    ImprovingRay(Array1<f64>),
+    CandidatePoint(Array1<f64>),
+    Optimal(Optimum),
+}
+
 impl WarmBasis {
-    fn reoptimize(&mut self, model: &Model, stats: &mut SolveStats) -> Result<Optimum, String> {
+    pub(super) fn cold_start(
+        &mut self,
+        normalized: &Model,
+        original: &Model,
+        stats: &mut SolveStats,
+    ) -> Result<Optimum, String> {
+        // Phase I minimizes the original cost on A x = 0. Temporarily cap
+        // negative-cost variables at 1 and start them at that upper bound.
+        // With zero-cost logical basics, all signed reduced costs are now
+        // nonnegative. Any improving recession direction can be scaled to
+        // fit the caps, while x = 0 is always feasible.
+        if self.costs.iter().any(|&c| c < 0.) {
+            stats.dual_phase_one = true;
+            let upper = self.costs.iter().map(|&c| c < 0.).collect();
+            match self.iterate(normalized, stats, DualPhase::One { upper })? {
+                DualOutcome::DualFeasible => (),
+                DualOutcome::ImprovingRay(ray) => {
+                    return self.verify_unbounded(normalized, stats, &ray);
+                }
+                _ => return Err("numerical failure: dual Phase I inconclusive".into()),
+            }
+        }
+        #[cfg(test)]
+        basis_checks::check_dual_transition(self);
+        self.state.optimizing = true;
+        self.reoptimize(original, stats)
+    }
+
+    fn verify_unbounded(
+        &mut self,
+        model: &Model,
+        stats: &mut SolveStats,
+        ray: &Array1<f64>,
+    ) -> Result<Optimum, String> {
+        // A ray alone says nothing about feasibility. A zero objective
+        // makes this basis dual feasible for a separate search on the
+        // actual RHS, including the normalized variable-bound rows.
+        self.costs.fill(0.);
+        let DualOutcome::CandidatePoint(point) =
+            self.iterate(model, stats, DualPhase::VerifyPoint)?
+        else {
+            return Err("numerical failure: no candidate point".into());
+        };
+        // A fractional equality may need a different point along the
+        // ray for an outward-rounded proof. Recheck each candidate.
+        if verified_feasible(model, &point, &model.rhs)
+            || ray.iter().enumerate().any(|(j, &v)| {
+                v > 0.
+                    && !self.state.basic.contains(&j)
+                    && has_verified_start(
+                        model,
+                        &self.columns,
+                        &self.state.basic,
+                        j,
+                        &point,
+                        ray,
+                        stats,
+                    )
+            })
+        {
+            return Err("unbounded".into());
+        }
+        Err("numerical failure: no verified feasible point".into())
+    }
+
+    pub(super) fn reoptimize(
+        &mut self,
+        model: &Model,
+        stats: &mut SolveStats,
+    ) -> Result<Optimum, String> {
         for (i, &row) in self.active.iter().enumerate() {
             self.rhs[i] = model.rhs[row];
         }
+        match self.iterate(model, stats, DualPhase::Two)? {
+            DualOutcome::Optimal(optimum) => Ok(optimum),
+            _ => Err("numerical failure: invalid dual decision".into()),
+        }
+    }
+
+    fn iterate(
+        &mut self,
+        model: &Model,
+        stats: &mut SolveStats,
+        mut phase: DualPhase,
+    ) -> Result<DualOutcome, String> {
         while stats.pivots < PIVOT_LIMIT {
-            let decision = self.decide(model, stats.pivots);
+            let mut leaves_at_upper = false;
+            let decision = self.decide(model, stats.pivots, &phase, &mut leaves_at_upper);
             if self
                 .state
                 .refresh_if_needed(&self.columns, &decision, stats)?
             {
                 continue;
             }
-            match decision? {
-                Decision::Exchange { leaving, entering } => {
-                    self.state
-                        .exchange(&self.columns, leaving, entering, stats)?
-                }
-                Decision::Done(optimum) => return Ok(optimum),
+            let (leaving, entering) = match decision? {
+                Decision::Exchange { leaving, entering } => (leaving, entering),
+                Decision::Done(outcome) => return Ok(outcome),
                 Decision::Infeasible => return Err("infeasible".into()),
                 _ => return Err("numerical failure: invalid dual decision".into()),
+            };
+            let old = self.state.basic[leaving];
+            self.state
+                .exchange(&self.columns, leaving, entering, stats)?;
+            if let DualPhase::One { upper } = &mut phase {
+                upper[old] = leaves_at_upper;
+                upper[entering] = false;
             }
         }
-        Err("prototype pivot limit reached".into())
+        Err("numerical failure: dual pivot limit reached".into())
     }
 
     fn proves_infeasibility(&self, row: &Array1<f64>) -> bool {
@@ -65,9 +164,39 @@ impl WarmBasis {
         })
     }
 
-    fn decide(&self, model: &Model, pivots: usize) -> Result<Decision<Optimum>, String> {
+    fn decide(
+        &self,
+        model: &Model,
+        pivots: usize,
+        phase: &DualPhase,
+        leaves_at_upper: &mut bool,
+    ) -> Result<Decision<DualOutcome>, String> {
         let state = &self.state;
-        let mut x = state.basis.solve(&self.rhs, Direction::Normal)?.values;
+        let upper = match phase {
+            DualPhase::One { upper } => upper.as_slice(),
+            _ => &[],
+        };
+        let phase_one = matches!(phase, DualPhase::One { .. });
+        let sign = |j| if phase_one && upper[j] { -1. } else { 1. };
+        // Nonbasic variables at their temporary cap contribute A_j to
+        // the LHS. Rebuild the RHS so a retry never accumulates drift.
+        let auxiliary;
+        let rhs = if phase_one {
+            auxiliary = Array1::from_shape_fn(self.rhs.len(), |i| {
+                compensated_dot(
+                    0.,
+                    self.columns
+                        .iter()
+                        .zip(upper)
+                        .filter(|&(_, &at_cap)| at_cap)
+                        .map(|(a, _)| (-a[i], 1.)),
+                )
+            });
+            &auxiliary
+        } else {
+            &self.rhs
+        };
+        let mut x = state.basis.solve(rhs, Direction::Normal)?.values;
         // Refine possible zero steps using the actual columns. Only discard
         // signs cancelled to within roundoff of the correction, never a
         // small but accurately computed negative value.
@@ -79,7 +208,7 @@ impl WarmBasis {
                 costs: &self.costs,
                 values: &x,
             };
-            let residual = point.basis_residual(&self.rhs, &x, None);
+            let residual = point.basis_residual(rhs, &x, None);
             let delta = state.basis.solve(&residual, Direction::Normal)?.values;
             for (value, dx) in x.iter_mut().zip(delta) {
                 *value += dx;
@@ -96,8 +225,11 @@ impl WarmBasis {
         // zero, so a positive value requires the opposite row orientation.
         // Even a small sign violation can make the objective arbitrarily
         // optimistic when the required substitute is expensive.
+        let above_cap = |i: usize| phase_one && self.costs[state.basic[i]] < 0. && x[i] > 1.;
         let leaving = (0..state.basic.len())
-            .filter(|&i| x[i] < 0. || (self.phase_one[state.basic[i]] != 0. && x[i] > 0.))
+            .filter(|&i| {
+                above_cap(i) || x[i] < 0. || (self.phase_one[state.basic[i]] != 0. && x[i] > 0.)
+            })
             .min_by_key(|&i| state.basic[i]);
         let mut basic = vec![false; self.columns.len()];
         for &j in &state.basic {
@@ -108,7 +240,8 @@ impl WarmBasis {
             if self.phase_one[j] != 0. {
                 continue;
             }
-            let r = compensated_dot(self.costs[j], y.iter().zip(a).map(|(&p, &v)| (-p, v)));
+            let r =
+                sign(j) * compensated_dot(self.costs[j], y.iter().zip(a).map(|(&p, &v)| (-p, v)));
             if !r.is_finite() || r < -ACCURACY || (basic[j] && r > ACCURACY) {
                 return Err(format!(
                     "numerical failure: lost dual feasibility at column {j} ({r})"
@@ -116,7 +249,13 @@ impl WarmBasis {
             }
             reduced[j] = r.max(0.);
         }
+        // Once no temporary upper bound carries a negative reduced
+        // cost we can drop all caps and restore the original RHS.
+        if phase_one && !upper.iter().any(|&at_cap| at_cap) {
+            return Ok(Decision::Done(DualOutcome::DualFeasible));
+        }
         if let Some(i) = leaving {
+            *leaves_at_upper = above_cap(i);
             let mut unit = Array1::zeros(x.len());
             unit[i] = if x[i] < 0. { 1. } else { -1. };
             let row = state.basis.solve(&unit, Direction::Transpose)?.values;
@@ -127,7 +266,8 @@ impl WarmBasis {
                 if basic[j] || self.phase_one[j] != 0. {
                     continue;
                 }
-                let pivot = compensated_dot(0., row.iter().zip(a).map(|(&p, &v)| (-p, v)));
+                let pivot =
+                    sign(j) * compensated_dot(0., row.iter().zip(a).map(|(&p, &v)| (-p, v)));
                 if !pivot.is_finite() {
                     return Err("numerical failure: nonfinite dual row".into());
                 }
@@ -136,7 +276,7 @@ impl WarmBasis {
                 }
             }
             if candidates.is_empty() {
-                if self.proves_infeasibility(&row) {
+                if !phase_one && self.proves_infeasibility(&row) {
                     return Ok(Decision::Infeasible);
                 }
                 return Err("numerical failure: could not verify infeasibility".into());
@@ -160,7 +300,7 @@ impl WarmBasis {
                     .solve(&self.columns[j], Direction::Normal)?
                     .values;
                 let norm = d.iter().fold(0_f64, |m, v| m.max(v.abs()));
-                let pivot = -unit[i] * d[i];
+                let pivot = -unit[i] * sign(j) * d[i];
                 if pivot > REPLACEMENT_PIVOT_RATIO_LIMIT * norm && pivot.recip().is_finite() {
                     return Ok(Decision::Exchange {
                         leaving: i,
@@ -171,7 +311,25 @@ impl WarmBasis {
             }
             return Err("numerical failure: unreliable dual pivot".into());
         }
+        if phase_one {
+            let mut ray = project_to_original_variables(model.names.len(), &state.basic, &x);
+            for (v, &cap) in ray.iter_mut().zip(upper) {
+                if cap {
+                    *v = 1.;
+                }
+            }
+            if has_verified_improving_ray(model, &ray) {
+                return Ok(Decision::Done(DualOutcome::ImprovingRay(ray)));
+            }
+            if upper.iter().zip(reduced).all(|(&cap, r)| !cap || r <= TOL) {
+                return Ok(Decision::Done(DualOutcome::DualFeasible));
+            }
+            return Err("numerical failure: no dual-feasible basis".into());
+        }
         let mut primal = project_to_original_variables(model.names.len(), &state.basic, &x);
+        if matches!(phase, DualPhase::VerifyPoint) {
+            return Ok(Decision::Done(DualOutcome::CandidatePoint(primal)));
+        }
         for &j in &self.reflected {
             primal[j] = -primal[j];
         }
@@ -181,7 +339,7 @@ impl WarmBasis {
         }
         let solution = Solution::checked(model, primal, pivots)?;
         validate(model, &solution, &prices)?;
-        Ok(Decision::Done((solution, prices)))
+        Ok(Decision::Done(DualOutcome::Optimal((solution, prices))))
     }
 }
 
@@ -252,10 +410,15 @@ fn metrics(time: Duration, stats: &SolveStats, input: &InputTimes) -> String {
     )
 }
 
-pub fn reoptimize_mps(original: &str, changed: &str, mode: BasisMode) -> Result<(), String> {
+pub fn reoptimize_mps(
+    original: &str,
+    changed: &str,
+    mode: BasisMode,
+    algorithm: Algorithm,
+) -> Result<(), String> {
     let (old, original_times) = parse_timed(original)?;
     let (new, changed_times) = parse_timed(changed)?;
-    let (solution, _) = solve_pair(&old, &new, mode, &original_times, &changed_times)?;
+    let (solution, _) = solve_pair(&old, &new, mode, algorithm, &original_times, &changed_times)?;
     print_solution(&new, &solution, violation(&new, &solution.x))
 }
 
@@ -263,6 +426,7 @@ pub(super) fn solve_pair(
     old: &Model,
     new: &Model,
     mode: BasisMode,
+    algorithm: Algorithm,
     original_times: &InputTimes,
     changed_times: &InputTimes,
 ) -> Result<(Solution, SolveStats), String> {
@@ -276,8 +440,8 @@ pub(super) fn solve_pair(
     }
     let mut stats = SolveStats::default();
     let start = Instant::now();
-    let (first, mut retained) =
-        solve_retained(old, mode, &mut stats).map_err(|e| format!("initial solve: {e}"))?;
+    let (first, mut retained) = solve_retained(old, mode, &mut stats, algorithm)
+        .map_err(|e| format!("initial solve: {e}"))?;
     if violation(old, &first.x) > ACCURACY {
         return Err("numerical failure: initial primal residual".into());
     }
@@ -301,6 +465,9 @@ pub(super) fn solve_pair(
     let prices = result
         .as_ref()
         .map_or(&[][..], |(_, y)| y.as_slice().unwrap());
-    eprintln!(r#"{{"initial":{initial},"warm":{warm},"prices":{prices:?}}}"#);
+    eprintln!(
+        r#"{{"initial_algorithm":"{}","initial":{initial},"warm":{warm},"prices":{prices:?}}}"#,
+        algorithm.name()
+    );
     Ok((result?.0, warm_stats))
 }

@@ -621,25 +621,33 @@ fn main() {
     if let Some(mode @ ("--solve-mps" | "--benchmark-mps" | "--reoptimize-mps")) =
         command.as_deref().and_then(|s| s.to_str())
     {
-        use simplex::afiro_prototype::BasisMode;
+        use simplex::afiro_prototype::{Algorithm, BasisMode};
         let mut args = args.peekable();
         let benchmark = mode == "--benchmark-mps";
-        let basis = match args.peek().and_then(|s| s.to_str()) {
-            Some("--basis=full") => {
-                args.next();
-                BasisMode::Full
+        let mut basis = None;
+        let mut algorithm = None;
+        while let Some(option) = args.peek().and_then(|s| s.to_str()) {
+            match option {
+                "--basis=full" if basis.is_none() => basis = Some(BasisMode::Full),
+                "--basis=eta" if basis.is_none() => basis = Some(BasisMode::Eta),
+                "--algorithm=dual" if algorithm.is_none() => algorithm = Some(Algorithm::Dual),
+                "--algorithm=primal" if algorithm.is_none() => algorithm = Some(Algorithm::Primal),
+                _ if option.starts_with("--basis=") || option.starts_with("--algorithm=") => {
+                    eprintln!(
+                        "Unknown or repeated option {option}. Use --basis=eta|full and --algorithm=primal|dual."
+                    );
+                    std::process::exit(2);
+                }
+                _ => break,
             }
-            Some("--basis=eta") => {
-                args.next();
-                BasisMode::Eta
-            }
-            Some(option) if option.starts_with("--basis=") => {
-                eprintln!("Unknown basis mode {option}. Use --basis=eta or --basis=full.");
-                std::process::exit(2);
-            }
-            _ if benchmark => BasisMode::Full,
-            _ => BasisMode::Eta,
-        };
+            args.next();
+        }
+        let algorithm = algorithm.unwrap_or(Algorithm::Primal);
+        let basis = basis.unwrap_or(if benchmark {
+            BasisMode::Full
+        } else {
+            BasisMode::Eta
+        });
         let paths: Vec<_> = args.map(std::path::PathBuf::from).collect();
         let start = Instant::now();
         let read = |path: &std::path::Path| {
@@ -651,7 +659,12 @@ fn main() {
                 read(original)
                     .map_err(|e| format!("initial model {}: {e}", original.display()))
                     .and_then(|input| {
-                        simplex::afiro_prototype::reoptimize_mps(&input, &read(changed)?, basis)
+                        simplex::afiro_prototype::reoptimize_mps(
+                            &input,
+                            &read(changed)?,
+                            basis,
+                            algorithm,
+                        )
                     }),
             ),
             ("--solve-mps" | "--benchmark-mps", [path]) => (
@@ -660,6 +673,7 @@ fn main() {
                     simplex::afiro_prototype::execute_mps(
                         &input,
                         basis,
+                        algorithm,
                         benchmark.then(|| start.elapsed()),
                     )
                 }),
@@ -670,7 +684,9 @@ fn main() {
                 } else {
                     "<file.mps>"
                 };
-                eprintln!("Usage: skm-solver {mode} [--basis=full|eta] {files}");
+                eprintln!(
+                    "Usage: skm-solver {mode} [--basis=full|eta] [--algorithm=primal|dual] {files}"
+                );
                 std::process::exit(2);
             }
         };
