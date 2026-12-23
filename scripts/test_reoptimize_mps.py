@@ -209,6 +209,26 @@ class ReoptimizationTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 validate_pair(original, warm, cold, bad)
 
+    def test_small_gap_cannot_hide_wrong_reduced_cost_at_a_bound(self):
+        from documented_application import import_mps
+        from run_reoptimization_benchmark import validate_pair
+
+        # The full objective range is only 1e-8, but the reduced cost
+        # exceeds tolerance and determines which endpoint must be active.
+        path = Path(self.enterContext(tempfile.TemporaryDirectory())) / "narrow.mps"
+        header = "LP rows=0 variables=1 pivots=0\n"
+        for cost, optimum in [(-1e-4, 1e-4), (1e-4, 0.)]:
+            path.write_text(f"NAME LP\nROWS\n N COST\nCOLUMNS\n X COST {cost}\n"
+                            "RHS\nBOUNDS\n LO B X 0\n UP B X 0.0001\nENDATA\n")
+            original = import_mps(path)
+            valid = header + f"objective={cost*optimum}\nX {optimum}\n"
+            validate_pair(original, valid, None, [])
+            for x in (1e-4 - optimum, 5e-5):
+                invalid = header + f"objective={cost*x}\nX {x}\n"
+                for pair in [(invalid, valid), (valid, invalid)]:
+                    with self.assertRaisesRegex(ValueError, "reduced cost"):
+                        validate_pair(original, *pair, [])
+
     def test_tiny_pivot_cannot_hide_a_cheaper_long_step(self):
         # X = 1e14, Y = 0 attains -2. Pivoting on Y instead looks dual
         # feasible to 1e-14 but loses a whole unit of objective.

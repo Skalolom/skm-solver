@@ -292,9 +292,12 @@ fn import_records(records: Vec<(&str, Vec<&str>)>) -> Result<Model, String> {
         }
         if section == "BOUNDS" {
             let kind = fields[0];
-            if !matches!(kind, "LO" | "UP" | "FX") {
-                return Err(format!("unsupported bound type: {kind}"));
-            }
+            let (sets_lower, sets_upper) = match kind {
+                "LO" => (true, false),
+                "UP" => (false, true),
+                "FX" => (true, true),
+                _ => return Err(format!("unsupported bound type: {kind}")),
+            };
             let [_, set, name, text] = fields.as_slice() else {
                 return Err(format!("invalid {kind} record: {line}"));
             };
@@ -306,20 +309,17 @@ fn import_records(records: Vec<(&str, Vec<&str>)>) -> Result<Model, String> {
                 .ok_or_else(|| format!("unknown bound variable: {name}"))?;
             let value = finite_number(text, line)?;
             let bounds = &mut model.bounds[j];
-            match kind {
-                "LO" if !bounds.lower.is_finite() => bounds.lower = value,
-                "UP" if !bounds.upper.is_finite() => bounds.upper = value,
-                "FX" if *bounds == VariableBounds::UNSPECIFIED => {
-                    *bounds = VariableBounds {
-                        lower: value,
-                        upper: value,
-                    };
-                }
-                _ => {
-                    return Err(format!(
-                        "duplicate {kind} bound or conflicting bounds for {name}"
-                    ));
-                }
+            if (sets_lower && bounds.lower.is_finite()) || (sets_upper && bounds.upper.is_finite())
+            {
+                return Err(format!(
+                    "duplicate {kind} bound or conflicting bounds for {name}"
+                ));
+            }
+            if sets_lower {
+                bounds.lower = value;
+            }
+            if sets_upper {
+                bounds.upper = value;
             }
             continue;
         }
@@ -1090,21 +1090,35 @@ fn solve(model: &Model, mode: BasisMode, counts: &mut SolveStats) -> Result<Solu
     .map(|(solution, _)| solution)
 }
 
-#[derive(Default)]
 struct VariableMap {
+    original_count: usize,
     reflected: Vec<usize>,
     // Negative parts of variables whose intervals cross zero, in column order.
     split: Vec<usize>,
 }
 
 impl VariableMap {
+    fn new(original_count: usize) -> Self {
+        Self {
+            original_count,
+            reflected: Vec::new(),
+            split: Vec::new(),
+        }
+    }
+
     // The negative parts follow all the original columns in split order.
-    fn opposite(&self, j: usize, normalized_count: usize) -> Option<usize> {
-        let n = normalized_count - self.split.len();
-        if j >= n {
-            self.split.get(j - n).copied()
+    fn negative_parts(&self) -> std::ops::Range<usize> {
+        self.original_count..self.original_count + self.split.len()
+    }
+
+    fn opposite(&self, j: usize) -> Option<usize> {
+        if j >= self.original_count {
+            self.split.get(j - self.original_count).copied()
         } else {
-            self.split.binary_search(&j).ok().map(|k| n + k)
+            self.split
+                .binary_search(&j)
+                .ok()
+                .map(|k| self.original_count + k)
         }
     }
 
@@ -1112,11 +1126,10 @@ impl VariableMap {
         for &j in &self.reflected {
             values[j] = -values[j];
         }
-        let n = values.len() - self.split.len();
-        for (k, &j) in self.split.iter().enumerate() {
-            values[j] -= values[n + k];
+        for (k, &j) in self.negative_parts().zip(&self.split) {
+            values[j] -= values[k];
         }
-        values.slice_move(ndarray::s![..n])
+        values.slice_move(ndarray::s![..self.original_count])
     }
 }
 
@@ -1125,7 +1138,7 @@ fn solve_retained(
     options: SolveOptions,
     counts: &mut SolveStats,
 ) -> Result<(Solution, Option<WarmBasis>), String> {
-    let mut variables = VariableMap::default();
+    let mut variables = VariableMap::new(model.names.len());
     let mut lower_rows = Vec::new();
     let mut upper_rows = Vec::new();
     for (j, &bounds) in model.bounds.iter().enumerate() {
@@ -1571,7 +1584,7 @@ impl SimplexState {
             // Both the column and the cost of the other part of a signed
             // variable are negated. Its exact reduced cost is zero if basic
             // pricing has already accounted for its partner.
-            if basic.contains(&j) || variables.opposite(j, n).is_some_and(|k| basic.contains(&k)) {
+            if basic.contains(&j) || variables.opposite(j).is_some_and(|k| basic.contains(&k)) {
                 continue;
             }
             let reduced = phase_one[j] - feasibility_prices.dot(&columns[j]);
@@ -2105,7 +2118,7 @@ pub(super) mod basis_checks {
         let result = state.checked_decision(
             &SimplexProblem {
                 model: &model,
-                variables: &VariableMap::default(),
+                variables: &VariableMap::new(model.names.len()),
                 columns: &columns,
                 phase_one: &[0., 1.],
                 costs: &[0., 0.],

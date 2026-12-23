@@ -326,10 +326,12 @@ impl WarmBasis {
             let primal = project_to_original_variables(model.names.len(), &state.basic, &x);
             return Ok(Decision::Done(DualOutcome::CandidatePoint(primal)));
         }
-        let n = model.names.len() + self.variables.split.len();
-        let primal = self
-            .variables
-            .restore(project_to_original_variables(n, &state.basic, &x));
+        let negative_parts = self.variables.negative_parts();
+        let primal = self.variables.restore(project_to_original_variables(
+            negative_parts.end,
+            &state.basic,
+            &x,
+        ));
         let solution = Solution::checked(model, primal, pivots).map_err(numerical_failure)?;
         let original_prices = |y: &Array1<f64>| {
             let mut prices = Array1::zeros(model.rows.len());
@@ -356,7 +358,7 @@ impl WarmBasis {
                     // For a negative part, move toward the interior in
                     // original coordinates by reversing the perturbation.
                     let c = cb[i];
-                    let negative_part = (model.names.len()..n).contains(&state.basic[i]);
+                    let negative_part = negative_parts.contains(&state.basic[i]);
                     let step = units * f64::EPSILON * c.abs().max(1.);
                     if negative_part { c + step } else { c - step }
                 });

@@ -64,10 +64,25 @@ def validate_pair(original, warm, cold, prices):
         else:
             dual += r * number(side)
     require(worst <= TOL, "dual violation")
+
+    def check_point(solution):
+        parsed = parse_solution(solution)
+        result = validate_solution(original, *parsed, dual)
+        # A small gap alone cannot identify the correct end of a narrow
+        # interval. A material reduced cost requires its minimizing bound
+        # to be active, including at a different optimum from the other run.
+        for name, r, bounds in zip(original["column_names"], reduced, model["bounds"], strict=True):
+            if abs(r) <= TOL:
+                continue
+            side = bounds[0 if r > 0 else 1]
+            require(side is not None and abs(Fraction(parsed[2][name]) - number(side)) <= TOL,
+                    f"wrong reduced cost at {name}")
+        return result
+
     checks = {"max_dual_violation": float(worst), "dual_objective": float(dual)}
-    checks["warm"] = validate_solution(original, *parse_solution(warm), dual)
+    checks["warm"] = check_point(warm)
     if cold:
-        checks["cold"] = validate_solution(original, *parse_solution(cold), dual)
+        checks["cold"] = check_point(cold)
         require(abs(checks["warm"]["objective"] - checks["cold"]["objective"]) <= TOL,
                 "objectives disagree")
     return checks
