@@ -1,5 +1,5 @@
 //! Primal and dual revised simplex for MPS models.
-//! Minimization with MPS LO, UP and FX bounds, equalities and one-sided rows.
+//! Minimization with MPS LO, UP, FX and FR bounds, equalities and one-sided rows.
 //! All row senses accept finite signed right-hand sides.
 
 mod dual;
@@ -63,13 +63,27 @@ impl VariableBounds {
         upper: f64::INFINITY,
     };
 
-    const UNSPECIFIED: Self = Self {
-        lower: f64::NEG_INFINITY,
-        upper: f64::INFINITY,
-    };
-
     fn is_fixed(&self) -> bool {
         self.lower == self.upper
+    }
+}
+
+// Omitted endpoints use MPS defaults. FR explicitly sets both infinities
+// and therefore conflicts with any other bound on the same variable.
+#[derive(Default)]
+struct MpsBounds {
+    lower: Option<f64>,
+    upper: Option<f64>,
+}
+
+impl MpsBounds {
+    fn resolve(self) -> VariableBounds {
+        let upper = self.upper.unwrap_or(f64::INFINITY);
+        let default_lower = if upper < 0. { f64::NEG_INFINITY } else { 0. };
+        VariableBounds {
+            lower: self.lower.unwrap_or(default_lower),
+            upper,
+        }
     }
 }
 
@@ -237,6 +251,7 @@ fn import_records(records: Vec<(&str, Vec<&str>)>) -> Result<Model, String> {
     let mut objective = None;
     let mut rhs_name = None;
     let mut bound_name = None;
+    let mut declared_bounds = Vec::<MpsBounds>::new();
     for (line, fields) in records {
         if !line.starts_with(char::is_whitespace) {
             match fields.as_slice() {
@@ -261,13 +276,10 @@ fn import_records(records: Vec<(&str, Vec<&str>)>) -> Result<Model, String> {
                     if model.rows.is_empty() && bound_name.is_none() {
                         return Err("missing constraints or bounds".into());
                     }
-                    // LO and UP may arrive in either order. Only a negative
-                    // UP leaves an omitted lower bound at minus infinity.
-                    for bounds in &mut model.bounds {
-                        if !bounds.lower.is_finite() && bounds.upper >= 0. {
-                            bounds.lower = 0.;
-                        }
-                    }
+                    model.bounds = declared_bounds
+                        .into_iter()
+                        .map(MpsBounds::resolve)
+                        .collect();
                     return Ok(model);
                 }
                 _ => return Err(format!("unsupported MPS header: {line}")),
@@ -292,14 +304,21 @@ fn import_records(records: Vec<(&str, Vec<&str>)>) -> Result<Model, String> {
         }
         if section == "BOUNDS" {
             let kind = fields[0];
-            let (sets_lower, sets_upper) = match kind {
-                "LO" => (true, false),
-                "UP" => (false, true),
-                "FX" => (true, true),
-                _ => return Err(format!("unsupported bound type: {kind}")),
-            };
-            let [_, set, name, text] = fields.as_slice() else {
+            let [_, set, name, values @ ..] = fields.as_slice() else {
                 return Err(format!("invalid {kind} record: {line}"));
+            };
+            let (lower, upper) = match (kind, values) {
+                ("FR", []) => (Some(f64::NEG_INFINITY), Some(f64::INFINITY)),
+                ("LO", [text]) => (Some(finite_number(text, line)?), None),
+                ("UP", [text]) => (None, Some(finite_number(text, line)?)),
+                ("FX", [text]) => {
+                    let value = finite_number(text, line)?;
+                    (Some(value), Some(value))
+                }
+                ("FR" | "LO" | "UP" | "FX", _) => {
+                    return Err(format!("invalid {kind} record: {line}"));
+                }
+                _ => return Err(format!("unsupported bound type: {kind}")),
             };
             if bound_name.replace(*set).is_some_and(|old| old != *set) {
                 return Err("multiple bound sets unsupported".into());
@@ -307,20 +326,16 @@ fn import_records(records: Vec<(&str, Vec<&str>)>) -> Result<Model, String> {
             let j = model
                 .column_index(name)
                 .ok_or_else(|| format!("unknown bound variable: {name}"))?;
-            let value = finite_number(text, line)?;
-            let bounds = &mut model.bounds[j];
-            if (sets_lower && bounds.lower.is_finite()) || (sets_upper && bounds.upper.is_finite())
+            let bounds = &mut declared_bounds[j];
+            if (lower.is_some() && bounds.lower.is_some())
+                || (upper.is_some() && bounds.upper.is_some())
             {
                 return Err(format!(
                     "duplicate {kind} bound or conflicting bounds for {name}"
                 ));
             }
-            if sets_lower {
-                bounds.lower = value;
-            }
-            if sets_upper {
-                bounds.upper = value;
-            }
+            bounds.lower = lower.or(bounds.lower);
+            bounds.upper = upper.or(bounds.upper);
             continue;
         }
         if !matches!(section, "COLUMNS" | "RHS") || !matches!(fields.len(), 3 | 5) {
@@ -330,7 +345,7 @@ fn import_records(records: Vec<(&str, Vec<&str>)>) -> Result<Model, String> {
         let col = if section == "COLUMNS" {
             Some(model.column_index(name).unwrap_or_else(|| {
                 model.names.push(name.to_owned());
-                model.bounds.push(VariableBounds::UNSPECIFIED);
+                declared_bounds.push(MpsBounds::default());
                 model.columns.push(Array1::zeros(model.rows.len()));
                 model.costs.push(0.);
                 model.names.len() - 1
@@ -1164,19 +1179,18 @@ fn solve_retained(
         if lower < 0. {
             variables.split.push(j);
         }
-        if lower != 0. {
+        if lower.is_finite() && lower != 0. {
             lower_rows.push((j, RowKind::Lower, lower));
         }
         if upper.is_finite() {
             upper_rows.push((j, RowKind::Upper, upper));
         }
     }
-    // With only LO 0 records, every variable is nonnegative. Keep one
-    // such bound explicit so the simplex basis has at least one row.
-    if model.rows.is_empty() && lower_rows.is_empty() && upper_rows.is_empty() {
-        lower_rows.push((0, RowKind::Lower, 0.));
-    }
-    if lower_rows.is_empty() && upper_rows.is_empty() {
+    if !model.rows.is_empty()
+        && lower_rows.is_empty()
+        && upper_rows.is_empty()
+        && variables.split.is_empty()
+    {
         return solve_rows(
             model,
             model,
@@ -1199,7 +1213,9 @@ fn solve_retained(
     };
     // Include each cap in both simplex phases, dual bounds and ray checks.
     // Keep the original model for reporting and independent validation.
-    let size = active.len() + lower_rows.len() + upper_rows.len();
+    // The basis needs at least one row. A redundant 0 <= 0 keeps a
+    // rowless LP solvable without imposing a sign on any variable.
+    let size = (active.len() + lower_rows.len() + upper_rows.len()).max(1);
     let extend = |column: &Array1<f64>| {
         let mut extended = Array1::zeros(size);
         for (i, &row) in active.iter().enumerate() {
@@ -1227,6 +1243,9 @@ fn solve_retained(
         bounded.columns[j][i] = 1.;
         bounded.rhs[i] = value;
         bounded.rows.push((model.names[j].clone(), kind));
+    }
+    if bounded.rows.is_empty() {
+        bounded.rows.push((String::new(), RowKind::Upper));
     }
     // Use x = p - n for signed variables. Opposite columns, including
     // both bound rows, cannot both be basic. Restoring x therefore

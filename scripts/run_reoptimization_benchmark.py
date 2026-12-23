@@ -39,6 +39,21 @@ def implied_caps(model):
     return caps
 
 
+def free_residual_bound(model, j, residual):
+    """Bound residual * x from rows involving only x, using exact fractions."""
+    candidates = []
+    for row in model["rows"]:
+        terms = [(k, number(v)) for k, v in row["a"] if number(v)]
+        if len(terms) != 1 or terms[0][0] != j:
+            continue
+        factor = residual / terms[0][1]
+        side = row["lower" if factor > 0 else "upper"]
+        if side is not None:
+            candidates.append(factor * number(side))
+    require(candidates, "unbounded dual residual")
+    return max(candidates)
+
+
 def validate_pair(original, warm, cold, prices):
     """Check both optima against the same dual vector in original coordinates."""
     model = original["model"]
@@ -53,8 +68,14 @@ def validate_pair(original, warm, cold, prices):
             for j, a in row["a"]:
                 reduced[j] -= y * number(a)
     caps = implied_caps(model)
+    free_correction = Fraction(0)
     for j, (r, bounds) in enumerate(zip(reduced, model["bounds"], strict=True)):
         if not r:
+            continue
+        if all(side is None for side in bounds):
+            worst = max(worst, abs(r))
+            require(abs(r) <= TOL, "nonzero reduced cost for free variable")
+            free_correction += free_residual_bound(model, j, r)
             continue
         side = bounds[0 if r > 0 else 1]
         if side is None:
@@ -68,6 +89,8 @@ def validate_pair(original, warm, cold, prices):
     def check_point(solution):
         parsed = parse_solution(solution)
         result = validate_solution(original, *parsed, dual)
+        if free_correction:
+            validate_solution(original, *parsed, dual + free_correction)
         # A small gap alone cannot identify the correct end of a narrow
         # interval. A material reduced cost requires its minimizing bound
         # to be active, including at a different optimum from the other run.

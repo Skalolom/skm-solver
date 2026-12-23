@@ -47,8 +47,8 @@ class ReoptimizationTests(unittest.TestCase):
             self.assertAlmostEqual(parse_solution(run.stdout)[1], objective, delta=1e-7)
 
     def check_minimum_x_after_rhs_change(self, model, changes, infeasible):
-        from documented_application import import_mps
         from mps_cli import invoke
+        from mps_solution import read_test_model
         from run_reoptimization_benchmark import validate_pair
 
         path = Path(self.enterContext(tempfile.TemporaryDirectory())) / "changed.mps"
@@ -69,7 +69,7 @@ class ReoptimizationTests(unittest.TestCase):
                     warm = stats["warm"]
                     self.assertGreater(warm["eta"], 0)
                     self.assertEqual(warm["lu"], warm["verification_lu"])
-                    original = import_mps(path)
+                    original = read_test_model(path)
                     validate_pair(original, run.stdout, cold, stats["prices"])
                     if algorithm == "dual":
                         validate_pair(original, cold, run.stdout, metrics["prices"])
@@ -100,6 +100,12 @@ class ReoptimizationTests(unittest.TestCase):
                  "RHS\n R NEED {}\nBOUNDS\n LO B X -3\n UP B X 2\nENDATA\n")
         self.check_minimum_x_after_rhs_change(
             model, [(1, -4, -3, 0), (-4, 1, 1, 1)], (model.format(1), model.format(3)))
+
+    def test_free_variable_changes_sign_with_retained_basis(self):
+        model = ("NAME FREE\nROWS\n N COST\n G NEED\n L CAP\nCOLUMNS\n X NEED 1 CAP 1\n"
+                 " X COST 1\nRHS\n R NEED {} CAP 3\nBOUNDS\n FR B X\nENDATA\n")
+        self.check_minimum_x_after_rhs_change(
+            model, [(-2, 1, 1, 1), (1, -2, -2, 1)], (model.format(1), model.format(4)))
 
     def test_raise_demand_past_cheapest_capacity(self):
         model = ("NAME DEMAND\nROWS\n N COST\n G NEED\nCOLUMNS\n X NEED 1 COST 1\n"
@@ -208,6 +214,26 @@ class ReoptimizationTests(unittest.TestCase):
         for bad in ([0.], [1.], [-2.], []):
             with self.assertRaises(ValueError):
                 validate_pair(original, warm, cold, bad)
+
+    def test_free_variable_requires_zero_reduced_cost_at_zero_value(self):
+        from mps_solution import read_test_model
+        from run_reoptimization_benchmark import validate_pair
+
+        # Every row price gives dual objective zero. Only price 2 makes
+        # the reduced cost of the free variable vanish.
+        path = Path(self.enterContext(tempfile.TemporaryDirectory())) / "free.mps"
+        path.write_text("NAME FREE\nROWS\n N COST\n E FIX\nCOLUMNS\n X FIX 1 COST 2\n"
+                        "RHS\n R FIX 0\nBOUNDS\n FR B X\nENDATA\n")
+        original = read_test_model(path)
+        solution = "FREE rows=1 variables=1 pivots=1\nobjective=0\nX 0\n"
+        validate_pair(original, solution, None, [2.])
+        for price in (1., 3.):
+            with self.assertRaisesRegex(ValueError, "nonzero reduced cost"):
+                validate_pair(original, solution, None, [price])
+        # A lower bound cannot limit improvement toward positive infinity.
+        path.write_text(path.read_text().replace(" E FIX", " G FIX"))
+        with self.assertRaisesRegex(ValueError, "unbounded dual residual"):
+            validate_pair(read_test_model(path), solution, None, [2. + 1e-10])
 
     def test_small_gap_cannot_hide_wrong_reduced_cost_at_a_bound(self):
         from documented_application import import_mps

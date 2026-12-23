@@ -64,3 +64,16 @@ python3 -B scripts/test_reoptimize_mps.py -k negative_variable_floor
 The independent test translates the 500 original LPs by setting X = P − 3 and Y = Q − 2 for nonnegative P and Q. For a row with coefficients a and b, subtract 3a + 2b from the RHS. Subtract the same expression using the cost coefficients from the exact reference optimum. Both algorithms verified 305 infeasible, 125 optimal and 70 unbounded models. Checks use the translated variables, including lower-bound contributions to the dual objective.
 
 The solver reflects wholly negative intervals and represents variables spanning zero as a difference of nonnegative parts. Opposite columns keep the original RHS unchanged, even when adding a large offset would lose a small demand. A retained basis keeps this representation across RHS changes. Only original variable names and row prices appear in the results.
+
+## Free variables
+
+Ticket 133 supports `FR B X` in the MPS `BOUNDS` section. This removes both bounds on X. Omit the numeric value and use no other bound record for X. Other variables retain their usual defaults.
+
+```sh
+python3 -B -m unittest discover -s scripts -p 'test_*mps*.py' -k free
+python3 -B scripts/test_solve_mps.py -k invalid_variable_bound_records
+```
+
+Both cold starts and retained bases use X = P − N with P and N nonnegative. The tests move the optimum from −2 to 1 and back by changing a row RHS, then check infeasibility above the cap of 3. With no constraints, the origin and a unit ray in the improving direction certify unboundedness for either sign of the objective.
+
+The independent checker recomputes reduced costs and the objective in the original coordinates. A free variable contributes no bound multiplier. For a rounded row price such as 1/3 in 3X = 1, the solver checks both the original gap and the gap after bounding the possible improvement using a row containing only X. Both gaps and the reduced cost must be within 1e−7. If a nonzero residual has no verified bound in the improving direction, verification fails.

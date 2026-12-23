@@ -144,6 +144,22 @@ impl SimplexSolver {
 #[cfg(test)]
 mod tests {
     #[test]
+    fn test_free_variable_keeps_original_row_prices() {
+        // X is unrestricted. The two rows alone delimit [-3, 5].
+        for (cost, objective, prices) in [(1, -3., [1., 0.]), (-1, -5., [0., -1.])] {
+            let input = format!(
+                "NAME FREE\nROWS\n N COST\n G LOW\n L HIGH\nCOLUMNS\n X LOW 1 HIGH 1\n X COST {cost}\nRHS\n R LOW -3 HIGH 5\nBOUNDS\n FR B X\nENDATA\n"
+            );
+            let result = afiro_prototype::basis_checks::dual_result(&input).unwrap();
+            assert!((result.objective - objective).abs() <= 1e-9);
+            assert_eq!(result.prices.len(), prices.len());
+            for (price, expected) in result.prices.iter().zip(prices) {
+                assert!((price - expected).abs() <= 1e-9);
+            }
+        }
+    }
+
+    #[test]
     fn test_signed_variables_with_a_fractional_unbounded_start() {
         // (0, 4/3) + t (1, 1) preserves the equality and decreases -Y.
         let input = "NAME RAY\nROWS\n N COST\n E SUM\nCOLUMNS\n X SUM -3\n Y SUM 3 COST -1\nRHS\n R SUM 4\nBOUNDS\n LO B X -3\n LO B Y -2\nENDATA\n";

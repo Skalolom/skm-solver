@@ -5,6 +5,43 @@ import math
 TOL = 1e-7  # Absolute, for original row activities, variables and objectives.
 
 
+def read_test_model(path):
+    """Read the original rows, costs and bounds for independent solver checks."""
+    from documented_application import import_mps
+    from pathlib import Path
+    from tempfile import TemporaryDirectory
+
+    # Historical evidence pins the Netlib importer's exact bytes. Give it
+    # a two-endpoint placeholder for every FR so it still checks names,
+    # sets and conflicts. The solver always receives the untouched input.
+    lines = path.read_text().splitlines()
+    free = set()
+    section = None
+    for i, line in enumerate(lines):
+        if not line.strip() or line.startswith("*"):
+            continue
+        fields = line.split()
+        if not line[0].isspace():
+            section = fields[0]
+        elif section == "BOUNDS" and fields[0] == "FR":
+            _, label, name = fields
+            free.add(name)
+            lines[i] = f" FX {label} {name} 0"
+    if not free:
+        return import_mps(path)
+    with TemporaryDirectory() as directory:
+        source = Path(directory) / path.name
+        source.write_text("\n".join(lines) + "\n")
+        original = import_mps(source)
+    model = original["model"]
+    for j, name in enumerate(original["column_names"]):
+        if name in free:
+            model["bounds"][j] = [None, None]
+    # Exclude provenance for the temporary file from the test model.
+    return {key: original[key] for key in ("model_name", "column_names", "row_names")} | {
+        "model": {key: model[key] for key in ("rows", "bounds", "c")}}
+
+
 def parse_solution(stdout):
     header, summary, *records = stdout.splitlines()
     key, value = summary.split()[0].split("=")

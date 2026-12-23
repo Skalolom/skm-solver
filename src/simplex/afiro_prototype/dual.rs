@@ -374,6 +374,39 @@ impl WarmBasis {
     }
 }
 
+// A free variable can still be bounded by a row containing only that
+// variable. Round the implied endpoint outward in the direction in
+// which the residual could improve the objective.
+fn singleton_bound(model: &Model, j: usize, lower: bool) -> f64 {
+    let mut bound = if lower {
+        f64::NEG_INFINITY
+    } else {
+        f64::INFINITY
+    };
+    for (i, (_, kind)) in model.rows.iter().enumerate() {
+        let a = model.columns[j][i];
+        if a == 0.
+            || model
+                .columns
+                .iter()
+                .enumerate()
+                .any(|(k, col)| k != j && col[i] != 0.)
+        {
+            continue;
+        }
+        let uses_lower = lower == (a > 0.);
+        if (uses_lower && kind.has_lower()) || (!uses_lower && kind.has_upper()) {
+            let value = model.rhs[i] / a;
+            bound = if lower {
+                bound.max(value.next_down())
+            } else {
+                bound.min(value.next_up())
+            };
+        }
+    }
+    bound
+}
+
 // Compute the dual objective in original coordinates. Each variable contributes
 // the minimum of its reduced cost times x over its original interval.
 fn validate(model: &Model, solution: &Solution, prices: &Array1<f64>) -> Result<(), String> {
@@ -386,6 +419,7 @@ fn validate(model: &Model, solution: &Solution, prices: &Array1<f64>) -> Result<
         .zip(model.rhs.iter().copied())
         .collect();
     let mut caps = None;
+    let mut free_corrections = Vec::new();
     for (j, ((a, &c), bound)) in model
         .columns
         .iter()
@@ -394,35 +428,55 @@ fn validate(model: &Model, solution: &Solution, prices: &Array1<f64>) -> Result<
         .enumerate()
     {
         let r = compensated_dot(c, prices.iter().zip(a).map(|(&p, &v)| (-p, v)));
+        if r == 0. {
+            continue;
+        }
         let side = if r < 0. { bound.upper } else { bound.lower };
         if !r.is_finite() || (!side.is_finite() && r.abs() > ACCURACY) {
             return Err("numerical failure: original dual residual".into());
         }
         // An almost dual-feasible price can still miss a large improvement.
         // Price it at a proved cap for the *changed* RHS, or fail closed.
-        let side = if r < 0. && !side.is_finite() {
+        let free = !bound.lower.is_finite() && !bound.upper.is_finite();
+        let side = if free {
+            singleton_bound(model, j, r > 0.)
+        } else if r < 0. && !side.is_finite() {
             caps.get_or_insert_with(|| variable_caps(model))[j]
         } else {
             side
         };
-        if r != 0. {
-            if !side.is_finite() {
-                return Err("numerical failure: unbounded dual residual".into());
-            }
-            // Propagated zero bounds can be subnormal after outward
-            // rounding. Keep a lower bound even for a product underflow.
-            if (r * side).abs() < 2. * f64::MIN_POSITIVE / f64::EPSILON {
-                terms.push(((r * side).next_down(), 1.));
-            } else {
-                terms.push((r, side));
-            }
+        if !side.is_finite() {
+            return Err("numerical failure: unbounded dual residual".into());
+        }
+        let target = if free {
+            &mut free_corrections
+        } else {
+            &mut terms
+        };
+        // Propagated zero bounds can be subnormal after outward
+        // rounding. Keep a lower bound even for a product underflow.
+        if (r * side).abs() < 2. * f64::MIN_POSITIVE / f64::EPSILON {
+            target.push(((r * side).next_down(), 1.));
+        } else {
+            target.push((r, side));
         }
     }
+    // Free variables have no bound multiplier. Verify the reported prices
+    // themselves as well as the bound corrected for any rounding residual.
+    check_gap(model, solution, &terms)?;
+    if !free_corrections.is_empty() {
+        terms.extend(free_corrections);
+        check_gap(model, solution, &terms)?;
+    }
+    Ok(())
+}
+
+fn check_gap(model: &Model, solution: &Solution, terms: &[(f64, f64)]) -> Result<(), String> {
     // Rounding cᵀx to the reported objective can mask a gap just
     // outside tolerance. Include the original products in the sum too.
     let reported_gap = compensated_dot(-solution.objective, terms.iter().copied());
     let primal = model.costs.iter().zip(&solution.x).map(|(&c, &x)| (-c, x));
-    let original_gap = compensated_dot(0., terms.into_iter().chain(primal));
+    let original_gap = compensated_dot(0., terms.iter().copied().chain(primal));
     for gap in [reported_gap, original_gap] {
         if !gap.is_finite() || gap.abs() > ACCURACY {
             return Err(format!("numerical failure: original duality gap {gap}"));

@@ -9,7 +9,7 @@ import tempfile
 import unittest
 
 from documented_application import import_mps
-from mps_solution import TOL, parse_solution, validate_solution
+from mps_solution import TOL, parse_solution, read_test_model, validate_solution
 
 ROOT = Path(__file__).resolve().parents[1]
 ARCHIVE = ROOT / "docs/benchmarks"
@@ -38,7 +38,7 @@ class FileSolveTests(unittest.TestCase):
         return parse_solution(run.stdout)
 
     def check_solution(self, path, optimum, *, objective_tol=TOL):
-        original = import_mps(path)
+        original = read_test_model(path)
         header, reported, named = self.read_solution(path)
         validate_solution(original, header, reported, named, optimum, objective_tol=objective_tol)
         return named
@@ -292,6 +292,17 @@ class FileSolveTests(unittest.TestCase):
                 )
                 self.assertAlmostEqual(self.check_solution(path, 3 * value)["X"], value, delta=TOL)
 
+    def test_free_variable_leaves_other_variables_nonnegative(self):
+        # X + Y = -3 gives X + 2Y = -3 + Y. Only X is free.
+        path = self.model_path("free.mps")
+        path.write_text(
+            "NAME MIX\nROWS\n N COST\n E SUM\nCOLUMNS\n X SUM 1 COST 1\n Y SUM 1 COST 2\n"
+            "RHS\n C SUM -3\nBOUNDS\n FR B X\nENDATA\n"
+        )
+        values = self.check_solution(path, -3)
+        self.assertAlmostEqual(values["X"], -3, delta=TOL)
+        self.assertAlmostEqual(values["Y"], 0, delta=TOL)
+
     def test_invalid_variable_bound_records(self):
         path = self.model_path("invalid-bounds.mps")
         for records, reason in [
@@ -320,7 +331,16 @@ class FileSolveTests(unittest.TestCase):
             (" FX B UNKNOWN 1", "unknown bound variable"),
             (" FX B X NaN", "nonfinite number"),
             (" FX B X", "invalid FX record"),
-            (" FR B X", "unsupported bound type"),
+            (" FR B", "invalid FR record"),
+            (" FR B X 0", "invalid FR record"),
+            (" FR B UNKNOWN", "unknown bound variable"),
+            (" FR B X\n FR B X", "duplicate FR bound"),
+            (" FR B X\n FR OTHER Y", "multiple bound sets unsupported"),
+            (" MI B X", "unsupported bound type"),
+            *[(f" FR B X\n {kind} B X 0", "duplicate " + kind + " bound or conflicting bounds")
+              for kind in ("LO", "UP", "FX")],
+            *[(f" {kind} B X 0\n FR B X", "duplicate FR bound or conflicting bounds")
+              for kind in ("LO", "UP", "FX")],
             ("", "empty BOUNDS section"),
         ]:
             with self.subTest(records=records):
@@ -940,12 +960,12 @@ class ColdStartTests(unittest.TestCase):
     def setUp(self):
         self.path = Path(self.enterContext(tempfile.TemporaryDirectory())) / "signed.mps"
 
-    def check_optimum(self, model, optimum, x=None):
+    def check_optimum(self, model, optimum, x=None, y=None):
         from run_dual_cold_benchmark import measure
         from run_reoptimization_benchmark import validate_pair
 
         self.path.write_text(model)
-        original = import_mps(self.path)
+        original = read_test_model(self.path)
         sample = measure(self.binary, self.path)
         for algorithm, run in sample.items():
             self.assertEqual(run["algorithm"], algorithm)
@@ -954,8 +974,53 @@ class ColdStartTests(unittest.TestCase):
             validate_solution(original, *parsed, optimum)
             if x is not None:
                 self.assertAlmostEqual(parsed[2]["X"], x, delta=TOL)
+            if y is not None:
+                self.assertAlmostEqual(parsed[2]["Y"], y, delta=TOL)
         validate_pair(original, sample["dual"]["solution"], sample["primal"]["solution"],
                       sample["dual"]["prices"])
+
+    def test_free_variable_bounded_only_by_rows(self):
+        for cost, x in [(1, -3), (-1, 5)]:
+            with self.subTest(cost=cost):
+                model = ("NAME FREE\nROWS\n N COST\n G LOW\n L HIGH\nCOLUMNS\n"
+                         f" X LOW 1 HIGH 1\n X COST {cost}\nRHS\n R LOW -3 HIGH 5\n"
+                         "BOUNDS\n FR B X\nENDATA\n")
+                self.check_optimum(model, cost * x, x)
+
+    def test_free_and_bounded_variables_in_one_equality(self):
+        # 2X + Y = 2 - Y is minimized at Y = 3, forcing X = -2.
+        model = ("NAME MIXED\nROWS\n N COST\n E SUM\nCOLUMNS\n X COST 2 SUM 1\n Y COST 1 SUM 1\n"
+                 "RHS\n R SUM 1\nBOUNDS\n FR B X\n UP B Y 3\nENDATA\n")
+        self.check_optimum(model, -1, x=-2, y=3)
+
+    def test_two_free_variables_keep_their_names_and_prices(self):
+        model = ("NAME BOTH\nROWS\n N COST\n E SUM\n E DIFF\nCOLUMNS\n"
+                 " X SUM 1 DIFF 1\n X COST 1\n Y SUM 1 DIFF -1\n Y COST 2\n"
+                 "RHS\n R SUM 1 DIFF -5\nBOUNDS\n FR B Y\n FR B X\nENDATA\n")
+        self.check_optimum(model, 4, x=-2, y=3)
+
+    def test_free_variable_with_fractional_row_price(self):
+        # A binary64 price cannot make 3 * price exactly equal to 1.
+        for cost in (1, -1):
+            with self.subTest(cost=cost):
+                model = ("NAME THIRD\nROWS\n N COST\n E FIX\nCOLUMNS\n"
+                         f" X FIX 3 COST {cost}\nRHS\n R FIX 1\nBOUNDS\n FR B X\nENDATA\n")
+                self.check_optimum(model, cost / 3, 1 / 3)
+
+    def test_free_variable_without_rows_has_two_improving_directions(self):
+        # With no rows the origin is feasible and -sign(cost) is an improving ray.
+        for cost in (1, -1):
+            with self.subTest(cost=cost):
+                model = (f"NAME FREE\nROWS\n N COST\nCOLUMNS\n X COST {cost}\n"
+                         "BOUNDS\n FR B X\nENDATA\n")
+                self.check_failure(model, "unbounded")
+
+    def test_free_variable_ray_requires_verified_feasibility(self):
+        # Decreasing Y improves the objective, but the available denominator
+        # search cannot verify X = 1/131. A rounded X is insufficient.
+        model = ("NAME SHORT\nROWS\n N COST\n E FIX\nCOLUMNS\n X FIX 131\n Y COST 1\n"
+                 "RHS\n R FIX 1\nBOUNDS\n FR B Y\nENDATA\n")
+        self.check_failure(model, "numerical failure")
 
     def test_explicit_lower_bound_preserves_equality_and_cost(self):
         model = ("NAME FLOOR\nROWS\n N COST\n E SUM\nCOLUMNS\n X COST 3 SUM 1\n Y COST 1 SUM 1\n"
