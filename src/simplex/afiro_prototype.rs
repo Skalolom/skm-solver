@@ -373,7 +373,7 @@ impl Solution {
         let terms = model.costs.iter().copied().zip(x.iter().copied());
         let objective = compensated_dot(0., terms.clone());
         if !objective.is_finite() && terms.clone().any(|(a, b)| !(a * b).is_finite()) {
-            return Err("nonfinite objective".into());
+            return Err("numerical failure: nonfinite objective".into());
         }
         // Include the reported value in the compensated sum. Subtracting
         // after rounding would hide errors such as (1e16 + 1) - 1e16.
@@ -996,6 +996,12 @@ pub enum Algorithm {
     Dual,
 }
 
+#[derive(Clone, Copy)]
+pub struct SolveOptions {
+    pub mode: BasisMode,
+    pub algorithm: Algorithm,
+}
+
 impl Algorithm {
     fn name(self) -> &'static str {
         match self {
@@ -1023,14 +1029,21 @@ struct SolveStats {
 
 #[cfg(test)]
 fn solve(model: &Model, mode: BasisMode, counts: &mut SolveStats) -> Result<Solution, String> {
-    solve_retained(model, mode, counts, Algorithm::Primal).map(|(solution, _)| solution)
+    solve_retained(
+        model,
+        SolveOptions {
+            mode,
+            algorithm: Algorithm::Primal,
+        },
+        counts,
+    )
+    .map(|(solution, _)| solution)
 }
 
 fn solve_retained(
     model: &Model,
-    mode: BasisMode,
+    options: SolveOptions,
     counts: &mut SolveStats,
-    algorithm: Algorithm,
 ) -> Result<(Solution, Option<WarmBasis>), String> {
     let (reflected, capped): (Vec<_>, Vec<_>) = (0..model.bounds.len())
         .filter(|&j| model.bounds[j].upper.is_finite())
@@ -1039,8 +1052,7 @@ fn solve_retained(
         return solve_rows(
             model,
             model,
-            algorithm,
-            mode,
+            options,
             counts,
             (0..model.rows.len()).collect(),
             vec![],
@@ -1048,7 +1060,9 @@ fn solve_retained(
     }
     let active = if model.bounds.iter().any(VariableBounds::is_fixed) {
         let (fixed, active) = model.fixed_and_active()?;
-        if algorithm == Algorithm::Primal && model.bounds.iter().all(VariableBounds::is_fixed) {
+        if options.algorithm == Algorithm::Primal
+            && model.bounds.iter().all(VariableBounds::is_fixed)
+        {
             return Ok((Solution::checked(model, fixed, 0)?, None));
         }
         active
@@ -1094,16 +1108,9 @@ fn solve_retained(
             bounded.rows.push((model.names[j].clone(), kind));
         }
     }
-    let (mut result, retained) = solve_rows(
-        &bounded,
-        model,
-        algorithm,
-        mode,
-        counts,
-        active,
-        reflected.clone(),
-    )?;
-    if algorithm == Algorithm::Primal {
+    let (mut result, retained) =
+        solve_rows(&bounded, model, options, counts, active, reflected.clone())?;
+    if options.algorithm == Algorithm::Primal {
         for j in reflected {
             result.x[j] = -result.x[j];
         }
@@ -1114,8 +1121,7 @@ fn solve_retained(
 fn solve_rows(
     model: &Model,
     original: &Model,
-    algorithm: Algorithm,
-    mode: BasisMode,
+    SolveOptions { mode, algorithm }: SolveOptions,
     counts: &mut SolveStats,
     active: Vec<usize>,
     reflected: Vec<usize>,
@@ -1152,57 +1158,44 @@ fn solve_rows(
         let phase_one_cost = if *kind == RowKind::Upper { 0. } else { 1. };
         basic.push(add_auxiliary(unit, phase_one_cost));
     }
-    let mut state = SimplexState::new(mode, &columns, basic, counts)?;
+    let mut basis = WarmBasis {
+        state: SimplexState::new(mode, &columns, basic, counts)?,
+        columns,
+        phase_one,
+        costs,
+        active,
+        reflected,
+        rhs: model.rhs.clone(),
+    };
     if algorithm == Algorithm::Dual {
-        let mut basis = WarmBasis {
-            state,
-            columns,
-            phase_one,
-            costs,
-            active,
-            reflected,
-            rhs: model.rhs.clone(),
-        };
         let (solution, prices) = basis.cold_start(model, original, counts)?;
         counts.prices = prices.to_vec();
         return Ok((solution, Some(basis)));
     }
+    let state = &mut basis.state;
     let problem = SimplexProblem {
         model,
-        columns: &columns,
-        phase_one: &phase_one,
-        costs: &costs,
+        columns: &basis.columns,
+        phase_one: &basis.phase_one,
+        costs: &basis.costs,
     };
     while counts.pivots < PIVOT_LIMIT {
         match state.checked_decision(&problem, counts)? {
             Decision::Exchange { leaving, entering } => {
-                state.exchange(&columns, leaving, entering, counts)?;
+                state.exchange(problem.columns, leaving, entering, counts)?;
             }
             Decision::Optimize => {
                 // Preserve the fresh Phase II restart in the control.
                 if mode == BasisMode::Full {
                     state.basis = IterationBasis::new(factor_basis(
-                        &columns,
+                        problem.columns,
                         &state.basic,
                         &mut counts.main,
                     )?);
                 }
                 state.optimizing = true;
             }
-            Decision::Done(solution) => {
-                return Ok((
-                    solution,
-                    Some(WarmBasis {
-                        state,
-                        columns,
-                        phase_one,
-                        costs,
-                        active,
-                        reflected,
-                        rhs: model.rhs.clone(),
-                    }),
-                ));
-            }
+            Decision::Done(solution) => return Ok((solution, Some(basis))),
             Decision::Infeasible => return Err("infeasible".into()),
             Decision::Unbounded => return Err("unbounded".into()),
         }
@@ -1774,19 +1767,25 @@ pub fn run() -> Result<(), String> {
 }
 
 pub fn run_mps(input: &str) -> Result<(), String> {
-    execute_mps(input, BasisMode::Eta, Algorithm::Primal, None)
+    execute_mps(
+        input,
+        SolveOptions {
+            mode: BasisMode::Eta,
+            algorithm: Algorithm::Primal,
+        },
+        None,
+    )
 }
 
 pub fn execute_mps(
     input: &str,
-    mode: BasisMode,
-    algorithm: Algorithm,
+    options: SolveOptions,
     load: Option<Duration>,
 ) -> Result<(), String> {
     let (model, input_times) = parse_timed(input)?;
     let mut counts = SolveStats::default();
     let start = Instant::now();
-    let result = solve_retained(&model, mode, &mut counts, algorithm).map(|(solution, _)| solution);
+    let result = solve_retained(&model, options, &mut counts).map(|(solution, _)| solution);
     let elapsed = start.elapsed();
     let residual = result
         .as_ref()
@@ -1813,11 +1812,11 @@ pub fn execute_mps(
             counts.main.min(1),
             counts.main.saturating_sub(1),
             counts.auxiliary,
-            algorithm.name(),
+            options.algorithm.name(),
             counts.dual_phase_one,
             counts.phase_one_pivots,
             counts.prices,
-            match mode {
+            match options.mode {
                 BasisMode::Full => "full",
                 BasisMode::Eta => "eta",
             },
@@ -1875,8 +1874,14 @@ pub(super) mod basis_checks {
 
     pub fn dual_result(input: &str) -> Result<DualResult, String> {
         let mut stats = SolveStats::default();
-        let (solution, _) =
-            solve_retained(&parse(input)?, BasisMode::Eta, &mut stats, Algorithm::Dual)?;
+        let (solution, _) = solve_retained(
+            &parse(input)?,
+            SolveOptions {
+                mode: BasisMode::Eta,
+                algorithm: Algorithm::Dual,
+            },
+            &mut stats,
+        )?;
         Ok(DualResult {
             objective: solution.objective,
             prices: stats.prices,
@@ -1895,8 +1900,10 @@ pub(super) mod basis_checks {
         let (solution, stats) = dual::solve_pair(
             &old,
             &new,
-            BasisMode::Eta,
-            Algorithm::Primal,
+            SolveOptions {
+                mode: BasisMode::Eta,
+                algorithm: Algorithm::Primal,
+            },
             &old_times,
             &new_times,
         )?;

@@ -621,7 +621,7 @@ fn main() {
     if let Some(mode @ ("--solve-mps" | "--benchmark-mps" | "--reoptimize-mps")) =
         command.as_deref().and_then(|s| s.to_str())
     {
-        use simplex::afiro_prototype::{Algorithm, BasisMode};
+        use simplex::afiro_prototype::{Algorithm, BasisMode, SolveOptions};
         let mut args = args.peekable();
         let benchmark = mode == "--benchmark-mps";
         let mut basis = None;
@@ -648,6 +648,10 @@ fn main() {
         } else {
             BasisMode::Eta
         });
+        let options = SolveOptions {
+            mode: basis,
+            algorithm,
+        };
         let paths: Vec<_> = args.map(std::path::PathBuf::from).collect();
         let start = Instant::now();
         let read = |path: &std::path::Path| {
@@ -659,12 +663,7 @@ fn main() {
                 read(original)
                     .map_err(|e| format!("initial model {}: {e}", original.display()))
                     .and_then(|input| {
-                        simplex::afiro_prototype::reoptimize_mps(
-                            &input,
-                            &read(changed)?,
-                            basis,
-                            algorithm,
-                        )
+                        simplex::afiro_prototype::reoptimize_mps(&input, &read(changed)?, options)
                     }),
             ),
             ("--solve-mps" | "--benchmark-mps", [path]) => (
@@ -672,8 +671,7 @@ fn main() {
                 read(path).and_then(|input| {
                     simplex::afiro_prototype::execute_mps(
                         &input,
-                        basis,
-                        algorithm,
+                        options,
                         benchmark.then(|| start.elapsed()),
                     )
                 }),

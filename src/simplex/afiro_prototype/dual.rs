@@ -74,21 +74,34 @@ impl WarmBasis {
         };
         // A fractional equality may need a different point along the
         // ray for an outward-rounded proof. Recheck each candidate.
-        if verified_feasible(model, &point, &model.rhs)
-            || ray.iter().enumerate().any(|(j, &v)| {
-                v > 0.
-                    && !self.state.basic.contains(&j)
-                    && has_verified_start(
-                        model,
-                        &self.columns,
-                        &self.state.basic,
-                        j,
-                        &point,
-                        ray,
-                        stats,
-                    )
-            })
-        {
+        let verified = |x: &Array1<f64>| verified_feasible(model, x, &model.rhs);
+        if verified(&point) {
+            return Err("unbounded".into());
+        }
+        // A surplus may be the only nonbasic component increasing on
+        // the ray. Try moving each increasing basic variable to its
+        // next integer even when no structural column can enter.
+        for (&value, &d) in point.iter().zip(ray) {
+            if d > 0. && value.fract() != 0. {
+                let step = (value.ceil() - value) / d;
+                if verified(&(&point + &(ray * step))) {
+                    return Err("unbounded".into());
+                }
+            }
+        }
+        if ray.iter().enumerate().any(|(j, &v)| {
+            v > 0.
+                && !self.state.basic.contains(&j)
+                && has_verified_start(
+                    model,
+                    &self.columns,
+                    &self.state.basic,
+                    j,
+                    &point,
+                    ray,
+                    stats,
+                )
+        }) {
             return Err("unbounded".into());
         }
         Err("numerical failure: no verified feasible point".into())
@@ -321,6 +334,9 @@ impl WarmBasis {
             if has_verified_improving_ray(model, &ray) {
                 return Ok(Decision::Done(DualOutcome::ImprovingRay(ray)));
             }
+            // A cap still carrying a material price cannot be removed.
+            // Use the tighter pivot tolerance for this potential sign
+            // reversal. Phase II also charges any residual to the gap.
             if upper.iter().zip(reduced).all(|(&cap, r)| !cap || r <= TOL) {
                 return Ok(Decision::Done(DualOutcome::DualFeasible));
             }
@@ -410,23 +426,17 @@ fn metrics(time: Duration, stats: &SolveStats, input: &InputTimes) -> String {
     )
 }
 
-pub fn reoptimize_mps(
-    original: &str,
-    changed: &str,
-    mode: BasisMode,
-    algorithm: Algorithm,
-) -> Result<(), String> {
+pub fn reoptimize_mps(original: &str, changed: &str, options: SolveOptions) -> Result<(), String> {
     let (old, original_times) = parse_timed(original)?;
     let (new, changed_times) = parse_timed(changed)?;
-    let (solution, _) = solve_pair(&old, &new, mode, algorithm, &original_times, &changed_times)?;
+    let (solution, _) = solve_pair(&old, &new, options, &original_times, &changed_times)?;
     print_solution(&new, &solution, violation(&new, &solution.x))
 }
 
 pub(super) fn solve_pair(
     old: &Model,
     new: &Model,
-    mode: BasisMode,
-    algorithm: Algorithm,
+    options: SolveOptions,
     original_times: &InputTimes,
     changed_times: &InputTimes,
 ) -> Result<(Solution, SolveStats), String> {
@@ -440,8 +450,8 @@ pub(super) fn solve_pair(
     }
     let mut stats = SolveStats::default();
     let start = Instant::now();
-    let (first, mut retained) = solve_retained(old, mode, &mut stats, algorithm)
-        .map_err(|e| format!("initial solve: {e}"))?;
+    let (first, mut retained) =
+        solve_retained(old, options, &mut stats).map_err(|e| format!("initial solve: {e}"))?;
     if violation(old, &first.x) > ACCURACY {
         return Err("numerical failure: initial primal residual".into());
     }
@@ -467,7 +477,7 @@ pub(super) fn solve_pair(
         .map_or(&[][..], |(_, y)| y.as_slice().unwrap());
     eprintln!(
         r#"{{"initial_algorithm":"{}","initial":{initial},"warm":{warm},"prices":{prices:?}}}"#,
-        algorithm.name()
+        options.algorithm.name()
     );
     Ok((result?.0, warm_stats))
 }

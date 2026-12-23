@@ -155,7 +155,7 @@ mod tests {
     }
 
     #[test]
-    fn test_dual_cold_start_restores_original_costs_then_meets_demand() {
+    fn test_dual_cold_start_restores_original_rhs_then_meets_demand() {
         // min -2x + 3y, x <= 4, y >= 2. Phase I must price CAP
         // at -2. With the original RHS, NEED still violates feasibility.
         let input = "NAME LP\nROWS\n N COST\n L CAP\n G NEED\nCOLUMNS\n X CAP 1 COST -2\n Y NEED 1 COST 3\nRHS\n R CAP 4 NEED 2\nENDATA\n";
@@ -209,6 +209,19 @@ mod tests {
         assert!((result.objective + 20.).abs() <= 1e-7);
         assert!(result.eta_one > 0 && result.eta_two > 0);
         assert!(result.limit_lu >= 2 && result.verification_lu >= 2);
+    }
+
+    #[test]
+    fn test_dual_cold_start_verifies_point_with_increasing_basic_variables() {
+        // y = 2x and 2x + 4y >= 6. The rounded vertex (0.6, 1.2)
+        // cannot prove feasibility. Moving to (1, 2) can.
+        let input = "NAME LP\nROWS\n N COST\n G NEED\n E LINK\nCOLUMNS\n X NEED 2 LINK 4\n X COST 1\n Y NEED 4 LINK -2\n Y COST -2\nRHS\n R NEED 6\nENDATA\n";
+        assert_eq!(
+            afiro_prototype::basis_checks::dual_result(input)
+                .err()
+                .unwrap(),
+            "unbounded"
+        );
     }
 
     #[test]
@@ -448,6 +461,12 @@ RHS
  CONST FLOOR 1
 ENDATA
 ";
+        assert_eq!(
+            afiro_prototype::basis_checks::dual_result(input)
+                .err()
+                .unwrap(),
+            "unbounded"
+        );
         assert_eq!(
             super::afiro_prototype::run_mps(input).unwrap_err(),
             "unbounded"

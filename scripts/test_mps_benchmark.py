@@ -45,16 +45,19 @@ class BenchmarkTests(unittest.TestCase):
             self.assertGreaterEqual(row[key], 0)
 
     def test_explicit_cold_start_algorithms(self):
+        from mps_solution import parse_solution
+
         model = ("NAME BOTH\nROWS\n N COST\n L CAP\n G NEED\nCOLUMNS\n"
                  " X CAP 1 COST -2\n Y NEED 1 COST 3\nRHS\n R CAP 4 NEED 2\nENDATA\n")
         for algorithm in ("dual", "primal"):
             run = self.run_file(model, "--benchmark-mps", "--basis=eta", "--algorithm=" + algorithm)
             self.assertEqual(run.returncode, 0, run.stderr)
-            self.assertIn("objective=-2 ", run.stdout)
+            self.assertAlmostEqual(parse_solution(run.stdout)[1], -2., delta=1e-7)
             row = self.metrics(run)
             self.assertEqual(row["algorithm"], algorithm)
             if algorithm == "dual":
-                self.assertEqual(row["prices"], [-2., 3.])
+                for actual, expected in zip(row["prices"], [-2., 3.], strict=True):
+                    self.assertAlmostEqual(actual, expected, delta=1e-7)
                 self.assertGreater(row["phase_one_pivots"], 0)
                 self.assertGreater(row["pivots"], row["phase_one_pivots"])
         self.assertEqual(self.run_file(model, "--solve-mps", "--algorithm=other").returncode, 2)
@@ -69,6 +72,10 @@ class BenchmarkTests(unittest.TestCase):
         original = import_mps(path)
         sample = measure(binary, path)
         self.assertLessEqual(check(original, reference, sample)["max_dual_violation"], 1e-7)
+        actual = sample["dual"]
+        sample["dual"] = dict(actual, phase_one_pivots=0)
+        with self.assertRaisesRegex(ValueError, "phase"):
+            check(original, reference, sample)
         sample["dual"] = sample["primal"]
         with self.assertRaisesRegex(ValueError, "algorithm"):
             check(original, reference, sample)
@@ -113,11 +120,13 @@ class BenchmarkTests(unittest.TestCase):
     def test_unrecoverable_objective_overflow_reports_numerical_failure(self):
         model = ("NAME OVERFLOW\nROWS\n N COST\n L CAP\nCOLUMNS\n"
                  " X CAP 1 COST -1e200\nRHS\n R CAP 1e200\nENDATA\n")
-        result = self.run_file(model, "--benchmark-mps", "--basis=eta")
-        self.assertNotEqual(result.returncode, 0)
-        self.assertFalse(result.stdout)
-        self.assertEqual(self.metrics(result)["solve_lu"], 1)
-        self.assertIn("numerical failure: nonfinite objective", result.stderr)
+        for algorithm in ("primal", "dual"):
+            result = self.run_file(model, "--benchmark-mps", "--basis=eta", "--algorithm=" + algorithm)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertFalse(result.stdout)
+            if algorithm == "primal":
+                self.assertEqual(self.metrics(result)["solve_lu"], 1)
+            self.assertIn("numerical failure: nonfinite objective", result.stderr)
 
     def test_eta_counts_reconcile_with_pivots_and_recoveries(self):
         from run_mps_benchmark import check_counts

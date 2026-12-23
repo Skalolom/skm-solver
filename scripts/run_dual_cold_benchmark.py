@@ -30,7 +30,10 @@ def check(original, reference, sample):
         require(run["algorithm"] == algorithm, "wrong cold start algorithm")
         require(run["basis_mode"] == "eta", "wrong basis mode")
         pivots = run["pivots"]
-        require(type(pivots) is int and 0 <= run["phase_one_pivots"] <= pivots, "invalid pivots")
+        phase_one = run["phase_one_pivots"]
+        require(type(pivots) is int and type(phase_one) is int
+                and run["eta_phase_one"] <= phase_one <= pivots - run["eta_phase_two"],
+                "inconsistent phase pivot counts")
         require(run["solve_ns"] <= run["checked_solve_ns"] <= run["end_to_end_ns"],
                 "invalid checked solve time")
         if algorithm == "primal":
