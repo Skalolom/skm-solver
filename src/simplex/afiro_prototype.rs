@@ -1475,7 +1475,11 @@ mod tests {
     #[test]
     fn test_afiro_matches_reference() {
         let model = parse(AFIRO).unwrap();
-        let result = solve(&model, &mut LuCounts::default()).unwrap();
+        let mut counts = LuCounts::default();
+        let result = solve(&model, &mut counts).unwrap();
+        // Initial factorization, one per exchange, and the Phase II restart.
+        assert_eq!(counts.main, result.pivots + 2);
+        assert_eq!(counts.auxiliary, 0);
         assert_eq!((model.rows.len(), model.names.len()), (27, 32));
         assert!(violation(&model, &result.x) <= 1e-7);
         // Independently retained HiGHS solution to this exact MPS.

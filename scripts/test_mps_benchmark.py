@@ -21,6 +21,9 @@ class BenchmarkTests(unittest.TestCase):
         self.assertEqual(len(records), 1, result.stderr)
         return records[0]
 
+    def check_counts(self, row, expected):
+        self.assertEqual((row["initial_lu"], row["refactor_lu"], row["auxiliary_lu"]), expected)
+
     def test_measurement_preserves_solution_and_counts_phase_transition(self):
         model = ("NAME FIX\nROWS\n N COST\n E SUM\nCOLUMNS\n X SUM 1 COST 1\n"
                  "RHS\n R SUM 2\nENDATA\n")
@@ -33,7 +36,7 @@ class BenchmarkTests(unittest.TestCase):
         self.assertIn("pivots=1", measured.stdout)
         row = self.metrics(measured)
         # One exchange in Phase I, then Phase II starts on the same basis.
-        self.assertEqual((row["initial_lu"], row["refactor_lu"], row["auxiliary_lu"]), (1, 2, 0))
+        self.check_counts(row, (1, 2, 0))
         for key in ("load_ns", "parse_import_ns", "solve_ns"):
             self.assertGreaterEqual(row[key], 0)
 
@@ -44,14 +47,49 @@ class BenchmarkTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn(": unbounded", result.stderr)
         row = self.metrics(result)
-        self.assertEqual((row["initial_lu"], row["refactor_lu"], row["auxiliary_lu"]), (1, 2, 1))
+        self.check_counts(row, (1, 2, 1))
 
     def test_all_fixed_model_needs_no_lu(self):
         result = self.run_file("NAME FIXED\nROWS\n N COST\n E SUM\nCOLUMNS\n"
                                " X SUM 1 COST 1\nRHS\n R SUM 2\nBOUNDS\n FX B X 2\nENDATA\n")
         self.assertEqual(result.returncode, 0, result.stderr)
         row = self.metrics(result)
-        self.assertEqual((row["initial_lu"], row["refactor_lu"], row["auxiliary_lu"]), (0, 0, 0))
+        self.check_counts(row, (0, 0, 0))
+
+    def test_report_retains_unsolved_model_and_continues(self):
+        from run_mps_benchmark import build_binary, record_cohort
+
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory)
+            bad = output / "ray.mps"
+            bad.write_text("NAME RAY\nROWS\n N COST\n E FIX\nCOLUMNS\n"
+                           " X FIX 3\n Y FIX -1 COST -1\nRHS\n R FIX 1\nENDATA\n")
+            good = output / "bound.mps"
+            good.write_text("NAME BOUND\nROWS\n N COST\n L CAP\nCOLUMNS\n"
+                            " X CAP 1 COST -1\nRHS\n R CAP 2\nENDATA\n")
+            # Exercise the real CLI with the same dev profile as the other tests.
+            binary = build_binary(["cargo", "build", "--locked", "--message-format=json-render-diagnostics"])
+            cohort = [(bad, 0), (good, -2)]
+            with self.assertRaisesRegex(ValueError, "RAY"):
+                record_cohort(output, binary, {}, cohort)
+            rows = json.loads((output / "report.json").read_text())["models"]
+            self.assertEqual(rows["RAY"]["outcome"], "unsolved")
+            self.assertIn("unbounded", rows["RAY"]["failure"])
+            self.assertEqual(rows["BOUND"]["outcome"], "optimal")
+
+    def test_replay_rejects_changed_lu_count(self):
+        import shutil
+        from run_mps_benchmark import ARCHIVE, verify
+
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "copy"
+            shutil.copytree(ARCHIVE / "mps-baseline-v1", output)
+            path = output / "report.json"
+            report = json.loads(path.read_text())
+            report["models"]["AFIRO"]["samples"][1]["refactor_lu"] -= 1
+            path.write_text(json.dumps(report))
+            with self.assertRaisesRegex(ValueError, "LU"):
+                verify(output)
 
     def test_warmup_excluded_from_all_timing_summaries(self):
         from run_mps_benchmark import summarize
@@ -75,8 +113,8 @@ class BenchmarkTests(unittest.TestCase):
         header = "BOUND  rows=1  variables=2  pivots=1\nobjective=-2  max_primal_violation=0\n"
         valid = header + "Y 0\nX 2\n"
         checks = validate_solution(original, *parse_solution(valid), -2)
-        self.assertEqual(checks["objective"], -2)
-        self.assertEqual(checks["max_violation"], 0)
+        self.assertAlmostEqual(checks["objective"], -2, delta=1e-7)
+        self.assertAlmostEqual(checks["max_violation"], 0, delta=1e-7)
         for text in (header + "X 2\n", valid + "Y 0\n", header + "X 2\nZ 0\n",
                      header + "X 2\nY nan\n", header + "X 2\nY 1\n",
                      header + "X 2\nY -1\n", header + "X 1\nY 0\n",

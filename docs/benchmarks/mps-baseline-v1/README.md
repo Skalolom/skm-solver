@@ -41,6 +41,8 @@ To recheck the archived run from a checkout containing this report, run
 `python3 -B scripts/run_mps_benchmark.py docs/benchmarks/mps-baseline-v1 --verify`.
 This checks input and solution hashes, independently validates the saved values and recomputes timing summaries. Reproducing the timings and observing LU counts requires a fresh run.
 
+The current runner also reads the executable path from Cargo so an explicit build target selects the correct binary. If a solve or solution check fails, the runner records that model as unsolved, continues with the remaining models and exits unsuccessfully after writing the report. The archived run predates these reporting changes. All its invocations succeeded, and the reported binary hash matched the measured native executable.
+
 ## Measurement boundaries
 
 The runner processes the five models in table order, one process at a time. Each model gets one warm-up followed by three measured runs. Every invocation starts a fresh process with `--benchmark-mps`. It prints the usual `--solve-mps` solution to stdout and one JSON metrics record to stderr. All four outputs for each model had to match exactly. The archive retains one copy per model. The first sample in each JSON array is the warm-up.

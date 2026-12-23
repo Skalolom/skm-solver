@@ -40,6 +40,23 @@ def summarize(samples, warmups):
     return summary
 
 
+def pinned_cases():
+    for name, (directory, optimum, digest) in CASES.items():
+        path = ARCHIVE / directory / (name.lower() + ".mps")
+        require(sha(path) == digest, f"{name}: input changed")
+        yield path, optimum
+
+
+def build_binary(command):
+    # Cargo may use a target triple subdirectory even for native builds.
+    messages = subprocess.check_output(command, cwd=ROOT, text=True)
+    artifacts = (json.loads(line) for line in messages.splitlines())
+    binary, = (Path(msg["executable"]) for msg in artifacts
+               if msg["reason"] == "compiler-artifact" and msg["target"]["name"] == "skm-solver"
+               and msg["executable"])
+    return binary
+
+
 def build(machine):
     def output(*args):
         return subprocess.check_output(args, cwd=ROOT, text=True).strip()
@@ -47,13 +64,14 @@ def build(machine):
     subprocess.run(["git", "diff", "--quiet", "HEAD", "--", "src", "Cargo.toml", "Cargo.lock",
                     "scripts/run_mps_benchmark.py", "scripts/mps_solution.py",
                     "scripts/documented_application.py"], cwd=ROOT, check=True)
-    command = ["cargo", "build", "--release", "--locked", "--target-dir", "target"]
-    subprocess.run(command, cwd=ROOT, check=True)
-    binary = ROOT / "target/release/skm-solver"
+    command = ["cargo", "build", "--release", "--locked", "--target-dir", "target",
+               "--message-format=json-render-diagnostics"]
+    binary = build_binary(command)
     return binary, dict(revision=output("git", "rev-parse", "HEAD"), machine=machine,
                         platform=platform.platform(), rustc=output("rustc", "-Vv"),
                         cargo=output("cargo", "-V"), python=platform.python_version(),
-                        build=command, binary_sha256=sha(binary), lock_sha256=sha(ROOT / "Cargo.lock"),
+                        build=command, target=os.environ.get("CARGO_BUILD_TARGET"),
+                        binary_sha256=sha(binary), lock_sha256=sha(ROOT / "Cargo.lock"),
                         overrides={key: val for key, val in os.environ.items()
                                    if key.startswith(("CARGO_PROFILE_RELEASE_", "RUSTFLAGS",
                                                       "CARGO_ENCODED_RUSTFLAGS"))})
@@ -64,8 +82,7 @@ def measure(binary, path):
     start = time.perf_counter_ns()
     run = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
     elapsed = time.perf_counter_ns() - start
-    require(run.returncode == 0, f"{path.name}: {run.stderr}")
-    return run.stdout, dict(json.loads(run.stderr), end_to_end_ns=elapsed)
+    return run, elapsed
 
 
 def check_run(original, optimum, stdout, sample):
@@ -79,31 +96,45 @@ def check_run(original, optimum, stdout, sample):
     return dict(outcome="optimal", pivots=int(value), reported=reported, **checks)
 
 
-def benchmark(output, machine):
-    output.mkdir(parents=True, exist_ok=False)
-    binary, metadata = build(machine)
+def record_cohort(output, binary, metadata, cohort):
     report = dict(metadata=metadata, started_utc=datetime.now(timezone.utc).isoformat(),
                   warmups=WARMUPS, repeats=REPEATS, tolerance=TOL, models={})
-    for name, (directory, optimum, digest) in CASES.items():
-        path = ARCHIVE / directory / (name.lower() + ".mps")
-        require(sha(path) == digest, f"{name}: input changed")
+    failed = []
+    for path, optimum in cohort:
         original = import_mps(path)
+        name = original["model_name"]
         samples = []
         solution = output / (name + ".txt")
+        row = dict(input_sha256=sha(path), reference=optimum, samples=samples)
+        report["models"][name] = row
         for i in range(WARMUPS + REPEATS):
-            stdout, sample = measure(binary, path)
-            # All validation and file writes happen after the child has exited.
-            result = check_run(original, optimum, stdout, sample)
-            if i == 0:
-                solution.write_text(stdout)
-            else:
-                require(stdout == solution.read_text(), f"{name}: solution changed between runs")
+            run, elapsed = measure(binary, path)
+            # All checks and file writes happen after the child has exited.
+            try:
+                require(run.returncode == 0, f"exit {run.returncode}: {run.stderr.strip()}")
+                sample = dict(json.loads(run.stderr), end_to_end_ns=elapsed)
+                result = check_run(original, optimum, run.stdout, sample)
+                if i == 0:
+                    solution.write_text(run.stdout)
+                else:
+                    require(run.stdout == solution.read_text(), "solution changed between runs")
+            except (ValueError, KeyError, IndexError, TypeError) as error:
+                failed.append(name)
+                row.update(outcome="unsolved", failure=str(error), failed_end_to_end_ns=elapsed)
+                break
             samples.append(sample)
             print(name, i + 1, sample["solve_ns"], "ns", flush=True)
-        report["models"][name] = dict(input_sha256=digest, reference=optimum,
-                                      solution_sha256=sha(solution), **result, samples=samples,
-                                      timings=summarize(samples, WARMUPS))
+        else:
+            row.update(**result, solution_sha256=sha(solution), timings=summarize(samples, WARMUPS))
     (output / "report.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
+    require(not failed, f"unsolved models: {', '.join(failed)}")
+
+
+def benchmark(output, machine):
+    cohort = list(pinned_cases())
+    binary, metadata = build(machine)
+    output.mkdir(parents=True, exist_ok=False)
+    record_cohort(output, binary, metadata, cohort)
 
 
 def verify(output):
@@ -111,20 +142,27 @@ def verify(output):
     require(report["models"].keys() == CASES.keys(), "wrong cohort")
     require((report["warmups"], report["repeats"], report["tolerance"]) ==
             (WARMUPS, REPEATS, TOL), "wrong protocol")
-    for name, (directory, optimum, digest) in CASES.items():
-        path = ARCHIVE / directory / (name.lower() + ".mps")
-        row = report["models"][name]
-        solution = output / (name + ".txt")
-        require(sha(path) == digest == row["input_sha256"], f"{name}: input mismatch")
-        require(sha(solution) == row["solution_sha256"], f"{name}: solution mismatch")
+    for path, optimum in pinned_cases():
         original = import_mps(path)
+        name = original["model_name"]
+        row = report["models"][name]
+        require(row["outcome"] == "optimal", f"{name}: {row.get('failure')}")
+        solution = output / (name + ".txt")
+        require(sha(path) == row["input_sha256"], f"{name}: input mismatch")
+        require(sha(solution) == row["solution_sha256"], f"{name}: solution mismatch")
         samples = row["samples"]
         require(len(samples) == WARMUPS + REPEATS, f"{name}: wrong sample count")
         require(row["timings"] == summarize(samples, WARMUPS), f"{name}: wrong summary")
         require(row["reference"] == optimum, f"{name}: wrong reference")
+        stdout = solution.read_text()
         for sample in samples:
-            result = check_run(original, optimum, solution.read_text(), sample)
+            result = check_run(original, optimum, stdout, sample)
             require(all(row[k] == v for k, v in result.items()), f"{name}: wrong solution metrics")
+            # In this full-refactorization cohort each solve visits both
+            # phases. Check the measured counts against the phase transition.
+            require(sample["initial_lu"] == 1 and sample["refactor_lu"] == result["pivots"] + 1
+                    and sample["auxiliary_lu"] == samples[0]["auxiliary_lu"],
+                    f"{name}: inconsistent full LU counts")
         print(name, "verified")
 
 
