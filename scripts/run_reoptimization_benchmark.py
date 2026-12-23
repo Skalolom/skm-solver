@@ -66,6 +66,11 @@ def dual_terms(model, prices):
     return dual, reduced
 
 
+def minimizing_endpoint(bounds, reduced_cost):
+    lower, upper = bounds
+    return lower if reduced_cost > 0 else upper
+
+
 def fractional_dual_bound(model, prices):
     """Reconstruct each price independently and verify the full bound exactly."""
     fractions = [Fraction(y).limit_denominator(128) for y in prices]
@@ -73,7 +78,7 @@ def fractional_dual_bound(model, prices):
     dual, reduced = dual_terms(model, fractions)
     for r, bounds in zip(reduced, model["bounds"], strict=True):
         if r:
-            side = bounds[0 if r > 0 else 1]
+            side = minimizing_endpoint(bounds, r)
             require(side is not None, "unbounded dual residual")
             dual += r * number(side)
     return dual
@@ -99,7 +104,7 @@ def validate_pair(original, warm, cold, prices):
             else:
                 free_correction += correction
             continue
-        side = bounds[0 if r > 0 else 1]
+        side = minimizing_endpoint(bounds, r)
         if side is None:
             worst = max(worst, abs(r))
             require(r < 0 and caps[j] is not None, "unbounded dual residual")
@@ -120,7 +125,7 @@ def validate_pair(original, warm, cold, prices):
         for name, r, bounds in zip(original["column_names"], reduced, model["bounds"], strict=True):
             if abs(r) <= TOL:
                 continue
-            side = bounds[0 if r > 0 else 1]
+            side = minimizing_endpoint(bounds, r)
             require(side is not None and abs(Fraction(parsed[2][name]) - number(side)) <= TOL,
                     f"wrong reduced cost at {name}")
         return result

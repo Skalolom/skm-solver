@@ -46,7 +46,7 @@ class ReoptimizationTests(unittest.TestCase):
             self.assertEqual(stats["warm"]["pivots"] > 0, exchange)
             self.assertAlmostEqual(parse_solution(run.stdout)[1], objective, delta=1e-7)
 
-    def check_minimum_x_after_rhs_change(self, model, changes, infeasible=None, **other_values):
+    def check_rhs_changes(self, model, changes, infeasible=None):
         from mps_cli import invoke
         from mps_solution import read_test_model
         from run_reoptimization_benchmark import validate_pair
@@ -54,7 +54,7 @@ class ReoptimizationTests(unittest.TestCase):
         path = Path(self.enterContext(tempfile.TemporaryDirectory())) / "changed.mps"
         for algorithm in ("primal", "dual"):
             option = "--algorithm=" + algorithm
-            for before, after, x, price in changes:
+            for before, after, optimum, price, expected in changes:
                 with self.subTest(algorithm=algorithm, rhs=after):
                     changed = model.format(after)
                     path.write_text(changed)
@@ -76,9 +76,8 @@ class ReoptimizationTests(unittest.TestCase):
                         validate_pair(original, cold, run.stdout, metrics["prices"])
                     for solution in (run.stdout, cold):
                         _, objective, values = parse_solution(solution)
-                        self.assertAlmostEqual(values["X"], x, delta=TOL)
-                        self.assertAlmostEqual(objective, x, delta=TOL)
-                        for name, value in other_values.items():
+                        self.assertAlmostEqual(objective, optimum, delta=TOL)
+                        for name, value in expected.items():
                             self.assertAlmostEqual(values[name], value, delta=TOL)
 
             if infeasible is None:
@@ -97,27 +96,34 @@ class ReoptimizationTests(unittest.TestCase):
                  "RHS\n R LOW {}\nENDATA\n")
         # -X >= 1 conflicts with X >= 0 after a feasible start at -X >= -1.
         cap = model.replace(" L LOW", " G LOW")
-        self.check_minimum_x_after_rhs_change(
-            model, [(1, -3, 3, -1), (-3, 1, 0, 0)], (cap.format(-1), cap.format(1)))
+        self.check_rhs_changes(
+            model, [(1, -3, 3, -1, {"X": 3}), (-3, 1, 0, 0, {"X": 0})],
+            (cap.format(-1), cap.format(1)))
 
     def test_row_crosses_negative_variable_floor_with_retained_basis(self):
         model = ("NAME FLOOR\nROWS\n N COST\n G NEED\nCOLUMNS\n X NEED 1 COST 1\n"
                  "RHS\n R NEED {}\nBOUNDS\n LO B X -3\n UP B X 2\nENDATA\n")
-        self.check_minimum_x_after_rhs_change(
-            model, [(1, -4, -3, 0), (-4, 1, 1, 1)], (model.format(1), model.format(3)))
+        self.check_rhs_changes(
+            model, [(1, -4, -3, 0, {"X": -3}), (-4, 1, 1, 1, {"X": 1})],
+            (model.format(1), model.format(3)))
 
     def test_free_variable_changes_sign_with_retained_basis(self):
         model = ("NAME FREE\nROWS\n N COST\n G NEED\n L CAP\nCOLUMNS\n X NEED 1 CAP 1\n"
                  " X COST 1\nRHS\n R NEED {} CAP 3\nBOUNDS\n FR B X\nENDATA\n")
-        self.check_minimum_x_after_rhs_change(
-            model, [(-2, 1, 1, 1), (1, -2, -2, 1)], (model.format(1), model.format(4)))
+        self.check_rhs_changes(
+            model, [(-2, 1, 1, 1, {"X": 1}), (1, -2, -2, 1, {"X": -2})],
+            (model.format(1), model.format(4)))
 
     def test_coupled_fractional_price_survives_rhs_sign_change(self):
         model = ("NAME MIX\nROWS\n N COST\n E LINK\nCOLUMNS\n X COST 1 LINK 3\n Y COST 1 LINK 1\n"
                  "RHS\n R LINK {}\nBOUNDS\n FR B X\nENDATA\n")
         # X + Y = b/3 + 2Y/3. Only Y = 0 attains the lower bound.
-        self.check_minimum_x_after_rhs_change(
-            model, [(1, -2, -2 / 3, 1 / 3), (-2, 1, 1 / 3, 1 / 3)], Y=0)
+        # A downward step at exactly 1e9 would exceed the gap tolerance.
+        self.check_rhs_changes(model, [
+            (1, -2, -2 / 3, 1 / 3, {"X": -2 / 3, "Y": 0}),
+            (-2, 1, 1 / 3, 1 / 3, {"X": 1 / 3, "Y": 0}),
+            (-2, 3_000_000_000, 1e9, 1 / 3, {"X": 1e9, "Y": 0}),
+        ])
 
     def test_raise_demand_past_cheapest_capacity(self):
         model = ("NAME DEMAND\nROWS\n N COST\n G NEED\nCOLUMNS\n X NEED 1 COST 1\n"

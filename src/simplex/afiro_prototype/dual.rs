@@ -439,7 +439,14 @@ fn scaled_dual_bound(model: &Model, prices: &Array1<f64>, q: f64) -> Option<f64>
         }
         terms.push((contribution, 1.));
     }
-    let bound = (sum_products_lower(terms.into_iter()) / q).next_down();
+    let scaled = sum_products_lower(terms.into_iter());
+    let mut bound = scaled / q;
+    // A nonzero remainder is at least one subnormal unit since q is
+    // integral. The fused operation detects upward rounding without
+    // widening exact quotients, where one ulp can exceed the gap limit.
+    if bound.mul_add(q, -scaled) > 0. {
+        bound = bound.next_down();
+    }
     bound.is_finite().then_some(bound)
 }
 
