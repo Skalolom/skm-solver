@@ -7,12 +7,12 @@ import unittest
 
 
 class BenchmarkTests(unittest.TestCase):
-    def run_file(self, model, command="--benchmark-mps"):
+    def run_file(self, model, command="--benchmark-mps", *options):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "probe.mps"
             path.write_text(model)
             return subprocess.run(
-                ["cargo", "run", "--quiet", "--locked", "--", command, path],
+                ["cargo", "run", "--quiet", "--locked", "--", command, *options, path],
                 capture_output=True, text=True,
             )
 
@@ -32,6 +32,10 @@ class BenchmarkTests(unittest.TestCase):
         self.assertEqual(normal.returncode, 0, normal.stderr)
         self.assertEqual(measured.returncode, 0, measured.stderr)
         self.assertEqual(measured.stdout, normal.stdout)
+        control = self.run_file(model, "--benchmark-mps", "--basis=full")
+        self.assertEqual(control.returncode, 0, control.stderr)
+        self.assertEqual(control.stdout, normal.stdout)
+        self.check_counts(self.metrics(control), (1, 2, 0))
         self.assertNotIn("initial_lu", normal.stderr)
         self.assertIn("pivots=1", measured.stdout)
         row = self.metrics(measured)

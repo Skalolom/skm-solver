@@ -1044,12 +1044,74 @@ fn solve_rows(model: &Model, counts: &mut LuCounts) -> Result<Solution, String> 
         let phase_one_cost = if *kind == RowKind::Upper { 0. } else { 1. };
         basic.push(add_auxiliary(unit, phase_one_cost));
     }
-    let mut optimizing = false;
-    let mut require_gap = false;
-    let mut pivots = 0;
-    'iterations: while pivots < 10_000 {
-        // The phase transition can refactor the same basis without a pivot.
-        let basis = factor_basis(&columns, &basic, &mut counts.main)?;
+    let mut state = SimplexState {
+        basis: factor_basis(&columns, &basic, &mut counts.main)?,
+        basic,
+        optimizing: false,
+        require_gap: false,
+        pivots: 0,
+    };
+    while state.pivots < 10_000 {
+        match state.decide(model, &columns, &phase_one, &costs, counts)? {
+            Decision::Exchange { leaving, entering } => {
+                state.exchange(&columns, leaving, entering, counts)?;
+            }
+            Decision::Optimize => {
+                // Preserve the fresh Phase II restart in the control.
+                state.basis = factor_basis(&columns, &state.basic, &mut counts.main)?;
+                state.optimizing = true;
+            }
+            Decision::Done(solution) => return Ok(solution),
+        }
+    }
+    Err("prototype pivot limit reached".into())
+}
+
+enum Decision {
+    Exchange { leaving: usize, entering: usize },
+    Optimize,
+    Done(Solution),
+}
+
+struct SimplexState {
+    basic: Vec<usize>,
+    basis: Basis,
+    optimizing: bool,
+    require_gap: bool,
+    pivots: usize,
+}
+
+impl SimplexState {
+    fn exchange(
+        &mut self,
+        columns: &[Array1<f64>],
+        leaving: usize,
+        entering: usize,
+        counts: &mut LuCounts,
+    ) -> Result<(), String> {
+        // Publish the replacement only once its factorization is usable.
+        let mut candidate = self.basic.clone();
+        candidate[leaving] = entering;
+        self.basis = factor_basis(columns, &candidate, &mut counts.main)?;
+        self.basic = candidate;
+        self.pivots += 1;
+        Ok(())
+    }
+
+    fn decide(
+        &mut self,
+        model: &Model,
+        columns: &[Array1<f64>],
+        phase_one: &[f64],
+        costs: &[f64],
+        counts: &mut LuCounts,
+    ) -> Result<Decision, String> {
+        let m = model.rows.len();
+        let n = model.names.len();
+        let basic = self.basic.as_slice();
+        let basis = &self.basis;
+        let optimizing = self.optimizing;
+        let pivots = self.pivots;
         let values = basis.solve(&model.rhs, Direction::Normal)?.values;
         if values.iter().any(|v| *v < -TOL) {
             return Err("lost primal feasibility".into());
@@ -1060,34 +1122,34 @@ fn solve_rows(model: &Model, counts: &mut LuCounts) -> Result<Solution, String> 
                 .solve(&cb, Direction::Transpose)
                 .map(|report| report.values)
         };
-        let feasibility_prices = prices(&phase_one)?;
-        let objective_prices = optimizing.then(|| prices(&costs)).transpose()?;
+        let feasibility_prices = prices(phase_one)?;
+        let objective_prices = optimizing.then(|| prices(costs)).transpose()?;
         // Phase I prices can also introduce roundoff at a zero step.
         // Scale the tie test using the active phase's prices and costs.
-        let active_costs = if optimizing { &costs } else { &phase_one };
+        let active_costs = if optimizing { costs } else { phase_one };
         let price_norm = objective_prices
             .as_ref()
             .unwrap_or(&feasibility_prices)
             .iter()
             .fold(0_f64, |norm, p| norm.max(p.abs()));
-        let primal = || project_to_original_variables(n, &basic, &values);
+        let primal = || project_to_original_variables(n, basic, &values);
         let current = BasicPoint {
-            basis: &basis,
-            basic: &basic,
-            columns: &columns,
-            costs: &costs,
+            basis,
+            basic,
+            columns,
+            costs,
             values: &values,
         };
         let check_gap = || {
             objective_prices.as_ref().is_some_and(|prices| {
-                current.objective_gap_within_tolerance(model, prices, &phase_one)
+                current.objective_gap_within_tolerance(model, prices, phase_one)
             })
         };
         let mut certified_gap = None;
         let mut price_correction = None;
         let step_for = |column: &Array1<f64>| -> Result<_, String> {
             let direction = basis.solve(column, Direction::Normal)?.values;
-            let step = ratio_test(&values, &direction, &basic);
+            let step = ratio_test(&values, &direction, basic);
             Ok((direction, step))
         };
         // Once artificial mass reaches zero, only zero Phase I reduced-cost
@@ -1183,11 +1245,11 @@ fn solve_rows(model: &Model, counts: &mut LuCounts) -> Result<Solution, String> 
                         *d = 0.;
                     }
                 }
-                if let Step::Pivot(i) = ratio_test(&values, &filtered, &basic) {
+                if let Step::Pivot(i) = ratio_test(&values, &filtered, basic) {
                     let distance = values[i].max(0.) / direction[i];
                     if (0..m).all(|k| (-distance).mul_add(direction[k], values[k]) >= -TOL) {
                         step = Step::Pivot(i);
-                        require_gap = true;
+                        self.require_gap = true;
                     }
                 }
             }
@@ -1219,19 +1281,20 @@ fn solve_rows(model: &Model, counts: &mut LuCounts) -> Result<Solution, String> 
                         deferred_pivot.get_or_insert((leaving, j));
                         continue;
                     }
-                    basic[leaving] = j;
-                    pivots += 1;
-                    continue 'iterations;
+                    return Ok(Decision::Exchange {
+                        leaving,
+                        entering: j,
+                    });
                 }
                 Step::Unblocked if optimizing => {
                     // Increasing j by one changes the basic variables by -B^-1 a_j.
                     // Discard slacks and artificials and verify the actual ray.
-                    let mut ray = -project_to_original_variables(n, &basic, &direction);
+                    let mut ray = -project_to_original_variables(n, basic, &direction);
                     if j < n {
                         ray[j] = 1.;
                     }
                     if has_verified_improving_ray(model, &ray)
-                        && has_verified_start(model, &columns, &basic, j, &primal(), &ray, counts)
+                        && has_verified_start(model, columns, basic, j, &primal(), &ray, counts)
                     {
                         return Err("unbounded".into());
                     }
@@ -1241,9 +1304,7 @@ fn solve_rows(model: &Model, counts: &mut LuCounts) -> Result<Solution, String> 
             rejected_pivot = true;
         }
         if !optimizing && let Some((leaving, entering)) = deferred_pivot {
-            basic[leaving] = entering;
-            pivots += 1;
-            continue;
+            return Ok(Decision::Exchange { leaving, entering });
         }
         const NO_RELIABLE_PIVOT: &str =
             "numerical failure: no reliable leaving pivot for improving direction";
@@ -1288,9 +1349,10 @@ fn solve_rows(model: &Model, counts: &mut LuCounts) -> Result<Solution, String> 
                         && phase_one[basic[leaving]] != 0.
                         && values[leaving] > 0.
                     {
-                        basic[leaving] = j;
-                        pivots += 1;
-                        continue 'iterations;
+                        return Ok(Decision::Exchange {
+                            leaving,
+                            entering: j,
+                        });
                     }
                 }
             }
@@ -1348,33 +1410,31 @@ fn solve_rows(model: &Model, counts: &mut LuCounts) -> Result<Solution, String> 
                             continue;
                         }
                     }
-                    basic[i] = j;
-                    require_gap = true;
-                    pivots += 1;
-                    continue 'iterations;
+                    self.require_gap = true;
+                    return Ok(Decision::Exchange {
+                        leaving: i,
+                        entering: j,
+                    });
                 }
             }
             if nonzero_artificial {
                 return Err(UNVERIFIED_INFEASIBILITY.into());
             }
-            require_gap |= negative;
-            optimizing = true;
-            continue;
+            self.require_gap |= negative;
+            return Ok(Decision::Optimize);
         };
-        if (require_gap || negative || deferred_pivot.is_some() || rejected_pivot)
+        if (self.require_gap || negative || deferred_pivot.is_some() || rejected_pivot)
             && let Some(solution) = current.recover_optimum(model, prices, &correction, pivots)
         {
-            return Ok(solution);
+            return Ok(Decision::Done(solution));
         }
         if let Some((leaving, entering)) = deferred_pivot {
-            basic[leaving] = entering;
-            pivots += 1;
-            continue;
+            return Ok(Decision::Exchange { leaving, entering });
         }
         if negative {
             return Err("numerical failure: negative corrected basic value".into());
         }
-        if (rejected_pivot || require_gap) && !*certified_gap.get_or_insert_with(check_gap) {
+        if (rejected_pivot || self.require_gap) && !*certified_gap.get_or_insert_with(check_gap) {
             return Err(NO_RELIABLE_PIVOT.into());
         }
         // A rounded basic value can leave a residual invisible in B*x.
@@ -1388,9 +1448,8 @@ fn solve_rows(model: &Model, counts: &mut LuCounts) -> Result<Solution, String> 
         if !correction_cost.is_finite() || correction_cost > OBJECTIVE_GAP_TOL {
             return Err("numerical failure: excessive objective error in basis solve".into());
         }
-        return Solution::checked(model, primal(), pivots);
+        Solution::checked(model, primal(), pivots).map(Decision::Done)
     }
-    Err("prototype pivot limit reached".into())
 }
 
 fn violation(model: &Model, x: &Array1<f64>) -> f64 {

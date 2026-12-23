@@ -621,12 +621,16 @@ fn main() {
     if let Some(mode @ ("--solve-mps" | "--benchmark-mps")) =
         command.as_deref().and_then(|s| s.to_str())
     {
+        let mut args = args.peekable();
+        if args.peek().is_some_and(|s| s == "--basis=full") {
+            args.next();
+        }
         let Some(path) = args
             .next()
             .map(std::path::PathBuf::from)
             .filter(|_| args.next().is_none())
         else {
-            eprintln!("Usage: skm-solver {mode} <file.mps>");
+            eprintln!("Usage: skm-solver {mode} [--basis=full] <file.mps>");
             std::process::exit(2);
         };
         let start = Instant::now();
