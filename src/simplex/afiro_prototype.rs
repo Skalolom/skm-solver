@@ -2,7 +2,9 @@
 //! Minimization with MPS UP and FX bounds, equalities and one-sided rows.
 //! Only equalities may have negative right-hand sides.
 
-use super::basis_probe::{Basis, Direction, REPLACEMENT_PIVOT_RATIO_LIMIT};
+use super::basis_probe::{
+    Basis, Direction, REPLACEMENT_PIVOT_RATIO_LIMIT, RecoveryPolicy, SolveReport,
+};
 use ndarray::{Array1, Array2};
 use std::cmp::Ordering;
 use std::time::{Duration, Instant};
@@ -489,7 +491,7 @@ fn has_verified_start(
     entering: usize,
     point: &Array1<f64>,
     ray: &Array1<f64>,
-    counts: &mut LuCounts,
+    counts: &mut SolveStats,
 ) -> bool {
     if verified_feasible(model, point, &model.rhs) {
         return true;
@@ -591,7 +593,7 @@ fn residual_bound(target: f64, a: &Array1<f64>, b: &Array1<f64>) -> Option<f64> 
 }
 
 struct BasicPoint<'a> {
-    basis: &'a Basis,
+    basis: &'a IterationBasis,
     basic: &'a [usize],
     columns: &'a [Array1<f64>],
     costs: &'a [f64],
@@ -937,13 +939,27 @@ fn active_rows(model: &Model, fixed: &Array1<f64>) -> Result<Vec<usize>, String>
     Ok(active)
 }
 
+#[derive(Clone, Copy, Default, PartialEq, Eq)]
+pub enum BasisMode {
+    #[default]
+    Full,
+    Eta,
+}
+
 #[derive(Default)]
-struct LuCounts {
+struct SolveStats {
+    mode: BasisMode,
+    eta_phase_one: usize,
+    eta_phase_two: usize,
+    limit_lu: usize,
+    replacement_lu: usize,
+    solve_lu: usize,
+    verification_lu: usize,
     main: usize,
     auxiliary: usize,
 }
 
-fn solve(model: &Model, counts: &mut LuCounts) -> Result<Solution, String> {
+fn solve(model: &Model, counts: &mut SolveStats) -> Result<Solution, String> {
     let (reflected, capped): (Vec<_>, Vec<_>) = (0..model.bounds.len())
         .filter(|&j| model.bounds[j].upper.is_finite())
         .partition(|&j| model.bounds[j].upper < 0.);
@@ -1011,7 +1027,7 @@ fn solve(model: &Model, counts: &mut LuCounts) -> Result<Solution, String> {
     Ok(result)
 }
 
-fn solve_rows(model: &Model, counts: &mut LuCounts) -> Result<Solution, String> {
+fn solve_rows(model: &Model, counts: &mut SolveStats) -> Result<Solution, String> {
     let m = model.rows.len();
     let n = model.names.len();
     let mut columns = model.columns.clone();
@@ -1045,23 +1061,37 @@ fn solve_rows(model: &Model, counts: &mut LuCounts) -> Result<Solution, String> 
         basic.push(add_auxiliary(unit, phase_one_cost));
     }
     let mut state = SimplexState {
-        basis: factor_basis(&columns, &basic, &mut counts.main)?,
+        basis: IterationBasis::new(factor_basis(&columns, &basic, &mut counts.main)?),
         basic,
         optimizing: false,
         require_gap: false,
         pivots: 0,
     };
+    let problem = SimplexProblem {
+        model,
+        columns: &columns,
+        phase_one: &phase_one,
+        costs: &costs,
+    };
     while state.pivots < 10_000 {
-        match state.decide(model, &columns, &phase_one, &costs, counts)? {
+        match state.checked_decision(&problem, counts)? {
             Decision::Exchange { leaving, entering } => {
                 state.exchange(&columns, leaving, entering, counts)?;
             }
             Decision::Optimize => {
                 // Preserve the fresh Phase II restart in the control.
-                state.basis = factor_basis(&columns, &state.basic, &mut counts.main)?;
+                if counts.mode == BasisMode::Full {
+                    state.basis = IterationBasis::new(factor_basis(
+                        &columns,
+                        &state.basic,
+                        &mut counts.main,
+                    )?);
+                }
                 state.optimizing = true;
             }
             Decision::Done(solution) => return Ok(solution),
+            Decision::Infeasible => return Err("infeasible".into()),
+            Decision::Unbounded => return Err("unbounded".into()),
         }
     }
     Err("prototype pivot limit reached".into())
@@ -1071,11 +1101,43 @@ enum Decision {
     Exchange { leaving: usize, entering: usize },
     Optimize,
     Done(Solution),
+    Infeasible,
+    Unbounded,
+}
+
+// Even optional refinement solves can fail and be skipped by the pivot
+// search. Remember these failures until the iteration can be retried.
+struct IterationBasis {
+    inner: Basis,
+    failed: std::cell::Cell<bool>,
+}
+
+impl IterationBasis {
+    fn new(inner: Basis) -> Self {
+        Self {
+            inner,
+            failed: std::cell::Cell::new(false),
+        }
+    }
+
+    fn solve(&self, rhs: &Array1<f64>, direction: Direction) -> Result<SolveReport, String> {
+        self.inner.solve(rhs, direction).map_err(|e| {
+            self.failed.set(true);
+            format!("numerical failure: basis solve: {e}")
+        })
+    }
+}
+
+struct SimplexProblem<'a> {
+    model: &'a Model,
+    columns: &'a [Array1<f64>],
+    phase_one: &'a [f64],
+    costs: &'a [f64],
 }
 
 struct SimplexState {
     basic: Vec<usize>,
-    basis: Basis,
+    basis: IterationBasis,
     optimizing: bool,
     require_gap: bool,
     pivots: usize,
@@ -1087,25 +1149,87 @@ impl SimplexState {
         columns: &[Array1<f64>],
         leaving: usize,
         entering: usize,
-        counts: &mut LuCounts,
+        counts: &mut SolveStats,
     ) -> Result<(), String> {
+        if counts.mode == BasisMode::Eta {
+            if self.basis.inner.update_count() + 1 >= RecoveryPolicy::default().max_updates {
+                counts.limit_lu += 1;
+            } else if self
+                .basis
+                .inner
+                .replace_column(leaving, &columns[entering])
+                .is_ok()
+            {
+                if self.optimizing {
+                    counts.eta_phase_two += 1;
+                } else {
+                    counts.eta_phase_one += 1;
+                }
+                self.basic[leaving] = entering;
+                self.pivots += 1;
+                return Ok(());
+            } else {
+                counts.replacement_lu += 1;
+            }
+        }
         // Publish the replacement only once its factorization is usable.
         let mut candidate = self.basic.clone();
         candidate[leaving] = entering;
-        self.basis = factor_basis(columns, &candidate, &mut counts.main)?;
+        let fresh = factor_basis(columns, &candidate, &mut counts.main)
+            .map_err(|e| format!("numerical failure: basis replacement: {e}"))?;
+        if counts.mode == BasisMode::Eta {
+            // If the new column lies in the span of the retained columns,
+            // no row can annihilate all of them and price the new one at 1.
+            let mut unit = Array1::zeros(candidate.len());
+            unit[leaving] = 1.;
+            fresh
+                .solve(&unit, Direction::Transpose)
+                .map_err(|e| format!("numerical failure: replacement check: {e}"))?;
+        }
+        self.basis = IterationBasis::new(fresh);
         self.basic = candidate;
         self.pivots += 1;
         Ok(())
     }
 
+    fn checked_decision(
+        &mut self,
+        problem: &SimplexProblem<'_>,
+        counts: &mut SolveStats,
+    ) -> Result<Decision, String> {
+        let require_gap = self.require_gap;
+        let decision = self.decide(problem, counts);
+        // Retry the whole decision on the same basic columns. In particular,
+        // never certify a terminal status or switch phases on an eta chain.
+        if self.basis.inner.update_count() == 0
+            || (!self.basis.failed.get() && matches!(decision, Ok(Decision::Exchange { .. })))
+        {
+            return decision;
+        }
+        if self.basis.failed.get() || decision.is_err() {
+            counts.solve_lu += 1;
+        } else {
+            counts.verification_lu += 1;
+        }
+        self.basis = IterationBasis::new(
+            factor_basis(problem.columns, &self.basic, &mut counts.main)
+                .map_err(|e| format!("numerical failure: basis recovery: {e}"))?,
+        );
+        self.require_gap = require_gap;
+        self.decide(problem, counts)
+    }
+
     fn decide(
         &mut self,
-        model: &Model,
-        columns: &[Array1<f64>],
-        phase_one: &[f64],
-        costs: &[f64],
-        counts: &mut LuCounts,
+        problem: &SimplexProblem<'_>,
+        counts: &mut SolveStats,
     ) -> Result<Decision, String> {
+        let SimplexProblem {
+            model,
+            columns,
+            phase_one,
+            costs,
+        } = *problem;
         let m = model.rows.len();
         let n = model.names.len();
         let basic = self.basic.as_slice();
@@ -1114,7 +1238,7 @@ impl SimplexState {
         let pivots = self.pivots;
         let values = basis.solve(&model.rhs, Direction::Normal)?.values;
         if values.iter().any(|v| *v < -TOL) {
-            return Err("lost primal feasibility".into());
+            return Err("numerical failure: lost primal feasibility".into());
         }
         let prices = |c: &[f64]| {
             let cb = Array1::from_iter(basic.iter().map(|&j| c[j]));
@@ -1296,7 +1420,7 @@ impl SimplexState {
                     if has_verified_improving_ray(model, &ray)
                         && has_verified_start(model, columns, basic, j, &primal(), &ray, counts)
                     {
-                        return Err("unbounded".into());
+                        return Ok(Decision::Unbounded);
                     }
                 }
                 Step::Unblocked | Step::Unreliable => {}
@@ -1329,7 +1453,7 @@ impl SimplexState {
             if objective_lower_bound(model, &feasibility_prices, &phase_one[..n])
                 .is_some_and(|lower| lower > 0.)
             {
-                return Err("infeasible".into());
+                return Ok(Decision::Infeasible);
             }
             // Nearly parallel rows can leave a tiny Phase I improvement per
             // unit over a long step. Only revisit these prices after ordinary
@@ -1475,18 +1599,17 @@ pub fn run() -> Result<(), String> {
 }
 
 pub fn run_mps(input: &str) -> Result<(), String> {
-    execute_mps(input, None)
+    execute_mps(input, BasisMode::Eta, None)
 }
 
-pub fn benchmark_mps(input: &str, load: Duration) -> Result<(), String> {
-    execute_mps(input, Some(load))
-}
-
-fn execute_mps(input: &str, load: Option<Duration>) -> Result<(), String> {
+pub fn execute_mps(input: &str, mode: BasisMode, load: Option<Duration>) -> Result<(), String> {
     let start = Instant::now();
     let model = parse(input)?;
     let parsed = start.elapsed();
-    let mut counts = LuCounts::default();
+    let mut counts = SolveStats {
+        mode,
+        ..SolveStats::default()
+    };
     let start = Instant::now();
     let result = solve(&model, &mut counts);
     if let Some(load) = load {
@@ -1494,14 +1617,26 @@ fn execute_mps(input: &str, load: Option<Duration>) -> Result<(), String> {
         eprintln!(
             concat!(
                 r#"{{"load_ns":{},"parse_import_ns":{},"solve_ns":{},"#,
-                r#""initial_lu":{},"refactor_lu":{},"auxiliary_lu":{}}}"#
+                r#""initial_lu":{},"refactor_lu":{},"auxiliary_lu":{},"#,
+                r#""basis_mode":"{}","eta_phase_one":{},"eta_phase_two":{},"#,
+                r#""limit_lu":{},"replacement_lu":{},"solve_lu":{},"verification_lu":{}}}"#
             ),
             load.as_nanos(),
             parsed.as_nanos(),
             elapsed.as_nanos(),
             counts.main.min(1),
             counts.main.saturating_sub(1),
-            counts.auxiliary
+            counts.auxiliary,
+            match mode {
+                BasisMode::Full => "full",
+                BasisMode::Eta => "eta",
+            },
+            counts.eta_phase_one,
+            counts.eta_phase_two,
+            counts.limit_lu,
+            counts.replacement_lu,
+            counts.solve_lu,
+            counts.verification_lu
         );
     }
     let result = result?;
@@ -1531,10 +1666,114 @@ fn execute_mps(input: &str, load: Option<Duration>) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use ndarray::array;
+
+    fn eta_state(columns: &[Array1<f64>], basic: Vec<usize>) -> (SimplexState, SolveStats) {
+        let mut stats = SolveStats {
+            mode: BasisMode::Eta,
+            ..SolveStats::default()
+        };
+        let state = SimplexState {
+            basis: IterationBasis::new(factor_basis(columns, &basic, &mut stats.main).unwrap()),
+            basic,
+            optimizing: false,
+            require_gap: false,
+            pivots: 0,
+        };
+        (state, stats)
+    }
+
+    fn compare_fresh(state: &SimplexState, columns: &[Array1<f64>]) {
+        let fresh = factor_basis(columns, &state.basic, &mut 0).unwrap();
+        let rhs = array![3., -4.];
+        for direction in [Direction::Normal, Direction::Transpose] {
+            let actual = state.basis.solve(&rhs, direction).unwrap().values;
+            let expected = fresh.solve(&rhs, direction).unwrap().values;
+            for (a, b) in actual.iter().zip(expected) {
+                assert!((a - b).abs() <= 1e-9 * b.abs().max(1.));
+            }
+        }
+    }
+
+    #[test]
+    fn test_eta_chain_matches_fresh_until_limit_and_after_restart() {
+        let columns = [
+            array![1., 0.],
+            array![0., 1.],
+            array![2., 1.],
+            array![1., 3.],
+        ];
+        let (mut state, mut stats) = eta_state(&columns, vec![0, 1]);
+        let limit = RecoveryPolicy::default().max_updates;
+        for i in 0..=limit {
+            let entering = [2, 3, 0, 1][i % 4];
+            state
+                .exchange(&columns, i % 2, entering, &mut stats)
+                .unwrap();
+            assert_eq!(state.basic[i % 2], entering);
+            assert_eq!(state.basis.inner.update_count(), (i + 1) % limit);
+            compare_fresh(&state, &columns);
+        }
+        assert_eq!(
+            (stats.main, stats.limit_lu, stats.eta_phase_one),
+            (2, 1, limit)
+        );
+    }
+
+    #[test]
+    fn test_rejected_exchange_recovers_or_keeps_previous_eta_chain() {
+        let columns = [
+            array![1., 0.],
+            array![0., 1.],
+            array![0., 2.],
+            array![1e-14, 1.],
+        ];
+        let (mut state, mut stats) = eta_state(&columns, vec![0, 1]);
+        state.exchange(&columns, 1, 2, &mut stats).unwrap();
+        let error = state.exchange(&columns, 0, 1, &mut stats).unwrap_err();
+        assert!(error.starts_with("numerical failure"), "{error}");
+        assert_eq!((state.pivots, state.basis.inner.update_count()), (1, 1));
+        assert_eq!(state.basic, [0, 2]);
+        compare_fresh(&state, &columns);
+        // The small relative pivot fails the eta check but fresh LU is usable.
+        state.exchange(&columns, 0, 3, &mut stats).unwrap();
+        assert_eq!(state.basic, [3, 2]);
+        assert_eq!((state.pivots, state.basis.inner.update_count()), (2, 0));
+        assert_eq!(stats.replacement_lu, 2);
+        compare_fresh(&state, &columns);
+    }
+
+    #[test]
+    fn test_eta_solve_retries_once_on_the_same_basic_columns() {
+        // Old LU overflows on the large RHS before the eta can rescale it.
+        for (replacement, recoverable) in [(1., true), (2e-100, false)] {
+            let model = parse(&format!("NAME RETRY\nROWS\n N COST\n E FIX\nCOLUMNS\n X FIX {replacement}\nRHS\n R FIX 1e250\nENDATA\n")).unwrap();
+            let columns = [array![replacement], array![1e-100]];
+            let (mut state, mut stats) = eta_state(&columns, vec![1]);
+            state.exchange(&columns, 0, 0, &mut stats).unwrap();
+            let result = state.checked_decision(
+                &SimplexProblem {
+                    model: &model,
+                    columns: &columns,
+                    phase_one: &[0., 1.],
+                    costs: &[0., 0.],
+                },
+                &mut stats,
+            );
+            if recoverable {
+                assert!(matches!(result, Ok(Decision::Optimize)));
+            } else {
+                assert!(matches!(result, Err(e) if e.starts_with("numerical failure")));
+            }
+            assert_eq!((stats.solve_lu, stats.main, state.pivots), (1, 2, 1));
+            assert_eq!(state.basic, [0]);
+        }
+    }
+
     #[test]
     fn test_afiro_matches_reference() {
         let model = parse(AFIRO).unwrap();
-        let mut counts = LuCounts::default();
+        let mut counts = SolveStats::default();
         let result = solve(&model, &mut counts).unwrap();
         // Initial factorization, one per exchange, and the Phase II restart.
         assert_eq!(counts.main, result.pivots + 2);
@@ -1563,7 +1802,7 @@ RHS
 ENDATA
 ";
         let model = parse(input).unwrap();
-        let result = solve(&model, &mut LuCounts::default()).unwrap();
+        let result = solve(&model, &mut SolveStats::default()).unwrap();
         assert!(violation(&model, &result.x) <= 1e-7);
         assert!((result.x[1] - 20480.).abs() <= TOL);
         // Exact binary64 coefficients at X = 0, Y = 20480, W = 1 give -64.
@@ -1574,7 +1813,7 @@ ENDATA
     fn test_solves_small_well_scaled_pivot() {
         // The small column still caps X at 1e10, where the objective is -5.
         let input = "NAME SMALLPIVOT\nROWS\n N COST\n L CAP\nCOLUMNS\n X CAP 1e-10 COST -5e-10\nRHS\n CONST CAP 1\nENDATA\n";
-        let result = solve(&parse(input).unwrap(), &mut LuCounts::default()).unwrap();
+        let result = solve(&parse(input).unwrap(), &mut SolveStats::default()).unwrap();
         assert!((result.x[0] - 1e10).abs() <= TOL);
         assert!((result.objective + 5.).abs() <= OBJECTIVE_GAP_TOL);
     }
@@ -1596,7 +1835,7 @@ RHS
  CONST FIX 1e-10 CAP 1e-10
 ENDATA
 ";
-        let result = solve(&parse(input).unwrap(), &mut LuCounts::default()).unwrap();
+        let result = solve(&parse(input).unwrap(), &mut SolveStats::default()).unwrap();
         assert!((result.x[0] - 1.).abs() <= TOL);
         assert!((result.objective - (1. - 5e-10)).abs() <= OBJECTIVE_GAP_TOL);
     }

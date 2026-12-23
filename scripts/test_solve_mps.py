@@ -1,6 +1,7 @@
-"""Run from the repository root with python3 scripts/test_solve_mps.py."""
+"""Run with python3 scripts/test_solve_mps.py. Set SKM_MPS_BASIS=full for the control."""
 from decimal import Decimal
 import hashlib
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -17,8 +18,9 @@ AFIRO_OPTIMUM = -464.7531428571428
 
 
 def run_mps(path):
+    option = [f"--basis={os.environ['SKM_MPS_BASIS']}"] if "SKM_MPS_BASIS" in os.environ else []
     return subprocess.run(
-        ["cargo", "run", "--quiet", "--locked", "--", "--solve-mps", path],
+        ["cargo", "run", "--quiet", "--locked", "--", "--solve-mps", *option, path],
         cwd=ROOT, capture_output=True, text=True,
     )
 

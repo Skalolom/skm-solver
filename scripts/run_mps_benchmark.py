@@ -30,6 +30,8 @@ CASES = {
 WARMUPS, REPEATS = 1, 3
 TIMES = ("load_ns", "parse_import_ns", "solve_ns", "end_to_end_ns")
 COUNTS = ("initial_lu", "refactor_lu", "auxiliary_lu")
+ETA_COUNTS = ("eta_phase_one", "eta_phase_two", "limit_lu", "replacement_lu",
+              "solve_lu", "verification_lu")
 
 
 def summarize(samples, warmups):
@@ -77,8 +79,8 @@ def build(machine):
                                                       "CARGO_ENCODED_RUSTFLAGS"))})
 
 
-def measure(binary, path):
-    command = [binary, "--benchmark-mps", path]
+def measure(binary, path, basis):
+    command = [binary, "--benchmark-mps", f"--basis={basis}", path]
     start = time.perf_counter_ns()
     run = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
     elapsed = time.perf_counter_ns() - start
@@ -96,8 +98,30 @@ def check_run(original, optimum, stdout, sample):
     return dict(outcome="optimal", pivots=int(value), reported=reported, **checks)
 
 
-def record_cohort(output, binary, metadata, cohort):
-    report = dict(metadata=metadata, started_utc=datetime.now(timezone.utc).isoformat(),
+def check_counts(basis, pivots, sample):
+    """Reconcile completed factorizations with the two-phase solver's work."""
+    if basis is None:  # Ticket 126 predates selectable modes.
+        require("basis_mode" not in sample, "missing LU mode")
+        basis = "full"
+    else:
+        require(basis in ("full", "eta") and sample.get("basis_mode") == basis, "wrong LU mode")
+        for key in ETA_COUNTS:
+            require(type(sample.get(key)) is int and sample[key] >= 0, f"invalid LU count {key}")
+        if basis == "full":
+            require(not any(sample[k] for k in ETA_COUNTS), "eta work in full LU control")
+    if basis == "full":
+        expected = pivots + 1  # Includes the Phase II restart.
+    else:
+        exchanges = sample["limit_lu"] + sample["replacement_lu"]
+        require(sample["eta_phase_one"] + sample["eta_phase_two"] + exchanges == pivots,
+                "inconsistent eta and LU pivot counts")
+        expected = exchanges + sample["solve_lu"] + sample["verification_lu"]
+    require(sample["initial_lu"] == 1 and sample["refactor_lu"] == expected,
+            "inconsistent LU counts")
+
+
+def record_cohort(output, binary, metadata, cohort, basis="full"):
+    report = dict(metadata=metadata, basis_mode=basis, started_utc=datetime.now(timezone.utc).isoformat(),
                   warmups=WARMUPS, repeats=REPEATS, tolerance=TOL, models={})
     failed = []
     for path, optimum in cohort:
@@ -108,12 +132,13 @@ def record_cohort(output, binary, metadata, cohort):
         row = dict(input_sha256=sha(path), reference=optimum, samples=samples)
         report["models"][name] = row
         for i in range(WARMUPS + REPEATS):
-            run, elapsed = measure(binary, path)
+            run, elapsed = measure(binary, path, basis)
             # All checks and file writes happen after the child has exited.
             try:
                 require(run.returncode == 0, f"exit {run.returncode}: {run.stderr.strip()}")
                 sample = dict(json.loads(run.stderr), end_to_end_ns=elapsed)
                 result = check_run(original, optimum, run.stdout, sample)
+                check_counts(basis, result["pivots"], sample)
                 if i == 0:
                     solution.write_text(run.stdout)
                 else:
@@ -130,11 +155,11 @@ def record_cohort(output, binary, metadata, cohort):
     require(not failed, f"unsolved models: {', '.join(failed)}")
 
 
-def benchmark(output, machine):
+def benchmark(output, machine, basis):
     cohort = list(pinned_cases())
     binary, metadata = build(machine)
     output.mkdir(parents=True, exist_ok=False)
-    record_cohort(output, binary, metadata, cohort)
+    record_cohort(output, binary, metadata, cohort, basis)
 
 
 def verify(output):
@@ -158,22 +183,23 @@ def verify(output):
         for sample in samples:
             result = check_run(original, optimum, stdout, sample)
             require(all(row[k] == v for k, v in result.items()), f"{name}: wrong solution metrics")
-            # In this full-refactorization cohort each solve visits both
-            # phases. Check the measured counts against the phase transition.
-            require(sample["initial_lu"] == 1 and sample["refactor_lu"] == result["pivots"] + 1
-                    and sample["auxiliary_lu"] == samples[0]["auxiliary_lu"],
-                    f"{name}: inconsistent full LU counts")
+            check_counts(report.get("basis_mode"), result["pivots"], sample)
+            require(all(sample.get(k) == samples[0].get(k) for k in COUNTS + ETA_COUNTS),
+                    f"{name}: LU counts changed between runs")
         print(name, "verified")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--basis", choices=("full", "eta"), help="mode to measure (default full)")
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--machine", help="hardware description for a new measurement")
     mode.add_argument("--verify", action="store_true", help="check saved solutions and summaries")
     args = parser.parse_args()
     if args.verify:
+        if args.basis:
+            parser.error("--verify reads the basis mode from the saved report")
         verify(args.output)
     else:
-        benchmark(args.output, args.machine)
+        benchmark(args.output, args.machine, args.basis or "full")

@@ -621,27 +621,42 @@ fn main() {
     if let Some(mode @ ("--solve-mps" | "--benchmark-mps")) =
         command.as_deref().and_then(|s| s.to_str())
     {
+        use simplex::afiro_prototype::BasisMode;
         let mut args = args.peekable();
-        if args.peek().is_some_and(|s| s == "--basis=full") {
-            args.next();
-        }
+        let benchmark = mode == "--benchmark-mps";
+        let basis = match args.peek().and_then(|s| s.to_str()) {
+            Some("--basis=full") => {
+                args.next();
+                BasisMode::Full
+            }
+            Some("--basis=eta") => {
+                args.next();
+                BasisMode::Eta
+            }
+            Some(option) if option.starts_with("--basis=") => {
+                eprintln!("Unknown basis mode {option}. Use --basis=eta or --basis=full.");
+                std::process::exit(2);
+            }
+            _ if benchmark => BasisMode::Full,
+            _ => BasisMode::Eta,
+        };
         let Some(path) = args
             .next()
             .map(std::path::PathBuf::from)
             .filter(|_| args.next().is_none())
         else {
-            eprintln!("Usage: skm-solver {mode} [--basis=full] <file.mps>");
+            eprintln!("Usage: skm-solver {mode} [--basis=full|eta] <file.mps>");
             std::process::exit(2);
         };
         let start = Instant::now();
         let result = std::fs::read_to_string(&path)
             .map_err(|error| error.to_string())
             .and_then(|input| {
-                if mode == "--benchmark-mps" {
-                    simplex::afiro_prototype::benchmark_mps(&input, start.elapsed())
-                } else {
-                    simplex::afiro_prototype::run_mps(&input)
-                }
+                simplex::afiro_prototype::execute_mps(
+                    &input,
+                    basis,
+                    benchmark.then(|| start.elapsed()),
+                )
             });
         if let Err(error) = result {
             eprintln!("{}: {error}", path.display());

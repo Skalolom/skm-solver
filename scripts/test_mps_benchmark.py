@@ -44,6 +44,43 @@ class BenchmarkTests(unittest.TestCase):
         for key in ("load_ns", "parse_import_ns", "solve_ns"):
             self.assertGreaterEqual(row[key], 0)
 
+    def test_eta_updates_in_both_phases(self):
+        model = ("NAME BOTH\nROWS\n N COST\n E FIX\n L CAP\nCOLUMNS\n"
+                 " X FIX 1\n Y CAP 1 COST -1\nRHS\n R FIX 2 CAP 3\nENDATA\n")
+        result = self.run_file(model, "--benchmark-mps", "--basis=eta")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, self.run_file(model, "--solve-mps", "--basis=full").stdout)
+        row = self.metrics(result)
+        self.assertEqual(row["basis_mode"], "eta")
+        self.assertEqual((row["eta_phase_one"], row["eta_phase_two"]), (1, 1))
+        self.assertEqual(row["verification_lu"], 2)
+        self.check_counts(row, (1, 2, 0))
+
+    def test_artificial_cleanup_and_deferred_objective_exchange(self):
+        # -X = 0 leaves a zero artificial after the Phase I price scan.
+        # Y has a tiny negative reduced cost but permits a long step.
+        model = ("NAME DEFER\nROWS\n N COST\n E FIX\n L CAP\nCOLUMNS\n"
+                 " X FIX -1\n Y CAP 1 COST -5e-10\nRHS\n R FIX 0 CAP 1e9\nENDATA\n")
+        for mode in ("full", "eta"):
+            result = self.run_file(model, "--benchmark-mps", "--basis=" + mode)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("pivots=2", result.stdout)
+            self.assertIn("objective=-0.5 ", result.stdout)
+            row = self.metrics(result)
+            self.assertEqual(row["eta_phase_one"], int(mode == "eta"))
+            self.assertEqual(row["eta_phase_two"], int(mode == "eta"))
+
+    def test_eta_counts_reconcile_with_pivots_and_recoveries(self):
+        from run_mps_benchmark import check_counts
+
+        sample = dict(basis_mode="eta", initial_lu=1, refactor_lu=5, auxiliary_lu=0,
+                      eta_phase_one=7, eta_phase_two=2, limit_lu=1, replacement_lu=1,
+                      solve_lu=1, verification_lu=2)
+        check_counts("eta", 11, sample)
+        for key in ("eta_phase_one", "limit_lu", "replacement_lu", "solve_lu", "verification_lu"):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                check_counts("eta", 11, {**sample, key: sample[key] - 1})
+
     def test_auxiliary_lu_for_unbounded_ray_is_separate(self):
         # The rounded point (1/3, 0) needs an alternate basis to verify (1, 2).
         result = self.run_file("NAME RAY\nROWS\n N COST\n E FIX\nCOLUMNS\n"
