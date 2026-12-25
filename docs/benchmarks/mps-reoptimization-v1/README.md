@@ -4,6 +4,21 @@ Run `skm-solver --reoptimize-mps [--basis=eta|full] [--algorithm=primal|dual] or
 
 The solution on stdout describes the **changed** LP. Its pivot count covers reoptimization only. A JSON line on stderr gives the initial and warm solve statistics and row prices in original MPS row order. An unsuccessful warm solve emits no solution and appends the error after the metrics. The command keeps a basis in memory for a single RHS change.
 
+## Cancellation across fixed variables
+
+Ticket 139 checks products from different columns. Set M to the binary64 value of 1e154 and fix A, B, C and D at M. Each product in MA + MB − MC − MD fits in the binary64 range. Two positive products together exceed that range, yet the complete sum is exactly zero. The tests verify this with rational arithmetic on the binary64 inputs.
+
+Both LPs require X ≥ b. One minimizes X + MA + MB − MC − MD. The other minimizes X with the extra equality MA + MB − MC − MD = 0. Before the fix, both algorithms reported numerical failure for 8 of the 24 orders of A, B, C and D in each LP.
+
+If adding two finite terms overflows, the solver keeps both terms, the rounding residuals and the remaining products. It retries the sum once, pairing large terms of opposite signs. An unverifiable product or a second overflow still causes numerical failure.
+
+In all 24 orders, both algorithms now return X = 1 and objective 1 at b = 1. At b = 2, fresh solves and basis warm starts agree on X = 2 and objective 2. Changing the fixed equality RHS to 1 gives infeasible. Removing both negative products from the objective gives numerical failure with no solution.
+
+```sh
+python3 -B scripts/test_reoptimize_mps.py -k large_product
+cargo test --locked large_product
+```
+
 ## Repeated MPS entries
 
 Ticket 138 applies the same import rules to cold starts and to both models used for basis reuse. Each row accepts one RHS assignment, including an explicit zero. Omitted rows default to zero. A second assignment on the same line or another line reports the row name and exits unsuccessfully with no solution. Previously, reversing two assignments of −1 and 1 to the upper bound on nonnegative X changed the result from optimal to infeasible.

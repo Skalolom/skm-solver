@@ -1,7 +1,10 @@
 """Public MPS reoptimization and independent original-model checks."""
+from fractions import Fraction
+from itertools import permutations
 import json
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -21,6 +24,63 @@ class ReoptimizationTests(unittest.TestCase):
                 path.write_text(model)
             return subprocess.run([self.binary, "--reoptimize-mps", "--basis=" + mode, *options, *paths],
                                   cwd=ROOT, capture_output=True, text=True)
+
+    @staticmethod
+    def large_product_model(order, target, fixed_rhs=0):
+        fixed_row = target == "CANCEL"
+        row = " E CANCEL\n" if fixed_row else ""
+        rhs = f" R CANCEL {fixed_rhs}\n" if fixed_row else ""
+        columns = "".join(f" {name} {target} {'-' if name in 'CD' else ''}1e154\n"
+                          for name in order)
+        bounds = "".join(f" FX B {name} 1e154\n" for name in order)
+        return (f"NAME LARGE\nROWS\n N COST\n G FLOOR\n{row}COLUMNS\n{columns}"
+                f" X FLOOR 1 COST 1\nRHS\n R FLOOR {{}}\n{rhs}BOUNDS\n{bounds}ENDATA\n")
+
+    def test_large_product_cancellation(self):
+        from mps_solution import read_test_model, validate_solution
+        from run_dual_cold_benchmark import measure
+
+        product = Fraction(1e154) ** 2
+        self.assertLess(product, sys.float_info.max)
+        self.assertGreater(2 * product, sys.float_info.max)
+        path = Path(self.enterContext(tempfile.TemporaryDirectory())) / "initial.mps"
+        for target in ("COST", "CANCEL"):
+            for order in permutations("ABCD"):
+                model = self.large_product_model(order, target)
+                path.write_text(model.format(1))
+                original = read_test_model(path)
+                self.assertEqual(sum(product if name in "AB" else -product for name in order), 0)
+                for algorithm, run in measure(self.binary, path).items():
+                    with self.subTest(target=target, order="".join(order), algorithm=algorithm):
+                        self.assertEqual(run["algorithm"], algorithm)
+                        self.assertEqual(run["basis_mode"], "eta")
+                        self.assertEqual(run["status"], "optimal")
+                        parsed = parse_solution(run["solution"])
+                        validate_solution(original, *parsed, 1)
+                        self.assertAlmostEqual(parsed[2]["X"], 1, delta=TOL)
+
+    def test_large_product_cancellation_with_basis_reuse(self):
+        for target in ("COST", "CANCEL"):
+            for order in permutations("ABCD"):
+                with self.subTest(target=target, order="".join(order)):
+                    model = self.large_product_model(order, target)
+                    infeasible = None
+                    if target == "CANCEL":
+                        # The fixed row remains zero regardless of the floor on X.
+                        conflict = self.large_product_model(order, target, fixed_rhs=1)
+                        infeasible = (model.format(1), conflict.format(1))
+                    self.check_rhs_changes(model, [(1, 2, 2, 1, {"X": 2})], infeasible,
+                                           require_exchange=False)
+
+    def test_large_products_without_cancellation(self):
+        from run_dual_cold_benchmark import measure
+
+        path = Path(self.enterContext(tempfile.TemporaryDirectory())) / "overflow.mps"
+        path.write_text(self.large_product_model("AB", "COST").format(1))
+        for algorithm, run in measure(self.binary, path).items():
+            with self.subTest(algorithm=algorithm):
+                self.assertTrue(run["status"].startswith("numerical failure"), run["status"])
+                self.assertFalse(run["solution"])
 
     def test_duplicate_rhs_in_either_model_prevents_basis_reuse(self):
         model = "NAME LP\nROWS\n N COST\n L CAP\nCOLUMNS\n X CAP -1 COST 1\nRHS\n R CAP {}\nENDATA\n"
@@ -99,7 +159,7 @@ class ReoptimizationTests(unittest.TestCase):
             self.assertEqual(stats["warm"]["pivots"] > 0, exchange)
             self.assertAlmostEqual(parse_solution(run.stdout)[1], objective, delta=1e-7)
 
-    def check_rhs_changes(self, model, changes, infeasible=None):
+    def check_rhs_changes(self, model, changes, infeasible=None, *, require_exchange=True):
         from mps_cli import invoke
         from mps_solution import read_test_model
         from run_reoptimization_benchmark import validate_pair
@@ -120,7 +180,8 @@ class ReoptimizationTests(unittest.TestCase):
                     self.assertEqual(stats["initial_algorithm"], algorithm)
                     self.assertAlmostEqual(stats["prices"][0], price, delta=TOL)
                     warm = stats["warm"]
-                    self.assertGreater(warm["eta"], 0)
+                    if require_exchange:
+                        self.assertGreater(warm["eta"], 0)
                     self.assertEqual(warm["lu"], warm["verification_lu"])
                     original = read_test_model(path)
                     validate_pair(original, run.stdout, cold, stats["prices"])

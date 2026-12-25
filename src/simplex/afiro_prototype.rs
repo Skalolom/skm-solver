@@ -454,21 +454,25 @@ fn import_records(records: Vec<(&str, Vec<&str>)>) -> Result<Model, String> {
     Err("missing ENDATA".into())
 }
 
-fn verified_coefficient_sum(entries: &mut [f64]) -> Option<f64> {
+fn cancellation_order(entries: &mut [f64]) -> impl Iterator<Item = f64> + Clone {
     // Choose a deterministic order that cancels large opposite terms
     // before like signs can overflow. The estimate only guides ordering.
     entries.sort_unstable_by(f64::total_cmp);
     let mut remaining = entries.iter();
     let mut estimate = 0.;
-    let terms = std::iter::from_fn(move || {
+    std::iter::from_fn(move || {
         let &value = if estimate > 0. {
             remaining.next()?
         } else {
             remaining.next_back()?
         };
         estimate += value;
-        Some((value, 1.))
-    });
+        Some(value)
+    })
+}
+
+fn verified_coefficient_sum(entries: &mut [f64]) -> Option<f64> {
+    let terms = cancellation_order(entries).map(|value| (value, 1.));
     let sum = compensated_dot(0., terms.clone());
     // Include the candidate in the compensated sum. Subtracting it after
     // rounding can hide a ray or falsely prove a row bound conflict.
@@ -974,10 +978,32 @@ impl BasicPoint<'_> {
     }
 }
 
+// On overflow retain both finite addends so the caller can reorder them.
+fn add_partial(partials: &mut Vec<f64>, mut high: f64) -> bool {
+    let mut overflowed = false;
+    partials.retain_mut(|low| {
+        if high.abs() < low.abs() {
+            std::mem::swap(&mut high, low);
+        }
+        let sum = high + *low;
+        if !sum.is_finite() {
+            overflowed = true;
+            return true;
+        }
+        // FastTwoSum, with the larger term in high.
+        *low -= sum - high;
+        high = sum;
+        *low != 0.
+    });
+    partials.push(high);
+    !overflowed
+}
+
 // Keep each product's FMA residual and the low parts of the sum separate.
 // Accumulating all low parts into one float can lose them to cancellation again.
 fn compensated_dot(offset: f64, terms: impl Iterator<Item = (f64, f64)>) -> f64 {
     let mut partials: Vec<f64> = Vec::new();
+    let mut overflowed = false;
     for (a, b) in std::iter::once((offset, 1.)).chain(terms) {
         let product = a * b;
         // Even a normal product may lose its FMA residual to underflow.
@@ -995,21 +1021,25 @@ fn compensated_dot(offset: f64, terms: impl Iterator<Item = (f64, f64)>) -> f64 
                 return f64::NAN;
             }
         }
-        for mut high in [product, a.mul_add(b, -product)] {
-            if high == 0. {
+        for value in [product, a.mul_add(b, -product)] {
+            if value == 0. {
                 continue;
             }
-            partials.retain_mut(|low| {
-                if high.abs() < low.abs() {
-                    std::mem::swap(&mut high, low);
-                }
-                let sum = high + *low;
-                // FastTwoSum, with the larger term in high.
-                *low -= sum - high;
-                high = sum;
-                *low != 0.
-            });
-            partials.push(high);
+            if overflowed {
+                partials.push(value);
+            } else {
+                overflowed = !add_partial(&mut partials, value);
+            }
+        }
+    }
+    if overflowed {
+        // Retry once with all remaining products, including their residuals.
+        // A second overflow leaves the result unverifiable.
+        let mut entries = std::mem::take(&mut partials);
+        for value in cancellation_order(&mut entries) {
+            if !add_partial(&mut partials, value) {
+                return f64::NAN;
+            }
         }
     }
     partials.into_iter().sum()

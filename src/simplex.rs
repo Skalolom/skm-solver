@@ -551,6 +551,36 @@ ENDATA
     }
 
     #[test]
+    fn test_large_product_cancellation_preserves_fixed_row_residual() {
+        // The large terms cancel. The RHS equals the rounded product of
+        // the two binary64 tenths, but the exact product is smaller.
+        let input = "\
+NAME RESIDUAL
+ROWS
+ N COST
+ E FIX
+COLUMNS
+ A FIX 1e154
+ B FIX 1e154
+ C FIX -1e154
+ D FIX -1e154
+ E FIX 0.1 COST 1
+RHS
+ R FIX 0.010000000000000002
+BOUNDS
+ FX V A 1e154
+ FX V B 1e154
+ FX V C 1e154
+ FX V D 1e154
+ FX V E 0.1
+ENDATA
+";
+        for (algorithm, error) in cold_start_errors(input) {
+            assert_eq!(error, "infeasible", "{algorithm}");
+        }
+    }
+
+    #[test]
     fn test_overflowed_row_coefficient_cannot_prove_infeasibility() {
         // X = 1e-310 gives activity near 0.02, but adding the two
         // coefficients first overflows before the bound is applied.
