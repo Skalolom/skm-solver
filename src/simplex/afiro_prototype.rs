@@ -1020,9 +1020,13 @@ fn try_add_partial(partials: &mut Vec<f64>, mut high: f64) -> bool {
 // Keep each product's FMA residual and the low parts of the sum separate.
 // Accumulating all low parts into one float can lose them to cancellation again.
 fn compensated_dot(offset: f64, terms: impl Iterator<Item = (f64, f64)>) -> f64 {
+    dot_partials(offset, terms).map_or(f64::NAN, |parts| parts.into_iter().sum())
+}
+
+fn dot_partials(offset: f64, terms: impl Iterator<Item = (f64, f64)>) -> Option<Vec<f64>> {
     let mut partials: Vec<f64> = Vec::new();
     let mut overflowed = false;
-    let mut oversized = BTreeMap::new();
+    let mut oversized = Vec::new();
     for (a, b) in std::iter::once((offset, 1.)).chain(terms) {
         let product = a * b;
         // Even a normal product may lose its FMA residual to underflow.
@@ -1030,12 +1034,19 @@ fn compensated_dot(offset: f64, terms: impl Iterator<Item = (f64, f64)>) -> f64 
         const SAFE_PRODUCT: f64 = 2. * f64::MIN_POSITIVE / f64::EPSILON;
         if !product.is_finite() {
             if !a.is_finite() || !b.is_finite() {
-                return f64::NAN;
+                return None;
             }
-            // Opposite infinities alone prove nothing. Match each finite
-            // pair of factors by the exact exponent and all 106 product bits.
-            let count = oversized.entry(product_magnitude(a, b)).or_insert(0_isize);
-            *count += if product.is_sign_negative() { -1 } else { 1 };
+            // Both finite factors of an overflowing product exceed one in
+            // magnitude. Scaling each by 2^-600 is exact and puts the product
+            // between 2^-177 and 2^848, with room for its full FMA residual.
+            let scale = 2_f64.powi(-600);
+            let (x, y) = (a * scale, b * scale);
+            let high = x * y;
+            if !try_add_partial(&mut oversized, high)
+                || !try_add_partial(&mut oversized, x.mul_add(y, -high))
+            {
+                return None;
+            }
             continue;
         }
         if product.abs() < SAFE_PRODUCT && a != 0. && b != 0. {
@@ -1044,7 +1055,7 @@ fn compensated_dot(offset: f64, terms: impl Iterator<Item = (f64, f64)>) -> f64 
             // shift (52). The lowest set bit must be at least 2^-1074.
             let lowest_bit = exponent + significand.trailing_zeros() as i32 - 2 * (1023 + 52);
             if lowest_bit < -1074 {
-                return f64::NAN;
+                return None;
             }
         }
         for value in [product, a.mul_add(b, -product)] {
@@ -1058,8 +1069,10 @@ fn compensated_dot(offset: f64, terms: impl Iterator<Item = (f64, f64)>) -> f64 
             }
         }
     }
-    if oversized.values().any(|&count| count != 0) {
-        return f64::NAN;
+    // Discard the scaled group only when it cancels exactly. Even a tiny
+    // remaining part would be magnified by 2^1200 in the original units.
+    if oversized.iter().any(|&part| part != 0.) {
+        return None;
     }
     if overflowed {
         // Retry once with all remaining products, including their residuals.
@@ -1067,11 +1080,11 @@ fn compensated_dot(offset: f64, terms: impl Iterator<Item = (f64, f64)>) -> f64 
         let mut entries = std::mem::take(&mut partials);
         for value in cancellation_order(&mut entries) {
             if !try_add_partial(&mut partials, value) {
-                return f64::NAN;
+                return None;
             }
         }
     }
-    partials.into_iter().sum()
+    Some(partials)
 }
 
 // Order finite product magnitudes without rounding, overflow or underflow.

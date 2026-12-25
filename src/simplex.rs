@@ -607,6 +607,28 @@ ENDATA
     }
 
     #[test]
+    fn test_overflowing_products_do_not_hide_a_low_bit() {
+        // (M+d)(M-d) + M² - 2M² = -d². Rounding the scaled products
+        // before summing would yield zero and certify a false objective.
+        let m = 2_f64.powi(520);
+        let d = 2_f64.powi(468);
+        let input = format!(
+            "NAME LOWBIT\nROWS\n N COST\n G FLOOR\nCOLUMNS\n \
+             A COST {:e}\n B COST {m:e}\n C COST {:e}\n X COST 1 FLOOR 1\n\
+             RHS\n R FLOOR 1\nBOUNDS\n FX V A {:e}\n FX V B {m:e}\n FX V C {m:e}\nENDATA\n",
+            m + d,
+            -2. * m,
+            m - d,
+        );
+        for (algorithm, error) in cold_start_errors(&input) {
+            assert!(
+                error.starts_with("numerical failure"),
+                "{algorithm}: {error}"
+            );
+        }
+    }
+
+    #[test]
     fn test_overflowed_row_coefficient_cannot_prove_infeasibility() {
         // X = 1e-310 gives activity near 0.02, but adding the two
         // coefficients first overflows before the bound is applied.

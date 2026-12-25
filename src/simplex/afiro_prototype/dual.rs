@@ -483,7 +483,16 @@ fn validate(model: &Model, solution: &Solution, prices: &Array1<f64>) -> Result<
         } else {
             prices
         };
-        let r = compensated_dot(c, column_prices.iter().zip(a).map(|(&p, &v)| (-p, v)));
+        let parts = dot_partials(c, column_prices.iter().zip(a).map(|(&p, &v)| (-p, v)))
+            .ok_or("numerical failure: original dual residual")?;
+        if bound.is_fixed() {
+            // The endpoint is known regardless of the reduced cost's sign.
+            // Multiply every part before summing: rounding c - Aᵀy first
+            // can erase a small cost that becomes material at this bound.
+            terms.extend(parts.into_iter().map(|part| (part, bound.lower)));
+            continue;
+        }
+        let r: f64 = parts.into_iter().sum();
         if r == 0. {
             continue;
         }
