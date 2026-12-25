@@ -31,10 +31,10 @@ For optimal LPs, the checker uses the original generated coefficients to recompu
 
 Ticket 137 covers repeated objective entries for the same variable. In all six orders of 1e16, −1 and −1e16, both algorithms minimize −X. With 0 ≤ X ≤ 1 they return X = 1 and objective −1. With X ≥ 1 the ray from 1 in direction +1 proves unboundedness. The tests sum these entries independently using rational arithmetic.
 
-The importer retains the small terms during cancellation and checks the resulting coefficient against the original binary64 entries before solving. It reports numerical failure with no solution if the accumulation overflows or the final coefficient cannot be represented exactly, as with 2⁵³ + 1. The [row coefficient checks from ticket 136](../mps-reoptimization-v1/README.md#standmps-infeasibility-after-ticket-136) still require every intermediate addition to be exact.
+The importer retains the small terms during cancellation and checks the resulting coefficient against the original binary64 entries before solving. It reports numerical failure with no solution if the accumulation overflows or the final coefficient cannot be represented exactly, as with 2⁵³ + 1. Since ticket 138, [repeated constraint coefficients](../mps-reoptimization-v1/README.md#repeated-mps-entries) use the same check.
 
 ```sh
-python3 -B scripts/test_solve_mps.py -k repeated_objective
+python3 -B scripts/test_solve_mps.py -k repeated_objective -k unrepresentable_repeated
 cargo test --locked test_repeated_objective
 ```
 

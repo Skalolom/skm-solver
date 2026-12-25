@@ -22,6 +22,39 @@ class ReoptimizationTests(unittest.TestCase):
             return subprocess.run([self.binary, "--reoptimize-mps", "--basis=" + mode, *options, *paths],
                                   cwd=ROOT, capture_output=True, text=True)
 
+    def test_duplicate_rhs_in_either_model_prevents_basis_reuse(self):
+        model = "NAME LP\nROWS\n N COST\n L CAP\nCOLUMNS\n X CAP -1 COST 1\nRHS\n R CAP {}\nENDATA\n"
+        invalid = model.format("-1\n R CAP -2")
+        for initial, changed in [(invalid, model.format(-2)), (model.format(-1), invalid)]:
+            for algorithm in ("primal", "dual"):
+                with self.subTest(algorithm=algorithm, invalid_initial=initial == invalid):
+                    run = self.run_pair(initial, changed, "eta", "--algorithm=" + algorithm)
+                    self.assertNotEqual(run.returncode, 0)
+                    self.assertIn("duplicate RHS for row CAP", run.stderr)
+                    self.assertFalse(run.stdout)
+
+    def test_repeated_row_entries_allow_basis_reuse_across_orders(self):
+        from run_dual_cold_benchmark import measure
+
+        model = ("NAME LP\nROWS\n N COST\n L CAP\nCOLUMNS\n X COST 1\n"
+                 " X CAP {} CAP {}\n X CAP {}\nRHS\n R CAP {}\nENDATA\n")
+        initial = model.format("1e16", "-1", "-1e16", -1)
+        changed = model.format("-1", "-1e16", "1e16", -2)
+        path = Path(self.enterContext(tempfile.TemporaryDirectory())) / "changed.mps"
+        path.write_text(changed)
+        for algorithm, cold in measure(self.binary, path).items():
+            with self.subTest(algorithm=algorithm):
+                self.assertEqual(cold["status"], "optimal")
+                run = self.run_pair(initial, changed, "eta", "--algorithm=" + algorithm)
+                self.assertEqual(run.returncode, 0, run.stderr)
+                stats = json.loads(run.stderr)
+                self.assertEqual(stats["initial_algorithm"], algorithm)
+                self.assertEqual(stats["warm"]["lu"], stats["warm"]["verification_lu"])
+                for solution in (run.stdout, cold["solution"]):
+                    _, objective, values = parse_solution(solution)
+                    self.assertAlmostEqual(values["X"], 2, delta=TOL)
+                    self.assertAlmostEqual(objective, 2, delta=TOL)
+
     def test_standmps_infeasible_cold_starts(self):
         from documented_application import import_mps
         from run_dual_cold_benchmark import measure

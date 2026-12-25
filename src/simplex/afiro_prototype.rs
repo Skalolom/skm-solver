@@ -111,6 +111,13 @@ struct Model {
 }
 
 impl Model {
+    fn coefficient_mut(&mut self, column: usize, row: Option<usize>) -> &mut f64 {
+        match row {
+            Some(i) => &mut self.columns[column][i],
+            None => &mut self.costs[column],
+        }
+    }
+
     fn has_row_bound_conflict(&self) -> bool {
         self.rows.iter().enumerate().any(|(i, (_, kind))| {
             // Write each side as a·x <= b. Only a downward-rounded minimum
@@ -283,9 +290,10 @@ fn import_records(records: Vec<(&str, Vec<&str>)>) -> Result<Model, String> {
     let mut section = "";
     let mut objective = None;
     let mut rhs_name = None;
+    let mut rhs_assigned = Vec::new();
     let mut bound_name = None;
     let mut declared_bounds = Vec::<MpsBounds>::new();
-    let mut extra_costs = BTreeMap::<usize, Vec<f64>>::new();
+    let mut repeated = BTreeMap::<(usize, Option<usize>), Vec<f64>>::new();
     for (line, fields) in records {
         if !line.starts_with(char::is_whitespace) {
             match fields.as_slice() {
@@ -298,7 +306,10 @@ fn import_records(records: Vec<(&str, Vec<&str>)>) -> Result<Model, String> {
                     model.rhs = Array1::zeros(model.rows.len());
                     section = "COLUMNS";
                 }
-                ["RHS"] if section == "COLUMNS" => section = "RHS",
+                ["RHS"] if section == "COLUMNS" => {
+                    rhs_assigned.resize(model.rows.len(), false);
+                    section = "RHS";
+                }
                 ["BOUNDS"] if matches!(section, "COLUMNS" | "RHS") => section = "BOUNDS",
                 ["ENDATA"]
                     if matches!(section, "COLUMNS" | "RHS" | "BOUNDS")
@@ -314,8 +325,12 @@ fn import_records(records: Vec<(&str, Vec<&str>)>) -> Result<Model, String> {
                         .into_iter()
                         .map(MpsBounds::resolve)
                         .collect();
-                    for (j, entries) in extra_costs {
-                        model.costs[j] = verified_cost_sum(model.costs[j], &entries)?;
+                    for ((j, row), mut entries) in repeated {
+                        *model.coefficient_mut(j, row) = verified_coefficient_sum(&mut entries)
+                            .ok_or_else(|| {
+                                let kind = if row.is_some() { "row" } else { "objective" };
+                                format!("numerical failure: inexact sum of {kind} coefficients")
+                            })?;
                     }
                     return Ok(model);
                 }
@@ -395,45 +410,58 @@ fn import_records(records: Vec<(&str, Vec<&str>)>) -> Result<Model, String> {
         };
         for pair in fields[1..].as_chunks::<2>().0 {
             let value = finite_number(pair[1], line)?;
-            if Some(pair[0]) == objective {
-                let j = col.ok_or("objective offsets unsupported")?;
-                if model.costs[j] == 0. {
-                    model.costs[j] = value;
-                } else {
-                    extra_costs.entry(j).or_default().push(value);
-                }
+            let row = if Some(pair[0]) == objective {
+                None
             } else {
                 let i = model
                     .rows
                     .iter()
                     .position(|(r, _)| r == pair[0])
                     .ok_or_else(|| format!("unknown row: {}", pair[0]))?;
-                if let Some(j) = col {
-                    // Bound proofs rely on the original coefficient. A lost
-                    // addend can change its sign after later cancellation.
-                    let (coefficient, exact) = sum_with_exactness(model.columns[j][i], value);
-                    if !exact {
-                        return Err("numerical failure: inexact sum of row coefficients".into());
-                    }
-                    model.columns[j][i] = coefficient;
+                Some(i)
+            };
+            if let Some(j) = col {
+                let coefficient = model.coefficient_mut(j, row);
+                if *coefficient == 0. {
+                    *coefficient = value;
                 } else {
-                    model.rhs[i] = value;
+                    repeated
+                        .entry((j, row))
+                        .or_insert_with(|| vec![*coefficient])
+                        .push(value);
                 }
+            } else {
+                let i = row.ok_or("objective offsets unsupported")?;
+                if rhs_assigned[i] {
+                    return Err(format!("duplicate RHS for row {}", pair[0]));
+                }
+                rhs_assigned[i] = true;
+                model.rhs[i] = value;
             }
         }
     }
     Err("missing ENDATA".into())
 }
 
-fn verified_cost_sum(first: f64, entries: &[f64]) -> Result<f64, String> {
-    let terms = entries.iter().map(|&cost| (cost, 1.));
-    let sum = compensated_dot(first, terms.clone());
+fn verified_coefficient_sum(entries: &mut [f64]) -> Option<f64> {
+    // Choose a deterministic order that cancels large opposite terms
+    // before like signs can overflow. The estimate only guides ordering.
+    entries.sort_unstable_by(f64::total_cmp);
+    let mut remaining = entries.iter();
+    let mut estimate = 0.;
+    let terms = std::iter::from_fn(move || {
+        let &value = if estimate > 0. {
+            remaining.next()?
+        } else {
+            remaining.next_back()?
+        };
+        estimate += value;
+        Some((value, 1.))
+    });
+    let sum = compensated_dot(0., terms.clone());
     // Include the candidate in the compensated sum. Subtracting it after
-    // rounding would lose the residual. Even a tiny error can hide a ray.
-    if !sum.is_finite() || compensated_dot(first, terms.chain([(-sum, 1.)])) != 0. {
-        return Err("numerical failure: inexact sum of objective coefficients".into());
-    }
-    Ok(sum)
+    // rounding can hide a ray or falsely prove a row bound conflict.
+    (sum.is_finite() && compensated_dot(0., terms.chain([(-sum, 1.)])) == 0.).then_some(sum)
 }
 
 struct Solution {

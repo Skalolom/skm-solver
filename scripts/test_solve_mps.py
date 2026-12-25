@@ -950,6 +950,52 @@ class ColdStartTests(unittest.TestCase):
     def setUp(self):
         self.path = Path(self.enterContext(tempfile.TemporaryDirectory())) / "signed.mps"
 
+    def check_import_error(self, model, diagnostic):
+        self.path.write_text(model)
+        for algorithm in ("primal", "dual"):
+            with self.subTest(algorithm=algorithm):
+                run = subprocess.run(
+                    [self.binary, "--solve-mps", "--basis=eta", f"--algorithm={algorithm}", self.path],
+                    capture_output=True, text=True)
+                self.assertNotEqual(run.returncode, 0)
+                self.assertIn(diagnostic, run.stderr)
+                self.assertFalse(run.stdout)
+
+    def test_duplicate_rhs_is_invalid_even_for_zero_or_equal_values(self):
+        model = "NAME RHS\nROWS\n N COST\n L CAP\nCOLUMNS\n X COST 1 CAP 1\nRHS\n R CAP {}\nENDATA\n"
+        for a, b in [(-1, 1), (1, -1), (1, 1), (0, 1), (1, 0)]:
+            for separator in (" ", "\n R "):
+                with self.subTest(a=a, b=b, separator=separator):
+                    self.check_import_error(model.format(f"{a}{separator}CAP {b}"), "duplicate RHS for row CAP")
+        self.check_optimum(model.format(1), 0, X=0)
+        self.check_failure(model.format(-1), "infeasible")
+
+    def test_distinct_rhs_assignments_leave_omitted_rows_at_zero(self):
+        self.check_optimum(
+            "NAME RHS\nROWS\n N COST\n L A\n L B\n L C\nCOLUMNS\n"
+            " X A 1 COST -1\n Y B 1 COST -1\n Z C 1 COST -1\nRHS\n R A 1 C 2\nENDATA\n",
+            -3, X=1, Y=0, Z=2)
+
+    def test_repeated_row_entries_preserve_the_feasible_region(self):
+        from run_dual_cold_benchmark import measure
+
+        for entries in [("-1",), *permutations(("1e16", "-1", "-1e16"))]:
+            coefficient = sum(Fraction(c) for c in entries)
+            self.assertEqual(coefficient, -1)
+            terms = "".join(f" X CAP {c}\n" for c in entries)
+            self.path.write_text(
+                f"NAME SUM\nROWS\n N COST\n L CAP\nCOLUMNS\n X COST 1\n{terms}"
+                "RHS\n R CAP -1\nENDATA\n")
+            with self.subTest(entries=entries):
+                for algorithm, run in measure(self.binary, self.path).items():
+                    with self.subTest(algorithm=algorithm):
+                        self.assertEqual(run["algorithm"], algorithm)
+                        self.assertEqual(run["basis_mode"], "eta")
+                        self.assertEqual(run["status"], "optimal")
+                        _, objective, values = parse_solution(run["solution"])
+                        self.assertAlmostEqual(values["X"], 1, delta=TOL)
+                        self.assertAlmostEqual(objective, 1, delta=TOL)
+
     def test_repeated_objective_entries_preserve_the_improving_direction(self):
         from run_dual_cold_benchmark import measure
 
@@ -977,20 +1023,14 @@ class ColdStartTests(unittest.TestCase):
                             self.assertLessEqual(abs(cost * x - Fraction(reported)), TOL)
                             self.assertAlmostEqual(reported, -1, delta=TOL)
 
-    def test_unrepresentable_repeated_objective_entries(self):
+    def test_unrepresentable_repeated_coefficients(self):
         # Neither the overflowing sum nor the finite sum 2^53 + 1 fits in binary64.
         for a, b in [("1e308", "1e308"), ("9007199254740992", "1")]:
-            self.path.write_text(
-                f"NAME SUM\nROWS\n N COST\n L CAP\nCOLUMNS\n X COST {a} COST {b}\n"
-                " X CAP 1\nRHS\n R CAP 1\nENDATA\n")
-            for algorithm in ("primal", "dual"):
-                with self.subTest(a=a, b=b, algorithm=algorithm):
-                    run = subprocess.run(
-                        [self.binary, "--solve-mps", "--basis=eta", f"--algorithm={algorithm}", self.path],
-                        capture_output=True, text=True)
-                    self.assertNotEqual(run.returncode, 0)
-                    self.assertIn("numerical failure", run.stderr)
-                    self.assertFalse(run.stdout)
+            for row, other in [("COST", "CAP"), ("CAP", "COST")]:
+                with self.subTest(a=a, b=b, row=row):
+                    self.check_import_error(
+                        f"NAME SUM\nROWS\n N COST\n L CAP\nCOLUMNS\n X {row} {a} {row} {b}\n"
+                        f" X {other} 1\nRHS\n R CAP 1\nENDATA\n", "numerical failure")
 
     def check_unbounded(self, model, point, ray):
         self.path.write_text(model)

@@ -4,13 +4,25 @@ Run `skm-solver --reoptimize-mps [--basis=eta|full] [--algorithm=primal|dual] or
 
 The solution on stdout describes the **changed** LP. Its pivot count covers reoptimization only. A JSON line on stderr gives the initial and warm solve statistics and row prices in original MPS row order. An unsuccessful warm solve emits no solution and appends the error after the metrics. The command keeps a basis in memory for a single RHS change.
 
+## Repeated MPS entries
+
+Ticket 138 applies the same import rules to cold starts and to both models used for basis reuse. Each row accepts one RHS assignment, including an explicit zero. Omitted rows default to zero. A second assignment on the same line or another line reports the row name and exits unsuccessfully with no solution. Previously, reversing two assignments of −1 and 1 to the upper bound on nonnegative X changed the result from optimal to infeasible.
+
+The importer sums repeated coefficients separately for each variable and row, including the objective. It orders the terms to cancel large values of opposite signs, retains rounding residuals, and verifies the final binary64 coefficient against all terms before checking bounds. An unverifiable sum, including 1e308 + 1e308 or 2⁵³ + 1, produces numerical failure with no solution.
+
+For the constraint aX ≤ −1, rational addition gives a = −1 for all six permutations of 1e16, −1 and −1e16. Both algorithms minimize X at 1 in every order. Changing the order and setting the RHS to −2 gives X = 2 and objective 2 with both a fresh solve and the retained basis.
+
+```sh
+python3 -B scripts/test_solve_mps.py -k duplicate_rhs -k distinct_rhs -k repeated_
+python3 -B scripts/test_reoptimize_mps.py -k duplicate_rhs -k repeated_row
+cargo test --locked row_
+```
+
 ## STANDMPS infeasibility after ticket 136
 
 The original STANDMPS failure below is resolved. With the LY....T1 upper bound set to 0.9, both cold starts now report infeasibility before the first pivot. Reusing the original basis also gives infeasible. KIN1..T1 is fixed at 1 and KIN3..T1 and KIN5..T1 are nonnegative, so their sum is at least 1.
 
 Cold starts check each original row against the variable bounds. For each side written as a·x ≤ b, the solver rounds the minimum activity downward and requires a strict contradiction. A tight or inconclusive bound leaves the decision to simplex. The regression independently checks the changed row with rational arithmetic.
-
-The MPS importer combines repeated entries for a row coefficient in input order. If any addition overflows or loses precision, import reports numerical failure before checking bounds. For example, adding 1e16, −1 and −1e16 in that order could turn a coefficient of −1 into zero and falsely exclude a feasible point.
 
 ```sh
 python3 -B scripts/test_reoptimize_mps.py -k standmps_infeasible
