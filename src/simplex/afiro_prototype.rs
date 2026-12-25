@@ -399,10 +399,13 @@ fn import_records(records: Vec<(&str, Vec<&str>)>) -> Result<Model, String> {
                     .position(|(r, _)| r == pair[0])
                     .ok_or_else(|| format!("unknown row: {}", pair[0]))?;
                 if let Some(j) = col {
-                    model.columns[j][i] += value;
-                    if !model.columns[j][i].is_finite() {
-                        return Err("numerical failure: overflow combining row coefficients".into());
+                    // Bound proofs rely on the original coefficient. A lost
+                    // addend can change its sign after later cancellation.
+                    let (coefficient, exact) = sum_with_exactness(model.columns[j][i], value);
+                    if !exact {
+                        return Err("numerical failure: inexact sum of row coefficients".into());
                     }
+                    model.columns[j][i] = coefficient;
                 } else {
                     model.rhs[i] = value;
                 }
@@ -439,6 +442,13 @@ impl Solution {
     }
 }
 
+// FastTwoSum recovers the small addend exactly iff the sum is exact.
+fn sum_with_exactness(a: f64, b: f64) -> (f64, bool) {
+    let (large, small) = if a.abs() >= b.abs() { (a, b) } else { (b, a) };
+    let total = large + small;
+    (total, total.is_finite() && total - large == small)
+}
+
 // Round down unless the operation is exact. Widening even an exact product
 // can prevent verification of both sides of an equality.
 fn dot_lower(left: impl Iterator<Item = f64>, right: &Array1<f64>) -> f64 {
@@ -455,18 +465,8 @@ fn sum_products_lower(terms: impl Iterator<Item = (f64, f64)>) -> f64 {
             } else {
                 product.next_down()
             };
-            // FastTwoSum recovers the small addend exactly iff the sum is exact.
-            let (large, small) = if sum.abs() >= lower.abs() {
-                (sum, lower)
-            } else {
-                (lower, sum)
-            };
-            let total = large + small;
-            if total.is_finite() && total - large == small {
-                total
-            } else {
-                total.next_down()
-            }
+            let (total, exact) = sum_with_exactness(sum, lower);
+            if exact { total } else { total.next_down() }
         })
 }
 

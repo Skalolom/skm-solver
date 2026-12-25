@@ -25,7 +25,7 @@ class ReoptimizationTests(unittest.TestCase):
     def test_standmps_infeasible_cold_starts(self):
         from documented_application import import_mps
         from run_dual_cold_benchmark import measure
-        from run_reoptimization_benchmark import infeasible_by_bounds, scenarios
+        from run_reoptimization_benchmark import minimum_row_activity, scenarios
 
         with tempfile.TemporaryDirectory() as directory:
             changed, = (path for name, _, path in scenarios(Path(directory))
@@ -34,7 +34,7 @@ class ReoptimizationTests(unittest.TestCase):
             # KIN1..T1 is fixed at 1. KIN3..T1 and KIN5..T1 cannot reduce the sum.
             row = original["model"]["rows"][original["row_names"].index("LY....T1")]
             self.assertEqual(float.fromhex(row["upper"]), 0.9)
-            self.assertTrue(infeasible_by_bounds({"model": original["model"] | {"rows": [row]}}))
+            self.assertEqual(minimum_row_activity(row, original["model"]["bounds"]), 1)
             for algorithm, run in measure(self.binary, changed).items():
                 with self.subTest(algorithm=algorithm):
                     self.assertEqual(run["algorithm"], algorithm)

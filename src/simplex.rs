@@ -520,6 +520,27 @@ ENDATA
     }
 
     #[test]
+    fn test_rounded_row_coefficient_cannot_prove_infeasibility() {
+        // The coefficient of X is -1, so X = 1 is feasible. Rounding
+        // 1e16 - 1 before cancellation would leave a zero coefficient.
+        let input = "NAME CANCEL\nROWS\n N COST\n L CAP\nCOLUMNS\n X CAP 1e16\n X CAP -1\n X CAP -1e16 COST 1\nRHS\n R CAP -1\nENDATA\n";
+        for (algorithm, error) in cold_start_errors(input) {
+            assert!(
+                error.starts_with("numerical failure"),
+                "{algorithm}: {error}"
+            );
+        }
+        // Cancellation in a different order is exact throughout.
+        let exact = input.replace(
+            "1e16\n X CAP -1\n X CAP -1e16",
+            "1e16\n X CAP -1e16\n X CAP -1",
+        );
+        afiro_prototype::run_mps(&exact).unwrap();
+        let result = afiro_prototype::basis_checks::dual_result(&exact).unwrap();
+        assert!((result.objective - 1.).abs() <= 1e-9);
+    }
+
+    #[test]
     fn test_overflowed_row_coefficient_cannot_prove_infeasibility() {
         // X = 1e-310 gives activity near 0.02, but adding the two
         // coefficients first overflows before the bound is applied.

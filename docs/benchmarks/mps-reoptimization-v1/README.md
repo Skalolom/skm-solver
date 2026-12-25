@@ -8,7 +8,9 @@ The solution on stdout describes the **changed** LP. Its pivot count covers reop
 
 The original STANDMPS failure below is resolved. With the LY....T1 upper bound set to 0.9, both cold starts now report infeasibility before the first pivot. Reusing the original basis also gives infeasible. KIN1..T1 is fixed at 1 and KIN3..T1 and KIN5..T1 are nonnegative, so their sum is at least 1.
 
-Cold starts check each original row against the variable bounds. For each side written as a·x ≤ b, the solver rounds the minimum activity downward and requires a strict contradiction. A tight or inconclusive bound leaves the decision to simplex. If adding repeated MPS entries overflows a row coefficient, import reports numerical failure before checking bounds. The regression independently checks the changed row with rational arithmetic.
+Cold starts check each original row against the variable bounds. For each side written as a·x ≤ b, the solver rounds the minimum activity downward and requires a strict contradiction. A tight or inconclusive bound leaves the decision to simplex. The regression independently checks the changed row with rational arithmetic.
+
+The MPS importer combines repeated entries for a row coefficient in input order. If any addition overflows or loses precision, import reports numerical failure before checking bounds. For example, adding 1e16, −1 and −1e16 in that order could turn a coefficient of −1 into zero and falsely exclude a feasible point.
 
 ```sh
 python3 -B scripts/test_reoptimize_mps.py -k standmps_infeasible

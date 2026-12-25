@@ -168,22 +168,29 @@ def scenarios(directory):
             yield key, path, changed
 
 
+def minimum_row_activity(row, bounds):
+    """Exact minimum over the original variable bounds, or None if unbounded."""
+    minimum = Fraction(0)
+    for j, text in row["a"]:
+        a = Fraction(float.fromhex(text))
+        if not a:
+            continue
+        bound = bounds[j][int(a < 0)]
+        if bound is None:
+            return None
+        minimum += a * Fraction(float.fromhex(bound))
+    return minimum
+
+
 def infeasible_by_bounds(original):
     """Independently prove an upper row impossible from original variable bounds."""
     model = original["model"]
     for row in model["rows"]:
         if row["upper"] is None:
             continue
-        minimum = Fraction(0)
-        for j, text in row["a"]:
-            a = Fraction(float.fromhex(text))
-            bound = model["bounds"][j][int(a < 0)]
-            if bound is None:
-                break
-            minimum += a * Fraction(float.fromhex(bound))
-        else:
-            if minimum > Fraction(float.fromhex(row["upper"])):
-                return True
+        minimum = minimum_row_activity(row, model["bounds"])
+        if minimum is not None and minimum > Fraction(float.fromhex(row["upper"])):
+            return True
     return False
 
 
