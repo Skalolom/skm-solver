@@ -1753,10 +1753,8 @@ impl SimplexState {
                     }
                     if has_verified_improving_ray(model, &ray) {
                         let point = primal();
-                        // For split variables, certify a fractional start in
-                        // nonnegative coordinates before restoring any signs.
                         if has_verified_start(model, columns, basic, j, &point, &ray, counts)
-                            || (!variables.split.is_empty() && has_scaled_start(model, &point))
+                            || has_scaled_start(model, &point)
                         {
                             return Ok(Decision::Unbounded);
                         }

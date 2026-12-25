@@ -1,4 +1,4 @@
-"""Public checks for the two-variable dual cold start regression suite."""
+"""Public checks for the two-variable cold start regression suite."""
 from collections import Counter
 from fractions import Fraction
 import hashlib
@@ -59,11 +59,13 @@ class DualRegressionTests(unittest.TestCase):
         self.assertEqual(reference((0, -1), [(3, 0, 1, "E"), (1, 0, 0, "L")]),
                          ("infeasible", None))
 
-    def test_dual_cold_starts_against_exact_reference(self):
-        with tempfile.TemporaryDirectory() as directory:
-            report = run(self.binary, Path(directory))
-            self.assertEqual(report["failures"], [])
-            self.assertEqual(report["verified"], {"infeasible": 305, "optimal": 125, "unbounded": 70})
+    def test_both_cold_starts_against_exact_reference(self):
+        for algorithm in ("primal", "dual"):
+            with self.subTest(algorithm=algorithm), tempfile.TemporaryDirectory() as directory:
+                report = run(self.binary, Path(directory), algorithm=algorithm)
+                self.assertEqual(report["input_sha256"], COHORT_SHA256)
+                self.assertEqual(report["failures"], [])
+                self.assertEqual(report["verified"], {"infeasible": 305, "optimal": 125, "unbounded": 70})
 
     def test_signed_variants_preserve_the_exact_lp_outcome(self):
         variants = signed_cases()

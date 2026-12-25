@@ -1,4 +1,4 @@
-# Dual cold starts on 500 two-variable LPs
+# Primal and dual cold starts on 500 two-variable LPs
 
 Run from the repository root with Python 3.14 and the Rust toolchain.
 
@@ -6,18 +6,18 @@ Run from the repository root with Python 3.14 and the Rust toolchain.
 python3 -B scripts/run_dual_regression.py
 ```
 
-The command builds the locked release binary, runs each LP in a fresh process with dual revised simplex and eta updates, and prints the location of a new report directory under `target`. The JSON report records every zero-based case number, expected and actual outcome, algorithm, basis mode and optimality checks where applicable. A mismatch or numerical failure leaves the MPS input beside the report and makes the command exit unsuccessfully.
+The command builds the locked release binary and runs the same LPs with primal and dual revised simplex. Each solve starts a fresh process with eta updates. The command prints a separate report directory under `target` for each algorithm. Each JSON report records every zero-based case number, expected and actual outcome, algorithm, basis mode and optimality checks where applicable. A mismatch or numerical failure leaves the MPS input beside the report and makes the command exit unsuccessfully.
 
 ## Results
 
 The input digest pins the concatenated MPS bytes generated in [ticket 129's original order](../mps-dual-cold-v1/README.md#additional-numerical-limits) with seed 129. Running the same checker against the previous solver at `1f2da2e` reproduced all five numerical failures. All 495 previously verified outcomes were preserved.
 
-| Verified outcome | Previous solver | Ticket 130 |
-| --- | ---: | ---: |
-| Infeasible | 305 | 305 |
-| Optimal | 123 | 125 |
-| Unbounded | 67 | 70 |
-| Numerical failure | 5 | 0 |
+| Verified outcome | Dual before #130 | Dual #130 | Primal before #135 | Primal #135 | Dual #135 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Infeasible | 305 | 305 | 305 | 305 | 305 |
+| Optimal | 123 | 125 | 125 | 125 | 125 |
+| Unbounded | 67 | 70 | 69 | 70 | 70 |
+| Numerical failure | 5 | 0 | 1 | 0 | 0 |
 
 For the 125 optima the largest absolute primal violation was 1.78e−15, the largest dual violation was 4.44e−16 and the largest primal-dual gap was 2.54e−14. The maximum absolute objective error against the independent optimum was 1.78e−15. Each check uses an absolute tolerance of 1e−7.
 
@@ -25,7 +25,17 @@ For the 125 optima the largest absolute primal violation was 1.78e−15, the lar
 
 Every nonempty feasible region in this cohort has a vertex because the variables are nonnegative. The Python checker enumerates independent pairs of boundary lines, including both axes, and tests the intersections using rational arithmetic. It checks feasibility before searching for improving recession directions on x + y = 1. This slice contains a positive multiple of every nonzero nonnegative direction.
 
-For optimal LPs, the checker uses the original generated coefficients to recompute activities and costs from the printed variables. It compares the reported and recomputed primal objectives and the dual objective with the exact minimum. It checks the signs of row prices, reduced costs and the gap using exact products of the binary64 values. For a negative reduced cost it independently maximizes that variable by vertex enumeration and charges the residual against the resulting cap. A missing finite cap fails verification. Different optimal points are allowed.
+For optimal LPs, the checker uses the original generated coefficients to recompute activities and costs from the printed variables. For both algorithms it compares the reported and recomputed primal objectives with the exact minimum. For dual simplex it also checks the dual objective, signs of row prices, reduced costs and the gap using exact products of the binary64 values. For a negative reduced cost it independently maximizes that variable by vertex enumeration and charges the residual against the resulting cap. A missing finite cap fails verification. Different optimal points are allowed.
+
+## Fractional starts for primal unboundedness
+
+Before #135, primal simplex tried a scaled feasible point only when the model contained split variables. On case 340 it found an improving ray but failed to certify a start. Both algorithms now verify unboundedness for the original MPS input. The point (0, 1/3) satisfies −3X + 3Y = 1 exactly. The ray (1, 1) preserves the row and nonnegativity and decreases −Y. Adding Y ≤ 1 gives a minimum of −1, while Y ≤ 0 makes the LP infeasible.
+
+The tests also check (1, 2, 1/3) and direction (1, 3, 0) against 3X − Y = 1 and 3Z = 1 using exact fractions. Changing the second row to 131Z = 1 exceeds the denominator search. Both algorithms return numerical failure in this control.
+
+```sh
+python3 -B scripts/test_solve_mps.py -k fractional_start -k rescaled_ray
+```
 
 ## Recovery limits
 

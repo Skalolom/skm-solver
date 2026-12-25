@@ -1,5 +1,6 @@
 """Run with python3 scripts/test_solve_mps.py. Set SKM_MPS_BASIS=full for the control."""
 from decimal import Decimal
+from fractions import Fraction
 import hashlib
 import os
 from pathlib import Path
@@ -400,15 +401,14 @@ class FileSolveTests(unittest.TestCase):
         )
         self.check_failure(path, "unbounded")
 
-    def test_lower_row_requires_a_verified_start_for_unboundedness(self):
-        # The ray increasing Y preserves both rows, but no binary64 X
-        # satisfies both 3X >= 1 and 3X <= 1 exactly.
+    def test_lower_and_upper_rows_allow_a_fractional_start(self):
+        # X = 1/3 satisfies both rows exactly, and Y can increase freely.
         path = self.model_path("rounded-interval.mps")
         path.write_text(
             "NAME ROUNDED_INTERVAL\nROWS\n N COST\n G FLOOR\n L CAP\nCOLUMNS\n"
             " X FLOOR 3 CAP 3\n Y COST -1\nRHS\n CONST FLOOR 1 CAP 1\nENDATA\n"
         )
-        self.check_failure(path, "numerical failure")
+        self.check_failure(path, "unbounded")
 
     def single_equality(self, coefficient, rhs):
         path = self.model_path("signed-equality.mps")
@@ -699,17 +699,6 @@ class FileSolveTests(unittest.TestCase):
         )
         self.check_solution(path, 0)
 
-    def test_rescaled_ray_requires_a_verified_start(self):
-        # Moving to (1, 2) satisfies FIX, but no binary64 value of Z
-        # satisfies THIRD. The improving ray cannot prove feasibility.
-        path = self.model_path("rounded-start.mps")
-        path.write_text(
-            "NAME ROUNDED_START\nROWS\n N COST\n E FIX\n E THIRD\nCOLUMNS\n"
-            " X FIX 3\n Y FIX -1 COST -1\n Z THIRD 3\n"
-            "RHS\n CONST FIX 1 THIRD 1\nENDATA\n"
-        )
-        self.check_failure(path, "numerical failure")
-
     def test_rescaled_ray_must_preserve_an_almost_parallel_upper_row(self):
         # Binary64 1/3 is strictly below 1/3. The direction (1, 3) satisfies
         # FIX but violates CAP even though its activity rounds to zero.
@@ -960,6 +949,62 @@ class ColdStartTests(unittest.TestCase):
     def setUp(self):
         self.path = Path(self.enterContext(tempfile.TemporaryDirectory())) / "signed.mps"
 
+    def check_unbounded(self, model, point, ray):
+        self.path.write_text(model)
+        original = read_test_model(self.path)
+        data = original["model"]
+
+        def check_bounds(value, direction, lower, upper):
+            if lower is not None:
+                self.assertGreaterEqual(value, Fraction(float.fromhex(lower)))
+                self.assertGreaterEqual(direction, 0)
+            if upper is not None:
+                self.assertLessEqual(value, Fraction(float.fromhex(upper)))
+                self.assertLessEqual(direction, 0)
+
+        for value, direction, bounds in zip(point, ray, data["bounds"], strict=True):
+            check_bounds(value, direction, *bounds)
+        for row in data["rows"]:
+            def activity(vector):
+                return sum(Fraction(float.fromhex(a)) * vector[j] for j, a in row["a"])
+            check_bounds(activity(point), activity(ray), row["lower"], row["upper"])
+        self.assertLess(sum(Fraction(float.fromhex(c)) * d
+                            for c, d in zip(data["c"], ray, strict=True)), 0)
+        self.check_failure(model, "unbounded")
+
+    def test_fractional_start_case_340(self):
+        from run_dual_regression import cases
+
+        _, _, model = list(cases())[340]
+        self.check_unbounded(model, (0, Fraction(1, 3)), (1, 1))
+
+    def test_fractional_start_with_a_rescaled_ray(self):
+        model = ("NAME ROUNDED_START\nROWS\n N COST\n E FIX\n E THIRD\nCOLUMNS\n"
+                 " X FIX 3\n Y FIX -1 COST -1\n Z THIRD 3\n"
+                 "RHS\n CONST FIX 1 THIRD 1\nENDATA\n")
+        self.check_unbounded(model, (1, 2, Fraction(1, 3)), (1, 3, 0))
+        # Z = 1/131 exceeds the denominator search. The same ray alone
+        # cannot establish unboundedness.
+        self.check_failure(model.replace("Z THIRD 3", "Z THIRD 131"), "numerical failure")
+
+    def test_fractional_start_does_not_certify_a_rounded_ray(self):
+        # (1, 2, 1/3) is feasible, but (1, 3, 0) increases CAP.
+        a = 0.3333333333333333
+        self.assertEqual(1 - 3*a, 0)
+        self.assertGreater(1 - 3*Fraction(a), 0)
+        model = ("NAME ALMOST_PARALLEL\nROWS\n N COST\n E FIX\n L CAP\n E THIRD\nCOLUMNS\n"
+                 f" X FIX 3 CAP 1\n Y FIX -1 COST -1\n Y CAP {-a}\n Z THIRD 3\n"
+                 "RHS\n CONST FIX 1 CAP 1\n CONST THIRD 1\nENDATA\n")
+        self.check_failure(model, "numerical failure")
+
+    def test_fractional_start_case_340_with_a_cap(self):
+        from run_dual_regression import cases
+
+        _, _, model = list(cases())[340]
+        capped = model.replace("ENDATA", "BOUNDS\n UP B Y {}\nENDATA")
+        self.check_optimum(capped.format(1), -1, X=2/3, Y=1)
+        self.check_failure(capped.format(0), "infeasible")
+
     def check_optimum(self, model, optimum, **expected):
         from run_dual_cold_benchmark import measure
         from run_reoptimization_benchmark import validate_pair
@@ -1104,6 +1149,7 @@ class ColdStartTests(unittest.TestCase):
         for algorithm, run in measure(self.binary, self.path).items():
             with self.subTest(expected=expected, algorithm=algorithm):
                 self.assertEqual(run["algorithm"], algorithm)
+                self.assertEqual(run["basis_mode"], "eta")
                 self.assertEqual(run["status"].split(":")[0], expected)
                 self.assertFalse(run["solution"])
 

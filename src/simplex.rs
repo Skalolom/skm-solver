@@ -234,27 +234,31 @@ mod tests {
     }
 
     #[test]
-    fn test_dual_cold_start_rejects_unverified_scaled_points() {
+    fn test_cold_starts_reject_unverified_scaled_points() {
         use afiro_prototype::basis_checks::dual_result;
         // The cap is strictly below 1/3, even though multiplying it by
         // three in binary64 rounds to one. Y alone can grow indefinitely.
         let input = "NAME SHORT\nROWS\n N COST\n E A\nCOLUMNS\n X A 3\n Y COST -1\nRHS\n R A 1\nBOUNDS\n UP B X 0.3333333333333333\nENDATA\n";
-        let error = dual_result(input).err().unwrap();
-        assert!(error == "infeasible" || error.starts_with("numerical failure"));
+        for error in [
+            afiro_prototype::run_mps(input).unwrap_err(),
+            dual_result(input).err().unwrap(),
+        ] {
+            assert!(error == "infeasible" || error.starts_with("numerical failure"));
+        }
         // A rounded equality alone cannot certify a point beyond the
         // denominator search budget.
         let input =
             "NAME LARGE\nROWS\n N COST\n E A\nCOLUMNS\n X A 131\n Y COST -1\nRHS\n R A 1\nENDATA\n";
-        assert!(
-            dual_result(input)
-                .err()
-                .unwrap()
-                .starts_with("numerical failure")
-        );
+        for error in [
+            afiro_prototype::run_mps(input).unwrap_err(),
+            dual_result(input).err().unwrap(),
+        ] {
+            assert!(error.starts_with("numerical failure"));
+        }
     }
 
     #[test]
-    fn test_dual_cold_start_verifies_fractional_point_before_unboundedness() {
+    fn test_cold_starts_verify_fractional_point_before_unboundedness() {
         use afiro_prototype::basis_checks::dual_result;
         // (0, 1/3) + t (1, 1) is feasible and improves -y. No pair
         // of binary64 numbers has difference exactly 1/3.
@@ -263,6 +267,7 @@ mod tests {
                 "NAME THIRD\nROWS\n N COST\n E LINK\nCOLUMNS\n X LINK -3\n Y LINK 3 COST -1\nRHS\n R LINK 1\n{bounds}ENDATA\n"
             )
         };
+        assert_eq!(afiro_prototype::run_mps(&lp("")).unwrap_err(), "unbounded");
         assert_eq!(dual_result(&lp("")).err().unwrap(), "unbounded");
         let bounded = dual_result(&lp("BOUNDS\n UP B Y 1\n")).unwrap();
         assert!((bounded.objective + 1.).abs() <= 1e-7);

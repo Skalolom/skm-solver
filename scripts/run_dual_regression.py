@@ -1,4 +1,4 @@
-"""Check dual cold starts on the original LPs or both algorithms on signed variants."""
+"""Check primal and dual cold starts on the original LPs or signed variants."""
 import argparse
 from collections import Counter
 from fractions import Fraction
@@ -173,14 +173,12 @@ def main():
     parser.add_argument("--signed-rhs", action="store_true", help="run both algorithms on signed variants")
     if parser.parse_args().signed_rhs:
         cohort, expected, digest = signed_cases, SIGNED_EXPECTED, SIGNED_SHA256
-        algorithms = ("primal", "dual")
     else:
         cohort, expected, digest = cases, EXPECTED, COHORT_SHA256
-        algorithms = ("dual",)
     binary = build_binary(["cargo", "build", "--release", "--locked", "--target-dir", "target",
                            "--message-format=json-render-diagnostics"])
     failed = False
-    for algorithm in algorithms:
+    for algorithm in ("primal", "dual"):
         output = Path(tempfile.mkdtemp(prefix=f"{algorithm}-regression-", dir=ROOT / "target"))
         print("Report and failing inputs in", output, flush=True)
         report = run(binary, output, cohort=cohort, algorithm=algorithm)
