@@ -606,7 +606,7 @@ pub(super) fn solve_pair(
     let (first, mut retained) =
         solve_retained(old, options, &mut stats).map_err(|e| format!("initial solve: {e}"))?;
     if violation(old, &first.x) > ACCURACY {
-        return Err("numerical failure: initial primal residual".into());
+        return Err("initial solve: numerical failure: initial primal residual".into());
     }
     let initial = metrics(start.elapsed(), &stats, original_times);
     let start = Instant::now();

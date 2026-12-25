@@ -252,13 +252,24 @@ fn check_accuracy<M: BasisStorage>(
     let x_norm = values.iter().fold(0_f64, |m, v| m.max(v.abs()));
     let rhs_norm = rhs.iter().fold(0_f64, |m, v| m.max(v.abs()));
     let scale = matrix_norm * x_norm + rhs_norm;
-    if !scale.is_finite() {
-        return Err("backward-error scale overflowed".into());
-    }
     let backward_error = if scale == 0. {
         residual_inf
-    } else {
+    } else if scale.is_finite() {
         residual_inf / scale
+    } else if matrix_norm.is_finite() {
+        // Divide numerator and denominator by the larger factor. On
+        // overflow it is at least one, so neither division can overflow.
+        let large = matrix_norm.max(x_norm);
+        let small = matrix_norm.min(x_norm);
+        (residual_inf / large) / (small + rhs_norm / large)
+    } else {
+        return Err("nonfinite basis norm".into());
+    };
+    // Even a zero tolerance must distinguish exact solves from underflow.
+    let backward_error = if residual_inf > 0. {
+        backward_error.max(f64::from_bits(1))
+    } else {
+        backward_error
     };
     if backward_error > backward_error_limit {
         return Err(format!(

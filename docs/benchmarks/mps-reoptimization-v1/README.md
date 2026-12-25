@@ -4,6 +4,19 @@ Run `skm-solver --reoptimize-mps [--basis=eta|full] [--algorithm=primal|dual] or
 
 The solution on stdout describes the **changed** LP. Its pivot count covers reoptimization only. A JSON line on stderr gives the initial and warm solve statistics and row prices in original MPS row order. An unsuccessful warm solve emits no solution and appends the error after the metrics. The command keeps a basis in memory for a single RHS change.
 
+## Extreme basis solves and initial failures
+
+Ticket 142 checks the original equations for both Bx = b and Bᵀx = b. The denominator of the normwise backward error is ‖B‖∞ ‖x‖∞ + ‖b‖∞, using the norm of Bᵀ for the transpose solve. When the denominator overflows, the solver divides the residual norm and both terms of the denominator by the larger of the two factors in the product. A nonfinite residual or matrix norm still fails validation. A nonzero residual whose ratio underflows is reported at the smallest positive binary64 value, so a zero tolerance still rejects it. The default limit remains 1e−12.
+
+For X ≥ b and X ≥ 0, minimizing X now gives X = 2¹⁰²³ after changing b from 1 to 2¹⁰²³. Minimizing 2¹⁰²³X instead gives objectives 2¹⁰²² and 2¹⁰²³ at b = 0.5 and 1. The three-product objective below also passes at M = 2¹⁰²² in all 24 column orders. Fresh solves and basis warm starts agree for both algorithms with eta updates and full LU. The tests check the original bounds, rows, objectives and gaps with rational arithmetic and absolute tolerance 1e−7.
+
+When the initial solve fails, `mps_cli.invoke` returns the status prefixed with `initial solve: `, the measured `end_to_end_ns` and an empty solution. No warm solve took place. For 0 ≤ X ≤ b and b changing from −1 to 1 the initial status is infeasible. For the large objective coefficient above, changing b from 2 to 1 gives an initial numerical failure because 2¹⁰²⁴ is unrepresentable. Reversing the change gives a numerical failure during reoptimization, with both sets of metrics available. Both stages of failure produce exit code 1 and empty stdout.
+
+```sh
+cargo test --locked test_basis_overflowing
+python3 -B scripts/test_reoptimize_mps.py -k extreme -k initial_solve
+```
+
 ## Nonzero fixed activity and cancellation of three products
 
 Ticket 141 fixes A = 2²⁶ and B = 1. The row 2⁻²⁶A + 3X ≥ b reduces to 1 + 3X ≥ b. The objective 2⁻²⁶A − 2⁵⁴B + 3·2⁵⁴X is exactly 1 + 2⁵⁴(3X − 1). Rounding the reduced cost of A before multiplying by its fixed value lost the first unit in the dual bound. The solver now carries each part of the reduced cost into the bound separately.
@@ -15,8 +28,6 @@ The same rule applies when the reduced cost selects a finite lower or upper boun
 For A = B = C = M = 1e155, the three products in MA + MB − 2MC overflow individually but sum to zero. The solver scales both factors of each overflowing product by 2⁻⁶⁰⁰, retains the multiplication and addition residuals and checks that every remaining part is zero. A nonzero remainder leaves the sum unverified. Finite products stay in their original units.
 
 Across all 24 column orders, the objective and fixed equality cases both give X = 1 at b = 1 and X = 2 at b = 2 with matching objectives. Fresh solves and basis reuse agree. Changing the fixed equality RHS to 1 gives infeasible. Removing a positive product from the objective gives numerical failure.
-
-The cancellation check does not remove limits on the basis solves. At M = 2¹⁰²², the objective case still reports numerical failure when the backward-error scale overflows.
 
 ```sh
 python3 -B scripts/test_reoptimize_mps.py -k preserves_small_cost -k three_overflowing -k fixed_pair -k fixed_cost_gap

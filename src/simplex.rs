@@ -4634,6 +4634,69 @@ ENDATA
     }
 
     #[test]
+    fn test_basis_overflowing_backward_error_scale() {
+        use basis_probe::{Basis, Direction};
+
+        let big = 2_f64.powi(1023);
+        let matrix = array![[49., 0.], [0., 1.]];
+        let basis = Basis::factor(sparse_test_basis(&matrix)).unwrap();
+        for direction in [Direction::Normal, Direction::Transpose] {
+            let report = basis.solve(&array![big, big], direction).unwrap();
+            let residual = (49. * report.values[0] - big).abs();
+            assert!(residual > 0.);
+            assert_eq!(report.values[1], big);
+            assert_eq!(report.residual_inf, residual);
+            // Divide by big first: the original denominator is 50 * big.
+            let expected = (residual / big) / 50.;
+            assert!((report.backward_error / expected - 1.).abs() < 1e-14);
+        }
+    }
+
+    #[test]
+    fn test_basis_overflowing_scale_rejects_inaccurate_eta_solve() {
+        use basis_probe::{Basis, Direction};
+
+        // The intermediate basis has a small relative pivot. The eta
+        // subtractions lose precision in both directions even though
+        // the final matrix is well conditioned.
+        let scale = 2_f64.powi(1022);
+        let small = scale * 2_f64.powi(-30);
+        let mut basis = Basis::factor(Array2::eye(2) * scale).unwrap();
+        basis.replace_column(0, &array![small, scale]).unwrap();
+        // Insert a smaller column first to keep its validation finite.
+        basis.replace_column(1, &array![small, small]).unwrap();
+        basis.replace_column(1, &array![scale, scale]).unwrap();
+        for direction in [Direction::Normal, Direction::Transpose] {
+            let error = basis
+                .solve(&array![scale / 3., 2. * scale], direction)
+                .err()
+                .expect("eta cancellation exceeds the default tolerance");
+            assert!(error.contains("inaccurate solve"), "{error}");
+        }
+    }
+
+    #[test]
+    fn test_basis_overflowing_scale_preserves_zero_tolerance() {
+        use basis_probe::{Direction, RecoveringBasis, RecoveryPolicy};
+
+        let policy = RecoveryPolicy {
+            backward_error_limit: 0.,
+            ..RecoveryPolicy::default()
+        };
+        let mut basis = RecoveringBasis::factor(Array2::eye(2), policy).unwrap();
+        basis.replace_column(0, &array![49., 0.]).unwrap();
+        for direction in [Direction::Normal, Direction::Transpose] {
+            // The first residual is nonzero but its normalized ratio is
+            // smaller than the least positive binary64 number.
+            let error = basis
+                .solve(&array![2_f64.powi(-10), 2_f64.powi(1023)], direction)
+                .err()
+                .expect("zero tolerance requires exact equations");
+            assert!(error.contains("inaccurate solve"), "{error}");
+        }
+    }
+
+    #[test]
     fn test_basis_configurable_checks_bound_unrecoverable_accuracy_failure() {
         use basis_probe::{Direction, RecoveringBasis, RecoveryPolicy, RefactorTrigger};
 
