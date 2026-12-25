@@ -520,6 +520,28 @@ ENDATA
     }
 
     #[test]
+    fn test_overflowed_row_coefficient_cannot_prove_infeasibility() {
+        // X = 1e-310 gives activity near 0.02, but adding the two
+        // coefficients first overflows before the bound is applied.
+        let input = "NAME LARGE\nROWS\n N COST\n L CAP\nCOLUMNS\n X CAP 1e308\n X CAP 1e308 COST 1\nRHS\n R CAP 1\nBOUNDS\n LO V X 1e-310\nENDATA\n";
+        for (algorithm, error) in cold_start_errors(input) {
+            assert!(
+                error.starts_with("numerical failure"),
+                "{algorithm}: {error}"
+            );
+        }
+    }
+
+    #[test]
+    fn test_fixed_and_nonnegative_terms_exceed_row_limit() {
+        // A = 1 and B,C >= 0 force A + B + C >= 1 in every feasible point.
+        let input = "NAME LOAD\nROWS\n N COST\n L LIMIT\nCOLUMNS\n A LIMIT 1\n B LIMIT 1 COST 1\n C LIMIT 1\nRHS\n R LIMIT 0.9\nBOUNDS\n FX V A 1\n UP V B 1\n UP V C 1\nENDATA\n";
+        for (algorithm, error) in cold_start_errors(input) {
+            assert_eq!(error, "infeasible", "{algorithm}");
+        }
+    }
+
+    #[test]
     fn test_fixed_value_below_a_lower_row_proves_infeasibility() {
         // Even a contradiction smaller than the feasibility tolerance
         // excludes every point when X is fixed at zero.

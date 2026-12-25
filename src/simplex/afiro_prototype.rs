@@ -71,8 +71,8 @@ impl VariableBounds {
         self.lower == f64::NEG_INFINITY && self.upper == f64::INFINITY
     }
 
-    fn minimizing_endpoint(&self, reduced_cost: f64) -> f64 {
-        if reduced_cost < 0. {
+    fn minimizing_endpoint(&self, coefficient: f64) -> f64 {
+        if coefficient < 0. {
             self.upper
         } else {
             self.lower
@@ -110,6 +110,26 @@ struct Model {
 }
 
 impl Model {
+    fn has_row_bound_conflict(&self) -> bool {
+        self.rows.iter().enumerate().any(|(i, (_, kind))| {
+            // Write each side as a·x <= b. Only a downward-rounded minimum
+            // strictly above b proves infeasibility, even for a tight row.
+            let impossible = |sign: f64| {
+                let terms = self
+                    .columns
+                    .iter()
+                    .zip(&self.bounds)
+                    .map(|(column, bounds)| {
+                        let a = sign * column[i];
+                        (a, bounds.minimizing_endpoint(a))
+                    });
+                let minimum = sum_products_lower(terms);
+                minimum.is_finite() && minimum > sign * self.rhs[i]
+            };
+            (kind.has_upper() && impossible(1.)) || (kind.has_lower() && impossible(-1.))
+        })
+    }
+
     fn fixed_and_active(&self) -> Result<(Array1<f64>, Vec<usize>), String> {
         let fixed = Array1::from_iter(
             self.bounds
@@ -380,6 +400,9 @@ fn import_records(records: Vec<(&str, Vec<&str>)>) -> Result<Model, String> {
                     .ok_or_else(|| format!("unknown row: {}", pair[0]))?;
                 if let Some(j) = col {
                     model.columns[j][i] += value;
+                    if !model.columns[j][i].is_finite() {
+                        return Err("numerical failure: overflow combining row coefficients".into());
+                    }
                 } else {
                     model.rhs[i] = value;
                 }
@@ -1197,6 +1220,9 @@ fn solve_retained(
         if upper.is_finite() {
             upper_rows.push((j, RowKind::Upper, upper));
         }
+    }
+    if model.has_row_bound_conflict() {
+        return Err("infeasible".into());
     }
     if !model.rows.is_empty()
         && lower_rows.is_empty()

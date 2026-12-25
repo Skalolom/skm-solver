@@ -4,7 +4,22 @@ Run `skm-solver --reoptimize-mps [--basis=eta|full] [--algorithm=primal|dual] or
 
 The solution on stdout describes the **changed** LP. Its pivot count covers reoptimization only. A JSON line on stderr gives the initial and warm solve statistics and row prices in original MPS row order. An unsuccessful warm solve emits no solution and appends the error after the metrics. The command keeps a basis in memory for a single RHS change.
 
+## STANDMPS infeasibility after ticket 136
+
+The original STANDMPS failure below is resolved. With the LY....T1 upper bound set to 0.9, both cold starts now report infeasibility before the first pivot. Reusing the original basis also gives infeasible. KIN1..T1 is fixed at 1 and KIN3..T1 and KIN5..T1 are nonnegative, so their sum is at least 1.
+
+Cold starts check each original row against the variable bounds. For each side written as a·x ≤ b, the solver rounds the minimum activity downward and requires a strict contradiction. A tight or inconclusive bound leaves the decision to simplex. If adding repeated MPS entries overflows a row coefficient, import reports numerical failure before checking bounds. The regression independently checks the changed row with rational arithmetic.
+
+```sh
+python3 -B scripts/test_reoptimize_mps.py -k standmps_infeasible
+python3 -B scripts/test_solve_mps.py -k minimum_row_activity
+```
+
+In a release run with eta updates, the five original Netlib models and all seven RHS changes retained every previously verified classification and optimum. STANDMPS at RHS 1 and 1.1 gave 1406.0175 with both cold starts. The warm solve at 1.1 agreed. The maximum primal violation was 1.04e−13 and the largest absolute primal-dual gap was 1.03e−11 across these STANDMPS solves, within the 1e−7 tolerance.
+
 ## Results on Apple M4
+
+These are the archived measurements from ticket 128, including the original failed cold start.
 
 All five feasible changes reached matching optima on every run. With a basis already available, the five warm reoptimizations took **29 pivots and 6 LU factorizations** in total. Cold solves took **2,248 pivots and 290 LU factorizations**. The sums of per-model medians were 23.42 ms warm, 12,946.50 ms cold and 12,928.43 ms for obtaining the original bases. No warm median exceeded its cold counterpart. Most of the difference comes from STANDMPS, where the changed row leaves the basis optimal. These edits illustrate specific cases and do not estimate speedups for arbitrary RHS changes.
 

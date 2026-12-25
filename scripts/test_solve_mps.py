@@ -980,6 +980,15 @@ class ColdStartTests(unittest.TestCase):
         _, _, model = next(islice(cases(), 340, None))
         return model
 
+    def test_rounding_cannot_raise_the_minimum_row_activity(self):
+        # A + B - C + D reaches exactly 0.1 at C = 1 and D = 0.
+        # Summing the minimizing terms in column order would reject it.
+        self.assertGreater((1 + 0.1) - 1, 0.1)
+        model = ("NAME TIGHT\nROWS\n N COST\n L CAP\nCOLUMNS\n"
+                 " A CAP 1\n B CAP 1\n C CAP -1\n D CAP 1 COST 1\nRHS\n R CAP 0.1\n"
+                 "BOUNDS\n FX V A 1\n FX V B 0.1\n UP V C 1\nENDATA\n")
+        self.check_optimum(model, 0, A=1, B=0.1, C=1, D=0)
+
     def test_fractional_start_case_340(self):
         self.check_unbounded(self.case_340_mps(), (0, Fraction(1, 3)), (1, 1))
 

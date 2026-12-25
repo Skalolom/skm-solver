@@ -22,6 +22,26 @@ class ReoptimizationTests(unittest.TestCase):
             return subprocess.run([self.binary, "--reoptimize-mps", "--basis=" + mode, *options, *paths],
                                   cwd=ROOT, capture_output=True, text=True)
 
+    def test_standmps_infeasible_cold_starts(self):
+        from documented_application import import_mps
+        from run_dual_cold_benchmark import measure
+        from run_reoptimization_benchmark import infeasible_by_bounds, scenarios
+
+        with tempfile.TemporaryDirectory() as directory:
+            changed, = (path for name, _, path in scenarios(Path(directory))
+                        if name == "STANDMPS-infeasible")
+            original = import_mps(changed)
+            # KIN1..T1 is fixed at 1. KIN3..T1 and KIN5..T1 cannot reduce the sum.
+            row = original["model"]["rows"][original["row_names"].index("LY....T1")]
+            self.assertEqual(float.fromhex(row["upper"]), 0.9)
+            self.assertTrue(infeasible_by_bounds({"model": original["model"] | {"rows": [row]}}))
+            for algorithm, run in measure(self.binary, changed).items():
+                with self.subTest(algorithm=algorithm):
+                    self.assertEqual(run["algorithm"], algorithm)
+                    self.assertEqual(run["basis_mode"], "eta")
+                    self.assertEqual(run["status"], "infeasible")
+                    self.assertFalse(run["solution"])
+
     def test_retained_optimum_updates_values_without_pivot_or_lu(self):
         model = "NAME LP\nROWS\n N COST\n L CAP\nCOLUMNS\n X CAP 1 COST -2\nRHS\n R CAP {}\nENDATA\n"
         run = self.run_pair(model.format(4), model.format(3))
