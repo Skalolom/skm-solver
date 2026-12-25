@@ -10,12 +10,16 @@ Ticket 141 fixes A = 2²⁶ and B = 1. The row 2⁻²⁶A + 3X ≥ b reduces to 
 
 At b = 1.75, both algorithms verify X = 1/4 and objective −4503599627370495. At b = 2 the true minimum is 1. The nearest binary64 value to 1/3 gives objective 0. Previously the dual cold start and a basis warm start after primal initialization both accepted zero in all six column orders. Both algorithms now reject this point with numerical failure on cold starts and after the RHS change.
 
+The same rule applies when the reduced cost selects a finite lower or upper bound. A regression with B ≥ 2²⁶ checks that the contribution of 2⁻²⁶ in B's reduced cost survives multiplication by its lower bound. The primal correction and dual gap checks include the tolerance in the compensated sum. This rejects the exact product of 10 and the binary64 value of 1e−8, which rounds down to the allowed 1e−7, while accepting the boundary itself.
+
 For A = B = C = M = 1e155, the three products in MA + MB − 2MC overflow individually but sum to zero. The solver scales both factors of each overflowing product by 2⁻⁶⁰⁰, retains the multiplication and addition residuals and checks that every remaining part is zero. A nonzero remainder leaves the sum unverified. Finite products stay in their original units.
 
 Across all 24 column orders, the objective and fixed equality cases both give X = 1 at b = 1 and X = 2 at b = 2 with matching objectives. Fresh solves and basis reuse agree. Changing the fixed equality RHS to 1 gives infeasible. Removing a positive product from the objective gives numerical failure.
 
+The cancellation check does not remove limits on the basis solves. At M = 2¹⁰²², the objective case still reports numerical failure when the backward-error scale overflows.
+
 ```sh
-python3 -B scripts/test_reoptimize_mps.py -k nonzero_fixed -k three_overflowing -k fixed_pair
+python3 -B scripts/test_reoptimize_mps.py -k preserves_small_cost -k three_overflowing -k fixed_pair -k fixed_cost_gap
 cargo test --locked test_overflowing_products
 ```
 

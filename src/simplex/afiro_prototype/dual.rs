@@ -485,14 +485,9 @@ fn validate(model: &Model, solution: &Solution, prices: &Array1<f64>) -> Result<
         };
         let parts = dot_partials(c, column_prices.iter().zip(a).map(|(&p, &v)| (-p, v)))
             .ok_or("numerical failure: original dual residual")?;
-        if bound.is_fixed() {
-            // The endpoint is known regardless of the reduced cost's sign.
-            // Multiply every part before summing: rounding c - Aᵀy first
-            // can erase a small cost that becomes material at this bound.
-            terms.extend(parts.into_iter().map(|part| (part, bound.lower)));
-            continue;
-        }
-        let r: f64 = parts.into_iter().sum();
+        // Use the rounded reduced cost to choose an endpoint only. A low
+        // part lost to rounding can become material at a large bound.
+        let r: f64 = parts.iter().sum();
         if r == 0. {
             continue;
         }
@@ -522,12 +517,18 @@ fn validate(model: &Model, solution: &Solution, prices: &Array1<f64>) -> Result<
         } else {
             &mut terms
         };
-        // Propagated zero bounds can be subnormal after outward
-        // rounding. Keep a lower bound even for a product underflow.
-        if (r * side).abs() < 2. * f64::MIN_POSITIVE / f64::EPSILON {
-            target.push(((r * side).next_down(), 1.));
-        } else {
-            target.push((r, side));
+        for part in parts {
+            if part == 0. || side == 0. {
+                continue;
+            }
+            // Propagated zero bounds can be subnormal after outward
+            // rounding. Keep a lower bound even for a product underflow.
+            let product = part * side;
+            if product.abs() < 2. * f64::MIN_POSITIVE / f64::EPSILON {
+                target.push((product.next_down(), 1.));
+            } else {
+                target.push((part, side));
+            }
         }
     }
     // Free variables have no bound multiplier. Verify the reported prices
@@ -555,15 +556,11 @@ fn validate(model: &Model, solution: &Solution, prices: &Array1<f64>) -> Result<
 fn check_gap(model: &Model, solution: &Solution, terms: &[(f64, f64)]) -> Result<(), String> {
     // Rounding cᵀx to the reported objective can mask a gap just
     // outside tolerance. Include the original products in the sum too.
-    let reported_gap = compensated_dot(-solution.objective, terms.iter().copied());
+    let dual = terms.iter().copied();
     let primal = model.costs.iter().zip(&solution.x).map(|(&c, &x)| (-c, x));
-    let original_gap = compensated_dot(0., terms.iter().copied().chain(primal));
-    for gap in [reported_gap, original_gap] {
-        if !gap.is_finite() || gap.abs() > ACCURACY {
-            return Err(format!("numerical failure: original duality gap {gap}"));
-        }
-    }
-    Ok(())
+    check_objective_tolerance(-solution.objective, dual.clone())
+        .and_then(|()| check_objective_tolerance(0., dual.chain(primal)))
+        .map_err(|gap| format!("numerical failure: original duality gap {gap}"))
 }
 
 fn metrics(time: Duration, stats: &SolveStats, input: &InputTimes) -> String {

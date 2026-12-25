@@ -509,17 +509,28 @@ impl Solution {
         if !objective.is_finite() && terms.clone().any(|(a, b)| !(a * b).is_finite()) {
             return Err("numerical failure: nonfinite objective".into());
         }
-        // Compare both sides before rounding the error. A product such as
-        // 10 * 1e-8 rounds to the tolerance even though it exceeds it.
-        let margin = |offset| compensated_dot(-objective, terms.clone().chain([(offset, 1.)]));
-        if !(margin(-OBJECTIVE_GAP_TOL) <= 0. && margin(OBJECTIVE_GAP_TOL) >= 0.) {
-            return Err("numerical failure: cannot verify reported objective".into());
-        }
+        check_objective_tolerance(-objective, terms)
+            .map_err(|_| "numerical failure: cannot verify reported objective")?;
         Ok(Self {
             x,
             objective,
             pivots,
         })
+    }
+}
+
+// Compare both sides before rounding the error. A product such as
+// 10 * 1e-8 rounds to the tolerance even though it exceeds it.
+fn check_objective_tolerance(
+    offset: f64,
+    terms: impl Iterator<Item = (f64, f64)> + Clone,
+) -> Result<(), f64> {
+    let margin = |limit| compensated_dot(offset, terms.clone().chain([(limit, 1.)]));
+    if margin(-OBJECTIVE_GAP_TOL) <= 0. && margin(OBJECTIVE_GAP_TOL) >= 0. {
+        Ok(())
+    } else {
+        // The rounded value is only for diagnostics.
+        Err(compensated_dot(offset, terms))
     }
 }
 
@@ -2075,12 +2086,12 @@ impl SimplexState {
         // A rounded basic value can leave a residual invisible in B*x.
         // Since B^T prices = c_B, the cost of correcting the basic values
         // is prices^T (rhs - B*x). Avoid cancellation between row errors.
-        let correction_cost: f64 = prices
+        let corrections = prices
             .iter()
             .zip(&residual)
-            .map(|(p, r)| (p * r).abs())
-            .sum();
-        if !correction_cost.is_finite() || correction_cost > OBJECTIVE_GAP_TOL {
+            .map(|(p, r)| (p.abs(), r.abs()));
+        let excess = compensated_dot(-OBJECTIVE_GAP_TOL, corrections);
+        if !excess.is_finite() || excess > 0. {
             return Err("numerical failure: excessive objective error in basis solve".into());
         }
         Solution::checked(model, primal(), pivots).map(Decision::Done)

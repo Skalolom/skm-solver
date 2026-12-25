@@ -1,4 +1,5 @@
 """Public MPS reoptimization and independent original-model checks."""
+from dataclasses import dataclass
 from fractions import Fraction
 from itertools import permutations
 import json
@@ -10,6 +11,25 @@ import unittest
 
 from mps_solution import TOL, parse_solution
 from run_mps_benchmark import ROOT, build_binary
+
+
+@dataclass(frozen=True)
+class FixedProductCase:
+    order: str
+    scale: float
+    target: str
+    coefficients: dict[str, float]
+
+    def model(self, fixed_rhs=0):
+        columns = {name: f" {name} {self.target} {a}\n" for name, a in self.coefficients.items()}
+        columns["X"] = " X FLOOR 1 COST 1\n"
+        bounds = "".join(f" FX V {name} {self.scale}\n" for name in self.coefficients)
+        row = " E CANCEL\n" if self.target == "CANCEL" else ""
+        rhs = f" R CANCEL {fixed_rhs}\n" if row else ""
+        return (f"NAME PRODUCTS\nROWS\n N COST\n G FLOOR\n{row}COLUMNS\n"
+                + "".join(columns[name] for name in self.order)
+                + "RHS\n R FLOOR {}\n" + rhs + "BOUNDS\n"
+                + bounds + "ENDATA\n")
 
 
 class ReoptimizationTests(unittest.TestCase):
@@ -81,24 +101,12 @@ class ReoptimizationTests(unittest.TestCase):
                 self.check_rhs_changes(model, [(1, 2, 2, 1, {"X": 2})], infeasible,
                                        require_exchange=False)
 
-    @staticmethod
-    def fixed_product_model(order, scale, target, coefficients, fixed_rhs=0):
-        columns = {name: f" {name} {target} {a}\n" for name, a in coefficients.items()}
-        columns["X"] = " X FLOOR 1 COST 1\n"
-        bounds = "".join(f" FX V {name} {scale}\n" for name in coefficients)
-        row = " E CANCEL\n" if target == "CANCEL" else ""
-        rhs = f" R CANCEL {fixed_rhs}\n" if row else ""
-        return (f"NAME PRODUCTS\nROWS\n N COST\n G FLOOR\n{row}COLUMNS\n"
-                + "".join(columns[name] for name in order)
-                + "RHS\n R FLOOR {}\n" + rhs + "BOUNDS\n"
-                + bounds + "ENDATA\n")
-
-    def check_fixed_product_rhs(self, order, scale, target, coefficients, model):
+    def check_fixed_product_rhs(self, case):
+        model = case.model()
         infeasible = None
-        if target == "CANCEL":
-            conflict = self.fixed_product_model(order, scale, target, coefficients, fixed_rhs=1)
-            infeasible = (model.format(1), conflict.format(1))
-        expected = dict.fromkeys(coefficients, scale) | {"X": 2}
+        if case.target == "CANCEL":
+            infeasible = (model.format(1), case.model(fixed_rhs=1).format(1))
+        expected = dict.fromkeys(case.coefficients, case.scale) | {"X": 2}
         self.check_rhs_changes(model, [(1, 2, 2, 1, expected)], infeasible, require_exchange=False)
 
     def test_three_overflowing_products(self):
@@ -111,29 +119,39 @@ class ReoptimizationTests(unittest.TestCase):
         for target in ("COST", "CANCEL"):
             for order in permutations("ABCX"):
                 with self.subTest(target=target, order=order):
-                    model = self.fixed_product_model(order, scale, target, coefficients)
-                    self.check_cancellation_optimum(path, model, coefficients)
-                    self.check_fixed_product_rhs(order, scale, target, coefficients, model)
+                    case = FixedProductCase("".join(order), scale, target, coefficients)
+                    self.check_cancellation_optimum(path, case.model(), coefficients)
+                    self.check_fixed_product_rhs(case)
 
     def fixed_pair_cases(self):
         for target, scale in (("FLOOR", 1e8), ("FLOOR", 1e154), ("COST", 1e155), ("CANCEL", 1e155)):
             for order in permutations("ABX"):
-                yield target, scale, order, self.fixed_product_model(
-                    order, scale, target, {"A": scale, "B": -scale})
+                yield FixedProductCase("".join(order), scale, target, {"A": scale, "B": -scale})
 
     def test_fixed_pair_cancellation(self):
         path = Path(self.enterContext(tempfile.TemporaryDirectory())) / "pair.mps"
-        for target, scale, order, model in self.fixed_pair_cases():
-            with self.subTest(target=target, scale=scale, order=order):
-                product = Fraction(scale) ** 2
-                if scale == 1e155:
-                    self.assertGreater(product, sys.float_info.max)
-                self.check_cancellation_optimum(path, model, {"A": scale, "B": -scale})
+        for case in self.fixed_pair_cases():
+            with self.subTest(case=case):
+                if case.scale == 1e155:
+                    self.assertGreater(Fraction(case.scale) ** 2, sys.float_info.max)
+                self.check_cancellation_optimum(path, case.model(), case.coefficients)
 
     def test_fixed_pair_basis_warm_start(self):
-        for target, scale, order, model in self.fixed_pair_cases():
-            with self.subTest(target=target, scale=scale, order=order):
-                self.check_fixed_product_rhs(order, scale, target, {"A": scale, "B": -scale}, model)
+        for case in self.fixed_pair_cases():
+            with self.subTest(case=case):
+                self.check_fixed_product_rhs(case)
+
+    def check_unverifiable_rhs(self, model, before, after, algorithm, run):
+        self.assertEqual(run["algorithm"], algorithm)
+        self.assertEqual(run["basis_mode"], "eta")
+        self.assertTrue(run["status"].startswith("numerical failure"), run["status"])
+        self.assertFalse(run["solution"])
+        warm = self.run_pair(model.format(before), model.format(after), "eta", "--algorithm=" + algorithm)
+        self.assertNotEqual(warm.returncode, 0)
+        self.assertFalse(warm.stdout)
+        self.assertIn(": numerical failure", warm.stderr)
+        self.assertNotIn("initial solve", warm.stderr)
+        self.assertEqual(json.loads(warm.stderr.splitlines()[0])["initial_algorithm"], algorithm)
 
     def test_fixed_pair_cancellation_preserves_small_cost(self):
         from run_dual_cold_benchmark import measure
@@ -149,14 +167,8 @@ class ReoptimizationTests(unittest.TestCase):
         path.write_text(model.format(1))
         for algorithm, run in measure(self.binary, path).items():
             with self.subTest(algorithm=algorithm):
-                self.assertTrue(run["status"].startswith("numerical failure"), run["status"])
-                self.assertFalse(run["solution"])
                 # At b = 3/4 the optimum X = 1/4 and its cost are representable.
-                warm = self.run_pair(model.format(0.75), model.format(1), "eta", "--algorithm=" + algorithm)
-                self.assertNotEqual(warm.returncode, 0)
-                self.assertFalse(warm.stdout)
-                self.assertIn(": numerical failure", warm.stderr)
-                self.assertNotIn("initial solve", warm.stderr)
+                self.check_unverifiable_rhs(model, 0.75, 1, algorithm, run)
 
     def test_nonzero_fixed_activity_preserves_small_cost(self):
         from mps_solution import read_test_model, validate_solution
@@ -188,14 +200,46 @@ class ReoptimizationTests(unittest.TestCase):
             path.write_text(model.format(2))
             for algorithm, run in measure(self.binary, path).items():
                 with self.subTest(order=order, algorithm=algorithm, rhs=2):
-                    self.assertTrue(run["status"].startswith("numerical failure"), run["status"])
-                    self.assertFalse(run["solution"])
-                with self.subTest(order=order, algorithm=algorithm, warm=True):
-                    warm = self.run_pair(model.format(1.75), model.format(2), "eta", "--algorithm=" + algorithm)
-                    self.assertNotEqual(warm.returncode, 0)
-                    self.assertFalse(warm.stdout)
-                    self.assertIn(": numerical failure", warm.stderr)
-                    self.assertNotIn("initial solve", warm.stderr)
+                    self.check_unverifiable_rhs(model, 1.75, 2, algorithm, run)
+
+    def test_lower_bound_preserves_small_cost_with_fixed_variable(self):
+        from run_dual_cold_benchmark import measure
+
+        # At B's lower bound, A and B each contribute 1. Increasing B
+        # only raises its cost and the minimum X. D costs -(2^54 + 1).
+        self.assertEqual(3602879701896397 * 5, 2**54 + 1)
+        q = 2.0**-26
+        model = ("NAME BOUND\nROWS\n N COST\n G FLOOR\nCOLUMNS\n"
+                 f" A FLOOR {q} COST {q}\n B FLOOR {-q} COST {q}\n"
+                 " D COST -3602879701896397\n X FLOOR 3 COST 54043195528445952\n"
+                 "RHS\n R FLOOR {}\nBOUNDS\n FX V A 67108864\n LO V B 67108864\n FX V D 5\nENDATA\n")
+        path = Path(self.enterContext(tempfile.TemporaryDirectory())) / "bound.mps"
+        path.write_text(model.format(1))
+        for algorithm, run in measure(self.binary, path).items():
+            with self.subTest(algorithm=algorithm):
+                self.check_unverifiable_rhs(model, 0.75, 1, algorithm, run)
+
+    def test_fixed_cost_gap_at_tolerance(self):
+        from run_dual_cold_benchmark import measure
+
+        # At b = 1, X rounds down to 1. Its objective error is exactly
+        # scale * A. Both errors below round to the same binary64 value.
+        path = Path(self.enterContext(tempfile.TemporaryDirectory())) / "tolerance.mps"
+        for scale, fixed in ((10, 1e-8), (1, 1e-7)):
+            gap = scale * Fraction(fixed)
+            self.assertEqual(float(gap), TOL)
+            cost = scale * 2**30
+            model = ("NAME LIMIT\nROWS\n N COST\n G FLOOR\nCOLUMNS\n"
+                     f" A FLOOR {-2.0**-30} COST {-2.0**-51}\n X FLOOR 1 COST {cost}\n"
+                     "RHS\n R FLOOR {}\nBOUNDS\n" + f" FX V A {fixed}\nENDATA\n")
+            path.write_text(model.format(1))
+            for algorithm, run in measure(self.binary, path).items():
+                with self.subTest(scale=scale, algorithm=algorithm):
+                    if gap > TOL:
+                        self.check_unverifiable_rhs(model, 0, 1, algorithm, run)
+                    else:
+                        self.assertEqual(run["status"], "optimal")
+                        self.assertEqual(parse_solution(run["solution"])[1], cost)
 
     def test_fixed_pair_unmatched_overflow(self):
         from run_dual_cold_benchmark import measure
@@ -205,7 +249,8 @@ class ReoptimizationTests(unittest.TestCase):
         # leave the oversized positive product unmatched.
         for cost in (0, -1.0000000000000001e155, -2e155):
             self.assertNotEqual(cost, -1e155)
-            path.write_text(self.fixed_product_model("ABX", 1e155, "COST", {"A": 1e155, "B": cost}).format(1))
+            case = FixedProductCase("ABX", 1e155, "COST", {"A": 1e155, "B": cost})
+            path.write_text(case.model().format(1))
             for algorithm, run in measure(self.binary, path).items():
                 with self.subTest(cost=cost, algorithm=algorithm):
                     self.assertTrue(run["status"].startswith("numerical failure"), run["status"])
