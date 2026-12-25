@@ -19,6 +19,13 @@ def floor_model(cost):
 
 
 @dataclass(frozen=True)
+class ExpectedOptimum:
+    rhs: float
+    x: float
+    objective: float
+
+
+@dataclass(frozen=True)
 class FixedProductCase:
     order: str
     scale: float
@@ -128,41 +135,53 @@ class ReoptimizationTests(unittest.TestCase):
                     self.check_cancellation_optimum(path, case.model(), coefficients)
                     self.check_fixed_product_rhs(case)
 
-    def check_extreme_pair(self, model, before, after, cost=1):
+    def check_pair_metrics(self, metrics, algorithm):
+        self.assertEqual(metrics["initial_algorithm"], algorithm)
+        for stage in ("initial", "warm"):
+            self.assertGreaterEqual(metrics[stage]["solve_ns"], 0)
+        self.assertGreater(metrics["end_to_end_ns"], 0)
+
+    def check_extreme_pair(self, model, before, after):
         from mps_cli import invoke
         from mps_solution import read_test_model, validate_solution
         from run_reoptimization_benchmark import validate_pair
 
         with tempfile.TemporaryDirectory() as directory:
             paths = [Path(directory) / name for name in ("initial.mps", "changed.mps")]
-            for path, rhs in zip(paths, (before, after)):
-                path.write_text(model.format(rhs))
+            for path, expected in zip(paths, (before, after)):
+                path.write_text(model.format(expected.rhs))
             originals = [read_test_model(path) for path in paths]
             for algorithm in ("primal", "dual"):
                 for mode in ("full", "eta"):
                     with self.subTest(algorithm=algorithm, mode=mode):
                         options = ("--algorithm=" + algorithm, "--basis=" + mode)
-                        for path, original, rhs in zip(paths, originals, (before, after)):
+                        for path, original, expected in zip(paths, originals, (before, after)):
                             status, metrics, cold = invoke(self.binary, "--benchmark-mps", *options, path)
                             self.assertEqual(status, "optimal")
                             self.assertEqual((metrics["algorithm"], metrics["basis_mode"]), (algorithm, mode))
                             parsed = parse_solution(cold)
-                            self.assertEqual(parsed[2]["X"], rhs)
-                            validate_solution(original, *parsed, Fraction(cost) * Fraction(rhs))
+                            self.assertAlmostEqual(parsed[2]["X"], expected.x, delta=TOL)
+                            validate_solution(original, *parsed, Fraction(expected.objective))
                             if algorithm == "dual":
                                 validate_pair(original, cold, "", metrics["prices"])
                         status, stats, warm = invoke(self.binary, "--reoptimize-mps", *options, *paths)
                         self.assertEqual(status, "optimal")
-                        self.assertEqual(stats["initial_algorithm"], algorithm)
-                        for stage in ("initial", "warm"):
-                            self.assertGreaterEqual(stats[stage]["solve_ns"], 0)
-                        self.assertEqual(parse_solution(warm)[2]["X"], after)
+                        self.check_pair_metrics(stats, algorithm)
+                        self.assertAlmostEqual(parse_solution(warm)[2]["X"], after.x, delta=TOL)
                         validate_pair(originals[1], warm, cold, stats["prices"])
 
     def test_extreme_basis_solves(self):
         big = 2.0 ** 1023
-        self.check_extreme_pair(floor_model(1), 1, big)
-        self.check_extreme_pair(floor_model(big), 0.5, 1, big)
+        self.check_extreme_pair(floor_model(1), ExpectedOptimum(1, 1, 1), ExpectedOptimum(big, big, big))
+        self.check_extreme_pair(floor_model(big), ExpectedOptimum(0.5, 0.5, big / 2), ExpectedOptimum(1, 1, big))
+
+    def test_extreme_basis_row_sum(self):
+        big = 2.0 ** 1023
+        model = ("NAME TRIANGLE\nROWS\n N COST\n E SUM\n E FIXY\nCOLUMNS\n"
+                 f" X SUM {big} COST 1\n Y SUM {big} FIXY {big}\n Y COST 2\n"
+                 f"RHS\n R SUM {big} FIXY {{}}\nENDATA\n")
+        # X + Y = 1, so X + 2Y = 1 + Y.
+        self.check_extreme_pair(model, ExpectedOptimum(big / 2, 0.5, 1.5), ExpectedOptimum(big / 4, 0.75, 1.25))
 
     def test_extreme_three_products(self):
         scale = 2.0 ** 1022
@@ -170,7 +189,7 @@ class ReoptimizationTests(unittest.TestCase):
             with self.subTest(order=order):
                 case = FixedProductCase("".join(order), scale, "COST",
                                         {"A": scale, "B": scale, "C": -2 * scale})
-                self.check_extreme_pair(case.model(), 1, 2)
+                self.check_extreme_pair(case.model(), ExpectedOptimum(1, 1, 1), ExpectedOptimum(2, 2, 2))
 
     def test_initial_solve_failures_without_metrics(self):
         from mps_cli import invoke
@@ -198,17 +217,15 @@ class ReoptimizationTests(unittest.TestCase):
                     status, metrics, output = invoke(self.binary, "--reoptimize-mps", option, changed, initial)
                     self.assertEqual(status, reason)
                     self.assertFalse(output)
-                    self.assertEqual(metrics["initial_algorithm"], algorithm)
+                    self.check_pair_metrics(metrics, algorithm)
                     self.assertEqual(metrics["prices"], [])
-                    for stage in ("initial", "warm"):
-                        self.assertGreaterEqual(metrics[stage]["solve_ns"], 0)
             with self.subTest(benchmark=reason), self.assertRaisesRegex(ValueError, "initial solve: " + reason):
                 measure_pair(self.binary, initial, changed)
 
     def test_initial_solve_malformed_output(self):
         from mps_cli import invoke
+        from unittest.mock import patch
 
-        binary = Path(self.enterContext(tempfile.TemporaryDirectory())) / "solver"
         diagnostic = "b: initial solve: infeasible"
         for stderr, stdout, code in (
                 ("{broken", "", 1), ("b: initial solve: garbage", "", 1),
@@ -216,10 +233,22 @@ class ReoptimizationTests(unittest.TestCase):
                 (diagnostic, "", 2), ("{broken\n" + diagnostic, "", 1),
                 ("{}\n" + diagnostic, "", 1), ("b: initial solve: numerical failure: ", "", 1)):
             with self.subTest(stderr=stderr, stdout=stdout, code=code):
-                binary.write_text(f"#!/bin/sh\nprintf '%s' '{stderr}' >&2\nprintf '%s' '{stdout}'\nexit {code}\n")
-                binary.chmod(0o700)
-                with self.assertRaises(ValueError):
-                    invoke(binary, "--reoptimize-mps", "a", "b")
+                run = subprocess.CompletedProcess([self.binary, "--reoptimize-mps", "a", "b"], code, stdout, stderr)
+                with patch("subprocess.run", return_value=run), self.assertRaises(ValueError):
+                    invoke(*run.args)
+
+    def test_warm_failure_requires_matching_diagnostic(self):
+        from mps_cli import invoke
+        from unittest.mock import patch
+
+        model = floor_model(2.0 ** 1023)
+        run = self.run_pair(model.format(1), model.format(2))
+        metrics, _ = run.stderr.splitlines()
+        for reason in ("garbage", "", "initial solve: infeasible", "numerical failure: "):
+            with self.subTest(reason=reason):
+                run.stderr = f"{metrics}\n{run.args[-1]}: {reason}\n"
+                with patch("subprocess.run", return_value=run), self.assertRaises(ValueError):
+                    invoke(*run.args)
 
     def fixed_pair_cases(self):
         for target, scale in (("FLOOR", 1e8), ("FLOOR", 1e154), ("COST", 1e155), ("CANCEL", 1e155)):

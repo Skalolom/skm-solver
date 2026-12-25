@@ -244,14 +244,28 @@ fn check_accuracy<M: BasisStorage>(
     direction: Direction,
     backward_error_limit: f64,
 ) -> Result<(f64, f64), String> {
-    let (residual, matrix_norm) = matrix.residual_and_norm(rhs, values, direction);
+    let (residual, mut matrix_norm) = matrix.residual_and_norm(rhs, values, direction, 1.);
     if residual.iter().any(|v| !v.is_finite()) {
         return Err("residual calculation returned nonfinite values".into());
     }
     let residual_inf = residual.iter().fold(0_f64, |m, value| m.max(value.abs()));
     let x_norm = values.iter().fold(0_f64, |m, v| m.max(v.abs()));
     let rhs_norm = rhs.iter().fold(0_f64, |m, v| m.max(v.abs()));
-    let scale = matrix_norm * x_norm + rhs_norm;
+    let mut norm_scale = 1.;
+    if !matrix_norm.is_finite() && x_norm != 0. {
+        // Leave a factor of two for rounding even for n maximal entries.
+        // Apply the same power-of-two scale to the RHS norm below.
+        norm_scale = 0.5 / matrix.ncols().next_power_of_two() as f64;
+        matrix_norm = matrix
+            .residual_and_norm(rhs, values, direction, norm_scale)
+            .1;
+    }
+    let rhs_norm = rhs_norm * norm_scale;
+    let scale = if x_norm == 0. {
+        rhs_norm
+    } else {
+        matrix_norm * x_norm + rhs_norm
+    };
     let backward_error = if scale == 0. {
         residual_inf
     } else if scale.is_finite() {
@@ -265,9 +279,10 @@ fn check_accuracy<M: BasisStorage>(
     } else {
         return Err("nonfinite basis norm".into());
     };
+    // Scale the ratio last so a tiny residual survives a tiny denominator.
     // Even a zero tolerance must distinguish exact solves from underflow.
     let backward_error = if residual_inf > 0. {
-        backward_error.max(f64::from_bits(1))
+        (backward_error * norm_scale).max(f64::from_bits(1))
     } else {
         backward_error
     };

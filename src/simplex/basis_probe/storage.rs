@@ -12,11 +12,13 @@ pub trait BasisStorage: Clone {
     fn ncols(&self) -> usize;
     fn validate(&self) -> Result<(), String>;
     fn factor_input(&self) -> Result<SparseColMat<usize, f64>, String>;
+    /// Scale only the absolute row sums. Always check the original equations.
     fn residual_and_norm(
         &self,
         rhs: &Array1<f64>,
         values: &Array1<f64>,
         direction: Direction,
+        norm_scale: f64,
     ) -> (Array1<f64>, f64);
     /// Called only after dimensions, finite values, and numerical checks pass.
     fn set_column(&mut self, position: usize, column: &Array1<f64>);
@@ -60,6 +62,7 @@ impl BasisStorage for Array2<f64> {
         rhs: &Array1<f64>,
         values: &Array1<f64>,
         direction: Direction,
+        norm_scale: f64,
     ) -> (Array1<f64>, f64) {
         let matrix = match direction {
             Direction::Normal => self.view(),
@@ -69,7 +72,7 @@ impl BasisStorage for Array2<f64> {
         let norm = matrix
             .rows()
             .into_iter()
-            .map(|row| row.iter().map(|v| v.abs()).sum::<f64>())
+            .map(|row| row.iter().map(|v| v.abs() * norm_scale).sum::<f64>())
             .fold(0_f64, f64::max);
         (residual, norm)
     }
@@ -239,6 +242,7 @@ impl BasisStorage for SparseColumns {
         rhs: &Array1<f64>,
         values: &Array1<f64>,
         direction: Direction,
+        norm_scale: f64,
     ) -> (Array1<f64>, f64) {
         let mut product = Array1::<f64>::zeros(self.nrows());
         let mut sums = Array1::<f64>::zeros(self.nrows());
@@ -249,7 +253,7 @@ impl BasisStorage for SparseColumns {
                     Direction::Transpose => (j, i),
                 };
                 product[out] += v * values[input];
-                sums[out] += v.abs();
+                sums[out] += v.abs() * norm_scale;
             }
         }
         (product - rhs, sums.iter().copied().fold(0_f64, f64::max))

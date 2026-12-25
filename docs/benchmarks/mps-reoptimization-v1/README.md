@@ -6,7 +6,11 @@ The solution on stdout describes the **changed** LP. Its pivot count covers reop
 
 ## Extreme basis solves and initial failures
 
-Ticket 142 checks the original equations for both Bx = b and Bᵀx = b. The denominator of the normwise backward error is ‖B‖∞ ‖x‖∞ + ‖b‖∞, using the norm of Bᵀ for the transpose solve. When the denominator overflows, the solver divides the residual norm and both terms of the denominator by the larger of the two factors in the product. A nonfinite residual or matrix norm still fails validation. A nonzero residual whose ratio underflows is reported at the smallest positive binary64 value, so a zero tolerance still rejects it. The default limit remains 1e−12.
+Ticket 142 checks the original equations for both Bx = b and Bᵀx = b. The denominator of the normwise backward error is ‖B‖∞ ‖x‖∞ + ‖b‖∞, using the norm of Bᵀ for the transpose solve. If an absolute row sum overflows, the solver recomputes the norm with a power-of-two scale chosen from the basis dimension. It applies the same factor to the RHS norm and compensates for it in the final ratio. If the denominator overflows, the solver divides the residual norm and both terms of the denominator by the larger of the two factors in the product.
+
+The residual is always evaluated in the original equations. A nonfinite residual or a norm that remains nonfinite fails validation. A nonzero residual whose ratio underflows is reported at the smallest positive binary64 value, so a zero tolerance still rejects it. The default limit remains 1e−12.
+
+For M = 2¹⁰²³, the equations MX + MY = M and MY = M/2 give X = Y = 1/2. Both the first row and the second column have absolute sum 2¹⁰²⁴. The solver now verifies the objective X + 2Y = 1.5 and then 1.25 when the second RHS changes to M/4.
 
 For X ≥ b and X ≥ 0, minimizing X now gives X = 2¹⁰²³ after changing b from 1 to 2¹⁰²³. Minimizing 2¹⁰²³X instead gives objectives 2¹⁰²² and 2¹⁰²³ at b = 0.5 and 1. The three-product objective below also passes at M = 2¹⁰²² in all 24 column orders. Fresh solves and basis warm starts agree for both algorithms with eta updates and full LU. The tests check the original bounds, rows, objectives and gaps with rational arithmetic and absolute tolerance 1e−7.
 
@@ -14,7 +18,7 @@ When the initial solve fails, `mps_cli.invoke` returns the status prefixed with 
 
 ```sh
 cargo test --locked test_basis_overflowing
-python3 -B scripts/test_reoptimize_mps.py -k extreme -k initial_solve
+python3 -B scripts/test_reoptimize_mps.py -k extreme -k initial_solve -k warm_failure_requires
 ```
 
 ## Nonzero fixed activity and cancellation of three products

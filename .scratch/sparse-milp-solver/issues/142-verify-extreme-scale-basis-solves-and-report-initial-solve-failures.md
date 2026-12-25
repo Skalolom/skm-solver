@@ -21,3 +21,7 @@
 The Python wrapper previously raised JSONDecodeError on both initial failures. It now returns the stage and reason with only the measured call duration. The benchmark requires a warm solve and stops with the initial diagnostic when that stage was never reached. Reversing each change preserves both sets of metrics on failure. All four new Python tests also passed against the release binary.
 
 Both algorithms matched the rational reference on 500 original LPs, 877 signed-RHS variants and 500 translated LPs. The five Netlib models and seven changes matched #141, including both infeasible changes. All 164 Rust tests passed. Of 495 Python tests, 417 passed including a separate rerun of the process interruption test outside the sandbox. The other 78 require separate evidence and were skipped.
+
+Review exposed an earlier overflow in the absolute row sums of a triangular basis. Scaling those sums now verifies X + 2Y = 1.5 and 1.25 in all four modes. The solver also verified changes to and from a zero solution in release. The wrapper rejects blank, unknown and contradictory initial diagnostics following warm metrics. The malformed-output tests supply process results directly so they work without a POSIX shell.
+
+After review all 165 Rust tests passed. Of 497 Python tests, 419 passed including the separate process interruption rerun, and 78 were skipped for missing evidence. The four new Rust tests and six new Python tests also passed in release. Both algorithms again matched all three rational reference cohorts and the Netlib comparisons.

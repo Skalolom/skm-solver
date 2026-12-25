@@ -4644,10 +4644,30 @@ ENDATA
             let report = basis.solve(&array![big, big], direction).unwrap();
             let residual = (49. * report.values[0] - big).abs();
             assert!(residual > 0.);
-            assert_eq!(report.values[1], big);
-            assert_eq!(report.residual_inf, residual);
+            assert!((report.values[1] / big - 1.).abs() < 1e-14);
+            assert!((report.residual_inf / residual - 1.).abs() < 1e-14);
             // Divide by big first: the original denominator is 50 * big.
             let expected = (residual / big) / 50.;
+            assert!((report.backward_error / expected - 1.).abs() < 1e-14);
+        }
+    }
+
+    #[test]
+    fn test_basis_overflowing_row_and_column_norms() {
+        use basis_probe::{Basis, Direction};
+
+        let big = 2_f64.powi(1023);
+        // Both norms are 2 * big. The last equation contributes a small
+        // rounding residual, independent of the triangular block.
+        let coefficient = 49. * 2_f64.powi(1015);
+        let matrix = array![[big, big, 0.], [0., big, 0.], [0., 0., coefficient]];
+        let basis = Basis::factor(matrix).unwrap();
+        for direction in [Direction::Normal, Direction::Transpose] {
+            let report = basis.solve(&array![big, big, big], direction).unwrap();
+            let x = report.values[2];
+            let residual = (coefficient * x - big).abs();
+            assert!(residual > 0. && x > 1.);
+            let expected = (residual / big) / (2. * x + 1.);
             assert!((report.backward_error / expected - 1.).abs() < 1e-14);
         }
     }

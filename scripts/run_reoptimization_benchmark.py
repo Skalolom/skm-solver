@@ -196,7 +196,7 @@ def infeasible_by_bounds(original):
 
 def measure_pair(binary, source, changed):
     warm, stats, solution = invoke(binary, "--reoptimize-mps", "--basis=eta", source, changed)
-    require(not warm.startswith("initial solve: "), warm)
+    require("warm" in stats, warm)
     cold, control, reference = invoke(binary, "--benchmark-mps", "--basis=eta", changed)
     control["lu"] = sum(control[k] for k in ("initial_lu", "refactor_lu", "auxiliary_lu"))
     return dict(initial=stats["initial"], warm=stats["warm"], cold=control,
