@@ -2,7 +2,7 @@
 from decimal import Decimal
 from fractions import Fraction
 import hashlib
-from itertools import islice
+from itertools import islice, permutations
 import os
 from pathlib import Path
 import re
@@ -949,6 +949,48 @@ class ColdStartTests(unittest.TestCase):
 
     def setUp(self):
         self.path = Path(self.enterContext(tempfile.TemporaryDirectory())) / "signed.mps"
+
+    def test_repeated_objective_entries_preserve_the_improving_direction(self):
+        from run_dual_cold_benchmark import measure
+
+        for entries in [("-1",), *permutations(("1e16", "-1", "-1e16"))]:
+            cost = sum(Fraction(c) for c in entries)
+            self.assertEqual(cost, -1)
+            terms = "".join(f" X COST {c}\n" for c in entries)
+            for sense in ("L", "G"):
+                self.path.write_text(
+                    f"NAME SUM\nROWS\n N COST\n {sense} LIMIT\nCOLUMNS\n{terms}"
+                    " X LIMIT 1\nRHS\n R LIMIT 1\nENDATA\n")
+                for algorithm, run in measure(self.binary, self.path).items():
+                    with self.subTest(entries=entries, sense=sense, algorithm=algorithm):
+                        self.assertEqual(run["algorithm"], algorithm)
+                        self.assertEqual(run["basis_mode"], "eta")
+                        if sense == "G":
+                            # X = 1 + t stays feasible and decreases cost by t.
+                            self.assertEqual(run["status"], "unbounded")
+                            self.assertFalse(run["solution"])
+                        else:
+                            self.assertEqual(run["status"], "optimal")
+                            _, reported, values = parse_solution(run["solution"])
+                            x = Fraction(values["X"])
+                            self.assertLessEqual(abs(x - 1), TOL)
+                            self.assertLessEqual(abs(cost * x - Fraction(reported)), TOL)
+                            self.assertAlmostEqual(reported, -1, delta=TOL)
+
+    def test_unrepresentable_repeated_objective_entries(self):
+        # Neither the overflowing sum nor the finite sum 2^53 + 1 fits in binary64.
+        for a, b in [("1e308", "1e308"), ("9007199254740992", "1")]:
+            self.path.write_text(
+                f"NAME SUM\nROWS\n N COST\n L CAP\nCOLUMNS\n X COST {a} COST {b}\n"
+                " X CAP 1\nRHS\n R CAP 1\nENDATA\n")
+            for algorithm in ("primal", "dual"):
+                with self.subTest(a=a, b=b, algorithm=algorithm):
+                    run = subprocess.run(
+                        [self.binary, "--solve-mps", "--basis=eta", f"--algorithm={algorithm}", self.path],
+                        capture_output=True, text=True)
+                    self.assertNotEqual(run.returncode, 0)
+                    self.assertIn("numerical failure", run.stderr)
+                    self.assertFalse(run.stdout)
 
     def check_unbounded(self, model, point, ray):
         self.path.write_text(model)

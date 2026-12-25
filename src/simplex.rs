@@ -520,6 +520,18 @@ ENDATA
     }
 
     #[test]
+    fn test_repeated_objective_entries_preserve_costs_across_rhs_changes() {
+        use afiro_prototype::basis_checks::{dual_result, warm_result};
+        // The interleaved entries sum to -X - 2Y. At capacity b the
+        // optimum is (0, b), even when the small terms arrive first.
+        let initial = "NAME MIX\nROWS\n N COST\n L CAP\nCOLUMNS\n X CAP 1 COST 1e16\n Y CAP 1 COST -2\n X COST -1\n Y COST 1e17\n X COST -1e16\n Y COST -1e17\nRHS\n R CAP 1\nENDATA\n";
+        let changed = "NAME MIX\nROWS\n N COST\n L CAP\nCOLUMNS\n X CAP 1 COST -1\n Y CAP 1 COST -2\nRHS\n R CAP 3\nENDATA\n";
+        assert!((dual_result(initial).unwrap().objective + 2.).abs() <= 1e-7);
+        let (objective, _, _) = warm_result(initial, changed).unwrap();
+        assert!((objective + 6.).abs() <= 1e-7);
+    }
+
+    #[test]
     fn test_rounded_row_coefficient_cannot_prove_infeasibility() {
         // The coefficient of X is -1, so X = 1 is feasible. Rounding
         // 1e16 - 1 before cancellation would leave a zero coefficient.

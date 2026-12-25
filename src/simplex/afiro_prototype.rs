@@ -11,6 +11,7 @@ use super::basis_probe::{
 };
 use ndarray::{Array1, Array2};
 use std::cmp::Ordering;
+use std::collections::BTreeMap;
 use std::time::{Duration, Instant};
 
 const AFIRO: &str = include_str!("../../docs/benchmarks/mathematical-benchmark-v1/afiro.mps");
@@ -284,6 +285,7 @@ fn import_records(records: Vec<(&str, Vec<&str>)>) -> Result<Model, String> {
     let mut rhs_name = None;
     let mut bound_name = None;
     let mut declared_bounds = Vec::<MpsBounds>::new();
+    let mut extra_costs = BTreeMap::<usize, Vec<f64>>::new();
     for (line, fields) in records {
         if !line.starts_with(char::is_whitespace) {
             match fields.as_slice() {
@@ -312,6 +314,9 @@ fn import_records(records: Vec<(&str, Vec<&str>)>) -> Result<Model, String> {
                         .into_iter()
                         .map(MpsBounds::resolve)
                         .collect();
+                    for (j, entries) in extra_costs {
+                        model.costs[j] = verified_cost_sum(model.costs[j], &entries)?;
+                    }
                     return Ok(model);
                 }
                 _ => return Err(format!("unsupported MPS header: {line}")),
@@ -391,7 +396,12 @@ fn import_records(records: Vec<(&str, Vec<&str>)>) -> Result<Model, String> {
         for pair in fields[1..].as_chunks::<2>().0 {
             let value = finite_number(pair[1], line)?;
             if Some(pair[0]) == objective {
-                model.costs[col.ok_or("objective offsets unsupported")?] += value;
+                let j = col.ok_or("objective offsets unsupported")?;
+                if model.costs[j] == 0. {
+                    model.costs[j] = value;
+                } else {
+                    extra_costs.entry(j).or_default().push(value);
+                }
             } else {
                 let i = model
                     .rows
@@ -413,6 +423,17 @@ fn import_records(records: Vec<(&str, Vec<&str>)>) -> Result<Model, String> {
         }
     }
     Err("missing ENDATA".into())
+}
+
+fn verified_cost_sum(first: f64, entries: &[f64]) -> Result<f64, String> {
+    let terms = entries.iter().map(|&cost| (cost, 1.));
+    let sum = compensated_dot(first, terms.clone());
+    // Include the candidate in the compensated sum. Subtracting it after
+    // rounding would lose the residual. Even a tiny error can hide a ray.
+    if !sum.is_finite() || compensated_dot(first, terms.chain([(-sum, 1.)])) != 0. {
+        return Err("numerical failure: inexact sum of objective coefficients".into());
+    }
+    Ok(sum)
 }
 
 struct Solution {

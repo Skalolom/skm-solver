@@ -27,6 +27,17 @@ Every nonempty feasible region in this cohort has a vertex because the variables
 
 For optimal LPs, the checker uses the original generated coefficients to recompute activities and costs from the printed variables. For both algorithms it compares the reported and recomputed primal objectives with the exact minimum. For dual simplex it also checks the dual objective, signs of row prices, reduced costs and the gap using exact products of the binary64 values. For a negative reduced cost it independently maximizes that variable by vertex enumeration and charges the residual against the resulting cap. A missing finite cap fails verification. Different optimal points are allowed.
 
+## Repeated MPS objective entries
+
+Ticket 137 covers repeated objective entries for the same variable. In all six orders of 1e16, −1 and −1e16, both algorithms minimize −X. With 0 ≤ X ≤ 1 they return X = 1 and objective −1. With X ≥ 1 the ray from 1 in direction +1 proves unboundedness. The tests sum these entries independently using rational arithmetic.
+
+The importer retains the small terms during cancellation and checks the resulting coefficient against the original binary64 entries before solving. It reports numerical failure with no solution if the accumulation overflows or the final coefficient cannot be represented exactly, as with 2⁵³ + 1. The [row coefficient checks from ticket 136](../mps-reoptimization-v1/README.md#standmps-infeasibility-after-ticket-136) still require every intermediate addition to be exact.
+
+```sh
+python3 -B scripts/test_solve_mps.py -k repeated_objective
+cargo test --locked test_repeated_objective
+```
+
 ## Fractional starts for primal unboundedness
 
 Before #135, primal simplex tried a scaled feasible point only when the model contained split variables. On case 340 it found an improving ray but failed to certify a start. Both algorithms now verify unboundedness for the original MPS input. The point (0, 1/3) satisfies −3X + 3Y = 1 exactly. The ray (1, 1) preserves the row and nonnegativity and decreases −Y. Adding Y ≤ 1 gives a minimum of −1, while Y ≤ 0 makes the LP infeasible.
