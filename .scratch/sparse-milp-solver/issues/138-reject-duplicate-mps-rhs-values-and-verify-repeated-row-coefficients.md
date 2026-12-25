@@ -18,3 +18,5 @@
 [Reproduction commands and results](../../../docs/benchmarks/mps-reoptimization-v1/README.md#repeated-mps-entries). Both cold starts now reject a duplicate RHS with the affected row name. All six coefficient orders match the single −1 entry. Reordering the entries and changing the RHS to −2 gives X = 2 and objective 2 with the original basis and with fresh solves. The importer also handles cancellation of two positive and two negative 1e308 entries while rejecting unrepresentable sums.
 
 Both algorithms matched the rational reference on 500 original LPs, 877 signed-RHS variants and 500 translated LPs. The five Netlib models and seven RHS changes retained the outcomes verified in #137, including infeasibility for STANDMPS at 0.9. All 158 Rust tests and 400 Python tests passed. Another 78 Python tests require separate evidence files and were skipped.
+
+After review, an additional CLI regression verified X = 1, Y = 2 and objective 4 for interleaved entries on two rows with both algorithms. The repeated objective and row tests also passed with terms that overflow in input order and cancel to −1.

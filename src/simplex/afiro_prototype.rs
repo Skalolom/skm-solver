@@ -110,11 +110,17 @@ struct Model {
     bounds: Vec<VariableBounds>,
 }
 
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum CoefficientTarget {
+    Objective,
+    Row(usize),
+}
+
 impl Model {
-    fn coefficient_mut(&mut self, column: usize, row: Option<usize>) -> &mut f64 {
-        match row {
-            Some(i) => &mut self.columns[column][i],
-            None => &mut self.costs[column],
+    fn coefficient_mut(&mut self, column: usize, target: CoefficientTarget) -> &mut f64 {
+        match target {
+            CoefficientTarget::Row(i) => &mut self.columns[column][i],
+            CoefficientTarget::Objective => &mut self.costs[column],
         }
     }
 
@@ -293,7 +299,7 @@ fn import_records(records: Vec<(&str, Vec<&str>)>) -> Result<Model, String> {
     let mut rhs_assigned = Vec::new();
     let mut bound_name = None;
     let mut declared_bounds = Vec::<MpsBounds>::new();
-    let mut repeated = BTreeMap::<(usize, Option<usize>), Vec<f64>>::new();
+    let mut repeated = BTreeMap::<(usize, CoefficientTarget), Vec<f64>>::new();
     for (line, fields) in records {
         if !line.starts_with(char::is_whitespace) {
             match fields.as_slice() {
@@ -325,10 +331,13 @@ fn import_records(records: Vec<(&str, Vec<&str>)>) -> Result<Model, String> {
                         .into_iter()
                         .map(MpsBounds::resolve)
                         .collect();
-                    for ((j, row), mut entries) in repeated {
-                        *model.coefficient_mut(j, row) = verified_coefficient_sum(&mut entries)
+                    for ((j, target), mut entries) in repeated {
+                        *model.coefficient_mut(j, target) = verified_coefficient_sum(&mut entries)
                             .ok_or_else(|| {
-                                let kind = if row.is_some() { "row" } else { "objective" };
+                                let kind = match target {
+                                    CoefficientTarget::Row(_) => "row",
+                                    CoefficientTarget::Objective => "objective",
+                                };
                                 format!("numerical failure: inexact sum of {kind} coefficients")
                             })?;
                     }
@@ -410,28 +419,30 @@ fn import_records(records: Vec<(&str, Vec<&str>)>) -> Result<Model, String> {
         };
         for pair in fields[1..].as_chunks::<2>().0 {
             let value = finite_number(pair[1], line)?;
-            let row = if Some(pair[0]) == objective {
-                None
+            let target = if Some(pair[0]) == objective {
+                CoefficientTarget::Objective
             } else {
                 let i = model
                     .rows
                     .iter()
                     .position(|(r, _)| r == pair[0])
                     .ok_or_else(|| format!("unknown row: {}", pair[0]))?;
-                Some(i)
+                CoefficientTarget::Row(i)
             };
             if let Some(j) = col {
-                let coefficient = model.coefficient_mut(j, row);
+                let coefficient = model.coefficient_mut(j, target);
                 if *coefficient == 0. {
                     *coefficient = value;
                 } else {
                     repeated
-                        .entry((j, row))
+                        .entry((j, target))
                         .or_insert_with(|| vec![*coefficient])
                         .push(value);
                 }
             } else {
-                let i = row.ok_or("objective offsets unsupported")?;
+                let CoefficientTarget::Row(i) = target else {
+                    return Err("objective offsets unsupported".into());
+                };
                 if rhs_assigned[i] {
                     return Err(format!("duplicate RHS for row {}", pair[0]));
                 }

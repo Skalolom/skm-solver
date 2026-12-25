@@ -976,12 +976,17 @@ class ColdStartTests(unittest.TestCase):
             " X A 1 COST -1\n Y B 1 COST -1\n Z C 1 COST -1\nRHS\n R A 1 C 2\nENDATA\n",
             -3, X=1, Y=0, Z=2)
 
+    def cancellation_cases(self):
+        for entries in [("-1",), *permutations(("1e16", "-1", "-1e16")),
+                        ("1e308", "1e308", "-1", "-1e308", "-1e308")]:
+            coefficient = sum(Fraction(c) for c in entries)
+            self.assertEqual(coefficient, -1)
+            yield entries, coefficient
+
     def test_repeated_row_entries_preserve_the_feasible_region(self):
         from run_dual_cold_benchmark import measure
 
-        for entries in [("-1",), *permutations(("1e16", "-1", "-1e16"))]:
-            coefficient = sum(Fraction(c) for c in entries)
-            self.assertEqual(coefficient, -1)
+        for entries, coefficient in self.cancellation_cases():
             terms = "".join(f" X CAP {c}\n" for c in entries)
             self.path.write_text(
                 f"NAME SUM\nROWS\n N COST\n L CAP\nCOLUMNS\n X COST 1\n{terms}"
@@ -993,15 +998,32 @@ class ColdStartTests(unittest.TestCase):
                         self.assertEqual(run["basis_mode"], "eta")
                         self.assertEqual(run["status"], "optimal")
                         _, objective, values = parse_solution(run["solution"])
+                        self.assertLessEqual(coefficient * Fraction(values["X"]), -1 + TOL)
                         self.assertAlmostEqual(values["X"], 1, delta=TOL)
                         self.assertAlmostEqual(objective, 1, delta=TOL)
+
+    def test_repeated_row_entries_stay_with_their_row_and_variable(self):
+        from run_dual_cold_benchmark import measure
+
+        # -X - 2Y <= -5 and X + 3Y <= 7 imply 2X + Y >= 4
+        # by taking five times the first row plus three times the second.
+        self.path.write_text(
+            "NAME MIX\nROWS\n N COST\n L A\n L B\nCOLUMNS\n"
+            " X A 1e16 B 1e16\n Y A -1e17 B 1e17\n X A -1 B 1\n Y A -2 B 3\n"
+            " X A -1e16 B -1e16\n Y A 1e17 B -1e17\n X COST 2\n Y COST 1\n"
+            "RHS\n R A -5 B 7\nENDATA\n")
+        for algorithm, run in measure(self.binary, self.path).items():
+            with self.subTest(algorithm=algorithm):
+                self.assertEqual(run["status"], "optimal")
+                _, objective, values = parse_solution(run["solution"])
+                self.assertAlmostEqual(values["X"], 1, delta=TOL)
+                self.assertAlmostEqual(values["Y"], 2, delta=TOL)
+                self.assertAlmostEqual(objective, 4, delta=TOL)
 
     def test_repeated_objective_entries_preserve_the_improving_direction(self):
         from run_dual_cold_benchmark import measure
 
-        for entries in [("-1",), *permutations(("1e16", "-1", "-1e16"))]:
-            cost = sum(Fraction(c) for c in entries)
-            self.assertEqual(cost, -1)
+        for entries, cost in self.cancellation_cases():
             terms = "".join(f" X COST {c}\n" for c in entries)
             for sense in ("L", "G"):
                 self.path.write_text(

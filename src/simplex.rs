@@ -532,31 +532,13 @@ ENDATA
     }
 
     #[test]
-    fn test_repeated_row_coefficients_stay_with_their_row_and_variable() {
-        // After cancellation, -X - 2Y <= -5 and X + 3Y <= 7.
-        // Minimizing X + Y gives (1, 2), with both rows tight.
-        let input = "\
-NAME MIX
-ROWS
- N COST
- L A
- L B
-COLUMNS
- X A 1e16 B 1e16
- Y A -1e17 B 1e17
- X A -1 B 1
- Y A -2 B 3
- X A -1e16 B -1e16
- Y A 1e17 B -1e17
- X COST 1
- Y COST 1
-RHS
- R A -5 B 7
-ENDATA
-";
+    fn test_rounded_row_coefficient_cannot_prove_infeasibility() {
+        // Rounding 1e16 - 1 before cancellation would leave a zero
+        // coefficient and falsely exclude the feasible point X = 1.
+        let input = "NAME CANCEL\nROWS\n N COST\n L CAP\nCOLUMNS\n X CAP 1e16\n X CAP -1\n X CAP -1e16 COST 1\nRHS\n R CAP -1\nENDATA\n";
         afiro_prototype::run_mps(input).unwrap();
         let result = afiro_prototype::basis_checks::dual_result(input).unwrap();
-        assert!((result.objective - 3.).abs() <= 1e-7);
+        assert!((result.objective - 1.).abs() <= 1e-7);
     }
 
     #[test]
