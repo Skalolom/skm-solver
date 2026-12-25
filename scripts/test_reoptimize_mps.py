@@ -36,6 +36,11 @@ class ReoptimizationTests(unittest.TestCase):
         return (f"NAME LARGE\nROWS\n N COST\n G FLOOR\n{row}COLUMNS\n{columns}"
                 f" X FLOOR 1 COST 1\nRHS\n R FLOOR {{}}\n{rhs}BOUNDS\n{bounds}ENDATA\n")
 
+    def large_product_cases(self):
+        for target in ("COST", "CANCEL"):
+            for order in permutations("ABCD"):
+                yield target, "".join(order), self.large_product_model(order, target)
+
     def test_large_product_cancellation(self):
         from mps_solution import read_test_model, validate_solution
         from run_dual_cold_benchmark import measure
@@ -44,14 +49,13 @@ class ReoptimizationTests(unittest.TestCase):
         self.assertLess(product, sys.float_info.max)
         self.assertGreater(2 * product, sys.float_info.max)
         path = Path(self.enterContext(tempfile.TemporaryDirectory())) / "initial.mps"
-        for target in ("COST", "CANCEL"):
-            for order in permutations("ABCD"):
-                model = self.large_product_model(order, target)
+        for target, order, model in self.large_product_cases():
+            with self.subTest(target=target, order=order):
                 path.write_text(model.format(1))
                 original = read_test_model(path)
                 self.assertEqual(sum(product if name in "AB" else -product for name in order), 0)
                 for algorithm, run in measure(self.binary, path).items():
-                    with self.subTest(target=target, order="".join(order), algorithm=algorithm):
+                    with self.subTest(algorithm=algorithm):
                         self.assertEqual(run["algorithm"], algorithm)
                         self.assertEqual(run["basis_mode"], "eta")
                         self.assertEqual(run["status"], "optimal")
@@ -59,18 +63,16 @@ class ReoptimizationTests(unittest.TestCase):
                         validate_solution(original, *parsed, 1)
                         self.assertAlmostEqual(parsed[2]["X"], 1, delta=TOL)
 
-    def test_large_product_cancellation_with_basis_reuse(self):
-        for target in ("COST", "CANCEL"):
-            for order in permutations("ABCD"):
-                with self.subTest(target=target, order="".join(order)):
-                    model = self.large_product_model(order, target)
-                    infeasible = None
-                    if target == "CANCEL":
-                        # The fixed row remains zero regardless of the floor on X.
-                        conflict = self.large_product_model(order, target, fixed_rhs=1)
-                        infeasible = (model.format(1), conflict.format(1))
-                    self.check_rhs_changes(model, [(1, 2, 2, 1, {"X": 2})], infeasible,
-                                           require_exchange=False)
+    def test_large_product_cancellation_with_basis_warm_start(self):
+        for target, order, model in self.large_product_cases():
+            with self.subTest(target=target, order=order):
+                infeasible = None
+                if target == "CANCEL":
+                    # The fixed row remains zero regardless of the floor on X.
+                    conflict = self.large_product_model(order, target, fixed_rhs=1)
+                    infeasible = (model.format(1), conflict.format(1))
+                self.check_rhs_changes(model, [(1, 2, 2, 1, {"X": 2})], infeasible,
+                                       require_exchange=False)
 
     def test_large_products_without_cancellation(self):
         from run_dual_cold_benchmark import measure
@@ -81,6 +83,30 @@ class ReoptimizationTests(unittest.TestCase):
             with self.subTest(algorithm=algorithm):
                 self.assertTrue(run["status"].startswith("numerical failure"), run["status"])
                 self.assertFalse(run["solution"])
+
+    def test_large_product_cancellation_at_objective_tolerance(self):
+        from run_dual_cold_benchmark import measure
+
+        # At X = 1 the closest binary64 objective is 1e16. Rounding
+        # the absolute error alone would make it equal to the tolerance.
+        error = Fraction(1e-8) * 10
+        self.assertGreater(error, TOL)
+        self.assertEqual(float(error), TOL)
+        path = Path(self.enterContext(tempfile.TemporaryDirectory())) / "gap.mps"
+        for cost, fixed in [(1e-8, 10), (-1e-8, 10), (1e-7, 1), (-1e-7, 1)]:
+            path.write_text(
+                "NAME GAP\nROWS\n N COST\n G FLOOR\nCOLUMNS\n"
+                " A COST 1e154\n B COST 1e154\n C COST -1e154\n D COST -1e154\n"
+                f" E COST {cost}\n X FLOOR 1 COST 1e16\nRHS\n R FLOOR 1\nBOUNDS\n"
+                f" FX V A 1e154\n FX V B 1e154\n FX V C 1e154\n FX V D 1e154\n FX V E {fixed}\nENDATA\n")
+            for algorithm, run in measure(self.binary, path).items():
+                with self.subTest(cost=cost, fixed=fixed, algorithm=algorithm):
+                    if abs(Fraction(cost) * fixed) > TOL:
+                        self.assertTrue(run["status"].startswith("numerical failure"), run["status"])
+                        self.assertFalse(run["solution"])
+                    else:
+                        self.assertEqual(run["status"], "optimal")
+                        self.assertEqual(parse_solution(run["solution"])[1], 1e16)
 
     def test_duplicate_rhs_in_either_model_prevents_basis_reuse(self):
         model = "NAME LP\nROWS\n N COST\n L CAP\nCOLUMNS\n X CAP -1 COST 1\nRHS\n R CAP {}\nENDATA\n"

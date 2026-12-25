@@ -14,6 +14,8 @@ If adding two finite terms overflows, the solver keeps both terms, the rounding 
 
 In all 24 orders, both algorithms now return X = 1 and objective 1 at b = 1. At b = 2, fresh solves and basis warm starts agree on X = 2 and objective 2. Changing the fixed equality RHS to 1 gives infeasible. Removing both negative products from the objective gives numerical failure with no solution.
 
+The objective check includes each tolerance boundary in the compensated sum. For an objective near 1e16, adding the binary64 value 1e−7 leaves an error exactly at the allowed limit. Adding ten times the binary64 value 1e−8 exceeds that limit even though the product rounds to 1e−7. Both signs of the excess produce numerical failure.
+
 ```sh
 python3 -B scripts/test_reoptimize_mps.py -k large_product
 cargo test --locked large_product

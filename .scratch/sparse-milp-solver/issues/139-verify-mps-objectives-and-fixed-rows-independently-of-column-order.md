@@ -17,4 +17,6 @@
 
 [Reproduction commands and results](../../../docs/benchmarks/mps-reoptimization-v1/README.md#cancellation-across-fixed-variables). Before the fix, 8 of 24 orders failed for each LP and each algorithm. Both cold starts and the retained basis now agree in every order. The fixed equality at RHS 1 gives infeasible. Without the negative products, objective overflow gives numerical failure. A separate check that permuted X as well verified all 480 release cold starts against the original models.
 
-Both algorithms matched the rational reference on all 500 original LPs, 877 signed-RHS variants and 500 translated LPs. The five Netlib models and seven RHS changes matched #138. All 159 Rust tests and 404 Python tests passed. Another 78 Python tests requiring separate evidence files were skipped.
+Both algorithms matched the rational reference on all 500 original LPs, 877 signed-RHS variants and 500 translated LPs. The five Netlib models and seven RHS changes matched #138. All 159 Rust tests and 405 Python tests passed. Another 78 Python tests requiring separate evidence files were skipped.
+
+Review exposed an objective error that rounded down to the allowed tolerance after cancellation. Both algorithms now reject errors of ±10 times the binary64 value 1e−8 and accept the boundary values ±1e−7.

@@ -492,10 +492,10 @@ impl Solution {
         if !objective.is_finite() && terms.clone().any(|(a, b)| !(a * b).is_finite()) {
             return Err("nonfinite objective".into());
         }
-        // Include the reported value in the compensated sum. Subtracting
-        // after rounding would hide errors such as (1e16 + 1) - 1e16.
-        let error = compensated_dot(-objective, terms);
-        if !error.is_finite() || error.abs() > OBJECTIVE_GAP_TOL {
+        // Compare both sides before rounding the error. A product such as
+        // 10 * 1e-8 rounds to the tolerance even though it exceeds it.
+        let margin = |offset| compensated_dot(-objective, terms.clone().chain([(offset, 1.)]));
+        if !(margin(-OBJECTIVE_GAP_TOL) <= 0. && margin(OBJECTIVE_GAP_TOL) >= 0.) {
             return Err("numerical failure: cannot verify reported objective".into());
         }
         Ok(Self {
@@ -978,8 +978,9 @@ impl BasicPoint<'_> {
     }
 }
 
-// On overflow retain both finite addends so the caller can reorder them.
-fn add_partial(partials: &mut Vec<f64>, mut high: f64) -> bool {
+// On overflow retain both finite addends and return false so the caller
+// can reorder them without losing any of the sum.
+fn try_add_partial(partials: &mut Vec<f64>, mut high: f64) -> bool {
     let mut overflowed = false;
     partials.retain_mut(|low| {
         if high.abs() < low.abs() {
@@ -1028,7 +1029,7 @@ fn compensated_dot(offset: f64, terms: impl Iterator<Item = (f64, f64)>) -> f64 
             if overflowed {
                 partials.push(value);
             } else {
-                overflowed = !add_partial(&mut partials, value);
+                overflowed = !try_add_partial(&mut partials, value);
             }
         }
     }
@@ -1037,7 +1038,7 @@ fn compensated_dot(offset: f64, terms: impl Iterator<Item = (f64, f64)>) -> f64 
         // A second overflow leaves the result unverifiable.
         let mut entries = std::mem::take(&mut partials);
         for value in cancellation_order(&mut entries) {
-            if !add_partial(&mut partials, value) {
+            if !try_add_partial(&mut partials, value) {
                 return f64::NAN;
             }
         }
