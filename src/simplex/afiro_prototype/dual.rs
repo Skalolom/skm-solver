@@ -464,6 +464,13 @@ fn validate(model: &Model, solution: &Solution, prices: &Array1<f64>) -> Result<
     let mut caps = None;
     let mut free_corrections = Vec::new();
     let mut needs_scaled_bound = false;
+    // The omitted fixed activity also contributes zero to yᵀAx. Pricing
+    // its columns individually could round away a small fixed cost before
+    // the opposite products cancel. Retain every price for yᵀb above.
+    let mut fixed_prices = prices.clone();
+    for row in model.cancelling_fixed_rows() {
+        fixed_prices[row] = 0.;
+    }
     for (j, ((a, &c), bound)) in model
         .columns
         .iter()
@@ -471,7 +478,12 @@ fn validate(model: &Model, solution: &Solution, prices: &Array1<f64>) -> Result<
         .zip(&model.bounds)
         .enumerate()
     {
-        let r = compensated_dot(c, prices.iter().zip(a).map(|(&p, &v)| (-p, v)));
+        let column_prices = if bound.is_fixed() {
+            &fixed_prices
+        } else {
+            prices
+        };
+        let r = compensated_dot(c, column_prices.iter().zip(a).map(|(&p, &v)| (-p, v)));
         if r == 0. {
             continue;
         }

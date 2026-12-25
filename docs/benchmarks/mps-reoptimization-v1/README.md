@@ -12,6 +12,8 @@ At M = 1e155, even one product M² overflows. Two further LPs impose X ≥ b. On
 
 For all six orders of A, B and X, primal and dual cold starts give X = 1 and objective 1 at b = 1. Changing b to 2 gives X = 2 and objective 2 with fresh solves and basis reuse. The tests check original rows, bounds, objectives and warm-start prices using rational arithmetic on the binary64 inputs. Changing the fixed equality RHS to 1 gives infeasible. Removing the negative objective product or changing its coefficient by one binary64 step gives numerical failure.
 
+The dual check also omits the verified zero contribution when pricing fixed variables. Otherwise a large row price can erase a small fixed cost before cancellation. For example, with A = B = 2²⁶, the row 2²⁶(A − B) + 3X ≥ 1 and objective 2⁻²⁶A − 2²⁸B + 3·2⁵⁴X give a minimum of 1. The nearest binary64 value to X = 1/3 gives objective 0. Both cold starts and a basis warm start from RHS 0.75 now report numerical failure because the gap exceeds 1e−7.
+
 ```sh
 python3 -B scripts/test_reoptimize_mps.py -k fixed_pair -k large_product
 cargo test --locked test_overflowing_products

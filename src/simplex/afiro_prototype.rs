@@ -158,27 +158,21 @@ impl Model {
         self.names.iter().position(|v| v == name)
     }
 
-    // Drop a zero fixed contribution before large coefficients reach the
-    // basis. Keep the fixed bounds and original rows for solution checks.
-    // The RHS is untouched, so this reduction also holds for a warm start.
-    fn remove_cancelling_fixed_terms(&mut self, bounds: &[VariableBounds]) {
-        let fixed: Vec<_> = bounds
+    // Both basis construction and the dual bound can omit a row's fixed
+    // terms if their sum is exactly zero, independently of RHS changes.
+    fn cancelling_fixed_rows(&self) -> impl Iterator<Item = usize> {
+        let fixed: Vec<_> = self
+            .bounds
             .iter()
             .enumerate()
             .filter(|(_, b)| b.is_fixed() && b.lower != 0.)
             .map(|(j, b)| (j, b.lower))
             .collect();
-        if fixed.len() < 2 {
-            return;
-        }
-        for i in 0..self.rows.len() {
-            let terms = fixed.iter().map(|&(j, x)| (self.columns[j][i], x));
-            if compensated_dot(0., terms) == 0. {
-                for &(j, _) in &fixed {
-                    self.columns[j][i] = 0.;
-                }
-            }
-        }
+        (0..self.rows.len()).filter(move |&i| {
+            fixed.len() >= 2
+                && fixed.iter().any(|&(j, _)| self.columns[j][i] != 0.)
+                && compensated_dot(0., fixed.iter().map(|&(j, x)| (self.columns[j][i], x))) == 0.
+        })
     }
 
     fn row_terms(&self, i: usize, x: &Array1<f64>) -> impl Iterator<Item = (f64, f64)> {
@@ -1395,7 +1389,17 @@ fn solve_retained(
         costs: model.costs.clone(),
         bounds: vec![VariableBounds::NONNEGATIVE; model.names.len()],
     };
-    bounded.remove_cancelling_fixed_terms(&model.bounds);
+    // Keep the original rows for validation. Only the working matrix loses
+    // these coefficients, before reflection and the generated bound rows.
+    for row in model.cancelling_fixed_rows() {
+        if let Ok(i) = active.binary_search(&row) {
+            for (column, bound) in bounded.columns.iter_mut().zip(&model.bounds) {
+                if bound.is_fixed() {
+                    column[i] = 0.;
+                }
+            }
+        }
+    }
     for &j in &variables.reflected {
         bounded.columns[j].mapv_inplace(|a| -a);
         bounded.costs[j] = -bounded.costs[j];

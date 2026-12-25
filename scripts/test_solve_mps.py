@@ -837,7 +837,7 @@ class FileSolveTests(unittest.TestCase):
                 "NAME OVERFLOW\nROWS\n N COST\n E FIX\nCOLUMNS\n"
                 " X FIX 1 COST 1e200\nRHS\n RHS1 FIX 1e200\nENDATA\n"
             )
-            self.check_failure(path, "nonfinite")
+            self.check_failure(path, "numerical failure: nonfinite objective")
 
     def test_sc50b(self):
         path = ARCHIVE / "application-evidence-v1/sc50b.mps"

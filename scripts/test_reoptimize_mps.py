@@ -41,27 +41,34 @@ class ReoptimizationTests(unittest.TestCase):
             for order in permutations("ABCD"):
                 yield target, "".join(order), self.large_product_model(order, target)
 
-    def test_large_product_cancellation(self):
+    def check_cancellation_optimum(self, path, model, fixed_coefficients):
         from mps_solution import read_test_model, validate_solution
         from run_dual_cold_benchmark import measure
 
+        path.write_text(model.format(1))
+        original = read_test_model(path)
+        for algorithm, run in measure(self.binary, path).items():
+            with self.subTest(algorithm=algorithm):
+                self.assertEqual(run["algorithm"], algorithm)
+                self.assertEqual(run["basis_mode"], "eta")
+                self.assertEqual(run["status"], "optimal")
+                parsed = parse_solution(run["solution"])
+                validate_solution(original, *parsed, 1)
+                values = parsed[2]
+                fixed_activity = sum(Fraction(a) * Fraction(values[name])
+                                     for name, a in fixed_coefficients.items())
+                self.assertEqual(fixed_activity, 0)
+                self.assertAlmostEqual(values["X"], 1, delta=TOL)
+
+    def test_large_product_cancellation(self):
         product = Fraction(1e154) ** 2
         self.assertLess(product, sys.float_info.max)
         self.assertGreater(2 * product, sys.float_info.max)
         path = Path(self.enterContext(tempfile.TemporaryDirectory())) / "initial.mps"
         for target, order, model in self.large_product_cases():
             with self.subTest(target=target, order=order):
-                path.write_text(model.format(1))
-                original = read_test_model(path)
-                self.assertEqual(sum(product if name in "AB" else -product for name in order), 0)
-                for algorithm, run in measure(self.binary, path).items():
-                    with self.subTest(algorithm=algorithm):
-                        self.assertEqual(run["algorithm"], algorithm)
-                        self.assertEqual(run["basis_mode"], "eta")
-                        self.assertEqual(run["status"], "optimal")
-                        parsed = parse_solution(run["solution"])
-                        validate_solution(original, *parsed, 1)
-                        self.assertAlmostEqual(parsed[2]["X"], 1, delta=TOL)
+                coefficients = {"A": 1e154, "B": 1e154, "C": -1e154, "D": -1e154}
+                self.check_cancellation_optimum(path, model, coefficients)
 
     def test_large_product_cancellation_with_basis_warm_start(self):
         for target, order, model in self.large_product_cases():
@@ -93,24 +100,13 @@ class ReoptimizationTests(unittest.TestCase):
                 yield target, scale, order, self.fixed_pair_model(order, scale, target)
 
     def test_fixed_pair_cancellation(self):
-        from mps_solution import read_test_model, validate_solution
-        from run_dual_cold_benchmark import measure
-
         path = Path(self.enterContext(tempfile.TemporaryDirectory())) / "pair.mps"
         for target, scale, order, model in self.fixed_pair_cases():
-            path.write_text(model.format(1))
-            original = read_test_model(path)
-            for algorithm, run in measure(self.binary, path).items():
-                with self.subTest(target=target, scale=scale, order=order, algorithm=algorithm):
-                    self.assertEqual(run["status"], "optimal")
-                    parsed = parse_solution(run["solution"])
-                    validate_solution(original, *parsed, 1)
-                    values = parsed[2]
-                    products = [Fraction(scale) * Fraction(values[name]) for name in "AB"]
-                    if scale == 1e155:
-                        self.assertGreater(min(products), sys.float_info.max)
-                    self.assertEqual(products[0] - products[1], 0)
-                    self.assertAlmostEqual(values["X"], 1, delta=TOL)
+            with self.subTest(target=target, scale=scale, order=order):
+                product = Fraction(scale) ** 2
+                if scale == 1e155:
+                    self.assertGreater(product, sys.float_info.max)
+                self.check_cancellation_optimum(path, model, {"A": scale, "B": -scale})
 
     def test_fixed_pair_basis_warm_start(self):
         for target, scale, order, model in self.fixed_pair_cases():
@@ -122,6 +118,29 @@ class ReoptimizationTests(unittest.TestCase):
                 expected = {"A": scale, "B": scale, "X": 2}
                 self.check_rhs_changes(model, [(1, 2, 2, 1, expected)], infeasible,
                                        require_exchange=False)
+
+    def test_fixed_pair_cancellation_preserves_small_cost(self):
+        from run_dual_cold_benchmark import measure
+
+        # A = B = 2^26. The row reduces to 3X >= b, and A contributes
+        # exactly one to the objective. At b = 1, rounding X to binary64
+        # loses that entire unit. No such point can verify the minimum.
+        model = ("NAME GAP\nROWS\n N COST\n G FLOOR\nCOLUMNS\n"
+                 " A FLOOR 67108864 COST 1.4901161193847656e-08\n B FLOOR -67108864 COST -268435456\n"
+                 " X FLOOR 3 COST 54043195528445952\nRHS\n R FLOOR {}\n"
+                 "BOUNDS\n FX V A 67108864\n FX V B 67108864\nENDATA\n")
+        path = Path(self.enterContext(tempfile.TemporaryDirectory())) / "gap.mps"
+        path.write_text(model.format(1))
+        for algorithm, run in measure(self.binary, path).items():
+            with self.subTest(algorithm=algorithm):
+                self.assertTrue(run["status"].startswith("numerical failure"), run["status"])
+                self.assertFalse(run["solution"])
+                # At b = 3/4 the optimum X = 1/4 and its cost are representable.
+                warm = self.run_pair(model.format(0.75), model.format(1), "eta", "--algorithm=" + algorithm)
+                self.assertNotEqual(warm.returncode, 0)
+                self.assertFalse(warm.stdout)
+                self.assertIn(": numerical failure", warm.stderr)
+                self.assertNotIn("initial solve", warm.stderr)
 
     def test_fixed_pair_unmatched_overflow(self):
         from run_dual_cold_benchmark import measure
