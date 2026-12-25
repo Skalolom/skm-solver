@@ -59,13 +59,16 @@ class DualRegressionTests(unittest.TestCase):
         self.assertEqual(reference((0, -1), [(3, 0, 1, "E"), (1, 0, 0, "L")]),
                          ("infeasible", None))
 
-    def test_both_cold_starts_against_exact_reference(self):
+    def check_cold_starts(self, cohort, digest, expected):
         for algorithm in ("primal", "dual"):
             with self.subTest(algorithm=algorithm), tempfile.TemporaryDirectory() as directory:
-                report = run(self.binary, Path(directory), algorithm=algorithm)
-                self.assertEqual(report["input_sha256"], COHORT_SHA256)
+                report = run(self.binary, Path(directory), cohort=cohort, algorithm=algorithm)
+                self.assertEqual(report["input_sha256"], digest)
                 self.assertEqual(report["failures"], [])
-                self.assertEqual(report["verified"], {"infeasible": 305, "optimal": 125, "unbounded": 70})
+                self.assertEqual(report["verified"], expected)
+
+    def test_both_cold_starts_against_exact_reference(self):
+        self.check_cold_starts(cases, COHORT_SHA256, {"infeasible": 305, "optimal": 125, "unbounded": 70})
 
     def test_signed_variants_preserve_the_exact_lp_outcome(self):
         variants = signed_cases()
@@ -82,9 +85,5 @@ class DualRegressionTests(unittest.TestCase):
         self.assertIsNone(next(variants, None))
 
     def test_both_cold_starts_on_signed_variants(self):
-        for algorithm in ("primal", "dual"):
-            with self.subTest(algorithm=algorithm), tempfile.TemporaryDirectory() as directory:
-                report = run(self.binary, Path(directory), cohort=signed_cases, algorithm=algorithm)
-                self.assertEqual(report["input_sha256"], SIGNED_SHA256)
-                self.assertEqual(report["failures"], [])
-                self.assertEqual(report["verified"], {"infeasible": 620, "optimal": 169, "unbounded": 88})
+        self.check_cold_starts(signed_cases, SIGNED_SHA256,
+                               {"infeasible": 620, "optimal": 169, "unbounded": 88})

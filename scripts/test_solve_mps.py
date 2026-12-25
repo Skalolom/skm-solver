@@ -2,6 +2,7 @@
 from decimal import Decimal
 from fractions import Fraction
 import hashlib
+from itertools import islice
 import os
 from pathlib import Path
 import re
@@ -972,11 +973,15 @@ class ColdStartTests(unittest.TestCase):
                             for c, d in zip(data["c"], ray, strict=True)), 0)
         self.check_failure(model, "unbounded")
 
-    def test_fractional_start_case_340(self):
+    @staticmethod
+    def case_340_mps():
         from run_dual_regression import cases
 
-        _, _, model = list(cases())[340]
-        self.check_unbounded(model, (0, Fraction(1, 3)), (1, 1))
+        _, _, model = next(islice(cases(), 340, None))
+        return model
+
+    def test_fractional_start_case_340(self):
+        self.check_unbounded(self.case_340_mps(), (0, Fraction(1, 3)), (1, 1))
 
     def test_fractional_start_with_a_rescaled_ray(self):
         model = ("NAME ROUNDED_START\nROWS\n N COST\n E FIX\n E THIRD\nCOLUMNS\n"
@@ -998,11 +1003,8 @@ class ColdStartTests(unittest.TestCase):
         self.check_failure(model, "numerical failure")
 
     def test_fractional_start_case_340_with_a_cap(self):
-        from run_dual_regression import cases
-
-        _, _, model = list(cases())[340]
-        capped = model.replace("ENDATA", "BOUNDS\n UP B Y {}\nENDATA")
-        self.check_optimum(capped.format(1), -1, X=2/3, Y=1)
+        capped = self.case_340_mps().replace("ENDATA", "BOUNDS\n UP B Y {}\nENDATA")
+        self.check_optimum(capped.format(1), -1, X=2 / 3, Y=1)
         self.check_failure(capped.format(0), "infeasible")
 
     def check_optimum(self, model, optimum, **expected):
