@@ -158,6 +158,29 @@ impl Model {
         self.names.iter().position(|v| v == name)
     }
 
+    // Drop a zero fixed contribution before large coefficients reach the
+    // basis. Keep the fixed bounds and original rows for solution checks.
+    // The RHS is untouched, so this reduction also holds for a warm start.
+    fn remove_cancelling_fixed_terms(&mut self, bounds: &[VariableBounds]) {
+        let fixed: Vec<_> = bounds
+            .iter()
+            .enumerate()
+            .filter(|(_, b)| b.is_fixed() && b.lower != 0.)
+            .map(|(j, b)| (j, b.lower))
+            .collect();
+        if fixed.len() < 2 {
+            return;
+        }
+        for i in 0..self.rows.len() {
+            let terms = fixed.iter().map(|&(j, x)| (self.columns[j][i], x));
+            if compensated_dot(0., terms) == 0. {
+                for &(j, _) in &fixed {
+                    self.columns[j][i] = 0.;
+                }
+            }
+        }
+    }
+
     fn row_terms(&self, i: usize, x: &Array1<f64>) -> impl Iterator<Item = (f64, f64)> {
         self.columns
             .iter()
@@ -490,7 +513,7 @@ impl Solution {
         let terms = model.costs.iter().copied().zip(x.iter().copied());
         let objective = compensated_dot(0., terms.clone());
         if !objective.is_finite() && terms.clone().any(|(a, b)| !(a * b).is_finite()) {
-            return Err("nonfinite objective".into());
+            return Err("numerical failure: nonfinite objective".into());
         }
         // Compare both sides before rounding the error. A product such as
         // 10 * 1e-8 rounds to the tolerance even though it exceeds it.
@@ -1005,13 +1028,21 @@ fn try_add_partial(partials: &mut Vec<f64>, mut high: f64) -> bool {
 fn compensated_dot(offset: f64, terms: impl Iterator<Item = (f64, f64)>) -> f64 {
     let mut partials: Vec<f64> = Vec::new();
     let mut overflowed = false;
+    let mut oversized = BTreeMap::new();
     for (a, b) in std::iter::once((offset, 1.)).chain(terms) {
         let product = a * b;
         // Even a normal product may lose its FMA residual to underflow.
         // Allow for all 106 product bits down to the smallest subnormal.
         const SAFE_PRODUCT: f64 = 2. * f64::MIN_POSITIVE / f64::EPSILON;
         if !product.is_finite() {
-            return f64::NAN;
+            if !a.is_finite() || !b.is_finite() {
+                return f64::NAN;
+            }
+            // Opposite infinities alone prove nothing. Match each finite
+            // pair of factors by the exact exponent and all 106 product bits.
+            let count = oversized.entry(product_magnitude(a, b)).or_insert(0_isize);
+            *count += if product.is_sign_negative() { -1 } else { 1 };
+            continue;
         }
         if product.abs() < SAFE_PRODUCT && a != 0. && b != 0. {
             let (exponent, significand) = product_magnitude(a, b);
@@ -1032,6 +1063,9 @@ fn compensated_dot(offset: f64, terms: impl Iterator<Item = (f64, f64)>) -> f64 
                 overflowed = !try_add_partial(&mut partials, value);
             }
         }
+    }
+    if oversized.values().any(|&count| count != 0) {
+        return f64::NAN;
     }
     if overflowed {
         // Retry once with all remaining products, including their residuals.
@@ -1361,6 +1395,7 @@ fn solve_retained(
         costs: model.costs.clone(),
         bounds: vec![VariableBounds::NONNEGATIVE; model.names.len()],
     };
+    bounded.remove_cancelling_fixed_terms(&model.bounds);
     for &j in &variables.reflected {
         bounded.columns[j].mapv_inplace(|a| -a);
         bounded.costs[j] = -bounded.costs[j];

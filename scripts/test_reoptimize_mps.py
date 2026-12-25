@@ -74,6 +74,69 @@ class ReoptimizationTests(unittest.TestCase):
                 self.check_rhs_changes(model, [(1, 2, 2, 1, {"X": 2})], infeasible,
                                        require_exchange=False)
 
+    @staticmethod
+    def fixed_pair_model(order, scale, target, fixed_rhs=0, b_coefficient=None):
+        if b_coefficient is None:
+            b_coefficient = -scale
+        columns = {"A": f" A {target} {scale}\n", "B": f" B {target} {b_coefficient}\n",
+                   "X": " X FLOOR 1 COST 1\n"}
+        row = " E CANCEL\n" if target == "CANCEL" else ""
+        rhs = f" R CANCEL {fixed_rhs}\n" if row else ""
+        return (f"NAME PAIR\nROWS\n N COST\n G FLOOR\n{row}COLUMNS\n"
+                + "".join(columns[name] for name in order)
+                + "RHS\n R FLOOR {}\n" + rhs + "BOUNDS\n"
+                + f" FX V A {scale}\n FX V B {scale}\nENDATA\n")
+
+    def fixed_pair_cases(self):
+        for target, scale in (("FLOOR", 1e8), ("FLOOR", 1e154), ("COST", 1e155), ("CANCEL", 1e155)):
+            for order in permutations("ABX"):
+                yield target, scale, order, self.fixed_pair_model(order, scale, target)
+
+    def test_fixed_pair_cancellation(self):
+        from mps_solution import read_test_model, validate_solution
+        from run_dual_cold_benchmark import measure
+
+        path = Path(self.enterContext(tempfile.TemporaryDirectory())) / "pair.mps"
+        for target, scale, order, model in self.fixed_pair_cases():
+            path.write_text(model.format(1))
+            original = read_test_model(path)
+            for algorithm, run in measure(self.binary, path).items():
+                with self.subTest(target=target, scale=scale, order=order, algorithm=algorithm):
+                    self.assertEqual(run["status"], "optimal")
+                    parsed = parse_solution(run["solution"])
+                    validate_solution(original, *parsed, 1)
+                    values = parsed[2]
+                    products = [Fraction(scale) * Fraction(values[name]) for name in "AB"]
+                    if scale == 1e155:
+                        self.assertGreater(min(products), sys.float_info.max)
+                    self.assertEqual(products[0] - products[1], 0)
+                    self.assertAlmostEqual(values["X"], 1, delta=TOL)
+
+    def test_fixed_pair_basis_warm_start(self):
+        for target, scale, order, model in self.fixed_pair_cases():
+            with self.subTest(target=target, scale=scale, order=order):
+                infeasible = None
+                if target == "CANCEL":
+                    conflict = self.fixed_pair_model(order, scale, target, fixed_rhs=1)
+                    infeasible = (model.format(1), conflict.format(1))
+                expected = {"A": scale, "B": scale, "X": 2}
+                self.check_rhs_changes(model, [(1, 2, 2, 1, expected)], infeasible,
+                                       require_exchange=False)
+
+    def test_fixed_pair_unmatched_overflow(self):
+        from run_dual_cold_benchmark import measure
+
+        path = Path(self.enterContext(tempfile.TemporaryDirectory())) / "overflow.mps"
+        # Removing the negative term or changing just its low bits must
+        # leave the oversized positive product unmatched.
+        for cost in (0, -1.0000000000000001e155):
+            self.assertNotEqual(cost, -1e155)
+            path.write_text(self.fixed_pair_model("ABX", 1e155, "COST", b_coefficient=cost).format(1))
+            for algorithm, run in measure(self.binary, path).items():
+                with self.subTest(cost=cost, algorithm=algorithm):
+                    self.assertTrue(run["status"].startswith("numerical failure"), run["status"])
+                    self.assertFalse(run["solution"])
+
     def test_large_products_without_cancellation(self):
         from run_dual_cold_benchmark import measure
 

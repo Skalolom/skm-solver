@@ -4,6 +4,19 @@ Run `skm-solver --reoptimize-mps [--basis=eta|full] [--algorithm=primal|dual] or
 
 The solution on stdout describes the **changed** LP. Its pivot count covers reoptimization only. A JSON line on stderr gives the initial and warm solve statistics and row prices in original MPS row order. An unsuccessful warm solve emits no solution and appends the error after the metrics. The command keeps a basis in memory for a single RHS change.
 
+## Fixed products in mixed rows and beyond binary64 range
+
+Ticket 140 fixes A = B = M and minimizes X over nonnegative X. For M = 1e8 and 1e154, the row MA − MB + X ≥ b reduces to X ≥ b. Both cold starts previously failed for all six column orders at both scales. The solver now removes the nonzero fixed variables' coefficients from a working row when their combined contribution is exactly zero. The RHS stays unchanged, so the same basis can serve a new RHS. The original rows and bounds remain available for validation.
+
+At M = 1e155, even one product M² overflows. Two further LPs impose X ≥ b. One minimizes X + MA − MB. The other minimizes X with the extra equality MA − MB = 0. For finite factors, the solver counts overflowing products by sign and exact magnitude, using their binary exponents and significands. Every such product must have an equal and opposite partner. An unmatched product leaves the sum unverified, even if the two rounded products are opposite infinities.
+
+For all six orders of A, B and X, primal and dual cold starts give X = 1 and objective 1 at b = 1. Changing b to 2 gives X = 2 and objective 2 with fresh solves and basis reuse. The tests check original rows, bounds, objectives and warm-start prices using rational arithmetic on the binary64 inputs. Changing the fixed equality RHS to 1 gives infeasible. Removing the negative objective product or changing its coefficient by one binary64 step gives numerical failure.
+
+```sh
+python3 -B scripts/test_reoptimize_mps.py -k fixed_pair -k large_product
+cargo test --locked test_overflowing_products
+```
+
 ## Cancellation across fixed variables
 
 Ticket 139 checks products from different columns. Set M to the binary64 value of 1e154 and fix A, B, C and D at M. Each product in MA + MB − MC − MD fits in the binary64 range. Two positive products together exceed that range, yet the complete sum is exactly zero. The tests verify this with rational arithmetic on the binary64 inputs.
