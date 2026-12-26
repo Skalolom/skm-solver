@@ -4,6 +4,28 @@ Run `skm-solver --reoptimize-mps [--basis=eta|full] [--algorithm=primal|dual] or
 
 The solution on stdout describes the **changed** LP. Its pivot count covers reoptimization only. A JSON line on stderr gives the initial and warm solve statistics and row prices in original MPS row order. An unsuccessful warm solve emits no solution and appends the error after the metrics. The command keeps a basis in memory for a single RHS change.
 
+## Overflow in normal and transpose basis solves
+
+Ticket 143 uses M = 2¹⁰²³. Each model has nonnegative variables and changes b from 1 to 2. Tests run both column orders with primal and dual initialization, eta updates and full LU. They compare two fresh solves and a basis warm start against the original binary64 data using rational arithmetic.
+
+| Model | Initial optimum | Changed optimum |
+| --- | --- | --- |
+| Minimize X with MX − MY = 0 and Y = b | X = Y = 1, objective 1 | X = Y = 2, objective 2 |
+| Minimize 2Y with MX = b and −MX + Y = b | X = 1/M, Y = 2, objective 4 | X = 2/M, Y = 4, objective 8 |
+
+In the first model, the dual start scales the artificial column of the homogeneous equality when a unit pivot in another row would be too small relative to the transformed column. The original coefficients and pivot threshold stay unchanged. If a fresh LU solve produces nonfinite values, the solver retries once after dividing the RHS by a power of two. It requires the scaling to be reversible, restores the solution and checks the original equations. A failed eta chain still goes through refactorization first.
+
+In the second model the row prices are (2, 2). The first transpose equation contains 2M − 2M. When an ordinary residual calculation overflows, the solver recomputes that equation with the compensated product sum also used for LP checks. The overflowing terms must cancel exactly. Checking MX = b in the original units catches an incorrect zero for the subnormal value 1/M.
+
+Reversing the two rows can produce an intermediate reduced cost of 2M before the final exchange. The dual ratio test can retry with a common power-of-two divisor for all prices, costs and absolute tolerances. It requires exact round trips for each input. The final prices and feasibility checks stay in the original units.
+
+The basis check and LP feasibility check serve different purposes. Changing the first model to MX − MY = 1 with Y = 2 gives X = 2 + 1/M, which rounds to 2. The backward error is only 1/(4M + 2), but the original row violation is 1. Both fresh solves and basis reuse reject the rounded solution.
+
+```sh
+cargo test --locked test_basis_overflowing
+python3 -B scripts/test_reoptimize_mps.py -k extreme -k initial_solve
+```
+
 ## Extreme basis solves and initial failures
 
 Ticket 142 checks the original equations for both Bx = b and Bᵀx = b. The denominator of the normwise backward error is ‖B‖∞ ‖x‖∞ + ‖b‖∞, using the norm of Bᵀ for the transpose solve. If an absolute row sum overflows, the solver recomputes the norm with a power-of-two scale chosen from the basis dimension. It applies the same factor to the RHS norm and compensates for it in the final ratio. If the denominator overflows, the solver divides the residual norm and both terms of the denominator by the larger of the two factors in the product.

@@ -23,6 +23,7 @@ class ExpectedOptimum:
     rhs: float
     x: float
     objective: float
+    y: float | None = None
 
 
 @dataclass(frozen=True)
@@ -141,10 +142,20 @@ class ReoptimizationTests(unittest.TestCase):
             self.assertGreaterEqual(metrics[stage]["solve_ns"], 0)
         self.assertGreater(metrics["end_to_end_ns"], 0)
 
-    def check_extreme_pair(self, model, before, after):
+    def check_extreme_pair(self, model, before, after, *, prices=None):
         from mps_cli import invoke
         from mps_solution import read_test_model, validate_solution
         from run_reoptimization_benchmark import validate_pair
+
+        def verify(original, solution, expected, actual_prices):
+            parsed = parse_solution(solution)
+            self.assertAlmostEqual(parsed[2]["X"], expected.x, delta=TOL)
+            if expected.y is not None:
+                self.assertAlmostEqual(parsed[2]["Y"], expected.y, delta=TOL)
+            validate_solution(original, *parsed, Fraction(expected.objective))
+            if actual_prices is not None and prices is not None:
+                for actual, target in zip(actual_prices, prices, strict=True):
+                    self.assertAlmostEqual(actual, target, delta=TOL)
 
         with tempfile.TemporaryDirectory() as directory:
             paths = [Path(directory) / name for name in ("initial.mps", "changed.mps")]
@@ -159,16 +170,47 @@ class ReoptimizationTests(unittest.TestCase):
                             status, metrics, cold = invoke(self.binary, "--benchmark-mps", *options, path)
                             self.assertEqual(status, "optimal")
                             self.assertEqual((metrics["algorithm"], metrics["basis_mode"]), (algorithm, mode))
-                            parsed = parse_solution(cold)
-                            self.assertAlmostEqual(parsed[2]["X"], expected.x, delta=TOL)
-                            validate_solution(original, *parsed, Fraction(expected.objective))
+                            verify(original, cold, expected, metrics["prices"] if algorithm == "dual" else None)
                             if algorithm == "dual":
                                 validate_pair(original, cold, "", metrics["prices"])
                         status, stats, warm = invoke(self.binary, "--reoptimize-mps", *options, *paths)
                         self.assertEqual(status, "optimal")
                         self.check_pair_metrics(stats, algorithm)
-                        self.assertAlmostEqual(parse_solution(warm)[2]["X"], after.x, delta=TOL)
+                        verify(originals[1], warm, after, stats["prices"])
                         validate_pair(originals[1], warm, cold, stats["prices"])
+
+    def test_extreme_normal_cancellation(self):
+        from run_dual_cold_benchmark import measure
+
+        m = 2.0 ** 1023
+        columns = {"X": f" X BAL {m} COST 1\n", "Y": f" Y BAL {-m} Q 1\n"}
+        path = Path(self.enterContext(tempfile.TemporaryDirectory())) / "changed.mps"
+        for order in ("XY", "YX"):
+            with self.subTest(order=order):
+                model = ("NAME NORMAL\nROWS\n N COST\n E BAL\n E Q\nCOLUMNS\n"
+                         + "".join(columns[j] for j in order)
+                         + "RHS\n R BAL {balance} Q {quantity}\nENDATA\n")
+                self.check_extreme_pair(model.format(balance=0, quantity="{}"), ExpectedOptimum(1, 1, 1, y=1),
+                                        ExpectedOptimum(2, 2, 2, y=2))
+                # X = 2 + 1/M rounds to 2, violating BAL by one in original units.
+                conflict = model.format(balance="{}", quantity=2)
+                path.write_text(conflict.format(1))
+                for algorithm, run in measure(self.binary, path).items():
+                    self.check_unverifiable_rhs(conflict, 0, 1, algorithm, run)
+
+    def test_extreme_transpose_cancellation(self):
+        m = 2.0 ** 1023
+        columns = {"X": f" X BAL {m} Q {-m}\n", "Y": " Y Q 1 COST 2\n"}
+        for rows in permutations(("BAL", "Q")):
+            for order in ("XY", "YX"):
+                with self.subTest(rows=rows, order=order):
+                    model = ("NAME TRANSPOSE\nROWS\n N COST\n"
+                             + "".join(f" E {name}\n" for name in rows)
+                             + "COLUMNS\n" + "".join(columns[j] for j in order)
+                             + "RHS\n R BAL {0} Q {0}\nENDATA\n")
+                    # The exact original BAL row detects even X = 0 at b = 1.
+                    self.check_extreme_pair(model, ExpectedOptimum(1, 1 / m, 4, y=2),
+                                            ExpectedOptimum(2, 2 / m, 8, y=4), prices=(2, 2))
 
     def test_extreme_basis_solves(self):
         big = 2.0 ** 1023

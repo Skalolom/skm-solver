@@ -1,5 +1,6 @@
 //! Dual revised simplex for cold starts and retained bases.
 use super::*;
+use crate::simplex::products::scale_for_retry;
 
 pub(super) struct WarmBasis {
     pub(super) state: SimplexState,
@@ -225,18 +226,41 @@ impl WarmBasis {
             basic[j] = true;
         }
         let mut reduced = vec![0.; self.columns.len()];
-        for (j, a) in self.columns.iter().enumerate() {
-            if self.phase_one[j] != 0. {
-                continue;
+        let mut price = |costs: &[f64], prices: &Array1<f64>, accuracy: f64| {
+            for (j, a) in self.columns.iter().enumerate() {
+                if self.phase_one[j] != 0. {
+                    continue;
+                }
+                let terms = prices.iter().zip(a).map(|(&p, &v)| (-p, v));
+                let r = sign(j) * compensated_dot(costs[j], terms);
+                if !r.is_finite() || r < -accuracy || (basic[j] && r > accuracy) {
+                    return Err((j, r));
+                }
+                reduced[j] = r.max(0.);
             }
-            let r =
-                sign(j) * compensated_dot(self.costs[j], y.iter().zip(a).map(|(&p, &v)| (-p, v)));
-            if !r.is_finite() || r < -ACCURACY || (basic[j] && r > ACCURACY) {
-                return Err(format!(
-                    "numerical failure: lost dual feasibility at column {j} ({r})"
-                ));
+            Ok(())
+        };
+        let lost = |(j, r)| format!("numerical failure: lost dual feasibility at column {j} ({r})");
+        let mut step_tol = TOL;
+        if let Err(failure) = price(&self.costs, &y, ACCURACY) {
+            if failure.1.is_finite() || phase_one || leaving.is_none() {
+                return Err(lost(failure));
             }
-            reduced[j] = r.max(0.);
+            // An intermediate reduced cost may overflow even when its
+            // ratio to the pivot is finite. Change objective units for
+            // this ratio test only, including both absolute tolerances.
+            let (prices, divisor) = scale_for_retry(&y).ok_or_else(|| lost(failure))?;
+            if self
+                .costs
+                .iter()
+                .chain([&ACCURACY, &TOL])
+                .any(|&v| v / divisor * divisor != v)
+            {
+                return Err(lost(failure));
+            }
+            let costs: Vec<_> = self.costs.iter().map(|c| c / divisor).collect();
+            price(&costs, &prices, ACCURACY / divisor).map_err(lost)?;
+            step_tol /= divisor;
         }
         // Once no temporary upper bound carries a negative reduced
         // cost we can drop all caps and restore the original RHS.
@@ -291,7 +315,7 @@ impl WarmBasis {
                         entering: j,
                     });
                 }
-                max_step = max_step.min((reduced[j] + TOL) / coefficient);
+                max_step = max_step.min((reduced[j] + step_tol) / coefficient);
             }
             // A rounded zero on the opposite of a basic column can look
             // like a tiny pivot. Require the same proof as for an empty row.

@@ -9,6 +9,7 @@ pub use dual::reoptimize_mps;
 use super::basis_probe::{
     Basis, Direction, REPLACEMENT_PIVOT_RATIO_LIMIT, RecoveryPolicy, SolveReport,
 };
+use super::products::{cancellation_order, compensated_dot, dot_partials, product_magnitude};
 use ndarray::{Array1, Array2};
 use std::cmp::Ordering;
 use std::collections::BTreeMap;
@@ -469,23 +470,6 @@ fn import_records(records: Vec<(&str, Vec<&str>)>) -> Result<Model, String> {
         }
     }
     Err("missing ENDATA".into())
-}
-
-fn cancellation_order(entries: &mut [f64]) -> impl Iterator<Item = f64> + Clone {
-    // Choose a deterministic order that cancels large opposite terms
-    // before like signs can overflow. The estimate only guides ordering.
-    entries.sort_unstable_by(f64::total_cmp);
-    let mut remaining = entries.iter();
-    let mut estimate = 0.;
-    std::iter::from_fn(move || {
-        let &value = if estimate > 0. {
-            remaining.next()?
-        } else {
-            remaining.next_back()?
-        };
-        estimate += value;
-        Some(value)
-    })
 }
 
 fn verified_coefficient_sum(entries: &mut [f64]) -> Option<f64> {
@@ -1006,125 +990,6 @@ impl BasicPoint<'_> {
     }
 }
 
-// On overflow retain both finite addends and return false so the caller
-// can reorder them without losing any of the sum.
-fn try_add_partial(partials: &mut Vec<f64>, mut high: f64) -> bool {
-    let mut overflowed = false;
-    partials.retain_mut(|low| {
-        if high.abs() < low.abs() {
-            std::mem::swap(&mut high, low);
-        }
-        let sum = high + *low;
-        if !sum.is_finite() {
-            overflowed = true;
-            return true;
-        }
-        // FastTwoSum, with the larger term in high.
-        *low -= sum - high;
-        high = sum;
-        *low != 0.
-    });
-    partials.push(high);
-    !overflowed
-}
-
-// Keep each product's FMA residual and the low parts of the sum separate.
-// Accumulating all low parts into one float can lose them to cancellation again.
-fn compensated_dot(offset: f64, terms: impl Iterator<Item = (f64, f64)>) -> f64 {
-    dot_partials(offset, terms).map_or(f64::NAN, |parts| parts.into_iter().sum())
-}
-
-fn dot_partials(offset: f64, terms: impl Iterator<Item = (f64, f64)>) -> Option<Vec<f64>> {
-    let mut partials: Vec<f64> = Vec::new();
-    let mut overflowed = false;
-    let mut oversized = Vec::new();
-    for (a, b) in std::iter::once((offset, 1.)).chain(terms) {
-        let product = a * b;
-        // Even a normal product may lose its FMA residual to underflow.
-        // Allow for all 106 product bits down to the smallest subnormal.
-        const SAFE_PRODUCT: f64 = 2. * f64::MIN_POSITIVE / f64::EPSILON;
-        if !product.is_finite() {
-            if !a.is_finite() || !b.is_finite() {
-                return None;
-            }
-            // Both finite factors of an overflowing product exceed one in
-            // magnitude. Scaling each by 2^-600 is exact and puts the product
-            // between 2^-177 and 2^848, with room for its full FMA residual.
-            let scale = 2_f64.powi(-600);
-            let (x, y) = (a * scale, b * scale);
-            let high = x * y;
-            if !try_add_partial(&mut oversized, high)
-                || !try_add_partial(&mut oversized, x.mul_add(y, -high))
-            {
-                return None;
-            }
-            continue;
-        }
-        if product.abs() < SAFE_PRODUCT && a != 0. && b != 0. {
-            let (exponent, significand) = product_magnitude(a, b);
-            // Each input exponent omits the bias (1023) and mantissa
-            // shift (52). The lowest set bit must be at least 2^-1074.
-            let lowest_bit = exponent + significand.trailing_zeros() as i32 - 2 * (1023 + 52);
-            if lowest_bit < -1074 {
-                return None;
-            }
-        }
-        for value in [product, a.mul_add(b, -product)] {
-            if value == 0. {
-                continue;
-            }
-            if overflowed {
-                partials.push(value);
-            } else {
-                overflowed = !try_add_partial(&mut partials, value);
-            }
-        }
-    }
-    // Discard the scaled group only when it cancels exactly. Even a tiny
-    // remaining part would be magnified by 2^1200 in the original units.
-    if oversized.iter().any(|&part| part != 0.) {
-        return None;
-    }
-    if overflowed {
-        // Retry once with all remaining products, including their residuals.
-        // A second overflow leaves the result unverifiable.
-        let mut entries = std::mem::take(&mut partials);
-        for value in cancellation_order(&mut entries) {
-            if !try_add_partial(&mut partials, value) {
-                return None;
-            }
-        }
-    }
-    Some(partials)
-}
-
-// Order finite product magnitudes without rounding, overflow or underflow.
-// The two 53-bit significands fit in a u128 after multiplication.
-fn product_magnitude(a: f64, b: f64) -> (i32, u128) {
-    fn parts(x: f64) -> (i32, u128) {
-        let bits = x.abs().to_bits();
-        let exponent = (bits >> 52) as i32;
-        let fraction = bits & ((1 << 52) - 1);
-        // A subnormal has the minimum normal exponent and no implicit bit.
-        let significand = if exponent == 0 {
-            fraction
-        } else {
-            fraction | (1 << 52)
-        };
-        (exponent.max(1), significand as u128)
-    }
-    let (ea, ma) = parts(a);
-    let (eb, mb) = parts(b);
-    let product = ma * mb;
-    if product == 0 {
-        return (i32::MIN, 0);
-    }
-    // Align the leading bit so tuple order compares exponent, then magnitude.
-    // The common exponent bias cancels in every comparison.
-    let shift = product.leading_zeros();
-    (ea + eb - shift as i32, product << shift)
-}
-
 fn equal_products(a: f64, b: f64, c: f64, d: f64) -> bool {
     if a == 0. || b == 0. || c == 0. || d == 0. {
         return (a == 0. || b == 0.) && (c == 0. || d == 0.);
@@ -1485,9 +1350,18 @@ fn solve_rows(
                 continue;
             }
         }
-        // Start the artificial at |rhs| without reversing the original row.
-        let sign = if model.rhs[i] < 0. { -1. } else { 1. };
-        basic.push(add_auxiliary(i, sign, 1.));
+        // A dual equality artificial is fixed at zero. In a homogeneous
+        // row a unit artificial can make a unit pivot in a different row
+        // look negligible relative to B⁻¹a. Balance that basis column
+        // without changing the model, row prices or pivot threshold.
+        let mut artificial = if model.rhs[i] < 0. { -1. } else { 1. };
+        if algorithm == Algorithm::Dual && model.rhs[i] == 0. {
+            let largest = model.columns.iter().fold(0_f64, |v, a| v.max(a[i].abs()));
+            if largest * REPLACEMENT_PIVOT_RATIO_LIMIT >= 1. {
+                artificial = 2_f64.powi(largest.log2().floor().min(1023.) as i32);
+            }
+        }
+        basic.push(add_auxiliary(i, artificial, 1.));
     }
     let mut basis = WarmBasis {
         state: SimplexState::new(mode, &columns, basic, counts)?,

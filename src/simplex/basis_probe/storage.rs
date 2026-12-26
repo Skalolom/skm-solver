@@ -12,6 +12,8 @@ pub trait BasisStorage: Clone {
     fn ncols(&self) -> usize;
     fn validate(&self) -> Result<(), String>;
     fn factor_input(&self) -> Result<SparseColMat<usize, f64>, String>;
+    /// Random access for rechecking an overflowing equation only.
+    fn entry(&self, row: usize, column: usize) -> f64;
     /// Scale only the absolute row sums. Always check the original equations.
     fn residual_and_norm(
         &self,
@@ -34,6 +36,10 @@ fn import(
 }
 
 impl BasisStorage for Array2<f64> {
+    fn entry(&self, row: usize, column: usize) -> f64 {
+        self[(row, column)]
+    }
+
     fn nrows(&self) -> usize {
         self.nrows()
     }
@@ -219,6 +225,13 @@ impl RecoveringBasis<SparseColumns> {
 }
 
 impl BasisStorage for SparseColumns {
+    fn entry(&self, row: usize, column: usize) -> f64 {
+        let entries = &self.columns[column];
+        entries
+            .binary_search_by_key(&row, |&(i, _)| i)
+            .map_or(0., |k| entries[k].1)
+    }
+
     fn nrows(&self) -> usize {
         self.columns.len()
     }

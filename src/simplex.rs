@@ -2,6 +2,7 @@ use ndarray::{Array1, Array2};
 
 pub mod afiro_prototype;
 pub mod basis_probe;
+mod products;
 
 #[derive(Debug, PartialEq)]
 pub enum SimplexResult {
@@ -4630,6 +4631,57 @@ ENDATA
                 let report = basis.solve(&rhs, direction).unwrap();
                 assert_basis_accuracy(&current, &rhs, &known, direction, &report);
             }
+        }
+    }
+
+    #[test]
+    fn test_basis_overflowing_products_cancel_in_both_directions() {
+        use basis_probe::{Basis, Direction};
+
+        let m = 2_f64.powi(1023);
+        let matrix = array![[m, -m], [0., 1.]];
+        for direction in [Direction::Normal, Direction::Transpose] {
+            let a = match direction {
+                Direction::Normal => matrix.clone(),
+                Direction::Transpose => matrix.t().to_owned(),
+            };
+            let basis = Basis::factor(sparse_test_basis(&a)).unwrap();
+            let report = basis.solve(&array![0., 2.], direction).unwrap();
+            // M(x - y) = 0 and y = 2. Neither Mx nor My fits in f64.
+            let [x, y] = [report.values[0], report.values[1]];
+            assert!((m * (x - y)).abs() < 1e-9);
+            assert!((y - 2.).abs() < 1e-9);
+            assert!(report.residual_inf < 1e-9);
+        }
+    }
+
+    #[test]
+    fn test_basis_overflowing_products_preserve_finite_residual() {
+        use basis_probe::{Basis, Direction, RecoveringBasis, RecoveryPolicy};
+
+        let m = 2_f64.powi(1023);
+        let matrix = array![[m, -m], [0., 1.]];
+        let rhs = array![1., 2.];
+        for direction in [Direction::Normal, Direction::Transpose] {
+            let a = match direction {
+                Direction::Normal => matrix.clone(),
+                Direction::Transpose => matrix.t().to_owned(),
+            };
+            // x = 2 + 1/M rounds to 2. The residual is one even though
+            // the backward error 1/(4M + 2) is subnormal.
+            let basis = Basis::factor(a.clone()).unwrap();
+            let report = basis.solve(&rhs, direction).unwrap();
+            let residual = (m * (report.values[0] - report.values[1]) - 1.).abs();
+            assert!((residual - 1.).abs() < 1e-9);
+            assert!((report.residual_inf - residual).abs() < 1e-9);
+            assert!((report.backward_error * m - 0.25).abs() < 1e-14);
+            let policy = RecoveryPolicy {
+                backward_error_limit: 0.125 / m,
+                ..RecoveryPolicy::default()
+            };
+            let mut strict = RecoveringBasis::factor(a, policy).unwrap();
+            let error = strict.solve(&rhs, direction).err().expect("above limit");
+            assert!(error.contains("inaccurate solve"), "{error}");
         }
     }
 

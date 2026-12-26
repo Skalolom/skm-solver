@@ -5,6 +5,7 @@ pub mod storage;
 
 use storage::BasisStorage;
 
+use super::products::{compensated_dot, scale_for_retry};
 use faer::{Mat, linalg::solvers::Solve, sparse::linalg::solvers::Lu};
 use ndarray::{Array1, Array2};
 use std::time::{Duration, Instant};
@@ -171,53 +172,29 @@ impl<M: BasisStorage> Basis<M> {
         if rhs.len() != self.matrix.nrows() || rhs.iter().any(|v| !v.is_finite()) {
             return Err("right-hand side must have the basis dimension and finite values".into());
         }
-        let mut rhs_mat = Mat::from_fn(rhs.len(), 1, |i, _| rhs[i]);
         let start = Instant::now();
         let mut phases = PhaseTimes::default();
-        if matches!(direction, Direction::Transpose) && !self.updates.is_empty() {
-            let eta_start = Instant::now();
-            // B_k^-T = B_0^-T E_1^-T ... E_k^-T: newest eta acts first,
-            // before the starting transpose solve (not after it).
-            for eta in self.updates.iter().rev() {
-                let mut value = rhs_mat[(eta.position, 0)];
-                for i in 0..rhs.len() {
-                    if i != eta.position {
-                        value -= eta.column[i] * rhs_mat[(i, 0)];
-                    }
+        let values = match self.solve_values(rhs, direction, &mut phases) {
+            Ok(values) => values,
+            // A failed eta chain must still trigger the caller's normal
+            // refactorization and diagnostics before a fresh LU can retry.
+            Err(error) if !self.updates.is_empty() => return Err(error),
+            Err(error) => {
+                // A triangular substitution may overflow before cancellation.
+                // Retry once with a power-of-two RHS scale, then check the
+                // restored values against the original equations below.
+                let Some((scaled, scale)) = scale_for_retry(rhs) else {
+                    return Err(error);
+                };
+                let restored = self.solve_values(&scaled, direction, &mut phases)? * scale;
+                if restored.iter().any(|v| !v.is_finite()) {
+                    return Err(error);
                 }
-                rhs_mat[(eta.position, 0)] = value / eta.column[eta.position];
-                if !rhs_mat[(eta.position, 0)].is_finite() {
-                    return Err("transpose eta application returned nonfinite values".into());
-                }
+                restored
             }
-            phases.eta_apply += eta_start.elapsed();
-        }
-        let lu_start = Instant::now();
-        let solution = match direction {
-            Direction::Normal => self.lu.solve(&rhs_mat),
-            Direction::Transpose => self.lu.solve_transpose(&rhs_mat),
         };
-        phases.lu_solve = lu_start.elapsed();
-        let mut values = Array1::from_iter((0..rhs.len()).map(|i| solution[(i, 0)]));
-        if matches!(direction, Direction::Normal) && !self.updates.is_empty() {
-            let eta_start = Instant::now();
-            // B_k = B_0 E_1 ... E_k, hence apply inverse etas oldest first.
-            for eta in &self.updates {
-                let value = values[eta.position] / eta.column[eta.position];
-                for i in 0..values.len() {
-                    if i != eta.position {
-                        values[i] -= eta.column[i] * value;
-                    }
-                }
-                values[eta.position] = value;
-            }
-            phases.eta_apply += eta_start.elapsed();
-        }
         let solve_time = start.elapsed();
         let validation_start = Instant::now();
-        if values.iter().any(|v| !v.is_finite()) {
-            return Err("sparse solve returned nonfinite values".into());
-        }
         let (residual_inf, backward_error) = check_accuracy(
             &self.matrix,
             rhs,
@@ -234,6 +211,59 @@ impl<M: BasisStorage> Basis<M> {
             phases,
         })
     }
+
+    fn solve_values(
+        &self,
+        rhs: &Array1<f64>,
+        direction: Direction,
+        phases: &mut PhaseTimes,
+    ) -> Result<Array1<f64>, String> {
+        let mut rhs_mat = Mat::from_fn(rhs.len(), 1, |i, _| rhs[i]);
+        if matches!(direction, Direction::Transpose) && !self.updates.is_empty() {
+            let eta_start = Instant::now();
+            // B_k^-T = B_0^-T E_1^-T ... E_k^-T: newest eta acts first,
+            // before the starting transpose solve (not after it).
+            for eta in self.updates.iter().rev() {
+                let mut value = rhs_mat[(eta.position, 0)];
+                for i in 0..rhs.len() {
+                    if i != eta.position {
+                        value -= eta.column[i] * rhs_mat[(i, 0)];
+                    }
+                }
+                rhs_mat[(eta.position, 0)] = value / eta.column[eta.position];
+                if !rhs_mat[(eta.position, 0)].is_finite() {
+                    phases.eta_apply += eta_start.elapsed();
+                    return Err("transpose eta application returned nonfinite values".into());
+                }
+            }
+            phases.eta_apply += eta_start.elapsed();
+        }
+        let lu_start = Instant::now();
+        let solution = match direction {
+            Direction::Normal => self.lu.solve(&rhs_mat),
+            Direction::Transpose => self.lu.solve_transpose(&rhs_mat),
+        };
+        phases.lu_solve += lu_start.elapsed();
+        let mut values = Array1::from_iter((0..rhs.len()).map(|i| solution[(i, 0)]));
+        if matches!(direction, Direction::Normal) && !self.updates.is_empty() {
+            let eta_start = Instant::now();
+            // B_k = B_0 E_1 ... E_k, hence apply inverse etas oldest first.
+            for eta in &self.updates {
+                let value = values[eta.position] / eta.column[eta.position];
+                for i in 0..values.len() {
+                    if i != eta.position {
+                        values[i] -= eta.column[i] * value;
+                    }
+                }
+                values[eta.position] = value;
+            }
+            phases.eta_apply += eta_start.elapsed();
+        }
+        if values.iter().any(|v| !v.is_finite()) {
+            return Err("sparse solve returned nonfinite values".into());
+        }
+        Ok(values)
+    }
 }
 
 /// Check actual equations, independently of factorization and eta storage.
@@ -245,10 +275,27 @@ fn check_accuracy<M: BasisStorage>(
     backward_error_limit: f64,
 ) -> Result<(f64, f64), String> {
     let (residual, mut matrix_norm) = matrix.residual_and_norm(rhs, values, direction, 1.);
-    if residual.iter().any(|v| !v.is_finite()) {
-        return Err("residual calculation returned nonfinite values".into());
+    let mut residual_inf = 0_f64;
+    for (i, &error) in residual.iter().enumerate() {
+        let error = if error.is_finite() {
+            error
+        } else {
+            // Recompute only affected equations. Oversized products must
+            // cancel exactly before any finite terms can be trusted.
+            let terms = values.iter().enumerate().map(|(j, &x)| {
+                let a = match direction {
+                    Direction::Normal => matrix.entry(i, j),
+                    Direction::Transpose => matrix.entry(j, i),
+                };
+                (a, x)
+            });
+            compensated_dot(-rhs[i], terms)
+        };
+        if !error.is_finite() {
+            return Err("residual calculation returned nonfinite values".into());
+        }
+        residual_inf = residual_inf.max(error.abs());
     }
-    let residual_inf = residual.iter().fold(0_f64, |m, value| m.max(value.abs()));
     let x_norm = values.iter().fold(0_f64, |m, v| m.max(v.abs()));
     let rhs_norm = rhs.iter().fold(0_f64, |m, v| m.max(v.abs()));
     let mut norm_scale = 1.;
